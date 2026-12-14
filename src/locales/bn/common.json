@@ -1027,7 +1027,12 @@
     "Admin Department": "এডমিন বিভাগ",
     "HR Department": "মানব সম্পদ বিভাগ",
     "GM (Operations)": "জিএম (অপারেশন)",
-    "Approved By": "অনুমোদনকারী"
+    "Approved By": "অনুমোদনকারী",
+    "Year": "বছর",
+    "Employee Signature": "কর্মচারীর স্বাক্ষর",
+    "Yearly Salary Sheet": "বার্ষিক বেতন শিট",
+    "Yearly Salary Summary": "বার্ষিক বেতন সারসংক্ষেপ",
+    "Yearly Salary Statement": "বার্ষিক বেতন বিবরণী"
   },
   "menuLabel": {
     "Quotation": "কোটেশন",
@@ -7545,7 +7550,15 @@
     "updateFailed": "বেতন আপডেট করা যায়নি",
     "sheetUpdateFailed": "বেতন শিট আপডেট করা যায়নি",
     "rowDeleteFailed": "বেতনের সারি মোছা যায়নি",
-    "deleteRowFailed": "বেতনের সারি মোছা যায়নি"
+    "deleteRowFailed": "বেতনের সারি মোছা যায়নি",
+    "yearlyPrint": "বার্ষিক প্রিন্ট",
+    "yearlyByEmployee": "কর্মচারী অনুযায়ী (১২ মাস)",
+    "yearlyByMonth": "মাস অনুযায়ী সারসংক্ষেপ",
+    "yearlyStatement": "কর্মচারীর বিবরণী",
+    "yearlyLoading": "লোড হচ্ছে…",
+    "yearlySearchFirst": "আগে বছর বেছে Search করুন।",
+    "yearlyChooseEmployee": "কর্মচারী বাছুন",
+    "yearlyAllEmployees": "সকল কর্মচারী"
   },
   "hrmSalaryForm": {
     "paymentMonth": "মাস: {{month}}",

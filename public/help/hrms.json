@@ -1152,7 +1152,7 @@
   "salary-sheet": {
     "title": "বেতন শিট",
     "module": "HRM",
-    "updated": "02/12/2026",
+    "updated": "14/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "তৈরি হওয়া মাসিক বেতন শিটের তালিকা, কত দেওয়া হয়েছে ও কত বাকি। Payment Month-এ চাপলে শিট ছাপা যায়, Update দিয়ে সম্পাদনা হয়।",
@@ -1166,6 +1166,16 @@
           "OT Amount-এ থাকে Overtime শিটের টাকা; মাসিক শিটের সারিতে এটি \"-\" দেখায়।",
           "Rows per page ও Font ঠিক করে প্রিন্ট করা যায়।",
           "Group by Department-এ টিক দিয়ে প্রিন্ট করলে শিট বিভাগ অনুযায়ী আলাদা হয়: প্রতিটি বিভাগের শেষে বিভাগের মোট, আর শেষ পাতায় বিভাগভিত্তিক সারাংশ ও সর্বমোট। কোনো কর্মচারীর বিভাগ না থাকলে শিট আগের মতোই ছাপে।"
+        ]
+      },
+      {
+        "heading": "বার্ষিক প্রিন্ট",
+        "steps": [
+          "Year বেছে Search চাপুন, তারপর Search-এর পাশের Yearly Print বাটনে চেপে একটি বাছুন।",
+          "By employee (12 months): প্রতি কর্মচারীর এক সারিতে ১২ মাসের Net Salary ও বছরের মোট, নিচে মাসভিত্তিক সর্বমোট। Landscape পাতায় ছাপে; কর্মচারী বেশি হলে পরের পাতায় যায় এবং কলামের শিরোনাম আবার আসে।",
+          "Month summary: ১২ মাসের Employees, Gross Salary, OT Amount, Loan Ded., Net Salary, Payment ও Due, এক পাতায়।",
+          "Employee statement: বাছার পর পাশে Choose employee ঘর আসে। একজন বা All employees বাছলে ছাপা হয়; প্রতি কর্মচারীর আলাদা পাতা, তাতে মাস অনুযায়ী Gross, OT, Loan, Att. Ded, Other Ded., Net, Payment ও Due।",
+          "একই মাসে মাসিক ও Overtime দুই শিট থাকলে অঙ্ক যোগ হয়ে দেখায়। লেখার আকার Font ঘর থেকে ঠিক হয়।"
         ]
       },
       {

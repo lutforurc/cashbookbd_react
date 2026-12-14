@@ -1027,7 +1027,12 @@
     "Admin Department": "Admin Department",
     "HR Department": "HR Department",
     "GM (Operations)": "GM (Operations)",
-    "Approved By": "Approved By"
+    "Approved By": "Approved By",
+    "Year": "Year",
+    "Employee Signature": "Employee Signature",
+    "Yearly Salary Sheet": "Yearly Salary Sheet",
+    "Yearly Salary Summary": "Yearly Salary Summary",
+    "Yearly Salary Statement": "Yearly Salary Statement"
   },
   "menuLabel": {
     "Quotation": "Quotation",
@@ -7545,7 +7550,15 @@
     "updateFailed": "Salary update failed",
     "sheetUpdateFailed": "Failed to update salary sheet",
     "rowDeleteFailed": "Salary row delete failed",
-    "deleteRowFailed": "Failed to delete salary row"
+    "deleteRowFailed": "Failed to delete salary row",
+    "yearlyPrint": "Yearly Print",
+    "yearlyByEmployee": "By employee (12 months)",
+    "yearlyByMonth": "Month summary",
+    "yearlyStatement": "Employee statement",
+    "yearlyLoading": "Loading…",
+    "yearlySearchFirst": "Search a year first.",
+    "yearlyChooseEmployee": "Choose employee",
+    "yearlyAllEmployees": "All employees"
   },
   "hrmSalaryForm": {
     "paymentMonth": "Month: {{month}}",

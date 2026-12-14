@@ -38,6 +38,7 @@ import { toSalarySheetDocumentData } from './salarySheetDocumentData';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { DepartmentSummary, groupByDepartment, hasDepartments } from './departmentGroups';
 import { useTranslation } from 'react-i18next';
+import YearlySalaryPrintMenu from './YearlySalaryPrintMenu';
 
 const getSalaryHistory = (history?: string | Record<string, any>) => {
   if (!history) return {};
@@ -546,6 +547,12 @@ const SalarySheet = ({ user }: any) => {
               className="whitespace-nowrap"
             />
           </div>
+
+        <YearlySalaryPrintMenu
+          sheetList={Array.isArray(employees?.salary) ? employees.salary : []}
+          fontSize={fontSize}
+          branch={selectedBranch}
+        />
 
         <div className="ml-auto flex items-center gap-2">
           <label className="flex items-center gap-1 whitespace-nowrap text-sm">
