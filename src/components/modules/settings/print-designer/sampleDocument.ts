@@ -1137,7 +1137,10 @@ export const SALARY_YEAR_EMPLOYEE_SAMPLE: DocumentData = {
 };
 
 export const SALARY_YEAR_MONTH_SAMPLE: DocumentData = {
-  basic: { salary_year: '2026', branch_name: 'Head Office' },
+  basic: {
+    salary_year: '2026', branch_name: 'Head Office',
+    __foot: Object.fromEntries(Object.entries(sampleYearAmounts).map(([key, value]) => [key, value * 12])),
+  },
   products: SAMPLE_MONTHS.map((month) => ({ y_month: month, y_employees: 2, ...sampleYearAmounts })),
 };
 
@@ -1145,6 +1148,7 @@ export const SALARY_STATEMENT_SAMPLE: DocumentData = {
   basic: {
     salary_year: '2026', branch_name: 'Head Office', emp_name: 'Labonno Rahman', emp_mobile: '01700000000',
     emp_address: 'Mirpur, Dhaka', emp_designation: 'Project Manager', emp_card_no: '2650', total_net: 300480,
+    __foot: Object.fromEntries(Object.entries(sampleYearAmounts).map(([key, value]) => [key, value * 12])),
   },
   products: SAMPLE_MONTHS.map((month) => ({ y_month: month, ...sampleYearAmounts })),
 };

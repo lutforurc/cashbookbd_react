@@ -36,6 +36,14 @@ const who = (person: YearEmployee, local: boolean) => ({
   designation: (local && person.designationLocal) || person.designation,
 });
 
+/** The Total row: the paper's table foots only what it is handed. */
+const footOf = (rows: Record<string, any>[]) =>
+  Object.fromEntries(
+    Object.keys(rows[0] ?? {})
+      .filter((key) => key.startsWith('y_') && key !== 'y_month' && key !== 'y_employees')
+      .map((key) => [key, rows.reduce((total, row) => total + (Number(row[key]) || 0), 0)]),
+  );
+
 /** One document for the two sheets, one per employee for the statement. */
 export const toYearlyDocuments = ({
   kind,
@@ -69,7 +77,7 @@ export const toYearlyDocuments = ({
         y_due: sum('net_salary') - sum('payment_amount'),
       };
     });
-    return [{ basic, products }];
+    return [{ basic: { ...basic, __foot: footOf(products) }, products }];
   }
 
   if (kind === 'employee') {
@@ -86,6 +94,7 @@ export const toYearlyDocuments = ({
       basic: {
         ...basic,
         employee_count: products.length,
+        __foot: footOf(products),
         total_net: products.reduce((total, row) => total + row.y_total, 0),
       },
       products,
@@ -94,9 +103,14 @@ export const toYearlyDocuments = ({
 
   return employees.map((person) => {
     const { name, designation } = who(person, local);
+    const products = MONTH_KEYS.map((_, month) => ({
+      y_month: monthName(month, local),
+      ...amounts(person.months[month] ?? addFigures(emptyFigures())),
+    }));
     return {
       basic: {
         ...basic,
+        __foot: footOf(products),
         emp_name: name,
         emp_designation: designation,
         emp_mobile: person.mobile,
@@ -104,10 +118,7 @@ export const toYearlyDocuments = ({
         emp_card_no: person.cardNo,
         total_net: person.months.reduce((total, f) => total + (f?.net ?? 0), 0),
       },
-      products: MONTH_KEYS.map((_, month) => ({
-        y_month: monthName(month, local),
-        ...amounts(person.months[month] ?? addFigures(emptyFigures())),
-      })),
+      products,
     };
   });
 };
