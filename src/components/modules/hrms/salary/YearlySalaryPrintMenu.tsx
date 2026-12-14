@@ -87,7 +87,8 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
     const local = template.language === 'local' || languageCode !== 'en';
     const docs = toYearlyDocuments({ kind, year, local, branchName: branch?.name ?? undefined, sheetList, employees })
       .map((data) => ({ ...data, branch }));
-    setJob({ kind, employees, design: { template, docs } });
+    // The screen's Font box sets the type size, over the layout's own.
+    setJob({ kind, employees, design: { template: { ...template, fontSize: Number(fontSize) || template.fontSize }, docs } });
   };
 
   const loadEmployees = async () => {

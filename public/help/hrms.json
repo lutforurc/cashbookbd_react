@@ -1177,7 +1177,7 @@
           "Employee statement: বাছার পর পাশে Choose employee ঘর আসে; নাম, মোবাইল, ঠিকানা বা কার্ড নং লিখে খোঁজা যায়। বাছা নামটি ঘরে দেখা যায়। ২০০ জনের বেশি হলে All employees ২০০ জন করে ভাগে আসে। Paper Layout দিয়ে ছাপলেও নিচে সর্বমোট সারি থাকে। একজন বা All employees বাছলে ছাপা হয়; প্রতি কর্মচারীর আলাদা পাতা, তাতে মাস অনুযায়ী Gross, OT, Loan, Att. Ded, Other Ded., Net, Payment ও Due।",
           "By employee ও Employee statement-এ কর্মচারীর নামের নিচে মোবাইল ও ঠিকানা ছাপে।",
           "একই মাসে মাসিক ও Overtime দুই শিট থাকলে অঙ্ক যোগ হয়ে দেখায়। লেখার আকার Font ঘর থেকে ঠিক হয়।",
-          "নিজের মতো সাজাতে Settings → Paper Layout-এ Yearly Salary Sheet, Yearly Salary Summary বা Yearly Salary Statement বেছে কলাম, শিরোনাম ও আকার ঠিক করে Save করুন। Save করা layout থাকলে প্রিন্ট সেটি দিয়ে হয় (লেখার আকারও layout-এর), না থাকলে আগের মতো ছাপে।",
+          "নিজের মতো সাজাতে Settings → Paper Layout-এ Yearly Salary Sheet, Yearly Salary Summary বা Yearly Salary Statement বেছে কলাম, শিরোনাম ও আকার ঠিক করে Save করুন। Save করা layout থাকলে প্রিন্ট সেটি দিয়ে হয় (তবে লেখার আকার Font ঘর থেকেই আসে), না থাকলে আগের মতো ছাপে।",
           "Department-wise cost: প্রতি বিভাগের ১২ মাসের খরচ (Gross Salary, Overtime ও Festival Bonus), বিভাগের মোট ও সর্বমোট। কর্মচারীর বর্তমান বিভাগ ধরা হয়; বিভাগ না থাকলে No Department-এ যায়।",
           "Employee account: কর্মচারী বাছলে এক পাতায় মাসভিত্তিক বেতন ও পরিশোধ, বোনাস ও পরিশোধ, বাকি, ঋণ গ্রহণ, আদায় ও ঋণের বাকি; উপরে বছরের আগের ঋণ।"
         ]
