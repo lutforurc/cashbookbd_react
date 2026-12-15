@@ -17,6 +17,7 @@ const ROUTES = {
   subscription_onboarding_incomplete: '/subscription/admin/onboarding-incomplete',
   reseller_admin: '/admin/resellers',
   admin_notifications: '/admin/notifications',
+  admin_problem_reports: '/admin/problem-reports',
   admin_in_app_messages: '/admin/in-app-messages',
   admin_in_app_message_create: '/admin/in-app-messages/create',
   admin_in_app_message_edit: '/admin/in-app-messages/edit/:id',

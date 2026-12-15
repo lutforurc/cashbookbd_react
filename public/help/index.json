@@ -236,7 +236,8 @@
         "admin-voucher-type",
         "admin-website-templates",
         "admin-app-versions",
-        "admin-website-template-editor"
+        "admin-website-template-editor",
+        "admin-support-reports"
       ]
     },
     {
@@ -304,7 +305,8 @@
         "add-permission",
         "company-list",
         "company-edit",
-        "branch-form"
+        "branch-form",
+        "why-failed"
       ]
     },
     {

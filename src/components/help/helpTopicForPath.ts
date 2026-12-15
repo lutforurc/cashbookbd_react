@@ -185,6 +185,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/admin/dayclose': 'admin-dayclose',
   '/admin/jumpdate': 'admin-jumpdate',
   '/admin/notifications': 'admin-notifications',
+  '/admin/problem-reports': 'admin-support-reports',
   '/admin/remove-approval': 'admin-remove-approval',
   '/admin/voucher-approval': 'admin-voucher-approval',
   '/admin/resellers': 'admin-resellers',

@@ -356,6 +356,7 @@ import PaymentSubmit from './components/modules/subscription/PaymentSubmit';
 import BillingHistory from './components/modules/subscription/BillingHistory';
 import SubscriptionAdmin from './components/modules/subscription/SubscriptionAdmin';
 import OnboardingIncomplete from './components/modules/subscription/OnboardingIncomplete';
+import ProblemReports from './components/modules/support/ProblemReports';
 import AdminNotifications from './components/modules/admin-notifications/AdminNotifications';
 import AdminInAppMessages from './components/modules/in-app-messages/AdminInAppMessages';
 import AdminInAppMessageForm from './components/modules/in-app-messages/AdminInAppMessageForm';
@@ -537,6 +538,10 @@ function App() {
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.notifications.view']} loading={permissionsLoading} />}>
                   <Route path={routes.admin_notifications} element={<AdminNotifications />} />
+                </Route>
+                {/* Same key as Admin Notifications: both are the platform admin's, and the API's platform.admin is what protects the data. */}
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.notifications.view']} loading={permissionsLoading} />}>
+                  <Route path={routes.admin_problem_reports} element={<ProblemReports />} />
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.in.app.messages.view']} loading={permissionsLoading} />}>
                   <Route path={routes.admin_in_app_messages} element={<AdminInAppMessages />} />

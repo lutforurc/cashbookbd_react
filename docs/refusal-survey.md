@@ -1,0 +1,737 @@
+# Refusal message survey (notFound literals in cashbook_api/app)
+
+Unique messages: 718, total uses: 1310
+
+
+## A blocked with a reason (best fit for the button): 164 messages, 234 uses
+
+- (8) This voucher is approved and can no longer be edited.
+- (8) That is more than a year of days — narrow the dates.
+- (7) You are not authenticated.
+- (6) Manufacturing is switched off for this branch.
+- (6) A posted or closed file cannot be changed.
+- (5) You are not allowed to manage product tracking settings.
+- (5) This voucher is approved!
+- (4) That reason is already on the list.
+- (3) You are not allowed to view this report.
+- (3) You are not allowed to delete vouchers.
+- (3) This voucher already approved, you can not update
+- (3) The {$request->order_number} already exists. 
+- (2) This product has stock from another transaction and cannot be deleted.
+- (2) This labour item already exists
+- (2) This labour category already exists
+- (2) This is a shared account and cannot be edited.
+- (2) This device code is already mapped to another employee
+- (2) This company already has a facility with that short code
+- (2) This building already has a room numbered {$data[
+- (2) This building already has a floor of that name
+- (2) That booking is already 
+- (2) Salary cannot be regenerated because an active salary payment voucher exists.
+- (2) Salary already generated for one or more selected employees.
+- (2) Product unit already exists
+- (2) Permission name already exists.
+- (2) Opening balances are switched off for this branch.
+- (2) One of those beds is not on this property, or is switched off
+- (2) Leave type code already exists
+- (2) End date cannot be before start date.
+- (2) Attendance shift code already exists
+- (2) Already exists 
+- (2) A room type of this name already exists at this property
+- (2) A building of this name already exists at this property
+- (1) {$toRoom->display_name} has no beds set up, so it cannot hold anybody.
+- (1) {$name} has already been delivered against this order and cannot be removed.
+- (1) {$invoiceNo} is approved and cannot be edited.
+- (1) {$fromRoom->display_name} has already left this stay — there is nobody in it to move.
+- (1) You are not authenticated!
+- (1) You are not allowed to view product tracking settings.
+- (1) You are not allowed to manage opening balances.
+- (1) You are not allowed to edit permissions.
+- (1) You are not allowed to create permissions.
+- (1) Year closing is switched off for this company. Turn it on on the company screen first.
+- (1) Write why the file is being unposted.
+- (1) Units of this building are already handed over, so it cannot be marked incomplete.
+- (1) Transaction already exists for this product!
+- (1) This write-off is deleted, so it cannot be changed.
+- (1) This write-off is already deleted.
+- (1) This voucher is approved. Remove the approval before it is 
+- (1) This voucher is approved, so it cannot be reversed.
+- (1) This voucher has been restructured in the accounts module, so it can no longer be edited here.
+- (1) This voucher already balances, or the right amount is not known for it, so it cannot be fixed here
+- (1) This voucher already balances, or that line cannot take up the difference
+- (1) This unit is already sold/allocated to 
+- (1) This unit has already been sold to Mr. 
+- (1) This transfer was cancelled when the sender corrected the payment. It cannot be received.
+- (1) This transfer is already deleted.
+- (1) This transfer has already been reversed. It cannot be received.
+- (1) This transfer has already been reversed.
+- (1) This transfer cannot be received.
+- (1) This serial number is already registered
+- (1) This sale has already been cancelled.
+- (1) This salary revision is already cancelled.
+- (1) This salary is already on a salary sheet, so it cannot be cancelled.
+- (1) This request can no longer be declined.
+- (1) This receipt is deleted, so it cannot be changed.
+- (1) This receipt is already deleted.
+- (1) This quotation can no longer be revised.
+- (1) This product is in more than one purchase invoice and cannot be deleted.
+- (1) This product is already configured for the selected party and branch.
+- (1) This product has been returned to a supplier and cannot be deleted.
+- (1) This product group has {$productCount} product(s), so it cannot be deleted.
+- (1) This parking has already been sold to Mr. 
+- (1) This pack size has {$productCount} product(s), so it cannot be deleted.
+- (1) This module is switched off for this branch.
+- (1) This issue is already deleted.
+- (1) This is the only salary of this employee, so it cannot be cancelled. Edit it instead.
+- (1) This is a core inventory system and cannot be deleted.
+- (1) This invoice already has a delivery. A delivered line keeps its product -- post a sales return instead.
+- (1) This invoice already has a delivery, so its stock mode cannot be changed.
+- (1) This invoice already has a delivery or a cancelled quantity. Such a line cannot be removed or cut below what has gone out or been cancelled -- post a sales return instead.
+- (1) This inventory system is in use by a branch and cannot be deleted.
+- (1) This flat is sold, so it cannot be the landowner\
+- (1) This flat is already handed over.
+- (1) This flat is already handed over, so its sale can no longer be changed or cancelled.
+- (1) This employee is already mapped on another code on this device
+- (1) This employee has approved leave on selected date
+- (1) This employee already has a roster on 
+- (1) This employee already has a leave application covering 
+- (1) This designation level is already assigned to a designation. Delete blocked.
+- (1) This designation is already assigned to an employee. Delete blocked.
+- (1) This category has {$productCount} product(s), so it cannot be deleted.
+- (1) This brand has {$productCount} product(s), so it cannot be deleted.
+- (1) This branch already keeps a layout called \
+- (1) This booking has already checked out. Book it again if the guest is coming back.
+- (1) This bill is settled and closed — only Print is allowed. A manager can reopen it.
+- (1) This bill is not closed
+- (1) The price of this sale was moved to Advance against Unit Sale by an adjustment, so it can no longer be changed or cancelled.
+- (1) The monthly installment cannot be more than the loan amount.
+- (1) The file number can only be changed while the file is a draft.
+- (1) The file is already at this stage.
+- (1) The end of the range cannot be before its start.
+- (1) The end month cannot be before the start month.
+- (1) The end date cannot be before the start date.
+- (1) The discount cannot be more than the subtotal.
+- (1) The code and type of a system pay head cannot be changed.
+- (1) The calculation type of a system pay head cannot be changed.
+- (1) That work has been finished — its cost is what the asset was brought in at, and cannot change now.
+- (1) That work has been finished and brought into use — it cannot be changed now.
+- (1) That stay is closed — its bill cannot be re-priced
+- (1) That room is not on this property, is switched off, or is let by the sitting.
+- (1) That purchase invoice is dated on or after the cutoff date and cannot be deleted.
+- (1) That purchase invoice has more than one line, so it cannot be deleted with the product.
+- (1) That month has already been closed. Re-open it first if it has to change.
+- (1) That is the room the guest is already in.
+- (1) That is more than a year — narrow the dates.
+- (1) That is more than a year of nights — narrow the dates.
+- (1) That is more than a year of dates. Check them
+- (1) That entry is not this property’s, or is already deleted.
+- (1) That cheque has been returned and its reversal is in the books — it cannot be changed now.
+- (1) That booking has already been checked out
+- (1) That asset has already left the register.
+- (1) TDS / VAT cannot be more than the subtotal.
+- (1) Shipped qty of {$name} ({$total}) is more than the file
+- (1) Say what is wrong with it — a room out of order cannot be sold until somebody clears it.
+- (1) Rate cannot be negative.
+- (1) Product group already exists.
+- (1) Pack size already exists.
+- (1) Order cannot reference itself.
+- (1) Opening stock is switched off for this branch.
+- (1) Only an issue can be edited here.
+- (1) Only a rejected or an expired quotation can be deleted.
+- (1) Only a draft file can be deleted.
+- (1) Only a draft batch can be edited. Reverse a posted one first.
+- (1) Only a draft batch can be deleted. Reverse a posted one instead.
+- (1) Only a checked-out booking can have its balance written off.
+- (1) One of those rooms is not on this property, or is switched off
+- (1) One of those rooms is not on this property, is switched off, or is let by the sitting
+- (1) Nothing new to remove — anyone who left is already being removed
+- (1) No cutoff date is set for this. Set one on Branch Setup -> Product Setup.
+- (1) It is already out. Take it back before handing it out again.
+- (1) Import is switched off for this branch.
+- (1) Everything on order {$order->order_number} has already been purchased.
+- (1) Every night this booking holds is already on the bill
+- (1) Every employee of this branch already has a code on this device
+- (1) End voucher number cannot be earlier than the Start voucher number.
+- (1) Date range cannot be more than 31 days.
+- (1) Cheque update is only allowed for CHEQUE payments.
+- (1) Category already exists.
+- (1) Approved loan cannot be edited.
+- (1) Approved attendance cannot be deleted. Please cancel approval first.
+- (1) Another setting already covers this product, party and branch.
+- (1) Another device already uses this serial number
+- (1) Another approved leave application already covers 
+- (1) An order cannot reference itself.
+- (1) An item with this name already exists under this head.
+- (1) An invoice was made from this quotation; it cannot be deleted.
+- (1) An asset with this code already exists — the code is what goes on the sticker, so it has to be its own
+- (1) Already has an opening: 
+- (1) A work with that code already exists
+- (1) A template with this name already exists.
+- (1) A recipe with this name and version already exists. Save it as a new version instead.
+- (1) A category of this name already exists
+- (1) A booking that has been checked out cannot be cancelled
+
+## B other: 271 messages, 366 uses
+
+- (7) This server has not been updated for item stock yet.
+- (7) That branch is not one you can report on.
+- (5) That work is not this company’s
+- (5) $fields can
+- (4) You try to update illigal operation!
+- (4) Unknown document type.
+- (4) Transaction Failed! 
+- (4) There are 
+- (4) That cheque is not this company’s
+- (4) That booking was 
+- (4) Please enter valid for warranty!
+- (4) Please enter the valid field(s)
+- (4) Please enter a voucher number.
+- (4) Please add at least one return item.
+- (4) Don\
+- (3) This server has not been updated for amenity kits yet.
+- (3) That account is not this company’s
+- (3) Please enter valid number for sales price!
+- (3) Please enter valid number for purchase price!
+- (3) One of the pay heads chosen is not this company\
+- (3) Flexible salary components are not set up on this database yet. Run the patch command.
+- (2) {$room->display_name}: {$why}
+- (2) This voucher has no accounting entry.
+- (2) This server has not been updated for tagging an issue to a building yet.
+- (2) This reason has to say who it went back to.
+- (2) This reason has to say who it came from.
+- (2) This branch is set up for one product per order.
+- (2) There are no rows to check.
+- (2) The language schema has not been installed on this database yet.
+- (2) That room is not on this property
+- (2) That referrer is not one of yours.
+- (2) That party is not on this company’s list
+- (2) That name has no letters or numbers in it
+- (2) That category is not this company’s
+- (2) That building is not this branch’s.
+- (2) That branch is not one you can work in.
+- (2) That booking is not this branch’s.
+- (2) That asset’s category is missing
+- (2) Say where this is going — a project, or a building.
+- (2) Product code 
+- (2) Please add some transactions.
+- (2) Pick a reason for this write-off.
+- (2) Pick a reason for this receipt.
+- (2) One of the selected nominees does not belong to this customer.
+- (2) Nothing to save.
+- (2) No document has been attached to this sale.
+- (2) No changes were made.
+- (2) Name the cash or bank account the refund is paid from
+- (2) An opening entry is changed from the Opening screens.
+- (2) A range can cover at most 31 days.
+- (2) A percent pay head needs a base: Basic or Gross.
+- (1) {$value} is not a valid date.
+- (1) {$toRoom->display_name}: {$why}
+- (1) {$rooms} room(s) or seat(s) are of this type. Move them to another type first, or set this one inactive instead.
+- (1) {$room->display_name} is sold whole, not by the bed
+- (1) {$name} is not on this purchase order.
+- (1) {$mtm->vr_no} is an inter-branch receipt/reversal and is not restored. Receive the transfer again from the Inter-Branch Transfers screen.
+- (1) {$mtm->vr_no} is a cancelled delivery or a reversed credit note and is not restored. Post a new one from the Delivery screen.
+- (1) {$line[
+- (1) {$invoiceNo} is not a Company Scheme invoice of this branch.
+- (1) {$c->brand_name} {$c->size_name} {$label}: 
+- (1) You are trying to wrong update!!
+- (1) Write why the payment is being cancelled.
+- (1) Write a reason to move the file back.
+- (1) Whose cheque is it? Name the account, or write the name down.
+- (1) What does it become? Choose the category it will be filed under — the rate comes from there.
+- (1) Voucher {$mtm[
+- (1) Voucher reject/clear is not available from Approval Center.
+- (1) Unknown voucher list.
+- (1) Unknown status.
+- (1) Unknown setting.
+- (1) Unknown section.
+- (1) Unit creation failed
+- (1) Transaction failed
+- (1) Tick at least one IMEI.
+- (1) Those dates are the wrong way round
+- (1) This voucher has a known repair; use Fix instead
+- (1) This transfer is in the recycle bin. Restore it before editing.
+- (1) This template has no lines.
+- (1) This server has not run the guest notes patch yet.
+- (1) This server has not been updated for no-shows yet.
+- (1) This server has not been updated for naming the bill yet.
+- (1) This server has not been updated for moving a checked-in guest\
+- (1) This server has not been updated for complimentary or house-use stays yet.
+- (1) This sale has no voucher to cancel.
+- (1) This row could not be saved. Please try again.
+- (1) This room has {$booked} booking(s) against it. Set it inactive instead -- deleting it would leave those bookings pointing at nothing.
+- (1) This quotation changed while you were editing it; open it again.
+- (1) This product has no opening stock voucher to delete.
+- (1) This product has been sold and can never be deleted.
+- (1) This issue is in the recycle bin. Restore it before editing.
+- (1) This is not a Company Scheme invoice.
+- (1) This is a seat. Edit it through its room, or through the seat endpoint.
+- (1) This invoice was written on the {$form} form. Open it there to edit it.
+- (1) This floor holds {$rooms} room(s) or seat(s). Move them first, or set the floor inactive instead.
+- (1) This database is missing the product code column. Run php artisan patch:add-unit-type on it first.
+- (1) This customer has no opening balance to delete.
+- (1) This building holds {$rooms} room(s) or seat(s). Move or remove them first, or set the building inactive instead.
+- (1) This building has {$floors} floor(s). Remove them first, or set the building inactive instead.
+- (1) This branch is inactive.
+- (1) This branch has not switched on deleting a product with its opening invoice.
+- (1) This booking holds no room night to move.
+- (1) This booking does not hold {$fromRoom->display_name}.
+- (1) This booking does not hold that room
+- (1) This area has {$used} customer(s). Move them to another area first.
+- (1) This action is not available for attendance entries.
+- (1) This account has no opening balance to delete.
+- (1) There are no rows to save.
+- (1) The shipment does not belong to this file.
+- (1) The scheme ends before it starts.
+- (1) The request could not be completed. Please check the entries and try again.
+- (1) The payment date is not a date.
+- (1) The import could not be saved. Please try again.
+- (1) The file is no longer on the server.
+- (1) The file could not be saved. Try again.
+- (1) The end date is before the start date
+- (1) The count agrees with the book on every item — nothing to adjust.
+- (1) The brand list could not be read. Please try again.
+- (1) The To date is before the From date.
+- (1) That work has been finished and brought into use — it is part of the books now.
+- (1) That voucher type does not exist.
+- (1) That voucher is not this company’s
+- (1) That voucher is not a purchase invoice.
+- (1) That voucher is not a labour invoice.
+- (1) That unit is not one this company uses.
+- (1) That stay never happened — there is no bill to put a name on
+- (1) That run is not this property’s to undo
+- (1) That room type is not this property’s
+- (1) That room is not on this booking.
+- (1) That reconciliation is not this company’s
+- (1) That receipt is not on this booking
+- (1) That rate is not this company’s to change
+- (1) That person is not on the staff list.
+- (1) That line is not this company’s
+- (1) That layout is too large to store.
+- (1) That kit is not this property’s to change
+- (1) That item is on the kit twice. One line per item.
+- (1) That is not one of this company’s expense items.
+- (1) That is not one of this company’s expense heads.
+- (1) That is not one of this company’s cash or bank accounts.
+- (1) That is not one of this company’s cash or bank accounts
+- (1) That is not a telephone number.
+- (1) That entry is not this property’s
+- (1) That employee is not one of this branch\
+- (1) That company is not on your customer list
+- (1) That code has no letters or numbers in it
+- (1) That closing is not this company’s
+- (1) That cheque was returned unpaid. Enter the fresh one as a new cheque instead.
+- (1) That cheque has a reversal in the books. It stays on the register.
+- (1) That charge type is not this company’s to change
+- (1) That category is not this company’s to change
+- (1) That building is not this property’s.
+- (1) That branch is not one you can issue to.
+- (1) That branch does not belong to your company.
+- (1) That booking is not this property’s.
+- (1) Start voucher number is not a valid voucher number.
+- (1) Start month to end month can be twelve months at the most.
+- (1) Somebody dealt with this booking a moment ago — nothing was changed.
+- (1) Somebody cancelled this booking a moment ago — nothing was changed.
+- (1) Signature could not be saved: 
+- (1) Send the shipments as a list.
+- (1) Send the settings as a list.
+- (1) Send the items to price.
+- (1) Send the items as a list.
+- (1) Send the costs as a list.
+- (1) Send the cost.
+- (1) Send the HS codes as a list.
+- (1) Say why this guest is leaving with 
+- (1) Say why this balance is being written off.
+- (1) Say why the discount was allowed — a discount with no reason is a hole in the takings
+- (1) SMS log table is not ready.
+- (1) Run 2026_11_28_attendance_device_users.sql on this database first
+- (1) Purchase Advance is not set up on this database yet. Run the patch command.
+- (1) Project creation failed
+- (1) Print templates are not installed on this database yet. Please run the print template patch.
+- (1) Posting and closing are done from their own screens.
+- (1) Please provide a voucher number to search.
+- (1) Please login to continue.
+- (1) Please enter valid order number
+- (1) Please enter total amount of order
+- (1) Please enter the order
+- (1) Please enter the number of cylinders.
+- (1) Please enter product name
+- (1) Please enter order rate
+- (1) Please enter order date
+- (1) Please enter last delivery date
+- (1) Please enter a whole number for the low stock alert.
+- (1) Please enter a valid price.
+- (1) Please enter a valid charge.
+- (1) Please choose the product type.
+- (1) Please choose the party.
+- (1) Please choose the cylinder size.
+- (1) Please choose a party or a cylinder.
+- (1) Pick the bank account the money is received into.
+- (1) Pick the bank account the money is paid from.
+- (1) Pick at least one room, bed or sitting
+- (1) Photo could not be saved: 
+- (1) Order not created.
+- (1) Only the sending branch can reverse the whole transfer.
+- (1) Only the destination branch can reverse its receipt.
+- (1) Only the destination branch can receive this transfer.
+- (1) Only the branch this voucher belongs to can edit it.
+- (1) Only the branch this voucher belongs to can delete it.
+- (1) Only the branch this issue belongs to can edit it.
+- (1) Only the branch this issue belongs to can delete it.
+- (1) One of those beds has no room
+- (1) One of the IMEIs is no longer open -- its invoice was changed or deleted. Reload the list.
+- (1) One mobile number for the room, please — any of the guests will do
+- (1) Nothing to generate for this month.
+- (1) Nothing is outstanding on this booking.
+- (1) Nothing is out to take back.
+- (1) Nothing is charged on this stay, so there is nothing to take an advance against.
+- (1) None of those entries belong to this account
+- (1) Nobody has been checked in yet — record the guests first, then print their cards.
+- (1) No switched-on device in this branch
+- (1) No rooms on this property yet. Set them up on the Hotel Setup screen first.
+- (1) No other device was chosen
+- (1) No handover letter for this handover
+- (1) No halls or community centres on this property yet.
+- (1) Missing voucher, employee or month information.
+- (1) Loan entry reference is missing.
+- (1) Letter L-
+- (1) Item 
+- (1) How many {$items[$itemId]}?
+- (1) How many {$items[$itemId]} did the count find?
+- (1) Give the discount as a percentage or as an amount, not both
+- (1) Give an NID, a passport number or a mobile to look up.
+- (1) Give a due date.
+- (1) Flat creation failed
+- (1) Failed to update project area.
+- (1) Failed to save brand
+- (1) Failed to remove duplicate deductions.
+- (1) Failed to fetch unit sale payment.
+- (1) Failed to create project area.
+- (1) Enter a valid Current Date.
+- (1) Enter a valid Change Date.
+- (1) End voucher number is not a valid voucher number.
+- (1) Employees are in this grade. Set it Inactive instead.
+- (1) Employees are in this department. Set it Inactive instead.
+- (1) Driver fields are not installed on this database yet. Please run the challan driver patch.
+- (1) Departments are not set up on this database yet.
+- (1) Deduct stock on delivery is not enabled for this branch.
+- (1) Could not undo it: 
+- (1) Could not save the opening stock. Please try again.
+- (1) Could not save the language settings.
+- (1) Could not put it back: 
+- (1) Could not finish it: 
+- (1) Could not close the year: 
+- (1) Could not cancel this sale. Please try again.
+- (1) Company scheme is not set up on this database yet.
+- (1) Company Scheme is not set up on this database yet.
+- (1) Claim dates are not supported by this database schema.
+- (1) Choose open, overdue, paid or all.
+- (1) Choose a salary structure for this grade first.
+- (1) Choose a period of at most 
+- (1) Cheque updated failed
+- (1) Building creation failed
+- (1) Booking form B-
+- (1) At most 20 ranges can be saved.
+- (1) An item you removed is on a shipment. Change the shipment first.
+- (1) An item on the list is not one of this company’s expense items. Pick it again.
+- (1) An item is on the list twice. One line per item.
+- (1) An item does not belong to this file.
+- (1) A walk-in sale is paid on its bill, not by an advance.
+- (1) A walk-in sale has no arrival to miss.
+- (1) A scheme needs a name and a product.
+- (1) A product with this cylinder\
+- (1) A no-show is dated the morning after the arrival night, or later.
+- (1) A kit line is not one of this company’s expense items. Pick it again.
+- (1) A cost is charged directly to an item you removed. Change that cost first.
+- (1) A corporate booking has to name the company the bill is made out to
+
+## C generic (cause hidden, needs error text): 7 messages, 36 uses
+
+- (11) Something went wrong.
+- (11) Call administrator.
+- (7) Something went wrong. Please try again later.
+- (3) Something went wrong: 
+- (2) Something went wrong. Please try again.
+- (1) Something went wrong while generating salary.
+- (1) Something went wrong
+
+## D not found / empty: 204 messages, 532 uses
+
+- (24) No data found
+- (24) Booking not found
+- (19) This import file could not be found.
+- (13) Employee not found
+- (13) Branch not found!
+- (11) Invoice or product not found.
+- (11) Attendance device not found
+- (10) Unit sale not found
+- (10) Product not found
+- (9) Customer not found
+- (8) No such voucher in this branch.
+- (8) Asset not found
+- (7) This quotation could not be found.
+- (7) No branch found!
+- (6) This batch could not be found.
+- (6) Order not found.
+- (6) No data found!
+- (6) Deletion request not found.
+- (6) Cylinder not found.
+- (5) Sale not found.
+- (4) Transfer not found.
+- (4) This recipe could not be found.
+- (4) Salary structure not found
+- (4) SMS template not found.
+- (4) Reference order not found.
+- (4) Reason not found.
+- (4) No installment details found for this customer
+- (4) Message not found
+- (4) Labour item not found
+- (4) Labour category not found
+- (4) Grade not found
+- (4) Designation not found
+- (4) Delivery not found.
+- (4) Building not found.
+- (4) Building not found
+- (3) Write-off not found.
+- (3) Voucher not found.
+- (3) Voucher not found!
+- (3) Shift not found
+- (3) Setting not found.
+- (3) Sales voucher not found!
+- (3) Salary component not found
+- (3) Room type not found
+- (3) Resource not found
+- (3) Receipt not found.
+- (3) Project not found.
+- (3) No such unit in this branch.
+- (3) No such template in this branch.
+- (3) No data found! 
+- (3) No brand found
+- (3) Material issue not found.
+- (3) Mapping not found
+- (3) Floor not found
+- (3) Flat not found.
+- (3) Facility not found
+- (3) Designation level not found
+- (3) Department not found
+- (3) Brand not found
+- (3) Attendance not found
+- (3) Area not found.
+- (2) Warehouse transfer not found.
+- (2) Voucher not found, or it is not on a branch you can reach
+- (2) Voucher not found
+- (2) Voucher line not found
+- (2) User not found!
+- (2) Unit not found.
+- (2) Unit not found
+- (2) Transaction Not Found
+- (2) This document could not be found.
+- (2) Screen not found
+- (2) Sales return details not found.
+- (2) Role not found
+- (2) Purchase return details not found.
+- (2) Project area not found.
+- (2) Product unit not found
+- (2) Product not found.
+- (2) Product group not found.
+- (2) Pack size not found.
+- (2) No unit found
+- (2) No such party in the old record
+- (2) No such bill in the old record
+- (2) No stock items found for the given criteria.
+- (2) No salary structure found
+- (2) No salary records were found for the selected month and branch.
+- (2) No salary component found
+- (2) No projects found.
+- (2) No flats found.
+- (2) No employees found
+- (2) No designation level found
+- (2) No designation found
+- (2) No data found.
+- (2) No Chart of Account Level 4 found!
+- (2) No Chart of Account Level 3 found!
+- (2) Item not found
+- (2) Inventory system not found
+- (2) Highlight rule not found
+- (2) Customer/supplier not found for this company.
+- (2) Customer not found.
+- (2) Customer / supplier not found.
+- (2) Credit note not found.
+- (2) Company not found!
+- (2) Category not found.
+- (2) Business type not found
+- (2) Account not found, or it cannot hold an opening balance.
+- (1) Weekly holiday policy not found
+- (1) Voucher not found, or it has already been repaired
+- (1) Voucher Not Found!
+- (1) Version not found.
+- (1) Unit sale payment not found.
+- (1) Transaction not found.
+- (1) This scheme could not be found.
+- (1) This payment could not be found.
+- (1) This HS code could not be found.
+- (1) The selected customer was not found.
+- (1) The purchase invoice this product came in on could not be found.
+- (1) That purchase order could not be found.
+- (1) That parking spot could not be found.
+- (1) That pack size was not found.
+- (1) That layout is not there to delete.
+- (1) Shift roster not found
+- (1) Selected branch not found for this company.
+- (1) Seat not found
+- (1) Sales return not found.
+- (1) Salary revision not found
+- (1) SMS request not found.
+- (1) Room not found
+- (1) Purchase return not found.
+- (1) Production sales return not found.
+- (1) Production sales return details not found.
+- (1) Production sales not found.
+- (1) Production sales details not found.
+- (1) Production purchase not found.
+- (1) Production purchase details not found.
+- (1) Product not found for this company.
+- (1) Process level not found
+- (1) Permission not found.
+- (1) Payment not found after update
+- (1) Payment item not found
+- (1) Party not found
+- (1) Parking not found.
+- (1) Owed opening not found.
+- (1) Order not found for the given order_no.
+- (1) Notification not found
+- (1) Note not found
+- (1) No warehouse stock difference found
+- (1) No voucher types found.
+- (1) No units found for the specified flat.
+- (1) No units found for the specified criteria.
+- (1) No unit price breakdowns found
+- (1) No unit charge types found for the specified criteria.
+- (1) No such account in the old record
+- (1) No stock found for this selection.
+- (1) No somity found!
+- (1) No slow moving product found
+- (1) No services found.
+- (1) No sales data found for selected days.
+- (1) No salary sheet records were found for the selected year and branch.
+- (1) No roles found
+- (1) No projects found for the specified area.
+- (1) No project areas found.
+- (1) No permissions found
+- (1) No open deletion request found to cancel.
+- (1) No negative stock product found
+- (1) No matching vouchers found for the selected branch, current date, and voucher number range.
+- (1) No low stock product found
+- (1) No layout data found for the specified building.
+- (1) No labour items found.
+- (1) No grade found
+- (1) No garages found for the specified building.
+- (1) No flats found for the specified building.
+- (1) No festival bonus records were found for the selected year and branch.
+- (1) No employee settings found
+- (1) No employee loan found for this voucher number.
+- (1) No employee found!
+- (1) No eligible employee found for the selected bonus title and month.
+- (1) No duplicate deduction found to remove.
+- (1) No department found
+- (1) No deleted vouchers found.
+- (1) No buildings found.
+- (1) No buildings found for the specified criteria.
+- (1) No building found for the specified project.
+- (1) No attendance entries found for this action.
+- (1) No areas found.
+- (1) No approved attendance found to clear
+- (1) No accounts found!
+- (1) No SMS template found.
+- (1) No SMS Sent Logs found.
+- (1) Loan entry not found.
+- (1) Line {$lineNo}: the product was not found.
+- (1) Leave type not found
+- (1) Leave application not found
+- (1) Labour master not found.
+- (1) Invoice not found.
+- (1) Installment not found.
+- (1) Holiday not found
+- (1) Department not found.
+- (1) Combined voucher pair not found.
+- (1) Combined invoice not found.
+- (1) Charge type not found.
+- (1) Cancellation not found.
+- (1) Attendance shift not found
+- (1) Attendance policy not found
+- (1) Accounts Head not found.
+- (1) Account not found
+
+## E input missing/invalid (self-explaining): 72 messages, 142 uses
+
+- (10) Vr. No. is required.
+- (6) Please select a valid account
+- (6) Invoice number is required!
+- (5) Please select valid customer/suppliers
+- (4) Which voucher is being updated?
+- (4) Start and end date must be valid dates (dd/mm/yyyy).
+- (4) Required: 
+- (4) Reference order type must be opposite of current order type.
+- (4) Invalid voucher reference.
+- (4) Branch and date range are required.
+- (3) Unit field is required!
+- (3) Opening balance must be a numeric value.
+- (3) Name field is required!
+- (3) Item type field is required!
+- (3) Invalid branch.
+- (3) Invalid Branch ID!
+- (3) Category field is required
+- (3) A start date and an end date are required.
+- (2) The start date must not be after the end date.
+- (2) Shift roster/default shift is required for shift based employee
+- (2) Scheme is required.
+- (2) Please select a valid supplier.
+- (2) Please select a valid customer.
+- (2) Please select a month.
+- (2) Please select a branch.
+- (2) Combined number is required.
+- (2) Cash received amount is required.
+- (2) Cash payment amount is required.
+- (2) Branch, party and date range are required.
+- (2) A name is required.
+- (2) A month (YYYY-MM) is required.
+- (1) Which product?
+- (1) Which cash or bank account did the advance go into?
+- (1) Which building is this going to?
+- (1) Validate role: name is required and must be unique within your company scope.
+- (1) The threshold and the free quantity must both be above 0.
+- (1) The original sale invoice is required: the goods are returned at its cost.
+- (1) The monthly installment must be a number, not below zero.
+- (1) The due date cannot be empty.
+- (1) The device code is required
+- (1) The amount to write off must be more than zero.
+- (1) Start and End voucher numbers must have the same voucher type.
+- (1) Start and End voucher numbers must belong to the same month and year.
+- (1) Selected employee is invalid.
+- (1) Select an account first.
+- (1) Select a product.
+- (1) Select a customer or write the prospect\
+- (1) Say who took it, or which branch it went to.
+- (1) Say which cash or bank account the money went into.
+- (1) Required: start month and end month (YYYY-MM).
+- (1) Required: branch.
+- (1) Required: branch, year, month, side and group.
+- (1) Quantity is required when serial number is not provided
+- (1) Please select valid product
+- (1) Please select valid branch
+- (1) Please select the paying bank account
+- (1) Please select the party.
+- (1) Please select at least one employee.
+- (1) Please select a year.
+- (1) Order id or order number is required.
+- (1) Loan amount must be greater than zero.
+- (1) Invalid product tracking context.
+- (1) Invalid customer/supplier.
+- (1) Invalid ID!
+- (1) Invalid ID provided.
+- (1) Date range is required.
+- (1) Branch, start date and end date are required.
+- (1) Bank received account (coa4_id) is required for cheque or bank transfer payment.
+- (1) Attendance Bonus must be Fixed: it is paid in full for a month with no absence, late, early out or half day, or not at all.
+- (1) All fields are required.
+- (1) A salary revision must start on the first day of a month.
+- (1) A salary revision must include Basic.

@@ -316,6 +316,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Company User', path: routes.company_user_list, group: 'Admin', permissions: ['company.user'] },
   { title: 'Resellers', path: routes.reseller_admin, group: 'Admin', permissions: ['reseller.view'] },
   { title: 'Admin Notifications', path: routes.admin_notifications, group: 'Admin', permissions: ['admin.notifications.view'] },
+  { title: 'Problem Reports', path: routes.admin_problem_reports, group: 'Admin', permissions: ['admin.notifications.view'] },
   { title: 'In-App Messages', path: routes.admin_in_app_messages, group: 'Admin', permissions: ['admin.in.app.messages.view'] },
   { title: 'Business Types', path: routes.business_types, group: 'Admin', permissions: ['business.create'] },
   { title: 'Inventory Systems', path: routes.inventory_systems, group: 'Admin', permissions: ['inventory.systems.view'] },

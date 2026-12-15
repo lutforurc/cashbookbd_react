@@ -46,6 +46,7 @@
 | inventory_systems | Admin → Platform → Inventory Systems | `/admin/inventory-systems` | `admin-inventory-systems` | done |
 | day_jump | Admin → Jump Date | `/admin/jumpdate` | `admin-jumpdate` | done |
 | admin_notifications | Admin → Platform → Admin Notifications | `/admin/notifications` | `admin-notifications` | done |
+| admin_problem_reports | Admin → Platform → Problem Reports | `/admin/problem-reports` | `admin-support-reports` | done |
 | admin_remove_approval | Admin → Daily Control → Approval Remove | `/admin/remove-approval` | `admin-remove-approval` | done |
 | reseller_admin | Admin → Platform → Resellers | `/admin/resellers` | `admin-resellers` | done |
 | tutorial_videos | Admin → Platform → Tutorial Videos | `/admin/tutorial-videos` | `admin-tutorial-videos` | done |

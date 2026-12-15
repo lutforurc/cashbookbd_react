@@ -11,6 +11,7 @@
     "date:check": "node scripts/check-app-date.mjs",
     "help:check": "node scripts/check-help.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
+    "why:check": "node scripts/check-why-failed.mjs",
     "i18n:mobile": "node scripts/export-mobile-dictionary.mjs"
   },
   "author": {

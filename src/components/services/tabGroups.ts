@@ -122,6 +122,7 @@ export const ADMIN_SETTINGS_TABS: RouteTab[] = [
 export const PLATFORM_TABS: RouteTab[] = [
   { label: 'Resellers', path: routes.reseller_admin, permission: 'reseller.view' },
   { label: 'Admin Notifications', path: routes.admin_notifications, permission: 'admin.notifications.view' },
+  { label: 'Problem Reports', path: routes.admin_problem_reports, permission: 'admin.notifications.view' },
   { label: 'In-App Messages', path: routes.admin_in_app_messages, permission: 'admin.in.app.messages.view', forms: true },
   { label: 'Business Types', path: routes.business_types, permission: 'business.create' },
   { label: 'Inventory Systems', path: routes.inventory_systems, permission: 'inventory.systems.view' },

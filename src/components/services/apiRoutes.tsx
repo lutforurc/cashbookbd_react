@@ -1720,3 +1720,9 @@ export const API_IMPORT_PAYMENT_CANCEL_URL = `${API_BASE_URL}/import/payment/can
 
 // Import Management (Phase 5): reports, as /import/report/<name>[/<id>].
 export const API_IMPORT_REPORT_URL = `${API_BASE_URL}/import/report`;
+
+// "Why did this fail?" -- the client reports a refusal to the owner; the platform admin reads them.
+export const API_SUPPORT_PROBLEM_REPORT_URL = `${API_BASE_URL}/support/problem-report`;
+export const API_SUPPORT_MY_REPORTS_URL = `${API_BASE_URL}/support/my-reports`;
+export const API_ADMIN_SUPPORT_REPORTS_URL = `${API_BASE_URL}/admin/support/reports`;
+export const API_ADMIN_SUPPORT_REFUSAL_STATS_URL = `${API_BASE_URL}/admin/support/refusal-stats`;

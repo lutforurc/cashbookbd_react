@@ -282,6 +282,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.company_user_list,
     routes.reseller_admin,
     routes.admin_notifications,
+    routes.admin_problem_reports,
     routes.admin_in_app_messages,
     routes.business_types,
     routes.inventory_systems,
