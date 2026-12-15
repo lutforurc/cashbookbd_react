@@ -18,10 +18,11 @@ import { FIELD_OPTION, FIELD_SELECT, FIELD_TEXTAREA } from '../../../theme/field
 import { Select } from '../../utils/fields/FormControls';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { explainRefusal } from '../../../lib/whyFailed';
+import ServerHealthTab from './ServerHealthTab';
 
 const STATUSES = ['open', 'seen', 'solved'] as const;
 type Status = (typeof STATUSES)[number];
-type Tab = 'reports' | 'counts';
+type Tab = 'reports' | 'counts' | 'health';
 
 const statusClass: Record<string, string> = {
   open: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
@@ -78,12 +79,15 @@ const ProblemReports = () => {
   const [savingId, setSavingId] = useState<number | null>(null);
   // false when the signed-in user is not the platform owner: they see only their own reports, read-only.
   const [isOwner, setIsOwner] = useState(true);
+  // only the account named in SUPPORT_SERVER_HEALTH_EMAILS sees the Server Health tab.
+  const [canHealth, setCanHealth] = useState(false);
   const [replyId, setReplyId] = useState<number | null>(null);
   const [replyText, setReplyText] = useState('');
   const [replySolved, setReplySolved] = useState(false);
   const [replyState, setReplyState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 
   const load = useCallback(async () => {
+    if (tab === 'health') return;
     setLoading(true);
 
     try {
@@ -102,6 +106,7 @@ const ProblemReports = () => {
       const list = readList(response?.data);
       const ownerFlag = response?.data?.data?.is_owner;
       if (ownerFlag !== undefined) setIsOwner(Boolean(ownerFlag));
+      if (tab === 'reports') setCanHealth(Boolean(response?.data?.data?.can_server_health));
 
       setRows(list.rows);
       setLastPage(list.lastPage);
@@ -214,8 +219,14 @@ const ProblemReports = () => {
             {t('problemReports.tabCounts')}
           </button>
         ) : null}
+        {canHealth ? (
+          <button type="button" onClick={() => switchTab('health')} className={tabPill(tab === 'health')}>
+            {t('problemReports.tabHealth')}
+          </button>
+        ) : null}
       </div>
 
+      {tab === 'health' && canHealth ? <ServerHealthTab /> : (
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] px-3 py-3">
           {tab === 'reports' ? (
@@ -463,6 +474,7 @@ const ProblemReports = () => {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };
