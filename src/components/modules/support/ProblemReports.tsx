@@ -104,9 +104,10 @@ const ProblemReports = () => {
         { params },
       );
       const list = readList(response?.data);
-      const ownerFlag = response?.data?.data?.is_owner;
-      if (ownerFlag !== undefined) setIsOwner(Boolean(ownerFlag));
-      if (tab === 'reports') setCanHealth(Boolean(response?.data?.data?.can_server_health));
+      // The API wraps its payload twice: body.data.data = { reports, is_owner, can_server_health, ... }.
+      const payload = response?.data?.data?.data ?? response?.data?.data ?? {};
+      if (payload.is_owner !== undefined) setIsOwner(Boolean(payload.is_owner));
+      if (tab === 'reports') setCanHealth(Boolean(payload.can_server_health));
 
       setRows(list.rows);
       setLastPage(list.lastPage);
