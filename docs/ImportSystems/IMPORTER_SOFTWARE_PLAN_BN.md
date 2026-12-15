@@ -4,7 +4,7 @@
 >
 > ডকুমেন্টের ভাষা বাংলা; LC, HS Code, Bill of Entry, Proforma Invoice, Landed Cost, API, table/field-এর মতো প্রচলিত পরিভাষা ও শনাক্তকারী প্রয়োজনে ইংরেজি মূল রূপে রাখা হয়েছে।
 
-> **অবস্থা (হালনাগাদ: ০২ ডিসেম্বর ২০২৬)।** React ওয়েব অ্যাপ আর Laravel API-তে Import Management System **তৈরি হয়েছে** (Phase ১–৫: ফাইল, শিপমেন্ট, কাগজ, খরচ, Post, পেমেন্ট, রিপোর্ট)। কী তৈরি হলো আর কোন সিদ্ধান্ত চূড়ান্ত, তা আছে [বিল্ড প্লানের §০](2026-12-01-import-module-build-plan.md)-এ; ব্যবহারকারীর নির্দেশিকা [আমদানি হাতবই](Amdani-Hatboi_Import-Hand-Note.docx)। **অ্যান্ড্রয়েড অ্যাপে এখনো কিছু করা হয়নি** (Phase ৬); নিচের Kotlin অংশ শুধু সেই ভবিষ্যৎ কাজের পরিকল্পনা।
+> **অবস্থা (হালনাগাদ: ০২ ডিসেম্বর ২০২৬)।** React ওয়েব অ্যাপ আর Laravel API-তে Import Management System **তৈরি হয়েছে** (Phase ১–৫: ফাইল, শিপমেন্ট, কাগজ, খরচ, Post, পেমেন্ট, রিপোর্ট)। কী তৈরি হলো আর কোন সিদ্ধান্ত চূড়ান্ত, তা আছে [বিল্ড প্লানের §০](2026-12-01-import-module-build-plan.md)-এ; ব্যবহারকারীর নির্দেশিকা [আমদানি হাতবই](Amdani-Hatboi_Import-Hand-Note.docx)। **অ্যান্ড্রয়েড অ্যাপে এখনো কিছু করা হয়নি** (Phase ৬); নিচের Kotlin অংশ শুধু সেই ভবিষ্যৎ কাজের পরিকল্পনা।
 >
 > **কোন রিপোর জন্য:** নিচের Kotlin ফাইল-পথ ও প্যাকেজ-নামগুলো **অ্যান্ড্রয়েড অ্যাপ** (আলাদা `mobileapp` রিপো) ও **Laravel API**-র জন্য। React রিপোতে নথিটি রাখা আছে আগের পরিকল্পনা হিসেবে।
 >
@@ -251,14 +251,14 @@ RECEIVED → COST_ESTIMATED → COST_FINALIZED → CLOSED
 - পরে খরচের চূড়ান্ত বিল এলে **final landed cost** recompute হবে; পার্থক্য (variance) দুই ভাগে বণ্টিত হবে:
   1. **বিক্রি হয়ে যাওয়া একক:** variance-এর সেই অংশ COGS / "Landed Cost Adjustment" লেজারে (P&L)।
   2. **হাতে থাকা স্টক:** variance-এর সেই অংশ স্টক ভ্যালুতে (Inventory)।
-- **আংশিক বিক্রি হওয়া অবস্থায়:** খরচ বণ্টন হয় মোট বরাদ্দকৃত একক-প্রতি হারে; ইতিমধ্যে বিক্রি হওয়া এককের জন্য খরচ সমন্বয় COGS-এ, অবশিষ্ট স্টকের জন্য Inventory-তে।
-- বিদ্যমান ERP-এর স্টক মূল্যায়ন (weighted average/closing stock) পদ্ধতির সঙ্গে মিলিয়ে delta পোস্ট করতে হবে — দ্বৈত গণনা এড়াতে শুধু delta পোস্ট হবে, সম্পূর্ণ revaluation নয়।
+- **আংশিক বিক্রি হওয়া অবস্থায়:** খরচ বণ্টন হয় মোট বরাদ্দকৃত একক-প্রতি হারে; ইতিমধ্যে বিক্রি হওয়া এককের জন্য খরচ সমন্বয় COGS-এ, অবশিষ্ট স্টকের জন্য Inventory-তে।
+- বিদ্যমান ERP-এর স্টক মূল্যায়ন (weighted average/closing stock) পদ্ধতির সঙ্গে মিলিয়ে delta পোস্ট করতে হবে — দ্বৈত গণনা এড়াতে শুধু delta পোস্ট হবে, সম্পূর্ণ revaluation নয়।
 
 ### ৩.৪ বিদেশি মুদ্রার চালান, স্থানীয় মুদ্রা, আংশিক পেমেন্ট ও বিনিময় হার পার্থক্য (ডেবিট-ক্রেডিট উদাহরণ)
 
 ধরা যাক: LC/Invoice value **USD 4,000**, বুকিং হার **১ USD = 120 BDT** → BDT 480,000। পেমেন্ট দুই দফায়।
 
-**১) চালান/পেয়েবল বুকিং (goods received):**
+**১) চালান/পেয়েবল বুকিং (goods received):**
 
 ```
 Dr  Inventory – Import Stock        480,000
@@ -281,7 +281,7 @@ Dr  Foreign Supplier / LC Payable   300,000   (2,500 × 120)
     Cr  Exchange Gain (FX)                     5,000   (2,500 × (120−118))
 ```
 
-**ফল:** পেয়েবল শূন্য; নেট FX = Loss 1,500 − Gain 5,000 = **নেট Gain 3,500** (P&L-এ)। ইনভেন্টরি প্রথমে 480,000 (পরে landed cost delta যোগ হবে)।
+**ফল:** পেয়েবল শূন্য; নেট FX = Loss 1,500 − Gain 5,000 = **নেট Gain 3,500** (P&L-এ)। ইনভেন্টরি প্রথমে 480,000 (পরে landed cost delta যোগ হবে)।
 
 ### ৩.৫ পূর্ণ সংখ্যাগত উদাহরণ — দুই পণ্য, আংশিক গ্রহণ, পরে আসা একটি খরচের বিল
 
@@ -380,17 +380,17 @@ C&F variance প্রথমে ইতিমধ্যে গৃহীত (receiv
 - Product B: গৃহীত 300 pcs → variance = 300 × 33.33334 = **10,000.00**
   - বিক্রি 100 pcs অংশ → 100 × 33.33334 = **3,333.33** → COGS adjustment
   - স্টকে 200 pcs অংশ → 200 × 33.33334 = **6,666.67** → Inventory বৃদ্ধি
-- এখনো গ্রহণ হয়নি (Receipt-2) একক নিজের শেয়ার বহন করবে: A 400 × 8.33333 = 3,333.33 ; B 200 × 33.33334 = 6,666.67
+- এখনো গ্রহণ হয়নি (Receipt-2) একক নিজের শেয়ার বহন করবে: A 400 × 8.33333 = 3,333.33 ; B 200 × 33.33334 = 6,666.67
 
 **সমন্বয় ডেবিট-ক্রেডিট:**
 
 ```
 Dr  Inventory (A ও B stock অংশ)        7,500.00   (833.33 + 6,666.67)
 Dr  COGS / Landed Cost Adjustment      7,500.00   (4,166.67 + 3,333.33)
-Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,666.67)
+Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,666.67)
     Cr  C&F Payable                             25,000.00
 ```
-সমন্বয় যাচাই: ডেবিট 7,500 + 7,500 + 10,000 = ক্রেডিট **25,000.00** ✔ (Receipt-2 পোস্টের সময় Goods-in-Transit-এর এই 10,000 স্টকে স্থানান্তরিত হবে — নতুন খরচ হিসেবে নয়।)
+সমন্বয় যাচাই: ডেবিট 7,500 + 7,500 + 10,000 = ক্রেডিট **25,000.00** ✔ (Receipt-2 পোস্টের সময় Goods-in-Transit-এর এই 10,000 স্টকে স্থানান্তরিত হবে — নতুন খরচ হিসেবে নয়।)
 
 #### ধাপ চ) Receipt 2 — final খরচে
 
@@ -534,9 +534,9 @@ Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,66
 | রিপোর্ট | উদ্দেশ্য | ভিত্তি |
 |---|---|---|
 | Import Register | চলমান ও বন্ধ ফাইলের তালিকা, status-wise | `import_file` + `landed_cost` |
-| Shipment Status & Delay | ETA-covered, বিলম্বিত, আসন্ন সময়সীমা | `import_shipment` ETA বনাম আজ |
-| LC & Bank Outstanding | LC-ভিত্তিক বাকি, ব্যাংক লায়াবিলিটি | `import_lc` − `import_payment` |
-| Supplier Due | বিদেশি সাপ্লায়ার বাকি | invoice value − payment − credit |
+| Shipment Status & Delay | ETA-covered, বিলম্বিত, আসন্ন সময়সীমা | `import_shipment` ETA বনাম আজ |
+| LC & Bank Outstanding | LC-ভিত্তিক বাকি, ব্যাংক লায়াবিলিটি | `import_lc` − `import_payment` |
+| Supplier Due | বিদেশি সাপ্লায়ার বাকি | invoice value − payment − credit |
 | Estimate vs Actual Cost | provisional বনাম final variance | `landed_cost` (estimate/final) |
 | Product-wise Landed Cost | পণ্যভিত্তিক চূড়ান্ত একক খরচ ও মুভমেন্ট | `landed_cost` + stock |
 | Clearance Pending | CLEARED-এর অসম্পূর্ণ কাজ (GRN বাকি, খরচ বাকি) | status + খরচ অনুমান |
@@ -550,22 +550,22 @@ Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,66
 ### ৫.১ HS Code, নথি ও শুল্ক-কর কনফিগার
 
 - `hs_code` master: `code`, `description`, `duty_rate`, `vat_rate`, `effective_from`, `effective_to`, `source`।
-- **হারের কার্যকর তারিখ:** প্রতিটি আমদানি লাইনে শুধু HS Code এর FK নয়, বরং সেই মুহূর্তের **ধার্য হার ও নিয়মের স্ন্যাপশট** সংরক্ষণ হবে (`bill_of_entry_line`, `import_po_line.applied_duty_rate`)। ফলে হার পরে বদলালেও পুরোনো ফাইলের হিসাব অপরিবর্তিত থাকবে।
-- **অপরীক্ষিত হার:** কোনো হার/নিয়ম অনুমান করে "নিশ্চিত" হিসেবে দেখানো হবে না; `source` ও `effective_from` ছাড়া হার active করা যাবে না, এবং যাচাই না করা হার `unverified` ফ্ল্যাগে থাকবে।
+- **হারের কার্যকর তারিখ:** প্রতিটি আমদানি লাইনে শুধু HS Code এর FK নয়, বরং সেই মুহূর্তের **ধার্য হার ও নিয়মের স্ন্যাপশট** সংরক্ষণ হবে (`bill_of_entry_line`, `import_po_line.applied_duty_rate`)। ফলে হার পরে বদলালেও পুরোনো ফাইলের হিসাব অপরিবর্তিত থাকবে।
+- **অপরীক্ষিত হার:** কোনো হার/নিয়ম অনুমান করে "নিশ্চিত" হিসেবে দেখানো হবে না; `source` ও `effective_from` ছাড়া হার active করা যাবে না, এবং যাচাই না করা হার `unverified` ফ্ল্যাগে থাকবে।
 - নথি টাইপ কনফিগারযোগ্য (Commercial Invoice, Packing List, BL/AWB, COO, Insurance, BOE)।
 
 ### ৫.২ কোন কর্তৃপক্ষের উৎস থেকে যাচাই
 
-| বিষয় | যাচাইয়ের উৎস |
+| বিষয় | যাচাইয়ের উৎস |
 |---|---|
 | HS Code ও শুল্ক/Supplementary Duty/VAT হার | NBR (National Board of Revenue) ও বাংলাদেশ কাস্টমসের সক্রিয় Tariff |
 | Bill of Entry ও কাস্টমস পদ্ধতি | বাংলাদেশ কাস্টমস (ASYCUDA World) |
-| আমদানি নীতি, নিষিদ্ধ/সীমিত পণ্য, লাইসেন্স | আমদানি নীতি আদেশ (Import Policy Order) — বাণিজ্য মন্ত্রণালয় |
-| মুদ্রা, LC ও FX নিয়ন্ত্রণ, remittance নির্দেশনা | বাংলাদেশ ব্যাংক (Bangladesh Bank) |
-| জাহাজ/বন্দর প্রক্রিয়া | চট্টগ্রাম বন্দর/কাস্টমস |
+| আমদানি নীতি, নিষিদ্ধ/সীমিত পণ্য, লাইসেন্স | আমদানি নীতি আদেশ (Import Policy Order) — বাণিজ্য মন্ত্রণালয় |
+| মুদ্রা, LC ও FX নিয়ন্ত্রণ, remittance নির্দেশনা | বাংলাদেশ ব্যাংক (Bangladesh Bank) |
+| জাহাজ/বন্দর প্রক্রিয়া | চট্টগ্রাম বন্দর/কাস্টমস |
 
-- **বাহ্যিক ইন্টিগ্রেশন** (ASYCUDA World, Bangladesh Bank FX, NBR ট্যারিফ API): প্রাপ্যতা যাচাই না হওয়া পর্যন্ত **যাচাইসাপেক্ষ** ধরা হবে; প্রথম সংস্করণে ম্যানুয়াল এন্ট্রি, পরে ইন্টিগ্রেশন।
-- কোনো নির্দিষ্ট হার/নিয়ম এখানে "সত্য" হিসেবে লেখা নেই — বাস্তবায়নের আগে সংশ্লিষ্ট কর্তৃপক্ষের সর্বশেষ নির্দেশনা দিয়ে কনফিগার করতে হবে।
+- **বাহ্যিক ইন্টিগ্রেশন** (ASYCUDA World, Bangladesh Bank FX, NBR ট্যারিফ API): প্রাপ্যতা যাচাই না হওয়া পর্যন্ত **যাচাইসাপেক্ষ** ধরা হবে; প্রথম সংস্করণে ম্যানুয়াল এন্ট্রি, পরে ইন্টিগ্রেশন।
+- কোনো নির্দিষ্ট হার/নিয়ম এখানে "সত্য" হিসেবে লেখা নেই — বাস্তবায়নের আগে সংশ্লিষ্ট কর্তৃপক্ষের সর্বশেষ নির্দেশনা দিয়ে কনফিগার করতে হবে।
 
 ### ৫.৩ সংস্করণ ও অগ্রাধিকার (Phased Delivery)
 
@@ -584,34 +584,34 @@ Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,66
 #### সংস্করণ ৩
 
 - ASYCUDA/Bangladesh Bank ইন্টিগ্রেশন (যাচাই সাপেক্ষ)।
-- Multi-currency revaluation, বিনিময় হার স্বয়ংক্রিয়।
+- Multi-currency revaluation, বিনিময় হার স্বয়ংক্রিয়।
 - Dashboard ও notification, মোবাইল অনুমোদন প্রবাহ।
 
 ### ৫.৪ প্রতিটি ধাপে নির্ভরশীলতা, সম্পন্নতার শর্ত ও পরীক্ষণ
 
 | ধাপ | নির্ভরশীলতা | সম্পন্নতার যাচাইযোগ্য শর্ত | গুরুত্বপূর্ণ পরীক্ষা |
 |---|---|---|---|
-| Import File তৈরি | supplier, currency master | ফাইল সেভ ও status=DRAFT | supplier ছাড়া সেভ আটকাবে |
+| Import File তৈরি | supplier, currency master | ফাইল সেভ ও status=DRAFT | supplier ছাড়া সেভ আটকাবে |
 | Foreign PO | Import File | PO লাইন মোট = header value | অশূন্য qty/দাম যাচাই |
 | LC/Payment | PO, ব্যাংক CoA | sum(payment) ≤ lc_amount | partial payment, FX diff সঠিক |
 | Shipment | PO | shipped qty ≤ ordered | এক PO একাধিক shipment |
 | Clearance/BOE | Shipment | duty ≥ 0, BOE নম্বর ইউনিক | unpaid duty warning |
-| GRN (partial) | Clearance | cumulative received ≤ invoice qty | দুই দফায় গ্রহণ |
+| GRN (partial) | Clearance | cumulative received ≤ invoice qty | দুই দফায় গ্রহণ |
 | Provisional Landed Cost | GRN | allocation মোট = cost amount | rounding residual=0 |
-| Final Landed Cost + variance | খরচ বিল | COGS+Stock = মোট cost | বিক্রি-পরবর্তী সমন্বয় মেলে |
+| Final Landed Cost + variance | খরচ বিল | COGS+Stock = মোট cost | বিক্রি-পরবর্তী সমন্বয় মেলে |
 | Posting | সব | import_posting posted=true একবার | re-submit-এ duplicate আটকাবে |
 | File Close | final cost | reconcile balanced | পোস্টের পরে edit blocked |
 
-### ৫.৫ বাস্তবায়ন শুরুর আগে ব্যবসার মালিকের সিদ্ধান্ত
+### ৫.৫ বাস্তবায়ন শুরুর আগে ব্যবসার মালিকের সিদ্ধান্ত
 
 1. Backend: বিদ্যমান Laravel API সম্প্রসারণ, নাকি আলাদা সার্ভিস?
 2. গুদাম (warehouse) আলাদা master হবে কি না (বর্তমানে শুধু selector)।
 3. খরচ বরাদ্দের ডিফল্ট ভিত্তি (value/weight/volume) ও override নীতি।
 4. VAT/AT কে Landed Cost-এ ধরা হবে, নাকি recoverable input হিসেবে আলাদা?
-5. বিনিময় হারের উৎস (LC নেগোশিয়েশন/BB রেট/ম্যানুয়াল) ও revaluation নীতি।
+5. বিনিময় হারের উৎস (LC নেগোশিয়েশন/BB রেট/ম্যানুয়াল) ও revaluation নীতি।
 6. অনুমোদন প্রবাহের ধাপ (LC, clearance, close)।
 7. একাধিক মুদ্রা ও একাধিক ব্যাংকের জন্য চার্ট অফ অ্যাকাউন্ট কাঠামো।
-8. ASYCUDA/Bangladesh Bank ইন্টিগ্রেশনের প্রাপ্যতা ও সময়সূচি।
+8. ASYCUDA/Bangladesh Bank ইন্টিগ্রেশনের প্রাপ্যতা ও সময়সূচি।
 
 ---
 
@@ -619,6 +619,6 @@ Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,66
 
 - বিদ্যমান `ui/imports/` = Excel import; নতুন Trade-Import মডিউল আলাদা প্যাকেজে (`ui/importtrade/`, `data/repository/ImportRepository.kt`)।
 - Accounts/Inventory/Bank/Reports/Permissions ইঞ্জিন পুনর্ব্যবহার; Product/Supplier/Order সম্প্রসারণ; Import File/LC/Shipment/Clearance/GRN/Landed Cost নতুন।
-- পোস্টিং সার্ভার-সাইডে; `import_posting` idempotency key দিয়ে দ্বৈত পোস্টিং বন্ধ।
+- পোস্টিং সার্ভার-সাইডে; `import_posting` idempotency key দিয়ে দ্বৈত পোস্টিং বন্ধ।
 - Landed Cost: provisional → final, বিক্রি-পরবর্তী variance COGS ও Stock-এ ভাগ; উপরের সংখ্যাগত উদাহরণে COGS+Closing = মোট cost = 686,900.00 (যাচাইকৃত)।
-- প্রথম সংস্করণে এক ফাইল শুরু থেকে বন্ধ পর্যন্ত পূর্ণ পথ থাকবে; বাংলাদেশ-নির্দিষ্ট হার/নিয়ম কর্তৃপক্ষের উৎস থেকে যাচাই করে কনফিগার করতে হবে।
+- প্রথম সংস্করণে এক ফাইল শুরু থেকে বন্ধ পর্যন্ত পূর্ণ পথ থাকবে; বাংলাদেশ-নির্দিষ্ট হার/নিয়ম কর্তৃপক্ষের উৎস থেকে যাচাই করে কনফিগার করতে হবে।

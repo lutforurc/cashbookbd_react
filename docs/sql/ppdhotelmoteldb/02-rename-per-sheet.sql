@@ -1,15 +1,15 @@
--- ppdhotelmoteldb — ধাপ ৩: Excel শীট (Chart of Accounts.xlsx) অনুযায়ী নাম বদলানো
--- চালানো হয়েছে: 2026-11-03
+-- ppdhotelmoteldb — ধাপ ৩: Excel শীট (Chart of Accounts.xlsx) অনুযায়ী নাম বদলানো
+-- চালানো হয়েছে: 2026-11-03
 -- বিশ্লেষণ: docs/2026-11-03-ppdhotelmoteldb-chart-of-accounts-analysis.md (§৩, §৫ ধাপ ৩)
 --
--- শুধু name কলাম বদলানো হয়েছে। id, acc_source_id, sku_code marker একই আছে।
--- শীটের বানান ভুল ঠিক করে নাম দেওয়া হয়েছে।
+-- শুধু name কলাম বদলানো হয়েছে। id, acc_source_id, sku_code marker একই আছে।
+-- শীটের বানান ভুল ঠিক করে নাম দেওয়া হয়েছে।
 --
--- ইচ্ছা করে বাদ রাখা হয়েছে:
---   334 Hotel Service Charge  — "Service Charge" করলে 42-এর সাথে নাম মিলে যায়
---   333                       — "(AC)" দেওয়া হয়নি; AC/Non-AC আলাদা হবে কিনা মালিকের সিদ্ধান্ত বাকি
---   L3 27 Directors Equity    — "Capital" করলে L3 12-এর সাথে নাম মিলে যায়; L2 5 বনাম L2 14 সিদ্ধান্ত বাকি
---   345 Gain / Loss on Disposal — লাভ ও ক্ষতি দুটোই এক খাতে যায়, তাই নাম যেমন আছে
+-- ইচ্ছা করে বাদ রাখা হয়েছে:
+--   334 Hotel Service Charge  — "Service Charge" করলে 42-এর সাথে নাম মিলে যায়
+--   333                       — "(AC)" দেওয়া হয়নি; AC/Non-AC আলাদা হবে কিনা মালিকের সিদ্ধান্ত বাকি
+--   L3 27 Directors Equity    — "Capital" করলে L3 12-এর সাথে নাম মিলে যায়; L2 5 বনাম L2 14 সিদ্ধান্ত বাকি
+--   345 Gain / Loss on Disposal — লাভ ও ক্ষতি দুটোই এক খাতে যায়, তাই নাম যেমন আছে
 --   L4 99 Staff Loan          — ধাপ ৭-এ বন্ধ করা হবে
 
 USE ppdhotelmoteldb;

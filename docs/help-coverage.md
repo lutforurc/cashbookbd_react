@@ -1,10 +1,10 @@
 # Help coverage — every form and report
 
 প্রতিটি সারি `src/App.tsx`-এর একটি route। **Screen** component বা route-এর নাম,
-**Route** ঠিকানা, **Topic** `public/help/`-এর বিষয়, **Status** তিনটির একটি:
+**Route** ঠিকানা, **Topic** `public/help/`-এর বিষয়, **Status** তিনটির একটি:
 `done` (লেখা ও `?` আছে), `skipped` (কারণ লেখা), `not done` (এখনো বাকি)।
 
-> **অবস্থা: কাজ চলছে।** নিচে যত সারিতে `not done` আছে, Help সেখানে এখনো যোগ হয়নি।
+> **অবস্থা: কাজ চলছে।** নিচে যত সারিতে `not done` আছে, Help সেখানে এখনো যোগ হয়নি।
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
