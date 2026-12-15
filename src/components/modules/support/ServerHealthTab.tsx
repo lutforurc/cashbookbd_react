@@ -49,6 +49,7 @@ const ServerHealthTab = () => {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [days, setDays] = useState(7);
+  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: 'size_mb', dir: -1 });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -95,10 +96,76 @@ const ServerHealthTab = () => {
     );
   };
 
-  const dbs = Array.isArray(data?.databases?.items) ? data.databases.items : [];
+  const rawDbs = Array.isArray(data?.databases?.items) ? data.databases.items : [];
+  const sortVal = (r: any) => {
+    const v = sort.key === 'last_write_at' ? (r.last_write_at ? Date.parse(r.last_write_at) : null) : r[sort.key === 'change' ? 'growth_mb_7d' : sort.key];
+    return v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v);
+  };
+  const dbs = [...rawDbs].sort((a: any, b: any) => {
+    const x = sortVal(a);
+    const y = sortVal(b);
+    if (x === null && y === null) return 0;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return (x - y) * sort.dir;
+  });
+  const sortBy = (key: string) => setSort((o) => ({ key, dir: o.key === key ? (o.dir === 1 ? -1 : 1) : -1 }));
+  const dash = (v: any) => (v === null || v === undefined ? '—' : v);
+  const lastWrite = (row: any) => {
+    if (!row.last_write_at) return '—';
+    const ms = Date.parse(row.last_write_at);
+    if (Number.isNaN(ms)) return '—';
+    const mins = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    const rel =
+      mins < 1 ? t('serverHealth.justNow')
+        : mins < 60 ? t('serverHealth.agoMin', { n: mins })
+          : mins < 1440 ? t('serverHealth.agoHour', { n: Math.round(mins / 60) })
+            : t('serverHealth.agoDay', { n: Math.round(mins / 1440) });
+    const quiet = mins > 14 * 1440;
+    return (
+      <span title={new Date(ms).toLocaleString()} className={quiet ? 'italic text-slate-500 dark:text-slate-400' : ''}>
+        {rel}
+        {quiet ? ` · ${t('serverHealth.quiet')}` : ''}
+      </span>
+    );
+  };
+  const th = (key: string, label: string) => (
+    <th
+      className="px-3 py-3 text-right"
+      aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
+    >
+      <button type="button" onClick={() => sortBy(key)} className="font-bold uppercase">
+        {label}
+        {sort.key === key ? (sort.dir === 1 ? ' ▲' : ' ▼') : ''}
+      </button>
+    </th>
+  );
   const topRefusals = Array.isArray(data?.refusals_today?.top) ? data.refusals_today.top : [];
   const totalMb = Number(data?.databases?.total_mb) || 0;
   const srv = data?.database_server;
+  const src = data?.databases?.source;
+  const note =
+    src === 'datadir'
+      ? t('serverHealth.noteDatadir', { time: data.databases.snapshot_at ? new Date(data.databases.snapshot_at).toLocaleString() : '—' })
+      : src === 'information_schema'
+        ? t('serverHealth.noteInfoSchema')
+        : '';
+
+  const growthCell = (row: any) => {
+    const g = row.growth_mb_7d;
+    if (g === null || g === undefined || Number.isNaN(Number(g))) return '—';
+    const n = Number(g);
+    if (n === 0) return '0';
+    const text = `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} MB`;
+    if (n > 0 && n > 0.1 * (Number(row.size_mb) || 0)) {
+      return (
+        <span className="font-bold text-amber-600 dark:text-amber-400" title={t('serverHealth.growing')}>
+          ▲ {text}
+        </span>
+      );
+    }
+    return text;
+  };
 
   return (
     <div className="space-y-3">
@@ -197,13 +264,17 @@ const ServerHealthTab = () => {
               ) : null}
             </div>
             {data.databases?.available ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-sm">
-                  <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
+              <div className="max-h-[32rem] overflow-auto">
+                <table className="w-full min-w-[1000px] border-collapse text-sm">
+                  <thead className={`${TABLE_HEAD} sticky top-0 z-20 text-xs font-bold uppercase`}>
                     <tr>
-                      <th className="px-3 py-3 text-left">{t('serverHealth.dbName')}</th>
-                      <th className="px-3 py-3 text-right">{t('serverHealth.sizeMb')}</th>
-                      <th className="px-3 py-3 text-right">{t('serverHealth.tables')}</th>
+                      <th className={`${TABLE_HEAD} sticky left-0 z-30 px-3 py-3 text-left`}>{t('serverHealth.dbName')}</th>
+                      {th('size_mb', t('serverHealth.sizeMb'))}
+                      {th('table_count', t('serverHealth.tables'))}
+                      <th className="px-3 py-3 text-right">{t('serverHealth.views')}</th>
+                      <th className="px-3 py-3 text-right">{t('serverHealth.triggers')}</th>
+                      {th('last_write_at', t('serverHealth.lastWrite'))}
+                      {th('change', t('serverHealth.change7d'))}
                       <th className="px-3 py-3 text-left">{t('serverHealth.largestTables')}</th>
                       <th className="px-3 py-3 text-left">{t('serverHealth.share')}</th>
                     </tr>
@@ -213,7 +284,7 @@ const ServerHealthTab = () => {
                       const share = totalMb ? (row.size_mb / totalMb) * 100 : 0;
                       return (
                         <tr key={row.name} className="align-top">
-                          <td className="px-3 py-3 font-medium">
+                          <td className="sticky left-0 z-10 bg-[rgb(var(--c-surface))] px-3 py-3 font-medium">
                             {row.name}
                             {row.current ? (
                               <span className="ml-2 rounded bg-sky-100 px-1.5 py-0.5 text-xs font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
@@ -222,10 +293,14 @@ const ServerHealthTab = () => {
                             ) : null}
                           </td>
                           <td className="px-3 py-3 text-right tabular-nums">{row.size_mb}</td>
-                          <td className="px-3 py-3 text-right tabular-nums">{row.table_count}</td>
-                          <td className="px-3 py-3 text-xs">
+                          <td className="px-3 py-3 text-right tabular-nums">{dash(row.table_count)}</td>
+                          <td className="px-3 py-3 text-right tabular-nums">{dash(row.views)}</td>
+                          <td className="px-3 py-3 text-right tabular-nums">{dash(row.triggers)}</td>
+                          <td className="whitespace-nowrap px-3 py-3 text-right">{lastWrite(row)}</td>
+                          <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{growthCell(row)}</td>
+                          <td className="min-w-[16rem] px-3 py-3 text-xs">
                             {(Array.isArray(row.largest_tables) ? row.largest_tables : []).map((one: any) => (
-                              <div key={one.name}>
+                              <div key={one.name} className="whitespace-nowrap">
                                 {one.name} ({one.size_mb} MB)
                               </div>
                             ))}
@@ -243,6 +318,9 @@ const ServerHealthTab = () => {
             ) : (
               <div className="px-3 py-4 text-sm text-slate-500">{t('serverHealth.notAvailable')}</div>
             )}
+            {data.databases?.available && note ? (
+              <div className="border-t border-[rgb(var(--c-border))] px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{note}</div>
+            ) : null}
           </div>
 
           <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
