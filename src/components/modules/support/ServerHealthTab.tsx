@@ -8,6 +8,11 @@ import { API_ADMIN_SUPPORT_SERVER_HEALTH_URL } from '../../services/apiRoutes';
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import { FIELD_OPTION, FIELD_SELECT } from '../../../theme/fieldStyles';
+import { Select } from '../../utils/fields/FormControls';
+import HistoryCharts from './HistoryCharts';
+
+const DAY_CHOICES = [1, 3, 7, 14];
 
 type Level = 'ok' | 'warn' | 'bad' | 'unknown';
 
@@ -43,11 +48,12 @@ const ServerHealthTab = () => {
   const { t } = useTranslation();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [days, setDays] = useState(7);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await httpService.get(API_ADMIN_SUPPORT_SERVER_HEALTH_URL);
+      const response = await httpService.get(`${API_ADMIN_SUPPORT_SERVER_HEALTH_URL}?days=${days}`);
       const body = response?.data?.data?.data;
       if (response?.data?.success === false || !body) throw new Error('empty');
       setData(body);
@@ -56,7 +62,7 @@ const ServerHealthTab = () => {
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, days]);
 
   useEffect(() => {
     load();
@@ -164,6 +170,24 @@ const ServerHealthTab = () => {
               <>{t('serverHealth.failedCount', { count: m.count })}</>
             ))}
           </div>
+
+
+          <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-sm font-bold">
+              <span>{t('serverHealth.history')}</span>
+              <Select
+                value={days}
+                onChange={(event) => setDays(Number(event.target.value))}
+                aria-label={t('serverHealth.range')}
+                className={`${FIELD_SELECT} w-full rounded-sm px-3 text-sm font-normal sm:w-40`}
+              >
+                {DAY_CHOICES.map((d) => (
+                  <option key={d} value={d} className={FIELD_OPTION}>{t(`serverHealth.days${d}`)}</option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <HistoryCharts history={data.history} days={days} />
 
           <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-3 py-3 text-sm font-bold">
