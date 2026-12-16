@@ -50,3 +50,21 @@
 7. পুরনো site বন্ধ
 
 সাথে দেখতে হবে: mobile app ও attendance device-এর URL, `<client>.cashbookbd.com`-এর Blade user।
+
+## সিদ্ধান্ত: live আলাদা থাকবে (২০২৬-১২-১৬)
+
+`https://app.cashbookbd.com` live SaaS, অনেক customer-এর আসল data। **কোনো অবস্থাতেই staging-এর সাথে মেশানো যাবে না।**
+
+- Frontend `react-main` থেকে, API `my.cashbookbd.com` `main` থেকে। `apistaging` / `react-staging` push এতে যায় না।
+- Live-এর database বা upload file staging-এ কপি হবে না, পরীক্ষার জন্যও না।
+- Live ও staging-এর DB user একে অন্যের DB দেখতে পাবে না।
+- Tenancy-তে আনলে এর পুরো database **একটি tenant** (customer-রা company হিসেবেই থাকবে)। সরানো হবে **সবার শেষে**।
+- Live-এ `TENANT_ADMIN_HOST=app.cashbookbd.com`, যাতে platform admin ক্ষমতা থাকে (`PlatformAdmin` ঠিক করার সময় খেয়াল রাখতে হবে)।
+
+## প্রস্তাব: script, install ও tenant
+
+- নতুন script লাগবে না: staging `staging-deploy.sh` (`apistaging`), live `production-deploy.sh` (`main`)।
+- Live-এর আলাদা central install ও আলাদা central DB। `production-deploy.sh`-এ যোগ হবে, demo flag ছাড়া `tenants:run`। সরানো client-এর পুরনো entry বাদ যাবে।
+- Tenancy code এখনো `main`-এ নেই।
+- Staging-এ দুটি tenant: `stagingtenant` (demo সহ) ও `accounts-staging2` (demo ছাড়া, শুধু বানানো test data)। দেখতে হবে: login/data/upload আলাদা থাকা, patch দুটিতেই চলা, একটি বন্ধ করলে অন্যটি চালু থাকা, এক tenant-এর owner অন্যটির কিছু করতে না পারা।
+- ক্রম: দ্বিতীয় tenant → `PlatformAdmin` ঠিক করা → পরীক্ষা → `main`-এ merge → live install → প্রথমে একটি ছোট client।
