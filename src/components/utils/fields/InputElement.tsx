@@ -48,6 +48,8 @@ interface InputElementProps {
    * which is what a setting somebody meets once a year needs.
    */
   description?: React.ReactNode;
+  /** Extra classes on the field's outer box (the input takes className). */
+  wrapperClassName?: string;
   /**
    * One of the four heights the app actually uses, instead of passing `h-9.5`
    * through `className`. Left off, the field keeps the size it has always had.
@@ -88,6 +90,7 @@ const InputElement: React.FC<InputElementProps> = ({
   max,
   step,
   description,
+  wrapperClassName = '',
   size,
   allowNegative = false,
   suffix,
@@ -127,11 +130,25 @@ const InputElement: React.FC<InputElementProps> = ({
   const showTooltip = () => {
     const box = anchor.current?.getBoundingClientRect();
     if (!box || !title) return;
-    setBubble(
+
+    // The bubble is at most 20rem wide (FIELD_TOOLTIP). Keep it inside the
+    // viewport: a field near either edge used to hang half a tooltip off the
+    // screen, and a `left` placement lost almost all of it.
+    const width = Math.min(320, window.innerWidth - 16);
+    const rawLeft =
+      titlePlacement === 'left' ? box.left - 10 : box.left + box.width / 2;
+    const left =
       titlePlacement === 'left'
-        ? { top: box.top + box.height / 2, left: box.left - 10 }
-        : { top: box.bottom + 10, left: box.left + box.width / 2 },
-    );
+        ? Math.max(8 + width, Math.min(rawLeft, window.innerWidth - 8))
+        : Math.min(
+            Math.max(rawLeft, 8 + width / 2),
+            window.innerWidth - 8 - width / 2,
+          );
+
+    setBubble({
+      top: titlePlacement === 'left' ? box.top + box.height / 2 : box.bottom + 10,
+      left,
+    });
   };
   const hideTooltip = () => setBubble(null);
 
@@ -149,7 +166,7 @@ const InputElement: React.FC<InputElementProps> = ({
   }, [bubble]);
 
   return (
-    <div className="text-left flex flex-col">
+    <div className={`text-left flex flex-col ${wrapperClassName}`}>
       <label htmlFor={id || name} className={FIELD_LABEL}>
         {label}
       </label>

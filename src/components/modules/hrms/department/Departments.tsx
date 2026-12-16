@@ -115,21 +115,23 @@ const Departments = () => {
     <div>
       <HelmetTitle title={t('department.listTitle')} />
 
-      <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
-        <div className="flex">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
           <SelectOption
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
               setPerPage(Number(e.target.value));
               setPage(1);
             }}
-            className="mr-1 md:mr-2"
+            className="shrink-0"
           />
-          <SearchInput search={search} setSearchValue={setSearchValue} className="text-nowrap" />
+          <div className="min-w-0 flex-1">
+            <SearchInput search={search} setSearchValue={setSearchValue} className="w-full text-nowrap" />
+          </div>
           <ButtonLoading
             onClick={() => (page === 1 ? load(1) : setPage(1))}
             buttonLoading={loading}
             label={t('department.search')}
-            className="whitespace-nowrap"
+            className="shrink-0 whitespace-nowrap"
             icon={<FiSearch size={15} />}
           />
         </div>
@@ -138,8 +140,8 @@ const Departments = () => {
           onClick={() => navigate(ROUTES.hrms_department_create)}
           buttonLoading={false}
           label={t('department.new')}
-          className="whitespace-nowrap text-center mr-0"
-          icon={<FiPlus className="text-lg mr-2" />}
+          className="whitespace-nowrap text-center max-sm:w-full"
+          icon={<FiPlus className="text-lg" />}
         />
       </div>
 

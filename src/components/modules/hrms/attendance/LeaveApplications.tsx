@@ -175,7 +175,7 @@ const LeaveApplications = ({ user }: any) => {
       {attendance.loading && <Loader />}
 
       <form onSubmit={handleSubmit} className="mb-4">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
           <div>
             <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmLeaveApp.employee')}</label>
             <EmployeeDropdownSearch
@@ -222,7 +222,8 @@ const LeaveApplications = ({ user }: any) => {
             className="w-full"
           />
           <InputElement name="reason" label={t('hrmLeaveApp.reason')} value={form.reason || ''} onChange={handleChange(setForm)} />
-          {/* The free cell beside Reason, bottom-aligned with the fields. */}
+          {/* Three columns, so From and To share a line with Reason; the
+              buttons start the next one, bottom-aligned with the fields. */}
           <div className="mt-1 flex gap-2 md:mt-0 md:self-end">
             <ButtonLoading type="submit" buttonLoading={buttonLoading} label={t('hrmLeaveApp.apply')} className={commandButtonClass} icon={<FiSave className="mr-2" />} />
             <Button type="button" onClick={reset} className={`inline-flex items-center justify-center ${commandButtonClass}`}>

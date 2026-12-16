@@ -87,13 +87,13 @@ const AreaBalance = () => {
     <div>
       <HelmetTitle title={t('areaBalance.title')} />
       <div className="flex flex-wrap items-end gap-3 py-3">
-        <div>
+        <div className="min-w-[min(120px,100%)] flex-1">
           <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('areaBalance.asOf')}</label>
           <InputDatePicker setCurrentDate={setAsOf} className="font-medium text-sm w-full" selectedDate={asOf} setSelectedDate={setAsOf} />
         </div>
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('areaBalance.run')} icon={<FiCheckSquare />} className="px-6" />
         <SearchInput search={search} setSearchValue={setSearch} className="w-full sm:w-72" placeholder={t('areaInfo.searchPlaceholder')} />
-        <div className="ml-auto flex items-end gap-3">
+        <div className="ml-auto flex items-end gap-3 max-sm:w-full max-sm:gap-2 max-sm:[&>:last-child]:flex-1">
           <PrintSizeInputs perPage={perPage} setPerPage={setPerPage} fontSize={fontSize} setFontSize={setFontSize} />
           <PrintButton onClick={onPrint} label={t('areaBalance.print')} className="px-6" disabled={filtered.length === 0} />
         </div>

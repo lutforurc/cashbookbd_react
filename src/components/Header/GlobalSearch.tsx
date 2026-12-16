@@ -254,7 +254,9 @@ const GlobalSearch = () => {
     <>
     <div
       ref={wrapperRef}
-      className={`w-full max-w-xl sm:relative sm:block ${
+      // flex-1, not w-full: a full-width box squeezed the logo beside it over
+      // the magnifier. It takes what the bar has left, up to max-w-xl.
+      className={`min-w-0 flex-1 max-w-xl sm:relative sm:block ${
         // On a phone the open box lies over the whole bar, in the bar's own colour.
         mobileOpen
           ? 'max-sm:absolute max-sm:inset-0 max-sm:z-[100000] max-sm:flex max-sm:max-w-none max-sm:items-center max-sm:bg-[rgb(var(--c-header))] max-sm:px-3'

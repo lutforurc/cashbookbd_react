@@ -1,10 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { FiSave } from 'react-icons/fi';
 
-import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputElement from '../../../utils/fields/InputElement';
 import { FIELD_FILE, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import httpService from '../../../services/httpService';
@@ -13,17 +11,26 @@ import { resolveAssetUrl } from '../../../services/resolveAssetUrl';
 
 /**
  * A branch's ID card wording and the authority's signature, edited in Branch
- * Settings and only read by the print dialog. Saved by its own button: it is
- * not part of the branch form's payload.
+ * Settings and only read by the print dialog. Not part of the branch form's
+ * payload: it has its own endpoint, which the branch's Update calls through
+ * registerSave -- the screen has no save button of its own.
  */
-const EmployeeIdCardSettings = ({ branchId }: { branchId: number | string }) => {
+const EmployeeIdCardSettings = ({
+  branchId,
+  registerSave,
+}: {
+  branchId: number | string;
+  registerSave?: (save: () => Promise<boolean>) => void;
+}) => {
   const { t } = useTranslation('common');
   const env = useSelector((state: any) => state.settings?.data?.env);
   const [form, setForm] = useState({ validity_years: '5', rules_bn: '', rules_en: '' });
   const [signaturePath, setSignaturePath] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [removeSignature, setRemoveSignature] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Nothing is sent until the branch's own settings were read: a failed read
+  // must not save defaults over them.
+  const loaded = useRef(false);
 
   const apply = (data: any) => {
     setForm({
@@ -40,7 +47,10 @@ const EmployeeIdCardSettings = ({ branchId }: { branchId: number | string }) => 
     if (!branchId) return;
     httpService
       .get(API_EMPLOYEE_ID_CARD_SETTINGS_URL, { params: { branch_id: branchId } })
-      .then((res: any) => apply(res?.data?.data?.data ?? res?.data?.data))
+      .then((res: any) => {
+        apply(res?.data?.data?.data ?? res?.data?.data);
+        loaded.current = true;
+      })
       .catch(() => toast.error(t('idCard.settingsLoadFailed')));
   }, [branchId]);
 
@@ -48,7 +58,8 @@ const EmployeeIdCardSettings = ({ branchId }: { branchId: number | string }) => 
   useEffect(() => () => { if (fileUrl) URL.revokeObjectURL(fileUrl); }, [fileUrl]);
   const preview = fileUrl || (removeSignature ? '' : resolveAssetUrl(signaturePath || '', env));
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
+    if (!loaded.current) return true;
     const body = new FormData();
     body.append('branch_id', String(branchId));
     body.append('validity_years', form.validity_years || '5');
@@ -56,21 +67,24 @@ const EmployeeIdCardSettings = ({ branchId }: { branchId: number | string }) => 
     body.append('rules_en', form.rules_en);
     if (file) body.append('signature', file);
     if (removeSignature && !file) body.append('remove_signature', '1');
-    setSaving(true);
     try {
       const res: any = await httpService.post(API_EMPLOYEE_ID_CARD_SETTINGS_URL, body);
       if (res?.data?.success === false) {
         toast.error(res?.data?.message || t('idCard.settingsSaveFailed'));
-        return;
+        return false;
       }
       apply(res?.data?.data?.data ?? res?.data?.data);
-      toast.success(res?.data?.message || t('idCard.settingsSaved'));
+      return true;
     } catch (err: any) {
       toast.error(err?.response?.data?.message || t('idCard.settingsSaveFailed'));
-    } finally {
-      setSaving(false);
+      return false;
     }
   };
+
+  // The latest form, every render: the Update reads what is on screen now.
+  useEffect(() => {
+    registerSave?.(save);
+  });
 
   return (
     <div className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4">
@@ -136,14 +150,6 @@ const EmployeeIdCardSettings = ({ branchId }: { branchId: number | string }) => 
           <p className="md:col-span-2 text-xs text-gray-500">{t('idCard.rulesHint')}</p>
         </div>
       </div>
-      <ButtonLoading
-        onClick={save}
-        buttonLoading={saving}
-        disabled={saving}
-        label={t('idCard.saveSettings')}
-        icon={<FiSave className="mr-2 text-lg" />}
-        className="mt-2 whitespace-nowrap"
-      />
     </div>
   );
 };

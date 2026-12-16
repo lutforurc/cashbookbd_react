@@ -221,10 +221,13 @@ const ChargeTypeList = ({ user }: any) => {
     <div>
       <HelmetTitle title={t('uiLabel.Unit Charge Types')} />
 
-      <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
-        <div className="flex flex-wrap lg:flex-nowrap gap-y-1">
-          <SelectOption onChange={handleSelectChange} className="mr-2" />
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto max-sm:[&>:last-child]:w-full">
+        {/* Per page, branch and search wrap as a group; the search keeps its
+            button beside it, and New takes the next line only when the row is full. */}
+        <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] flex-wrap items-center gap-2 sm:max-w-2xl">
+          <SelectOption onChange={handleSelectChange} className="shrink-0" />
 
+          <div className="min-w-[min(150px,100%)] flex-1 sm:max-w-64">
           <BranchDropdown
             defaultValue={branchId?.toString()}
             onChange={(e: any) => {
@@ -233,16 +236,19 @@ const ChargeTypeList = ({ user }: any) => {
               setPage(1);
               setCurrentPage(1);
             }}
-            className="w-44! sm:w-64! font-medium text-sm p-2 mr-2"
+            className="w-full! font-medium text-sm p-2"
             branchDdl={dropdownData}
           />
+          </div>
 
-          <div className='flex'>
-            <SearchInput
-              search={search}
-              setSearchValue={setSearch}
-              className="text-nowrap"
-            />
+          <div className="flex min-w-[min(220px,100%)] flex-1 gap-2">
+            <div className="min-w-0 flex-1">
+              <SearchInput
+                search={search}
+                setSearchValue={setSearch}
+                className="w-full text-nowrap"
+              />
+            </div>
             <ButtonLoading
               onClick={handleSearchButton}
               buttonLoading={buttonLoading}
@@ -253,7 +259,7 @@ const ChargeTypeList = ({ user }: any) => {
           </div>
         </div>
 
-        <ButtonLoading className="" icon={<FiPlus size={18} />} onClick={handleCreate} label={t('uiLabel.New Charge Type')} />
+        <ButtonLoading className="whitespace-nowrap max-sm:w-full" icon={<FiPlus size={18} />} onClick={handleCreate} label={t('uiLabel.New Charge Type')} />
       </div>
 
       <div className="relative no-scrollbar">

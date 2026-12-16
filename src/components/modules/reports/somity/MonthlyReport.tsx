@@ -122,8 +122,8 @@ const MonthlyReport = (user: any) => {
       <HelmetTitle title={t('monthlyReport.title')} />
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 basis-full sm:min-w-[320px] sm:basis-auto flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
-            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
+          <div className="contents">
+            <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
               <div>
                 <label className={labelClass}>{t('monthlyReport.project')}</label>
                 {branchDdlData?.isLoading ? <Loader /> : null}
@@ -135,24 +135,27 @@ const MonthlyReport = (user: any) => {
                 />
               </div>
 
-              <div>
-                <label className={labelClass}>{t('monthlyReport.startDate')}</label>
-                <InputDatePicker
-                  setCurrentDate={setStartDate}
-                  className="font-medium text-sm w-full"
-                  selectedDate={startDate}
-                  setSelectedDate={setStartDate}
-                />
-              </div>
+              {/* The two dates are one cell, so a full line never splits them. */}
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                <div>
+                  <label className={labelClass}>{t('monthlyReport.startDate')}</label>
+                  <InputDatePicker
+                    setCurrentDate={setStartDate}
+                    className="font-medium text-sm w-full"
+                    selectedDate={startDate}
+                    setSelectedDate={setStartDate}
+                  />
+                </div>
 
-              <div>
-                <label className={labelClass}>{t('monthlyReport.endDate')}</label>
-                <InputDatePicker
-                  setCurrentDate={setEndDate}
-                  className="font-medium text-sm w-full"
-                  selectedDate={endDate}
-                  setSelectedDate={setEndDate}
-                />
+                <div>
+                  <label className={labelClass}>{t('monthlyReport.endDate')}</label>
+                  <InputDatePicker
+                    setCurrentDate={setEndDate}
+                    className="font-medium text-sm w-full"
+                    selectedDate={endDate}
+                    setSelectedDate={setEndDate}
+                  />
+                </div>
               </div>
             </div>
           </div>

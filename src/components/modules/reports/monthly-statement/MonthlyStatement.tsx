@@ -123,24 +123,27 @@ const MonthlyStatement = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
-        <InputDatePicker
-          selectedDate={startDate}
-          setSelectedDate={setStartDate}
-          setCurrentDate={setStartDate}
-          className="font-medium text-sm w-full"
-        />
-      </div>
+      {/* The two dates are one cell, so a full line never splits them. */}
+      <div className="flex min-w-[min(372px,100%)] flex-[2_1_372px] gap-3">
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
+          <InputDatePicker
+            selectedDate={startDate}
+            setSelectedDate={setStartDate}
+            setCurrentDate={setStartDate}
+            className="font-medium text-sm w-full"
+          />
+        </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
-        <InputDatePicker
-          selectedDate={endDate}
-          setSelectedDate={setEndDate}
-          setCurrentDate={setEndDate}
-          className="font-medium text-sm w-full"
-        />
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
+          <InputDatePicker
+            selectedDate={endDate}
+            setSelectedDate={setEndDate}
+            setCurrentDate={setEndDate}
+            className="font-medium text-sm w-full"
+          />
+        </div>
       </div>
     </>
   );
@@ -151,7 +154,7 @@ const MonthlyStatement = (user: any) => {
       buttonLoading={monthlyStatement?.isLoading}
       label={t('uiLabel.Apply')}
       icon={<FiCheckSquare />}
-      className="px-6"
+      className="px-6 max-sm:w-full"
     />
   );
 
@@ -178,7 +181,7 @@ const MonthlyStatement = (user: any) => {
             </>
           )}
 
-          <div className="ml-auto flex items-end gap-2">
+          <div className="ml-auto flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
             <PrintFontInput
               id="fontSize"
               name="fontSize"

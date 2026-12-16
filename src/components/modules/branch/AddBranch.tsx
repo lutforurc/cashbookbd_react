@@ -153,6 +153,7 @@ interface branchItem {
    */
   ledger_show_product_details: boolean;
   decimal_places: number;
+  rounding_mode: string;
   dashboard_top_sales_days: number;
   dashboard_top_purchase_days: number;
   dashboard_due_soon_days: number;
@@ -321,6 +322,7 @@ interface branchItem {
   lpg_business_module: boolean;
   somity_module: boolean;
   reseller_dashboard_module: boolean;
+  business_insights_module: boolean;
   invoice_module: boolean;
   company_scheme_due_days: NumberField;
   /** '' = no fixed day (the days rule); '0'..'6' = Sunday..Saturday. */
@@ -820,6 +822,7 @@ const AddBranch = () => {
     // On: every ledger has shown its product lines since the report existed.
     ledger_show_product_details: true,
     decimal_places: 0,
+    rounding_mode: 'normal',
     dashboard_top_sales_days: 0,
     dashboard_top_purchase_days: 0,
     dashboard_due_soon_days: 0,
@@ -952,6 +955,7 @@ const AddBranch = () => {
     lpg_business_module: false,
     somity_module: false,
     reseller_dashboard_module: true,
+    business_insights_module: false,
     invoice_module: true,
     company_scheme_due_days: defaultCompanySchemeDueDays,
     company_scheme_due_weekday: '',
@@ -1279,6 +1283,7 @@ const AddBranch = () => {
         lpg_business_module: toBooleanFlag(b.lpg_business_module),
         somity_module: toBooleanFlag(b.somity_module),
         reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
+        business_insights_module: toBooleanFlag(b.business_insights_module),
         invoice_module: b.invoice_module === undefined || b.invoice_module === null ? true : toBooleanFlag(b.invoice_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
         default_report_days: metaNumberOr(b.default_report_days, defaultReportDays),
@@ -1314,6 +1319,7 @@ const AddBranch = () => {
         asset_module: b.asset_module === undefined || b.asset_module === null ? true : toBooleanFlag(b.asset_module),
         help_module: b.help_module === undefined || b.help_module === null ? true : toBooleanFlag(b.help_module),
         date_format: normalizeDateFormat(b.date_format),
+        rounding_mode: ['normal', 'up', 'down'].includes(b.rounding_mode) ? b.rounding_mode : 'normal',
         pad_header_image: b.pad_header_image || b.pad_heading_image || b.letterhead_image || b.pad_image || b.header_image || '',
         show_brand_in_invoice: toBooleanFlag(b.show_brand_in_invoice),
         show_category_in_invoice: toBooleanFlag(b.show_category_in_invoice),
@@ -1371,7 +1377,9 @@ const AddBranch = () => {
     'Feature Controls',
     // Modules and SaaS Setup: Super Administrator and Administrator only.
     ...(isAdministrator ? ['Modules'] : []),
-    ...(canManageTerminals ? ['Face Attendance'] : []),
+    // Attendance: the face terminal's options (terminal managers) and the
+    // employee ID card (any HRM branch being edited) -- owner, 12 Dec 2026.
+    ...(canManageTerminals || (formData?.id && isModuleOn(formData, 'hrm')) ? ['Attendance'] : []),
     ...(isAdministrator ? ['SaaS Setup'] : []),
   ];
 
@@ -1387,6 +1395,11 @@ const AddBranch = () => {
   const SAAS_STEP = stepIndex('SaaS Setup');
   // The Language Settings step's save, called by Update (see LanguageSettings).
   const languageSave = useRef<(() => Promise<boolean>) | null>(null);
+  // The Attendance step's ID card settings, saved with the branch on Update.
+  const idCardSave = useRef<(() => Promise<boolean>) | null>(null);
+  // Set once the terminal options are read; until then the Update has nothing
+  // of the branch's own to send, so it sends nothing (and overwrites nothing).
+  const attendanceDeviceLoaded = useRef(false);
 
   /**
    * "Salary from pay heads": the branch's payroll_engine row. Saved on its own
@@ -1415,13 +1428,12 @@ const AddBranch = () => {
    */
   const [attendanceDevice, setAttendanceDevice] = useState<any>({ auto_approve: false, retention_days: 0 });
   const [attendanceDeviceLoading, setAttendanceDeviceLoading] = useState(false);
-  const [attendanceDeviceSaving, setAttendanceDeviceSaving] = useState(false);
 
   /** Read this branch's terminal choices when the step is opened. */
-  const faceAttendanceStep = stepIndex('Face Attendance');
+  const faceAttendanceStep = stepIndex('Attendance');
 
   useEffect(() => {
-    if (currentStep !== faceAttendanceStep) return;
+    if (currentStep !== faceAttendanceStep || !canManageTerminals) return;
 
     const branchId = formData?.id;
     if (!branchId) return;
@@ -1433,7 +1445,10 @@ const AddBranch = () => {
       .get(API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL, { params: { branch_id: branchId } })
       .then((response) => {
         const value = response?.data?.data?.data;
-        if (!cancelled && value) setAttendanceDevice(value);
+        if (!cancelled && value) {
+          setAttendanceDevice(value);
+          attendanceDeviceLoaded.current = true;
+        }
       })
       .catch(() => {
         if (!cancelled) toast.error(t('adminUi.branch.couldNotLoadTerminal'));
@@ -1445,7 +1460,7 @@ const AddBranch = () => {
     return () => {
       cancelled = true;
     };
-  }, [currentStep, faceAttendanceStep, formData?.id]);
+  }, [currentStep, faceAttendanceStep, canManageTerminals, formData?.id]);
 
   /**
    * Save the two terminal choices.
@@ -1455,15 +1470,12 @@ const AddBranch = () => {
    * branch save that silently rewrote a permission-gated setting for a caller
    * who may not hold it.
    */
-  const saveAttendanceDeviceSettings = async () => {
+  const saveAttendanceDeviceSettings = async (): Promise<boolean> => {
     const branchId = formData?.id;
 
-    if (!branchId) {
-      toast.error(t('adminUi.branch.saveBranchFirstTerminal'));
-      return;
-    }
-
-    setAttendanceDeviceSaving(true);
+    // Saved with the branch on Update, and only once they were read: a step
+    // never opened leaves the branch's terminal options as they are.
+    if (!branchId || !canManageTerminals || !attendanceDeviceLoaded.current) return true;
 
     try {
       const response = await httpService.post(API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL, {
@@ -1474,16 +1486,13 @@ const AddBranch = () => {
 
       if (response?.data?.success === false) {
         toast.error(response.data.message || t('adminUi.branch.terminalNotSaved'));
-        return;
+        return false;
       }
 
-      toast.success(t('adminUi.branch.terminalSaved'));
-      const value = response?.data?.data?.data;
-      if (value) setAttendanceDevice((prev: any) => ({ ...prev, ...value }));
+      return true;
     } catch (error: any) {
       toast.error(error?.response?.data?.message || t('adminUi.branch.terminalNotSaved'));
-    } finally {
-      setAttendanceDeviceSaving(false);
+      return false;
     }
   };
 
@@ -1766,8 +1775,14 @@ const AddBranch = () => {
           toast.success(res?.message || t('adminUi.branch.branchUpdated'));
           // The language settings have their own endpoint; they save here, with
           // the branch, before the screen is left. A refusal shows its own toast.
+          // So do the Attendance step's terminal options and ID card settings
+          // (their own endpoints too), one after the other.
           const saveLanguage = languageSave.current;
-          (saveLanguage ? saveLanguage() : Promise.resolve(true)).finally(() => {
+          const saveIdCard = idCardSave.current;
+          (saveLanguage ? saveLanguage() : Promise.resolve(true))
+            .then(() => saveAttendanceDeviceSettings())
+            .then(() => (saveIdCard ? saveIdCard() : true))
+            .finally(() => {
             // Several of these switches (multi-product orders, voucher image, …)
             // are read from the session settings, which are otherwise only loaded
             // at login. Refetch them so a saved switch takes effect at once
@@ -3809,7 +3824,7 @@ const AddBranch = () => {
 
                 {currentStep === faceAttendanceStep && (
                   <>
-                    {!formData?.id ? (
+                    {!canManageTerminals ? null : !formData?.id ? (
                       <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                         Save the branch first. The terminal options are kept per branch, so there is nothing to set
                         until this one exists.
@@ -3874,17 +3889,6 @@ const AddBranch = () => {
                           </div>
                         </div>
 
-                        <div className="mt-3">
-                          <ButtonLoading
-                            type="button"
-                            onClick={saveAttendanceDeviceSettings}
-                            buttonLoading={attendanceDeviceSaving}
-                            disabled={attendanceDeviceSaving}
-                            label="Save Terminal Settings"
-                            icon={<FiSave />}
-                            className="px-5"
-                          />
-                        </div>
 
                         <p className="mt-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
                           ⚠️ Enrollment stays on the terminal: no face template or photo reaches this server. The same
@@ -3893,8 +3897,24 @@ const AddBranch = () => {
                         </p>
                       </>
                     )}
+
                   </>
                 )}
+
+                {/* Employee ID cards: wording and the authority's signature, per
+                  branch, saved with the branch on Update. Kept mounted (hidden
+                  off its step) so an edit survives a move to another step, as
+                  the language settings do. Edit only, and only where HRM is on. */}
+                {formData?.id && isModuleOn(formData, 'hrm') ? (
+                  <div className={currentStep === faceAttendanceStep ? '' : 'hidden'}>
+                    <EmployeeIdCardSettings
+                      branchId={formData.id}
+                      registerSave={(save) => {
+                        idCardSave.current = save;
+                      }}
+                    />
+                  </div>
+                ) : null}
 
                 {currentStep === stepIndex('Modules') && (
                   <>
@@ -3919,6 +3939,7 @@ const AddBranch = () => {
                         ['help_module', 'Help'],
                         ['old_software_module', 'Old Software'],
                         ['reseller_dashboard_module', 'Reseller Dashboard'],
+                        ['business_insights_module', 'Business Insights'],
                       ] as [keyof branchItem, string][]).map(([key, name]) => (
                         <FormToggleField
                           key={key}
@@ -4159,6 +4180,23 @@ const AddBranch = () => {
                           className={''}
                           onChange={handleOnChange}
                         />
+                        {/* Beside Decimal Places: which way an invoice total
+                          goes when it has more digits than the branch keeps.
+                          The server applies it to total, discount and payment. */}
+                        <DropdownCommon
+                          id="rounding_mode"
+                          name="rounding_mode"
+                          label={t('branch.roundingLabel')}
+                          description={t('branch.roundingHint')}
+                          onChange={handleOnSelectChange}
+                          value={formData.rounding_mode || 'normal'}
+                          className="bg-transparent"
+                          data={[
+                            { id: 'normal', name: t('branch.roundingNormal') },
+                            { id: 'up', name: t('branch.roundingUp') },
+                            { id: 'down', name: t('branch.roundingDown') },
+                          ]}
+                        />
                       </div>
                     </div>
 
@@ -4208,11 +4246,6 @@ const AddBranch = () => {
                         ) : null}
                       </div>
                     ) : null}
-
-                    {/* Employee ID cards: wording and the authority's signature,
-                      per branch, saved by their own button. Edit only (needs the
-                      branch id) and only where HRM is on. */}
-                    {formData?.id && isModuleOn(formData, 'hrm') ? <EmployeeIdCardSettings branchId={formData.id} /> : null}
 
                     {/* SMS used to flow on inside the grid above so no toggle sat
                       alone on a half-empty row. It reads better ruled off: these
@@ -4386,9 +4419,6 @@ const AddBranch = () => {
               <div className="sticky bottom-0 z-20 mt-auto mb-2 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]/95 px-3 py-2.5 shadow-lg backdrop-blur /95">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="mr-1 whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
-                      Step {currentStep + 1} of {steps.length}
-                    </span>
                     <ButtonLoading
                       // One step back; from the first step there is nowhere back but the list (owner, 4 Dec 2026).
                       onClick={() => (currentStep === 0 ? navigate('/branch/branch-list') : goToPreviousStep())}

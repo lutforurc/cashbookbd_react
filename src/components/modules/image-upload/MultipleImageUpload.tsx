@@ -615,8 +615,8 @@ export default function VoucherUpload(user: any): JSX.Element {
             <p className="font-bold">{selectedOption.label}</p>
           </div>
         )}
-        <div className="grid sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-9 w-full gap-2">
-          <div className="col-span-1 lg:col-span-2">
+        <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-9">
+          <div className="col-span-1 xl:col-span-2">
             <label htmlFor="">Select Branch</label>
             <div className="w-full">
               {branchDdlData.isLoading === true ? <Loader /> : ''}
@@ -629,7 +629,7 @@ export default function VoucherUpload(user: any): JSX.Element {
             </div>
           </div>
 
-          <div className="col-span-1 lg:col-span-2">
+          <div className="col-span-1 xl:col-span-2">
             <DropdownCommon
  id="voucher_type"
  name="voucher_type"
@@ -640,7 +640,7 @@ export default function VoucherUpload(user: any): JSX.Element {
             />
           </div>
 
-          <div className="col-span-1 lg:col-span-2">
+          <div className="col-span-1 xl:col-span-2">
             <DropdownCommon
  id="image_type"
  name="image_type"

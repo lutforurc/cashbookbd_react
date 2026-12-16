@@ -482,9 +482,11 @@ const Employees = ({ user }: any) => {
       <HelmetTitle title={t('employeeList.title')} />
       {/* Both groups wrap: the filters plus the print/ID card/add buttons are
           wider than a 1600px card, and nowrap pushed "+ Employee" past it. */}
-      <div className="flex flex-wrap items-start gap-y-1 mb-1">
-        <div className='contents'>
-          <div className='mr-1'>
+      {/* Grouped by kind: the four filters share the width, then rows per
+          page with Search, then the print and ID-card tools at the right. */}
+      <div className="mb-1 flex flex-wrap items-end gap-2">
+        <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
+          <div>
             <div className="w-full">
               <BranchDropdown
                 defaultValue={branchId?.toString()}
@@ -492,44 +494,44 @@ const Employees = ({ user }: any) => {
                   const value = e.target.value;
                   setBranchId(value === "" ? "" : Number(value));
                 }}
-                className="w-60 font-medium text-sm p-2 mr-2 "
+                className="w-full font-medium text-sm p-2"
                 branchDdl={dropdownData}
               />
             </div>
           </div>
-          <div className='mr-1 w-60'>
+          <div>
             <DropdownCommon
               id="department_id"
               name="department_id"
               label=""
               value={departmentId}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setDepartmentId(e.target.value)}
-              className="bg-transparent"
+              className="w-full bg-transparent"
               data={departmentAll}
             />
           </div>
-          <div className='mr-1'>
+          <div>
             <MultiSelectDropdown
               options={designationLevelOptions}
               value={designationLevels}
               onChange={setDesignationLevels} 
-              className="w-60"
+              className="w-full"
             /> 
           </div>
-          <div className='mr-1'>
+          <div>
             <DropdownCommon
  id="designation"
  name="designation"
  label=""
  onChange={handleOnSelectChange}
- className="bg-transparent"
+ className="w-full bg-transparent"
  data={designationAll}
             />
           </div>
-          <div className="flex">
+        </div>
+          <div className="flex items-end gap-2">
             <SelectOption
               onChange={handleSelectChange}
-              className="mr-1"
             /> 
             <ButtonLoading
               onClick={handleSearchButton}
@@ -539,9 +541,11 @@ const Employees = ({ user }: any) => {
               icon={<FiSearch size={15} />}
             />
           </div>
-        </div>
-        <div className='flex ml-auto'>
-          <div className="mr-1">
+        {/* Print tools, then ID Card and New Employee. On a phone the print
+            tools still fit beside Search, and the two buttons share the next
+            line at the right. */}
+        <div className="ml-auto flex items-end gap-1">
+          <div>
             <PrintRowsInput
  id="perPage"
  name="perPage"
@@ -571,8 +575,9 @@ const Employees = ({ user }: any) => {
           <PrintButton
             onClick={handlePrint}
             label=""
-            className="ml-1 mr-1"
           />
+        </div>
+        <div className="flex items-end gap-1 max-sm:ml-auto">
           <ButtonLoading
             onClick={() => {
               setIdCardSingle(null);
@@ -581,7 +586,7 @@ const Employees = ({ user }: any) => {
             buttonLoading={false}
             label={i18n.t('idCard.button', { ns: 'common' })}
             icon={<FiCreditCard className="mr-1 text-lg" />}
-            className="whitespace-nowrap mr-1"
+            className="whitespace-nowrap"
           />
           <ButtonLoading
             onClick={() => navigate('/hrms/employee/add')}

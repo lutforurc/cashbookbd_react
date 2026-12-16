@@ -597,7 +597,7 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" className="w-full max-w-lg overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
+      <div role="dialog" aria-modal="true" className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
         <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
           {isNew ? t('uiLabel.New Task') : t('adminUi.myTasks.editTask')}
         </h3>
@@ -1054,8 +1054,10 @@ export default function MyTasks() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           {/* `h-9` is the app's field height, which is what the pickers and
               buttons opposite stand at -- and `items-end` on the row then lines
-              all of them up on one baseline, under the pickers' labels. */}
-          <div className="flex flex-wrap items-center gap-2">
+              all of them up on one baseline, under the pickers' labels.
+              On a phone New Task takes its own line and the four filters sit
+              two by two, rather than wrapping one or two at a time. */}
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>:first-child]:mr-0 max-sm:[&>:first-child]:basis-full max-sm:[&>:not(:first-child)]:basis-[calc(50%-0.25rem)] max-sm:[&>:not(:first-child)]:justify-center">
             <ButtonLoading
               onClick={() => setFormFor(null)}
               label={t('uiLabel.New Task')}
@@ -1078,8 +1080,10 @@ export default function MyTasks() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="w-36">
+          {/* On a phone the two dates share one line with Search instead of
+              each taking a short box of its own. */}
+          <div className="flex flex-1 flex-wrap items-end gap-2 sm:flex-none">
+            <div className="min-w-[min(90px,100%)] flex-1 sm:w-36 sm:flex-none">
               <InputDatePicker
  id="search_from"
  name="search_from"
@@ -1092,7 +1096,7 @@ export default function MyTasks() {
               />
             </div>
 
-            <div className="w-36">
+            <div className="min-w-[min(90px,100%)] flex-1 sm:w-36 sm:flex-none">
               <InputDatePicker
  id="search_to"
  name="search_to"

@@ -837,7 +837,7 @@ const GeneralBusinessSales = () => {
                 {warehouse.isLoading == true ? <Loader /> : ''}
                 <WarehouseDropdown
                   onChange={handleWarehouseChange}
-                  className="w-60 font-medium text-sm p-2 "
+                  className="w-full font-medium text-sm p-2"
                   warehouseDdl={warehouseDdlData}
                   defaultValue={productData?.warehouse || ''}
                 />
@@ -871,7 +871,7 @@ const GeneralBusinessSales = () => {
                 onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
               />
             </div>
-            <div className="@container grid grid-cols-5 gap-x-1 gap-y-1">
+            <div className="@container grid grid-cols-3 @2xl:grid-cols-5 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}

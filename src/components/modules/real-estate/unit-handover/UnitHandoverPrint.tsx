@@ -48,6 +48,12 @@ const UnitHandoverPrint = React.forwardRef<HTMLDivElement, Props>(({ data, label
   if (!pages.length) pages.push([]);
   const cell = 'border border-gray-700 px-1.5 py-0.5';
   const sum = (pick: (row: any) => any) => rows.reduce((total, row) => total + (Number(pick(row)) || 0), 0);
+  /** How much of the sale price is still owed, as a percentage. */
+  const duePctOf = (row: any): number | null => {
+    const sale = Number(row?.sale_total) || 0;
+    return sale > 0 ? ((Number(row?.due) || 0) / sale) * 100 : null;
+  };
+  const pctText = (value: number | null) => (value === null ? '-' : `${value.toFixed(2)}%`);
   const counts = rows.reduce(
     (c: Record<State, number>, row) => ({ ...c, [stateOf(row)]: c[stateOf(row)] + 1 }),
     { handed: 0, sold: 0, landowner: 0, unsold: 0 },
@@ -118,6 +124,7 @@ const UnitHandoverPrint = React.forwardRef<HTMLDivElement, Props>(({ data, label
               <th className={`${cell} text-right`}>{labels.salePrice}</th>
               <th className={`${cell} text-right`}>{labels.received}</th>
               <th className={`${cell} text-right`}>{labels.due}</th>
+              <th className={`${cell} text-right`}>{labels.duePct}</th>
               <th className={`${cell} text-right`}>{labels.share}</th>
               <th className={`${cell} text-right`}>{labels.cost}</th>
               <th className={`${cell} text-left`}>{labels.state}</th>
@@ -137,6 +144,7 @@ const UnitHandoverPrint = React.forwardRef<HTMLDivElement, Props>(({ data, label
                   <td className={`${cell} text-right`}>{money(row.sale_total)}</td>
                   <td className={`${cell} text-right`}>{money(row.received)}</td>
                   <td className={`${cell} text-right`}>{money(row.due)}</td>
+                  <td className={`${cell} text-right`}>{pctText(duePctOf(row))}</td>
                   <td className={`${cell} text-right`}>{(Number(row.share) * 100).toFixed(2)}%</td>
                   <td className={`${cell} text-right`}>{money(row.handover ? row.handover.cost : row.cost)}</td>
                   <td className={cell}>
@@ -155,6 +163,9 @@ const UnitHandoverPrint = React.forwardRef<HTMLDivElement, Props>(({ data, label
               <td className={`${cell} text-right`}>{money(sum((r) => r.sale_total))}</td>
               <td className={`${cell} text-right`}>{money(sum((r) => r.received))}</td>
               <td className={`${cell} text-right`}>{money(sum((r) => r.due))}</td>
+              <td className={`${cell} text-right`}>
+                {pctText(sum((r) => r.sale_total) > 0 ? (sum((r) => r.due) / sum((r) => r.sale_total)) * 100 : null)}
+              </td>
               <td className={`${cell} text-right`}>{(sum((r) => r.share) * 100).toFixed(2)}%</td>
               <td className={`${cell} text-right`}>{money(sum((r) => (r.handover ? r.handover.cost : r.cost)))}</td>
               <td className={cell}></td>

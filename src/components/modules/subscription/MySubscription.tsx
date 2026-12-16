@@ -39,9 +39,12 @@ const MySubscription: React.FC = () => {
         </p>
       </div>
 
+      {/* The side card only from xl: below that a third of the page left its
+          buttons about 150px wide, so the card runs the full width instead
+          and its buttons share one line. */}
       {hasRenderableSubscription ? (
-        <div className="grid gap-5 lg:grid-cols-3">
-          <div className="rounded-2xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm lg:col-span-2">
+        <div className="grid gap-5 xl:grid-cols-3">
+          <div className="rounded-2xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm xl:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
@@ -123,7 +126,7 @@ const MySubscription: React.FC = () => {
               Submit your bKash, Nagad, bank, or cash payment and wait for admin
               approval.
             </p>
-            <div className="mt-5 space-y-3">
+            <div className="mt-5 flex flex-col gap-3 sm:max-xl:flex-row sm:max-xl:[&>*]:flex-1">
               {/* Renewal is nearly always for the plan already held, so it is
                   named in the link and the payment form opens with it chosen. */}
               <ButtonLoading
@@ -149,8 +152,8 @@ const MySubscription: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-3">
-          <div className="rounded-xl border border-dashed border-[rgb(var(--c-border))] p-8 text-center text-sm text-bodydark2 lg:col-span-2">
+        <div className="grid gap-5 xl:grid-cols-3">
+          <div className="rounded-xl border border-dashed border-[rgb(var(--c-border))] p-8 text-center text-sm text-bodydark2 xl:col-span-2">
             {loadingCurrent
               ? 'Loading subscription details...'
               : 'No subscription data found yet. You can still choose a plan and submit a manual payment request.'}
@@ -163,7 +166,7 @@ const MySubscription: React.FC = () => {
             <p className="mt-2 text-sm text-bodydark2">
               Choose a plan and submit your payment for admin approval.
             </p>
-            <div className="mt-5 space-y-3">
+            <div className="mt-5 flex flex-col gap-3 sm:max-xl:flex-row sm:max-xl:[&>*]:flex-1">
               <ButtonLoading
                 onClick={() => navigate(routes.subscription_pricing)}
                 buttonLoading={false}

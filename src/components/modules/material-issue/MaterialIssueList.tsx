@@ -210,19 +210,22 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
 
   return (
     <div>
-      <div className="flex overflow-x-auto justify-between mb-2">
-        <div className="flex">
-          <SelectOption onChange={handleSelectChange} className="mr-1 md:mr-2" />
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+        {/* Per page, search and its button stay together on one line. */}
+        <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
+          <SelectOption onChange={handleSelectChange} className="shrink-0" />
           {/* Issue No, the products on the lines, and the line's work item --
               the three things somebody actually remembers about a challan.
               Enter runs the same search the button does. */}
-          <SearchInput
-            search={search}
-            setSearchValue={setSearchValue}
-            className="text-nowrap"
-            placeholder={t('stockUi.materialIssue.searchPlaceholder')}
-            onEnter={handleSearch}
-          />
+          <div className="min-w-0 flex-1">
+            <SearchInput
+              search={search}
+              setSearchValue={setSearchValue}
+              className="w-full text-nowrap"
+              placeholder={t('stockUi.materialIssue.searchPlaceholder')}
+              onEnter={handleSearch}
+            />
+          </div>
           <ButtonLoading
             onClick={handleSearch}
             buttonLoading={searchLoading}

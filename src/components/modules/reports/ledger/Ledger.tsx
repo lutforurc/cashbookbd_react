@@ -799,24 +799,27 @@ const Ledger = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
-        <InputDatePicker
+      {/* The two dates are one cell, so a full line never splits them. */}
+      <div className="flex min-w-[min(372px,100%)] flex-[2_1_372px] gap-3">
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
+          <InputDatePicker
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}
  setSelectedDate={setStartDate}
-        />
-      </div>
+          />
+        </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
-        <InputDatePicker
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
+          <InputDatePicker
  setCurrentDate={handleEndDate}
  className="font-medium text-sm w-full "
  selectedDate={endDate}
  setSelectedDate={setEndDate}
-        />
+          />
+        </div>
       </div>
     </>
   );
@@ -903,7 +906,8 @@ const Ledger = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
@@ -918,6 +922,8 @@ const Ledger = (user: any) => {
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
+              </div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
@@ -942,6 +948,7 @@ const Ledger = (user: any) => {
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
+              </div>
             </div>
           )}
         </div>

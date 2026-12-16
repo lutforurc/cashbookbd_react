@@ -677,7 +677,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           numbers that decide what the PAPER looks like -- how many rows to a
           page and how big the print is -- beside the button that uses them. */}
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Branch')}
@@ -691,28 +691,31 @@ const CashBookTwoColumn = ({ user }: any) => {
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.Start Date')}
-            </label>
-            <InputDatePicker
-              className="w-full text-sm font-medium"
-              selectedDate={startDate}
-              setSelectedDate={setStartDate}
-              setCurrentDate={setStartDate}
-            />
-          </div>
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.Start Date')}
+              </label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+                setCurrentDate={setStartDate}
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.End Date')}
-            </label>
-            <InputDatePicker
-              className="w-full text-sm font-medium"
-              selectedDate={endDate}
-              setSelectedDate={setEndDate}
-              setCurrentDate={setEndDate}
-            />
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.End Date')}
+              </label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={endDate}
+                setSelectedDate={setEndDate}
+                setCurrentDate={setEndDate}
+              />
+            </div>
           </div>
 
           {/* ⚠️ Narrows the BANK column only. The cash column is the branch's
@@ -738,7 +741,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             onClick={() => load()}
             buttonLoading={loading}
@@ -795,6 +798,7 @@ const CashBookTwoColumn = ({ user }: any) => {
             reports: the same type, the same heading and row colours, the same
             row of buttons at the end of the line. */}
         <Table
+          tableClassName="min-w-[1150px]"
           columns={columns}
           data={bodyRows}
           headerRows={headerRows}

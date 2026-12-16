@@ -1266,36 +1266,41 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       {/* Drawn only where there is a choice. A dropdown holding one option is a
           question with one answer -- but the answer is still needed, so a lone
           property is selected rather than merely assumed. */}
-      {branches.length > 1 ? (
-        <div className="mb-3 w-64">
-          <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
-          <BranchDropdown
-            value={branchId ? String(branchId) : ''}
-            defaultValue={branchId ? String(branchId) : ''}
-            onChange={(e: any) => {
-              setBranchId(e.target.value === '' ? null : Number(e.target.value));
-            }}
-            className="w-full text-sm"
-            branchDdl={branches}
-          />
-        </div>
-      ) : null}
-
       <SetupShell
         noun={t('uiLabel.Booking')}
         // note={`Rooms are held from the night of arrival up to, but not including, the night of departure — the 15th to the 18th is three nights. Whole rooms only for now; a room sold by the bed says so in the list.${branchName ? ` Booking into: ${branchName}.` : ''}`}
         toolbar={
-          <>
+          // Property leads the filters in the one row (it used to take a line
+          // of its own above them), and every filter stretches to share the
+          // width instead of a fixed w-40 that left the right of each line
+          // empty on a tablet.
+          <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+            {branches.length > 1 ? (
+              <div>
+                <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
+                <BranchDropdown
+                  value={branchId ? String(branchId) : ''}
+                  defaultValue={branchId ? String(branchId) : ''}
+                  onChange={(e: any) => {
+                    setBranchId(e.target.value === '' ? null : Number(e.target.value));
+                  }}
+                  className="w-full text-sm"
+                  branchDdl={branches}
+                />
+              </div>
+            ) : null}
             {/* Labelled, because everything beside it is: an unlabelled box
                 in a row of labelled ones sits a line lower than the rest and
                 reads as something other than a filter. */}
-            <SearchInput
-              id="booking_search"
-              label={t('uiLabel.Search')}
-              search={search}
-              setSearchValue={(value: string) => setFilter({ q: value })}
-              className="w-56"
-            />
+            <div>
+              <SearchInput
+                id="booking_search"
+                label={t('uiLabel.Search')}
+                search={search}
+                setSearchValue={(value: string) => setFilter({ q: value })}
+                className="w-full"
+              />
+            </div>
             {/* The app's own calendar, the one every other date field on the
                 module uses -- so a date is typed and read here the way it is
                 on the booking form, dd/MM/yyyy, rather than in whatever shape
@@ -1303,8 +1308,12 @@ const BookingsScreen = ({ user, settled = false }: any) => {
 
                 ⚠️ Either end on its own is a question worth asking -- "from
                 today onwards", "everything up to the end of the month" -- so
-                neither box requires the other, and clearing one is allowed. */}
-            <div className="w-40">
+                neither box requires the other, and clearing one is allowed.
+
+                The two are one cell, so a full line never leaves Start at its
+                end and End at the start of the next. */}
+            <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+            <div>
               <InputDatePicker
                 id="booking_date_from"
                 name="booking_date_from"
@@ -1316,7 +1325,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 className="w-full"
               />
             </div>
-            <div className="w-40">
+            <div>
               <InputDatePicker
                 id="booking_date_to"
                 name="booking_date_to"
@@ -1328,7 +1337,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 className="w-full"
               />
             </div>
-            <div className="w-44">
+            </div>
+            <div>
               <DropdownCommon
                 id="booking_kind_filter"
                 name="booking_kind_filter"
@@ -1339,7 +1349,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               />
             </div>
             {settled ? null : (
-            <div className="w-48">
+            <div>
               <DropdownCommon
                 id="booking_status_filter"
                 name="booking_status_filter"
@@ -1350,7 +1360,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               />
             </div>
             )}
-          </>
+          </div>
         }
         // ⚠️ THE FORM IS A PAGE OF ITS OWN NOW -- /hotel/bookings/new, and the
         // same page with an id on the end for an edit. Nothing folds out above

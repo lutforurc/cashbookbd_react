@@ -1165,10 +1165,54 @@ input[type='number'] {
   75% { transform: translate(20px, 0); }
   87.5% { transform: translate(40px, 0); }
 }
+/* The bar on a card still loading (Business Insights): teal into sky into
+   indigo (owner, 11 Dec 2026: the theme's own blues read too dull), drawn as
+   a rounded tube: a sunk track, a lit top edge and a shadow under the filler.
+   The filler runs left to right and its diagonal stripes turn as it goes.
+   It says "working", not how far: the server sends no progress. */
+.logo-loader-track {
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  width: 14rem;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, rgb(var(--c-border)), rgb(var(--c-surface)));
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.28),
+    inset 0 -1px 1px rgb(255 255 255 / 0.55);
+}
+.logo-loader-bar {
+  height: 100%;
+  width: 40%;
+  border-radius: 9999px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 12px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.08) 45%, rgb(0 0 0 / 0.1) 55%, rgb(0 0 0 / 0.28) 100%),
+    linear-gradient(90deg, #14b8a6 0%, #0ea5e9 50%, #6366f1 100%);
+  background-size: 17px 17px, 100% 100%, 100% 100%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  animation:
+    logo-loader-bar 1.4s ease-in-out infinite,
+    logo-loader-stripes 0.6s linear infinite;
+}
+@keyframes logo-loader-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+/* Business Insights: a section whose cards all had nothing to show leaves
+   the page with them, heading and all (owner, 11 Dec 2026). */
+.insights-section:not(:has(.insights-card)) {
+  display: none;
+}
+@keyframes logo-loader-stripes {
+  0% { background-position: 0 0, 0 0, 0 0; }
+  100% { background-position: 17px 0, 0 0, 0 0; }
+}
 /* Someone who asked for less motion gets the mark standing still. */
 @media (prefers-reduced-motion: reduce) {
   .logo-loader-cell,
-  .logo-loader-coin {
+  .logo-loader-coin,
+  .logo-loader-bar {
     animation: none;
   }
   .logo-loader-coin {
@@ -1491,4 +1535,158 @@ input[type='checkbox'].cb-pretty:checked::after {
   background: linear-gradient(135deg, #6366f1, #22d3ee);
   border-color: transparent;
   box-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
+}
+
+/* Phones: a From / To pair of dates shares one line. (A grid only when it is
+   one column on a phone; a two-column grid already pairs its fields.)
+   `.date-field` is the root InputDatePicker draws. In a wrapping row (or a
+   grid) whose child is a date -- the picker itself or a plain wrapper around
+   it, never a nested grid or row -- each date child takes half the line and
+   every other field takes the whole line, so the two dates always start a
+   line together instead of one being pulled up beside another field.
+   A field marked `phone-pair` is left to its own width, so two short
+   dropdowns can still share a line.
+   Unlayered on purpose: it must win over the row's own width utilities. */
+@media (max-width: 639.98px) {
+  .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :is(.date-field, :not(.grid, .flex, .flex-wrap, .contents, form, section):has(> .date-field), :not(.grid, .flex, .flex-wrap, .contents, form, section):has(> :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field)) {
+    flex: 1 1 calc(50% - 0.5rem);
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field), button, [class*='ml-auto'], .phone-pair) {
+    flex-basis: 100%;
+  }
+  .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field)) {
+    grid-column: 1 / -1;
+  }
+  /* A row or grid of its own that holds dates (a From / To pair laid out by
+     itself) takes the whole width too, rather than one column of the two. */
+  .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :is(.grid, .flex):has(.date-field) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Phones: a group of one, two or three buttons (and nothing else) spans the
+   full width, its buttons sharing it equally on one line. A button may be a
+   <button>, a link wrapping one, or a link drawn as one (buttonClass, which
+   carries the control height). Four or more are left to wrap as they are,
+   as are links themselves, tab strips (nav, tablist), tables, the header,
+   the sidebar, dialogs and column layouts. A group marked `keep-size`
+   (icon buttons beside a heading) keeps its own size. */
+@media (max-width: 639.98px) {
+  #root .flex:not(a, nav, .flex-col, .tab-bar, .keep-size):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
+    width: 100%;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  #root .flex:not(a, nav, .flex-col, .tab-bar, .keep-size):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
+    /* Equal shares while the labels fit; a label never breaks onto a second
+       line -- its button takes the room the words need instead (nowrap makes
+       that the button's minimum width). */
+    flex: 1 1 0;
+    min-width: auto;
+    white-space: nowrap;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #root .flex:not(a, nav, .flex-col, .tab-bar, .keep-size):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
+    width: 100%;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  /* The same group laid out as a one-column grid (it stacks its buttons on
+     a phone): one row, equal columns. */
+  #root .grid.grid-cols-1:has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  #root .grid.grid-cols-1:has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+/* Phones: the last button of a wrapping row takes what is left of its
+   line -- alone on a line it spans the width, beside a field it fills the
+   gap after it. Only the shared button (it carries the control height), so
+   icon chips and help marks keep their size. */
+@media (max-width: 639.98px) {
+  #root main .flex-wrap:not(.tab-bar) > :is(button, a)[class*='control-height']:last-child:not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
+    flex-grow: 1;
+  }
+  /* ...and so does a plain wrapper holding just that one button. */
+  #root main .flex-wrap:not(.tab-bar) > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
+    flex-grow: 1;
+  }
+  #root main .flex-wrap:not(.tab-bar) > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) > button {
+    width: 100%;
+  }
+}
+
+/* Any width: a row that holds the print controls may wrap instead of pushing
+   its buttons past the card. Below sm the sizing block further down decides
+   how the boxes and Print share the line; from sm to lg this is what stops a
+   five-control row running off a tablet. */
+#root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) {
+  flex-wrap: wrap;
+}
+
+/* Phones: the print controls -- the rows-per-page box (.print-rows, "All"),
+   the font box (.print-font) and Print (.print-btn) -- take a line of their
+   own across the full width: the two boxes a quarter each, Print the half.
+   Some sixty screens draw them, each in its own row, so the layout lives
+   here rather than in each screen. Whatever comes before them in the same
+   row keeps the line above (a zero-height ::after, ordered between, breaks
+   the line), its buttons sharing that line; whatever follows Print comes
+   after them. A box may be the row's child or sit in a plain wrapper. */
+@media (max-width: 639.98px) {
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) {
+    flex-wrap: wrap;
+    width: 100%;
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > :is(.print-rows, .print-font, :has(> .print-rows, > .print-font)) {
+    order: 2;
+    flex: 1 1 calc(25% - 0.75rem);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > :is(.print-rows, .print-font, :has(> .print-rows, > .print-font)) input {
+    /* min-width, because the screens size this box with an important w-20!,
+       and a layered !important outranks an unlayered one; a min-width larger
+       than the width wins without that fight. */
+    min-width: 100%;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > .print-btn {
+    order: 2;
+    flex: 2 1 calc(50% - 0.75rem);
+    min-width: 0;
+    margin: 0;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > .print-btn ~ * {
+    order: 3;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > button:not(.print-btn, .print-btn ~ *) {
+    flex: 1 1 0;
+    min-width: auto;
+    white-space: nowrap;
+    margin: 0;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows):has(> * ~ .print-rows, > * ~ * > .print-rows, > button:not(.print-btn) ~ .print-btn)::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
 }

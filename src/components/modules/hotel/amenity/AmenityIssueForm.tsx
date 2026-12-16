@@ -405,7 +405,9 @@ const AmenityIssueForm = () => {
       {/* ⚠️ It fills the form in; it issues nothing. */}
       {isIssue ? (
         <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-4">
+          {/* The button's column is as wide as its words, so the caption never
+              folds in two; the empty last column keeps the dates compact. */}
+          <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)]">
             <InputDatePicker
               id="dueFrom"
               name="dueFrom"
@@ -430,6 +432,7 @@ const AmenityIssueForm = () => {
               label={t('hotelUi.amenityIssueForm.loadFromKits')}
               variant="primary"
               icon={<FiPlus size={16} />}
+              className="whitespace-nowrap"
             />
           </div>
 

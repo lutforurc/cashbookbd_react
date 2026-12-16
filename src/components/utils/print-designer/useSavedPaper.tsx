@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import PrintRowsInput from '../fields/PrintRowsInput';
+import PrintFontInput from '../fields/PrintFontInput';
 import { useReactToPrint } from 'react-to-print';
 import httpService from '../../services/httpService';
 import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import DocumentPrint from './DocumentPrint';
 import type { DocumentData } from './DocumentPrint';
-import { normalizeTemplate } from './printTemplate';
+import { defaultTemplate, normalizeTemplate } from './printTemplate';
 import type { DocType, PrintTemplate } from './printTemplate';
 
 /**
@@ -33,6 +36,41 @@ export const useSavedPaper = (docType: DocType, documentTitle: string) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc]);
 
+  // The Rows and Font boxes a screen can put before its Print button
+  // (`printBoxes`), for screens that have none of their own. Empty means "as
+  // the paper says": nothing is laid over it and printing is what it was.
+  // Filled in, they also print the standard paper when the branch has none
+  // saved, since the old sheet has no pages or type size to set.
+  const [boxRows, setBoxRows] = useState(0);
+  const [boxFont, setBoxFont] = useState(0);
+  const readBox = (event: ChangeEvent<HTMLInputElement>, set: (n: number) => void) => {
+    const value = parseInt(event.target.value, 10);
+    set(Number.isNaN(value) || value < 0 ? 0 : value);
+  };
+  const printBoxes = (
+    <>
+      <PrintRowsInput
+        id={`${docType}-print-rows`}
+        name="perPage"
+        label=""
+        type="text"
+        value={boxRows.toString()}
+        onChange={(event) => readBox(event, setBoxRows)}
+        className="font-medium text-sm w-20! text-center"
+      />
+      <PrintFontInput
+        id={`${docType}-print-font`}
+        name="fontSize"
+        label=""
+        type="text"
+        value={boxFont ? boxFont.toString() : ''}
+        placeholder={String(defaultTemplate(docType).fontSize)}
+        onChange={(event) => readBox(event, setBoxFont)}
+        className="font-medium text-sm w-20! text-center"
+      />
+    </>
+  );
+
   const printPaper = async (options: {
     build: () => DocumentData;
     fallback: () => void;
@@ -52,12 +90,13 @@ export const useSavedPaper = (docType: DocType, documentTitle: string) => {
       layout = null;
     }
 
-    if (!layout) {
+    const boxesSet = boxRows > 0 || boxFont > 0;
+    if (!layout && !boxesSet) {
       options.fallback();
       return;
     }
 
-    const template = normalizeTemplate(layout, docType);
+    const template = layout ? normalizeTemplate(layout, docType) : defaultTemplate(docType);
     // A report with tabs: a layout made for another tab prints the old sheet.
     if (options.accept && !options.accept(template)) {
       options.fallback();
@@ -65,6 +104,8 @@ export const useSavedPaper = (docType: DocType, documentTitle: string) => {
     }
     if (options.rowsPerPage !== undefined) template.rowsPerPage = Number(options.rowsPerPage) || 0;
     if (options.fontSize !== undefined) template.fontSize = Number(options.fontSize) || template.fontSize;
+    if (boxRows > 0) template.rowsPerPage = boxRows;
+    if (boxFont > 0) template.fontSize = boxFont;
 
     setDoc({ template, data: options.build() });
   };
@@ -75,5 +116,5 @@ export const useSavedPaper = (docType: DocType, documentTitle: string) => {
     </div>
   ) : null;
 
-  return { printPaper, paper };
+  return { printPaper, paper, printBoxes };
 };

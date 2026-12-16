@@ -769,7 +769,10 @@ const AddOrder = (user: any) => {
                         <option key={item} value={item} />
                     ))}
                 </datalist>
-                <div className="md:col-span-2">
+                {/* With one product its cell sits before this one, which would leave
+                    Order Date and Last Delivery Date on different rows; this cell then
+                    takes the whole row so the two dates share the next one. */}
+                <div className={multiProductOrder ? 'md:col-span-2' : 'md:col-span-4'}>
                     <InputElement id="delivery_location"
                         value={formData.delivery_location || ''}
 

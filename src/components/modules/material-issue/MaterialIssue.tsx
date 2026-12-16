@@ -271,15 +271,15 @@ const MaterialIssue = () => {
       items: prev.items.map((item) =>
         item.id === editingLineId
           ? {
-              ...item,
-              productId: lineItem.productId,
-              productName: lineItem.productName,
-              unit: lineItem.unit,
-              quantity: lineItem.quantity,
-              building: lineItem.building,
-              workItem: lineItem.workItem,
-              note: lineItem.note,
-            }
+            ...item,
+            productId: lineItem.productId,
+            productName: lineItem.productName,
+            unit: lineItem.unit,
+            quantity: lineItem.quantity,
+            building: lineItem.building,
+            workItem: lineItem.workItem,
+            note: lineItem.note,
+          }
           : item,
       ),
     }));
@@ -334,7 +334,7 @@ const MaterialIssue = () => {
           if (response?.success) {
             toast.success(
               response?.message ||
-                (editingId ? t('stockUi.materialIssue.updated') : t('stockUi.materialIssue.saved')),
+              (editingId ? t('stockUi.materialIssue.updated') : t('stockUi.materialIssue.saved')),
             );
             if (editingId) {
               // Back to the list, which reloads: the corrected row is the proof
@@ -346,7 +346,7 @@ const MaterialIssue = () => {
           } else {
             toast.error(
               response?.message ||
-                (editingId ? t('stockUi.materialIssue.updateFailed') : t('stockUi.materialIssue.saveFailed')),
+              (editingId ? t('stockUi.materialIssue.updateFailed') : t('stockUi.materialIssue.saveFailed')),
             );
           }
           savingRef.current = false;
@@ -383,13 +383,13 @@ const MaterialIssue = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-2 mb-4">
         <InputDatePicker
- id="issueDate"
- name="issueDate"
- label={t('uiLabel.Issue Date')}
- selectedDate={issueDate}
- setSelectedDate={setIssueDate}
- setCurrentDate={handleIssueDateChange}
- className="w-full "
+          id="issueDate"
+          name="issueDate"
+          label={t('uiLabel.Issue Date')}
+          selectedDate={issueDate}
+          setSelectedDate={setIssueDate}
+          setCurrentDate={handleIssueDateChange}
+          className="w-full "
         />
         <div>
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.From Warehouse')}</label>
@@ -420,27 +420,27 @@ const MaterialIssue = () => {
           </Select>
         </div>
         <InputElement
- id="receivedBy"
- name="receivedBy"
- label={t('uiLabel.Received By')}
- placeholder={t('uiLabel.Site engineer / receiver')}
- value={formData.receivedBy}
- onChange={handleFormInput}
- className="w-full "
+          id="receivedBy"
+          name="receivedBy"
+          label={t('uiLabel.Received By')}
+          placeholder={t('uiLabel.Site engineer / receiver')}
+          value={formData.receivedBy}
+          onChange={handleFormInput}
+          className="w-full "
         />
         <InputElement
- id="note"
- name="note"
- label={t('uiLabel.Note')}
- placeholder={t('uiLabel.Issue note')}
- value={formData.note}
- onChange={handleFormInput}
- className="w-full "
+          id="note"
+          name="note"
+          label={t('uiLabel.Note')}
+          placeholder={t('uiLabel.Issue note')}
+          value={formData.note}
+          onChange={handleFormInput}
+          className="w-full "
         />
 
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-            <div className="md:col-span-4">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+            <div className="col-span-2 md:col-span-4">
               <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <ProductDropdown
                 id="issueProduct"
@@ -460,54 +460,54 @@ const MaterialIssue = () => {
             </div>
             <div className="md:col-span-2">
               <InputElement
- id="quantity"
- name="quantity"
- className=""
- type="number"
- label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
- value={lineItem.quantity}
- placeholder="0"
- onChange={handleLineItemChange}
+                id="quantity"
+                name="quantity"
+                className=""
+                type="number"
+                label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
+                value={lineItem.quantity}
+                placeholder="0"
+                onChange={handleLineItemChange}
               />
             </div>
             <div className="md:col-span-2">
               <InputElement
- id="building"
- name="building"
- className=""
- label={t('uiLabel.Building / Floor')}
- value={lineItem.building}
- placeholder={t('stockUi.materialIssue.phBuilding')}
- onChange={handleLineItemChange}
+                id="building"
+                name="building"
+                className=""
+                label={t('uiLabel.Building / Floor')}
+                value={lineItem.building}
+                placeholder={t('stockUi.materialIssue.phBuilding')}
+                onChange={handleLineItemChange}
               />
             </div>
             <div className="md:col-span-2">
               <InputElement
- id="workItem"
- name="workItem"
- className=""
- label={t('uiLabel.Work Item')}
- value={lineItem.workItem}
- placeholder={t('stockUi.materialIssue.phWorkItem')}
- onChange={handleLineItemChange}
+                id="workItem"
+                name="workItem"
+                className=""
+                label={t('uiLabel.Work Item')}
+                value={lineItem.workItem}
+                placeholder={t('stockUi.materialIssue.phWorkItem')}
+                onChange={handleLineItemChange}
               />
             </div>
             <div className="md:col-span-2">
               <InputElement
- id="lineNote"
- name="note"
- className=""
- label={t('uiLabel.Line Note')}
- value={lineItem.note}
- placeholder={t('uiLabel.Optional')}
- onChange={handleLineItemChange}
+                id="lineNote"
+                name="note"
+                className=""
+                label={t('uiLabel.Line Note')}
+                value={lineItem.note}
+                placeholder={t('uiLabel.Optional')}
+                onChange={handleLineItemChange}
               />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 mb-3">
         {isUpdatingLine ? (
           <ButtonLoading
             onClick={handleUpdateProduct}
@@ -558,7 +558,7 @@ const MaterialIssue = () => {
               <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
               <th className="px-2 py-2">{t('uiLabel.Product')}</th>
               <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
-              <th className="px-2 py-2">{t('uiLabel.Building / Floor')}</th>
+              <th className="pl-8 pr-2 py-2">{t('uiLabel.Building / Floor')}</th>
               <th className="px-2 py-2">{t('uiLabel.Work Item')}</th>
               <th className="px-2 py-2">{t('uiLabel.Note')}</th>
               <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
@@ -572,7 +572,7 @@ const MaterialIssue = () => {
                 <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {thousandSeparator(Number(row.quantity))} {row.unit}
                 </td>
-                <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.building || '-'}</td>
+                <td className="pl-8 pr-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.building || '-'}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.workItem || '-'}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.note || '-'}</td>
                 <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">

@@ -159,8 +159,8 @@ const CollectionSheet = (user: any) => {
       <HelmetTitle title={t('collectionSheet.title')} />
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
-            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-4">
+          <div className="contents">
+            <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
               <div>
                 <label className={labelClass}>{t('collectionSheet.branch')}</label>
                 {branchDdlData?.isLoading ? <Loader /> : null}

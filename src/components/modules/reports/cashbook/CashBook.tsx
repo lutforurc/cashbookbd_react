@@ -625,24 +625,27 @@ const CashBook = (user: any) => {
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
-              <InputDatePicker
-                setCurrentDate={handleStartDate}
-                className="font-medium text-sm w-full "
-                selectedDate={startDate}
-                setSelectedDate={setStartDate}
-              />
-            </div>
+            {/* The two dates are one cell, so a full line never splits them. */}
+            <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
+                <InputDatePicker
+                  setCurrentDate={handleStartDate}
+                  className="font-medium text-sm w-full "
+                  selectedDate={startDate}
+                  setSelectedDate={setStartDate}
+                />
+              </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
-              <InputDatePicker
-                setCurrentDate={handleEndDate}
-                className="font-medium text-sm w-full "
-                selectedDate={endDate}
-                setSelectedDate={setEndDate}
-              />
+              <div>
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
+                <InputDatePicker
+                  setCurrentDate={handleEndDate}
+                  className="font-medium text-sm w-full "
+                  selectedDate={endDate}
+                  setSelectedDate={setEndDate}
+                />
+              </div>
             </div>
 
             <div className={`flex gap-2 pt-1 ${useFilterMenuEnabled ? 'justify-end md:col-span-2 xl:col-span-4' : 'hidden'}`}>
@@ -664,7 +667,7 @@ const CashBook = (user: any) => {
           </FilterMenuShell>
 
           {useFilterMenuEnabled ? (
-            <div className="ml-auto grid grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
@@ -679,7 +682,7 @@ const CashBook = (user: any) => {
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
-              <div>
+              <div className="w-20">
                 <label htmlFor="perPage" className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                   {t('uiLabel.Rows')}
                 </label>
@@ -694,7 +697,7 @@ const CashBook = (user: any) => {
                 />
               </div>
 
-              <div>
+              <div className="w-20">
                 <label htmlFor="fontSize" className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                   {t('uiLabel.Font')}
                 </label>
@@ -716,7 +719,7 @@ const CashBook = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}

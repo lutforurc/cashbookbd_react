@@ -754,7 +754,7 @@ const OrderWithProduct = ({
         
           <div className="flex flex-wrap items-end gap-3">
             <div
-              className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[320px] flex-1'}
+              className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[min(320px,100%)] flex-1'}
               ref={filterMenuRef}
             >
               {useFilterMenuEnabled && (

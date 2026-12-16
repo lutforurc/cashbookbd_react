@@ -18,6 +18,8 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getDdlWarehouse } from '../warehouse/ddlWarehouseSlider';
 import { clearMaterialIssueReports, getMaterialIssueProductWiseReport } from './materialIssueSlice';
 import MaterialIssueProductWisePrint, { describeRow } from './MaterialIssueProductWisePrint';
+import { toMaterialIssueProductWiseData } from '../../utils/print-designer/papers/materialIssuePapers';
+import { useDesignedPrint } from '../quotation/reports/quotationReportPrint';
 
 /**
  * Materials Issue -- Product wise Report.
@@ -47,12 +49,15 @@ const MaterialIssueProductWiseReport = () => {
   const [loading, setLoading] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: report?.product?.name
       ? `MaterialsIssue-${report.product.name}`
       : 'MaterialsIssueProductWise',
   });
+
+  // The branch's saved `material_issue_product_wise` layout where there is one.
+  const designed = useDesignedPrint('material_issue_product_wise', t('materialIssueReport.titleProductWise'));
 
   useEffect(() => {
     dispatch(getDdlWarehouse());
@@ -106,6 +111,21 @@ const MaterialIssueProductWiseReport = () => {
   const formatDate = (value?: string | null) =>
     value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '';
   const qty = (value: any) => thousandSeparator(Number(value || 0));
+
+  const handlePrint = () => {
+    designed.print(
+      toMaterialIssueProductWiseData({
+        rows,
+        totals,
+        from: report?.from_date || from,
+        to: report?.to_date || to,
+        productName: report?.product?.name || '',
+        describe: (row) => describeRow(row, t),
+        formatDate,
+      }),
+      printOld,
+    );
+  };
 
   const columns = [
     {
@@ -166,8 +186,8 @@ const MaterialIssueProductWiseReport = () => {
     <div>
       <HelmetTitle title={t('materialIssueReport.titleProductWise')} />
 
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="w-full sm:w-44">
+      <div className="mb-3 flex flex-wrap items-end gap-2">
+        <div className="min-w-[min(180px,100%)] flex-1">
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
             {t('materialIssueReport.warehouse')}
           </label>
@@ -182,7 +202,7 @@ const MaterialIssueProductWiseReport = () => {
           />
         </div>
 
-        <div className="w-full sm:w-52">
+        <div className="min-w-[min(180px,100%)] flex-1">
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
             {t('materialIssueReport.material')}
           </label>
@@ -195,37 +215,42 @@ const MaterialIssueProductWiseReport = () => {
           />
         </div>
 
-        <div className="w-full sm:w-40">
-          <InputDatePicker
-            id="miFromDate"
-            name="miFromDate"
-            label={t('materialIssueReport.from')}
-            selectedDate={fromDate}
-            setSelectedDate={setFromDate}
-            setCurrentDate={(date: Date | null) => {
-              setFromDate(date);
-              setFrom(date ? dayjs(date).format('YYYY-MM-DD') : '');
-            }}
-            className="w-full "
-          />
+        {/* From and To are one cell, so a full line never splits them. */}
+        <div className="flex min-w-[min(368px,100%)] flex-[2_1_368px] gap-2">
+          <div className="min-w-0 flex-1">
+            <InputDatePicker
+              id="miFromDate"
+              name="miFromDate"
+              label={t('materialIssueReport.from')}
+              selectedDate={fromDate}
+              setSelectedDate={setFromDate}
+              setCurrentDate={(date: Date | null) => {
+                setFromDate(date);
+                setFrom(date ? dayjs(date).format('YYYY-MM-DD') : '');
+              }}
+              className="w-full "
+            />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <InputDatePicker
+              id="miToDate"
+              name="miToDate"
+              label={t('materialIssueReport.to')}
+              selectedDate={toDate}
+              setSelectedDate={setToDate}
+              setCurrentDate={(date: Date | null) => {
+                setToDate(date);
+                setTo(date ? dayjs(date).format('YYYY-MM-DD') : '');
+              }}
+              className="w-full "
+            />
+          </div>
         </div>
 
-        <div className="w-full sm:w-40">
-          <InputDatePicker
-            id="miToDate"
-            name="miToDate"
-            label={t('materialIssueReport.to')}
-            selectedDate={toDate}
-            setSelectedDate={setToDate}
-            setCurrentDate={(date: Date | null) => {
-              setToDate(date);
-              setTo(date ? dayjs(date).format('YYYY-MM-DD') : '');
-            }}
-            className="w-full "
-          />
-        </div>
-
-        <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto sm:flex-nowrap sm:ml-auto">
+        {/* Apply and Reset share a line; the print settings and Print follow. */}
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+          <div className="flex gap-2 max-sm:flex-1 max-sm:[&>*]:flex-1">
           <ButtonLoading
             label={t('materialIssueReport.apply')}
             onClick={load}
@@ -240,6 +265,8 @@ const MaterialIssueProductWiseReport = () => {
             className="px-4"
             icon={<FiRotateCcw />}
           />
+          </div>
+          <div className="flex items-end gap-2">
           <PrintRowsInput
             type="number"
             label=""
@@ -262,6 +289,7 @@ const MaterialIssueProductWiseReport = () => {
             className="px-6"
             disabled={rows.length === 0}
           />
+          </div>
         </div>
       </div>
 
@@ -286,6 +314,7 @@ const MaterialIssueProductWiseReport = () => {
         </div>
       )}
 
+      {designed.node}
       <div className="hidden">
         <MaterialIssueProductWisePrint
           ref={printRef}

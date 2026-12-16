@@ -242,28 +242,30 @@ const LoanBalance = (user: any) => {
     <div className="w-full">
       <HelmetTitle title={t('tabLabel.Loan Balance')} />
       <div className="rounded-sm px-4 py-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-            <SelectOption onChange={(e) => setPerPage(Number(e.target.value))} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-md text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+            <SelectOption onChange={(e) => setPerPage(Number(e.target.value))} className="shrink-0" />
             <BranchDropdown
  defaultValue={(branchId ?? '').toString()}
  onChange={handleBranchChange}
- className="w-64! font-medium text-sm p-2"
+ className="w-full! font-medium text-sm p-2"
  branchDdl={branchOptions}
             />
           </div>
-          <div className="flex items-center md:justify-end">
+          <div className="flex min-w-[min(280px,100%)] flex-[1_1_280px] items-center gap-2 sm:max-w-md">
+            <div className="min-w-0 flex-1">
             <SearchInput
  search={search}
  setSearchValue={setSearchValue}
- className="text-nowrap "
+ className="w-full text-nowrap"
             />
+            </div>
 
             <ButtonLoading
               onClick={handleSearchButton}
               buttonLoading={buttonLoading}
               label={t('uiLabel.Search')}
-              className="whitespace-nowrap w-25"
+              className="shrink-0 whitespace-nowrap"
                icon={<FiSearch size={15} />}
             />
           </div>

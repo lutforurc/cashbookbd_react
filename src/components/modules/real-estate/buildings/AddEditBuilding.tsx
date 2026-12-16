@@ -246,8 +246,8 @@ const AddEditBuilding = () => {
 
       {/* NOTES */}
 
-      <div className="grid grid-cols-3 gap-2 mb-2">
-        <div className="col-span-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
+        <div className="sm:col-span-2">
           <InputElement
             id="notes"
             name="notes"

@@ -283,6 +283,7 @@ const BranchReceiveReport = ({ user }: any) => {
               icon={<FiCheckSquare />}
               className="px-6"
             />
+            {designed.printBoxes}
             <PrintButton onClick={onPrint} label={t('uiLabel.Print')} className="px-5" />
             <ButtonLoading
               onClick={() => navigate('/')}

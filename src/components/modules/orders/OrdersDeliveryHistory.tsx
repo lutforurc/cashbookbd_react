@@ -461,7 +461,7 @@ const OrdersDeliveryHistory: React.FC = () => {
         <>
           {/* Order Qty → Contract Qty → Delivered → Deliveries → Remaining,
               the strip the report is read for. */}
-          <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+          <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6">
             <SummaryBox label={t('trxUi.orderNo')} value={history.orderNumber} />
             <SummaryBox label={t('uiLabel.Order For')} value={history.orderFor} />
             <SummaryBox label={t('uiLabel.Order Date')} value={formatAppDate(history.orderDate) || history.orderDate} />

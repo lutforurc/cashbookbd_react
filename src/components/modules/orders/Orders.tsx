@@ -1027,7 +1027,11 @@ const Orders = () => {
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [handleTransactionPrint, selectedPrintOrder]);
+    // One print per chosen order. `handleTransactionPrint` has no stable
+    // identity -- react-to-print builds a new callback on every render -- so
+    // depending on it here re-opened the dialog after it was closed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPrintOrder]);
 
   const handleOrderTransactionPrint = async (order: any) => {
     try {
@@ -1042,8 +1046,6 @@ const Orders = () => {
         throw new Error('Order print payload not found');
       }
 
-      setSelectedPrintOrder(normalizeOrderPrintPayload(order, payload));
-
       // The branch's own layout for this paper, if it has designed one.
       //
       // Fetched beside the order rather than bundled into its endpoint, which
@@ -1051,16 +1053,22 @@ const Orders = () => {
       // asks to print, against a backend change to a payload three screens
       // read. It is allowed to fail: a branch with no layout, or a server a
       // patch behind, simply prints the sheet it always has.
+      //
+      // Fetched BEFORE the order is put on the page: adding the order first
+      // opened the built-in sheet and swapped to the designed one under it,
+      // which is how one click came to print twice.
+      let layout = null;
       try {
         const layoutResponse = await httpService.get(`${API_PRINT_TEMPLATE_URL}/sales_order`, {
           params: { branch_id: order?.branch_id ?? settings?.data?.branch?.id },
         });
-        const layout = layoutResponse?.data?.data?.data?.layout ?? null;
-
-        setOrderTemplate(layout ? normalizeTemplate(layout, 'sales_order') : null);
+        layout = layoutResponse?.data?.data?.data?.layout ?? null;
       } catch {
-        setOrderTemplate(null);
+        layout = null;
       }
+
+      setOrderTemplate(layout ? normalizeTemplate(layout, 'sales_order') : null);
+      setSelectedPrintOrder(normalizeOrderPrintPayload(order, payload));
     } catch (error) {
       console.error(error);
       toast.error(t('trxUi.orderPrintLoadFailed'));
@@ -1484,7 +1492,7 @@ const Orders = () => {
       <HelmetTitle title={t('uiLabel.Order List')} />
       <div className="mb-2">
         <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-end gap-2' : 'flex flex-col'}`}>
-          <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[320px] flex-1'}>
+          <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[min(320px,100%)] flex-1'}>
             {useFilterMenuEnabled && (
               <Button
                 type="button"
@@ -1511,7 +1519,7 @@ const Orders = () => {
                   className={
                     useFilterMenuEnabled
                       ? 'space-y-3'
-                      : 'grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-6'
+                      : 'flex flex-wrap items-end gap-3 [&>*]:min-w-[min(200px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1'
                   }
                 >
                   {useFilterMenuEnabled && (
@@ -1602,7 +1610,7 @@ const Orders = () => {
                     />
                   </div>
 
-                  <div className={useFilterMenuEnabled ? '' : 'xl:hidden'}>
+                  <div className={useFilterMenuEnabled ? '' : 'hidden'}>
                     <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
                       {t('uiLabel.Search')}
                     </label>
@@ -1638,14 +1646,18 @@ const Orders = () => {
             )}
           </div>
 
-          <div className={`${useFilterMenuEnabled ? 'hidden min-w-[180px] flex-1 text-sm dark:text-[rgb(var(--c-text))] text-slate-900 md:block dark:text-slate-300f' : 'hidden'}`}>
+          <div className={`${useFilterMenuEnabled ? 'hidden min-w-[180px] flex-1 text-sm dark:text-[rgb(var(--c-text))] text-slate-900 md:block' : 'hidden'}`}>
             {searchFilter || orderType || selectedLedger?.value || selectedProductOption?.value || startDate || endDate
               ? t('trxUi.filtersApplied') : t('uiLabel.Use the filter')}
           </div>
 
+          {/* Grouped by kind: the search box with Apply and Reset beside it at
+              every width (it used to show here only from xl, and fall into
+              the field grid alone below that), then the print options and
+              New Order together at the right. */}
           <div className={useFilterMenuEnabled ? 'hidden' : 'flex flex-wrap items-end justify-between gap-3'}>
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="hidden xl:block xl:min-w-[300px]">
+            <div className="flex min-w-[min(420px,100%)] flex-1 flex-wrap items-end gap-2">
+              <div className="min-w-[min(160px,100%)] flex-1">
                 <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
                   {t('uiLabel.Search')}
                 </label>
@@ -1655,6 +1667,7 @@ const Orders = () => {
  className="w-full"
                 />
               </div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <ButtonLoading
                 onClick={handleSearchButton}
                 buttonLoading={false}
@@ -1670,11 +1683,12 @@ const Orders = () => {
                 className="whitespace-nowrap"
                 icon={<FiRefreshCw />}
               />
-
+              </div>
             </div>
-            <div className="flex flex-wrap items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-1">
               <div className="shrink-0">
-                <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24!" />
+                <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24! max-sm:w-full!" />
               </div>
               <div className="shrink-0">
                 <PrintRowsInput
@@ -1684,7 +1698,7 @@ const Orders = () => {
  value={String(printRowsPerPage)}
  onChange={handlePrintRowsChange}
  type="text"
- className="w-20! px-1 text-center"
+ className="w-20! max-sm:w-full! px-1 text-center"
                 />
               </div>
               <div className="shrink-0">
@@ -1695,21 +1709,22 @@ const Orders = () => {
  value={String(printFontSize)}
  onChange={handlePrintFontSizeChange}
  type="text"
- className="w-20! px-1 text-center"
+ className="w-20! max-sm:w-full! px-1 text-center"
                 />
               </div>
+              </div>
+              <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <PrintButton
                 onClick={() => void handleListPrint()}
                 label={t('uiLabel.Print')}
                 className="shrink-0 whitespace-nowrap pt-[0.45rem] pb-[0.45rem]"
               />
-              <div className="shrink-0">
                 <ButtonLoading
                   onClick={() => navigate('/orders/add-order')}
                   buttonLoading={false}
                   label={t('uiLabel.New Order')}
-                  className="whitespace-nowrap text-center mr-0 self-start xl:self-auto"
-                  icon={<FiPlus className="text-lg mr-2" />}
+                  className="whitespace-nowrap text-center"
+                  icon={<FiPlus className="text-lg" />}
                 />
               </div>
             </div>
@@ -1833,14 +1848,14 @@ const Orders = () => {
 
       {selectedLinkedOrder && (
         <div
-          className="fixed inset-0 z-1000 flex items-center justify-center bg-black/50 px-3"
+          className="fixed inset-0 z-1000 flex items-start justify-center overflow-y-auto bg-black/50 px-3 py-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               closeLinkedOrdersModal();
             }
           }}
         >
-          <div className="w-full max-w-3xl border border-[rgb(var(--c-border))] bg-slate-50 shadow-2xl ring-1 ring-black/5 dark:bg-slate-800 dark:ring-white/10">
+          <div className="max-h-[calc(100dvh-3rem)] w-full max-w-3xl overflow-y-auto border border-[rgb(var(--c-border))] bg-slate-50 shadow-2xl ring-1 ring-black/5 dark:bg-slate-800 dark:ring-white/10">
             <div className={`flex items-center justify-between border-b border-[rgb(var(--c-border))] ${SURFACE} px-4 py-3`}>
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">

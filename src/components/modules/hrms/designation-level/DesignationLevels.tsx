@@ -160,15 +160,17 @@ const DesignationLevels = () => {
     <div>
       <HelmetTitle title={k('listTitle')} />
 
-      <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
-        <div className="flex">
-          <SelectOption onChange={handleSelectChange} className="mr-1 md:mr-2" />
-          <SearchInput search={search} setSearchValue={setSearchValue} className="text-nowrap" />
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
+          <SelectOption onChange={handleSelectChange} className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <SearchInput search={search} setSearchValue={setSearchValue} className="w-full text-nowrap" />
+          </div>
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
             label={k('search')}
-            className="whitespace-nowrap"
+            className="shrink-0 whitespace-nowrap"
              icon={<FiSearch size={15} />}
           />
         </div>
@@ -177,8 +179,8 @@ const DesignationLevels = () => {
           onClick={() => navigate(ROUTES.hrms_designation_level_create)}
           buttonLoading={false}
           label={k('newLevel')}
-          className="whitespace-nowrap text-center mr-0"
-          icon={<FiPlus className="text-lg mr-2" />}
+          className="whitespace-nowrap text-center max-sm:w-full"
+          icon={<FiPlus className="text-lg" />}
         />
       </div>
 

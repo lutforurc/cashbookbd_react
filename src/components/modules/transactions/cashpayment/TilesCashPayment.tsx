@@ -608,7 +608,7 @@ const TilesCashPayment = () => {
             {/* @container: below 42rem of row the buttons show their icons alone
                 (responsiveLabel), the words having been clipped in a half-width
                 panel. */}
-            <div className="@container grid grid-cols-1 gap-1 sm:grid-cols-3">
+            <div className="@container grid grid-cols-3 gap-1 max-sm:[&_button_.hidden]:inline max-sm:[&_button>span>span:first-child]:mr-2">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editPaymentVoucher}

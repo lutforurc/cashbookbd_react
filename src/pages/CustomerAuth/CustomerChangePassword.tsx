@@ -71,7 +71,7 @@ const CustomerChangePassword = () => {
   };
 
   const fieldClass =
-    "w-full rounded-lg border border-[rgb(var(--c-border-strong))] bg-transparent py-2.5 pl-11 pr-12 text-[rgb(var(--c-text))] outline-none transition focus:border-focus focus-visible:shadow-none dark:bg-form-input";
+    "h-12 w-full rounded-lg border border-[rgb(var(--c-border-strong))] bg-transparent pl-11 pr-12 text-[rgb(var(--c-text))] outline-none transition focus:border-focus focus-visible:shadow-none dark:bg-form-input";
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[rgb(var(--c-page))] px-4 py-10">
@@ -234,7 +234,7 @@ const CustomerChangePassword = () => {
                     type="submit"
                     disabled={isSubmitting}
                     variant="primary"
-                    className="flex w-full items-center justify-center gap-2 rounded-lg py-3 font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-12! w-full items-center justify-center gap-2 rounded-lg! text-base! font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       <>

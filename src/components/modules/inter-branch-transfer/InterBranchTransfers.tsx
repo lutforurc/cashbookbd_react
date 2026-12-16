@@ -313,7 +313,7 @@ const InterBranchTransfers = ({ user }: any) => {
       </div>
 
       <div className="mt-3 flex flex-wrap items-end gap-3">
-        <div>
+        <div className="min-w-[min(180px,100%)] flex-1 xl:min-w-[min(150px,100%)]">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Status')}</label>
           <select
             value={status}
@@ -321,7 +321,7 @@ const InterBranchTransfers = ({ user }: any) => {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className={`${FIELD_SELECT} w-44 px-2 text-sm`}
+            className={`${FIELD_SELECT} w-full px-2 text-sm`}
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -331,21 +331,7 @@ const InterBranchTransfers = ({ user }: any) => {
           </select>
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Reference')}</label>
-          <input
-            type="text"
-            value={reference}
-            onChange={(e) => {
-              setReference(e.target.value);
-              setPage(1);
-            }}
-            placeholder="IBT-…"
-            className={fieldClass(undefined, 'w-40 text-sm')}
-          />
-        </div>
-
-        <div>
+        <div className="min-w-[min(180px,100%)] flex-1 xl:min-w-[min(150px,100%)]">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From')}</label>
           <InputDatePicker
             className="w-full text-sm"
@@ -357,7 +343,7 @@ const InterBranchTransfers = ({ user }: any) => {
           />
         </div>
 
-        <div>
+        <div className="min-w-[min(180px,100%)] flex-1 xl:min-w-[min(150px,100%)]">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.To')}</label>
           <InputDatePicker
             className="w-full text-sm"
@@ -366,6 +352,20 @@ const InterBranchTransfers = ({ user }: any) => {
               setToDate(d);
               setPage(1);
             }}
+          />
+        </div>
+
+        <div className="min-w-[min(180px,100%)] flex-1 xl:min-w-[min(150px,100%)]">
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Reference')}</label>
+          <input
+            type="text"
+            value={reference}
+            onChange={(e) => {
+              setReference(e.target.value);
+              setPage(1);
+            }}
+            placeholder="IBT-…"
+            className={fieldClass(undefined, 'w-full text-sm')}
           />
         </div>
 

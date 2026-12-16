@@ -30,14 +30,14 @@ const SmsTemplatePreviewModal: React.FC<SmsTemplatePreviewModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-1000 flex items-center justify-center bg-slate-900/60 px-4 py-6"
+      className="fixed inset-0 z-1000 flex items-center justify-center overflow-y-auto bg-slate-900/60 px-4 py-6"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        className="w-full max-w-3xl rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default"
+        className="flex max-h-[calc(100dvh-3rem)] w-full max-w-3xl flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-5 py-4">
@@ -52,7 +52,7 @@ const SmsTemplatePreviewModal: React.FC<SmsTemplatePreviewModalProps> = ({
           </Button>
         </div>
 
-        <div className="space-y-4 px-5 py-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
           {loading ? (
             <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-slate-50 px-4 py-8 text-center text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-300">
               {t('shellUi.smsPreviewLoading')}

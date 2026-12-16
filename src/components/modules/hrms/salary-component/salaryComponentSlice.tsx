@@ -28,6 +28,7 @@ export interface SalaryComponentItem {
   rounding?: string;
   include_in_gross?: number | string;
   include_in_deduction_base?: number | string;
+  is_provident_fund?: number | string;
   salary_sheet_types?: string;
   sort_order?: number | string;
   is_system?: number | string;

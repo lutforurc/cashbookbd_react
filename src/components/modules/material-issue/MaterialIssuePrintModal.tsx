@@ -11,6 +11,8 @@ import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import { getMaterialIssueDetails } from './materialIssueSlice';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import { toMaterialIssueSlipData } from '../../utils/print-designer/papers/materialIssuePapers';
+import { useDesignedPrint } from '../quotation/reports/quotationReportPrint';
 
 type Props = {
   id: number | string;
@@ -38,10 +40,13 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
   const [error, setError] = useState('');
 
   const printRef = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: master?.issue_no ? `MaterialIssue-${master.issue_no}` : 'MaterialIssue',
   });
+
+  // The branch's saved `material_issue` layout where there is one.
+  const designed = useDesignedPrint('material_issue', t('tabLabel.Material Issue'));
 
   useEffect(() => {
     setLoading(true);
@@ -60,6 +65,13 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
   }, [dispatch, id]);
 
   const totalQty = details.reduce((sum, row) => sum + Number(row?.quantity || 0), 0);
+
+  const handlePrint = () => {
+    designed.print(
+      toMaterialIssueSlipData({ master, details, formatDate: chartDate }),
+      printOld,
+    );
+  };
 
   return (
     <div
@@ -92,6 +104,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
         </div>
 
         <div className="max-h-[80vh] overflow-y-auto p-3">
+          {designed.node}
           {loading && <p className="py-8 text-center text-gray-500">{t('uiLabel.Loading...')}</p>}
           {error && <p className="py-8 text-center text-red-600">{error}</p>}
 

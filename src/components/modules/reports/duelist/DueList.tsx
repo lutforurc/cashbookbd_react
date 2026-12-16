@@ -711,7 +711,7 @@ const DueList = (user: any) => {
                   {/* ⚠️ Widths only in the inline row -- inside the popover a
                       field is as wide as the panel. Branch is the one that
                       carries a shop's full name, so it gets the room. */}
-                  <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-60 xl:w-64'}>
+                  <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-60 xl:min-w-[16rem] xl:flex-1'}>
                     <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
                     {branchDdlData.isLoading == true ? <Loader /> : ''}
                     <BranchDropdown
@@ -722,7 +722,7 @@ const DueList = (user: any) => {
                     />
                   </div>
 
-                  <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-40 xl:w-44'}>
+                  <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-40 xl:min-w-[11rem] xl:flex-1'}>
                     <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Client Type')}</label>
                     <DropdownCommon
  id="party_type_id"
@@ -739,7 +739,7 @@ const DueList = (user: any) => {
                       value is cleared when it stands down, so a hidden filter
                       can never go on narrowing the report. */}
                   {handleByEmployeeOn && (
-                    <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-52 xl:w-60'}>
+                    <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-52 xl:min-w-[15rem] xl:flex-1'}>
                       <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Employee')}</label>
                       <DropdownCommon
  id="handle_by_employee_id"
@@ -808,9 +808,9 @@ const DueList = (user: any) => {
             these carries a label above it, so their bottoms line up with the
             fields' inputs rather than riding the top of the row.
           */}
-          <div className={`flex flex-wrap items-end gap-2 ${useFilterMenuEnabled ? 'ml-auto' : ''}`}>
+          <div className={`flex flex-wrap items-end gap-2 max-sm:w-full ${useFilterMenuEnabled ? 'ml-auto' : ''}`}>
             {!useFilterMenuEnabled && (
-              <>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                 <ButtonLoading
                   onClick={handleActionButtonClick}
                   buttonLoading={buttonLoading}
@@ -825,8 +825,9 @@ const DueList = (user: any) => {
                   label={t('uiLabel.Reset')}
                   className="px-4"
                 />
-              </>
+              </div>
             )}
+            <div className="flex flex-wrap items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
             {/* The wrapper carries the padding, because the switch sits in a row
                 of fields whose labels stand above them and would otherwise ride
                 high against them. */}
@@ -844,7 +845,7 @@ const DueList = (user: any) => {
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
- className="font-medium text-sm w-20! text-center"
+ className="font-medium text-sm w-20! max-sm:w-14! text-center"
             />
             <PrintFontInput
  id="fontSize"
@@ -853,17 +854,18 @@ const DueList = (user: any) => {
  value={fontSize.toString()}
  onChange={handleFontSizeChange}
  type='text'
- className="font-medium text-sm w-20! text-center"
+ className="font-medium text-sm w-20! max-sm:w-14! text-center"
             />
             <PrintButton
               onClick={handlePrint}
               label={t('uiLabel.Print')}
-              className="px-6"
+              className="px-6 max-sm:px-2"
               // ⚠️ NOT WHILE A RUN IS IN FLIGHT. The sheet is built from the
               // rows in state, so printing mid-request would open the dialog on
               // the previous filter's answer.
               disabled={!Array.isArray(displayRows) || displayRows.length === 0 || dueList.isLoading}
             />
+            </div>
           </div>
         </div>
       </div>
@@ -879,6 +881,7 @@ const DueList = (user: any) => {
       <div className='overflow-y-auto overflow-x-auto'>
         {dueList.isLoading && <Loader />}
         <Table
+          tableClassName="min-w-[1150px]"
           // Keyed on the classification so switching it remounts the table on
           // page one -- a reader who was on page 4 of "every party" does not
           // land on page 4 of a shorter list.

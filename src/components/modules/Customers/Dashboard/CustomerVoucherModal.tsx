@@ -1,4 +1,4 @@
-import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { ICON_BUTTON_QUIET, buttonClass } from '../../../../theme/buttonStyles';
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
@@ -94,19 +94,18 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
   const amount = Number(head?.amount || 0);
 
   return (
-    <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6" onClick={onClose}>
-      <div className="w-full max-w-3xl rounded-xl bg-[rgb(var(--c-surface))] shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-2 py-3 sm:px-3 sm:py-6" onClick={onClose}>
+      <div className="w-full max-w-3xl bg-[rgb(var(--c-surface))] shadow-xl ring-1 ring-[rgb(var(--c-border))]" onClick={(e) => e.stopPropagation()}>
         {/* Toolbar (not printed) */}
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
+          <h3 className="text-base font-semibold text-[rgb(var(--c-text))]">
             {isInvoice ? invoiceTitleLabel : t('uiLabel.Voucher')}
           </h3>
           <div className="flex items-center gap-2">
             <Button
               onClick={handlePrint}
               disabled={loading || !!error}
-              variant="primary"
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50"
+              className={buttonClass('primary', 'gap-1.5 px-4 text-sm')}
             >
               <FiPrinter /> {t('uiLabel.Print')}
             </Button>
@@ -119,9 +118,11 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
           </div>
         </div>
 
-        <div className="max-h-[80vh] overflow-y-auto p-3">
-          {loading && <p className="py-8 text-center text-gray-500">{t('uiLabel.Loading...')}</p>}
-          {error && <p className="py-8 text-center text-red-600">{error}</p>}
+        {/* Sideways scroll as well: an invoice sheet can be wider than a phone,
+            and it should pan rather than be clipped. */}
+        <div className="max-h-[80vh] overflow-x-auto overflow-y-auto p-2 sm:p-3">
+          {loading && <p className="py-8 text-center text-[rgb(var(--c-text-muted))]">{t('uiLabel.Loading...')}</p>}
+          {error && <p className="py-8 text-center text-danger dark:text-rose-400">{error}</p>}
 
           {!loading && !error && isInvoice && (
             invoice.type === 'purchase' ? (
@@ -143,7 +144,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
 
           {!loading && !error && voucher && !isInvoice && (
             /* ===== Printable voucher (always light, like a real document) ===== */
-            <div ref={printRef} className="bg-white p-6 text-[13px] text-gray-900">
+            <div ref={printRef} className="bg-white p-4 text-[13px] text-gray-900 sm:p-6">
               <PrintStyles />
               <style>{`@media print {}`}</style>
 

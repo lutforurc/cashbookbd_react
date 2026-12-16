@@ -743,7 +743,7 @@ const TilesBusinessPurchaseReturn = () => {
 
                 ⚠️ Four to a row inside a half-width column is tight, so the row
                 is bottom-aligned. */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-2 items-end">
               <InputElement
                 id="manual_voucher_no"
                 value={formData.manual_voucher_no ?? ''}
@@ -820,7 +820,7 @@ const TilesBusinessPurchaseReturn = () => {
                     id="warehouse"
                     name="warehouse"
                     onChange={handleWarehouseChange}
-                    className="w-60 font-medium text-sm p-2 "
+                    className="w-full font-medium text-sm p-2"
                     warehouseDdl={warehouseDdlData}
                     defaultValue={productData?.warehouse || ''}
                   />

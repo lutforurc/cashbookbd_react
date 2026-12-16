@@ -663,7 +663,7 @@ const Recipe = () => {
                   className="w-full"
                 />
               </div>
-              <div>
+              <div className="@md:@max-3xl:col-span-2">
                 <ButtonLoading
                   onClick={editingLineId === null ? addLine : updateLine}
                   buttonLoading={false}

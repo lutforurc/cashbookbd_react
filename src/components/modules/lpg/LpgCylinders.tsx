@@ -363,14 +363,15 @@ export default function LpgCylinders() {
             data={[{ id: '', name: t('lpg:cyl.allSizes') }, ...sizeNames.map((s) => ({ id: s, name: s }))]}
           />
         </div>
-        <div className="flex-1" />
+        <div className="flex-1 max-sm:hidden" />
+        <div className="flex gap-2 max-sm:w-full">
         <ButtonLoading
           onClick={() => setAskSeed(true)}
           buttonLoading={false}
           label={t('lpg:cyl.addDefaults')}
           icon={<FiDatabase />}
           variant="outline"
-          className="px-5"
+          className="px-5 whitespace-nowrap max-sm:[&>span>span:first-child]:hidden"
         />
         <ButtonLoading
           onClick={startNew}
@@ -379,6 +380,7 @@ export default function LpgCylinders() {
           icon={<FiPlus />}
           className="px-5"
         />
+        </div>
       </div>
 
       {open ? (

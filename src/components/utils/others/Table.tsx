@@ -721,7 +721,7 @@ const Table: React.FC<TableProps> = ({
         style={stickyHeader && scrollMax ? { maxHeight: scrollMax } : undefined}
       >
         <table
-          className={`min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300 ${tableClassName || ""}`}
+          className={`min-w-full table-fixed max-lg:table-auto text-left text-sm text-gray-700 dark:text-gray-300 ${tableClassName || ""}`}
           style={tableStyle}
         >
           <colgroup>

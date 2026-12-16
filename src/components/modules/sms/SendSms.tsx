@@ -173,7 +173,7 @@ const SendSms = (user: any) => {
             once the answer is in and there is nothing in it. */}
         <div className="relative">
           <div className={smsState?.loading ? 'pointer-events-none opacity-40 transition-opacity' : 'transition-opacity'}>
-            <Table columns={columns} data={tableData} />
+            <Table columns={columns} data={tableData} tableClassName="min-w-[1080px]" />
           </div>
           {smsState?.loading ? (
             <div className="absolute inset-0 flex items-start justify-center pt-10">

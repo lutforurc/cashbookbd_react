@@ -20,6 +20,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.lpg_dashboard,
     routes.import_dashboard,
     routes.reseller_dashboard,
+    routes.business_insights,
   ],
   'transaction': [
     routes.cash_receive,
@@ -138,6 +139,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
   // One screen, not a group -- listed so Branch Settings -> Modules can close it.
   'reseller': [
     routes.reseller_dashboard,
+  ],
+  // One screen, listed so Branch Settings -> Modules can close it.
+  'insights': [
+    routes.business_insights,
   ],
   'product_tracking': [
     routes.product_tracking_settings,

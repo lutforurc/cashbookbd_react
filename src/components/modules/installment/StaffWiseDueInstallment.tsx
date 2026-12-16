@@ -303,7 +303,7 @@ const StaffWiseDueInstallment = (user: any) => {
   return (
     <div>
       <HelmetTitle title={t('uiLabel.Employee Wise Installments')} />
-      <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
         <div>
           {branchDdlData.isLoading && <Loader />}
           <label>{t('uiLabel.Select Branch')}</label>

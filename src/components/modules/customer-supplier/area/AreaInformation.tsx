@@ -222,7 +222,7 @@ const AreaInformation = () => {
 
       {showForm ? createPortal(
         <div className="fixed inset-0 z-[10000] flex items-start justify-center bg-black/70 px-3 py-10 backdrop-blur-sm" onClick={() => !saving && setShowForm(false)}>
-          <div className={`w-full max-w-2xl rounded-lg ${CARD} shadow-xl`} onClick={(e) => e.stopPropagation()}>
+          <div className={`max-h-[calc(100dvh-5rem)] w-full max-w-2xl overflow-y-auto rounded-lg ${CARD} shadow-xl`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
               <h3 className="text-sm font-semibold uppercase">{editId ? t('areaInfo.editTitle') : t('areaInfo.addTitle')}</h3>
               <IconButton title={t('areaInfo.close')} onClick={() => setShowForm(false)} icon={<FiX />} />

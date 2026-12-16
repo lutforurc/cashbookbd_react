@@ -508,9 +508,12 @@ const SalarySheet = ({ user }: any) => {
     <div ref={digitsRef}>
       <HelmetTitle title={rl("Salary Sheet")} />
 
-      <div className="flex overflow-x-auto justify-between mb-2">
-        <div className="flex">
-          <div className="mr-2">
+      {/* One wrapping row: Branch and Year share the width, Search sits right
+          after them, and the print options are a group of their own at the
+          right. Nothing is squeezed into a box narrower than its content, so
+          on a phone the Year box no longer runs over the checkbox. */}
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+          <div className="min-w-[min(180px,100%)] flex-[2]">
             <div className="w-full">
               <BranchDropdown
                 defaultValue={branchId?.toString()}
@@ -518,18 +521,18 @@ const SalarySheet = ({ user }: any) => {
                   const value = e.target.value;
                   setBranchId(value === "" ? "" : Number(value));
                 }}
-                className="min-w-60 font-medium text-sm p-2 mr-2 "
+                className="w-full font-medium text-sm p-2"
                 branchDdl={dropdownData}
               />
             </div>
           </div>
 
-          <div className="mr-2">
+          <div className="min-w-[min(140px,100%)] flex-1">
             <YearDropdown
               id="year_id"
               name="year_id"
               value={yearId}
-              className="bg-transparent min-w-35"
+              className="w-full bg-transparent"
               onChange={handleOnYearChange}
             />
           </div>
@@ -543,14 +546,13 @@ const SalarySheet = ({ user }: any) => {
               className="whitespace-nowrap"
             />
           </div>
-        </div>
 
-        <div className="flex">
-          <label className="mr-2 flex items-center gap-1 whitespace-nowrap text-sm">
+        <div className="ml-auto flex items-center gap-2">
+          <label className="flex items-center gap-1 whitespace-nowrap text-sm">
             <input type="checkbox" checked={groupByDept} onChange={(e) => setGroupByDept(e.target.checked)} />
             {rl('Group by Department')}
           </label>
-          <div className="mr-2">
+          <div>
             <PrintRowsInput
  id="perPage"
  name="perPage"
@@ -560,7 +562,7 @@ const SalarySheet = ({ user }: any) => {
  className="font-medium text-sm w-12!"
             />
           </div>
-          <div className="mr-2">
+          <div>
             <PrintFontInput
  id="fontSize"
  name="fontSize"

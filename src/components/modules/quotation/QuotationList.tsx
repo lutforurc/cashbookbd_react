@@ -106,7 +106,9 @@ const QuotationList = () => {
         ))}
       </div>
 
-      <div className="mb-3 flex flex-wrap items-end gap-2">
+      {/* On a phone Search and Reset share a line and New Quotation takes the
+          one under them, rather than New Quotation splitting the two. */}
+      <div className="mb-3 flex flex-wrap items-end gap-2 max-sm:[&>button]:flex-1">
         <div className="w-full md:w-40">
           <InputDatePicker
             id="quotationFrom"
@@ -167,7 +169,7 @@ const QuotationList = () => {
             buttonLoading={false}
             label={t('quotation.newQuotation')}
             variant="primary"
-            className="whitespace-nowrap text-center mr-0"
+            className="whitespace-nowrap text-center mr-0 max-sm:order-last max-sm:basis-full"
             icon={<FiPlus className="text-lg" />}
           />
         )}

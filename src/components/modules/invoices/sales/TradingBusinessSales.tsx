@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import { CARD } from '../../../../theme/surfaceStyles';
 import { FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import React, { useEffect, useRef, useState } from 'react';
@@ -723,10 +724,10 @@ const TradingBusinessSales = () => {
     }
   }, [sales.data.transaction]);
 
-  const totalAmount = formData.products.reduce(
+  const totalAmount = branchMoney(formData.products.reduce(
     (sum, row) => sum + Number(row.qty) * Number(row.price),
     0,
-  );
+  ));
 
   // A saved bill is part of the party's balance, so a new voucher number
   // refreshes the Previous Balance line.
@@ -1556,11 +1557,11 @@ const TradingBusinessSales = () => {
       return;
     }
 
-    const total = formData.products.reduce((acc, product) => {
+    const total = branchMoney(formData.products.reduce((acc, product) => {
       const qty = parseFloat(product.qty?.toString() || '0') || 0;
       const price = parseFloat(product.price?.toString() || '0') || 0;
       return acc + qty * price;
-    }, 0);
+    }, 0));
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
     const isCashCustomer = Number(formData.account) === 17;
     const cashReceivedAmt = Math.max(0, total - discount).toFixed(0);
@@ -1906,7 +1907,7 @@ const TradingBusinessSales = () => {
                 {warehouse.isLoading == true ? <Loader /> : ''}
                 <WarehouseDropdown
                   onChange={handleWarehouseChange}
-                  className="w-60 font-medium text-sm p-2 "
+                  className="w-full font-medium text-sm p-2"
                   warehouseDdl={warehouseDdlData}
                   defaultValue={productData?.warehouse || ''}
                 />
@@ -1985,7 +1986,7 @@ const TradingBusinessSales = () => {
                 />
               </div>
             </div>
-            <div className="@container grid grid-cols-5 gap-x-1 gap-y-1">
+            <div className="@container grid grid-cols-3 @2xl:grid-cols-5 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}

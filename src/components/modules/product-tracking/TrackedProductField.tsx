@@ -80,7 +80,7 @@ const TrackedProductField: React.FC<Props> = ({
       height: FIELD_HEIGHT_REM,
       borderRadius: '0.0rem',
       borderColor: state.isFocused ? 'rgb(var(--c-blue-500))' : isDark ? 'rgb(var(--c-strokedark))' : 'rgb(var(--c-gray-300))',
-      backgroundColor: isDark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
+      backgroundColor: isDark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
       color: isDark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
       boxShadow: state.isFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : '',
       fontSize: '0.9rem',

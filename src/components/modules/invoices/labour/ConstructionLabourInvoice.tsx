@@ -391,7 +391,7 @@ function ConstructionLabourInvoice(): JSX.Element {
       const res = await dispatch(labourInvoiceUpdate(state as any)).unwrap();
       if (res?.success) {
         toast.success(res.message || t("invoiceUi.labourUpdated"), {
-          style: { width: "450px", fontSize: "16px" },
+          style: { width: "450px", maxWidth: "calc(100vw - 2rem)", fontSize: "16px" },
         });
         setTimeout(() => {
           resetForm();
@@ -619,7 +619,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                       name="search"
                       placeholder={t("invoiceUi.labourSearchInvoice")}
                       label={""}
-                      className={"py-1 w-full"}
+                      className={"py-1 pr-10 w-full"}
                       onChange={(e) => setSearch(e.target.value)}
                       onKeyDown={(e) => handleInputKeyDown(e, "btnSearch")}
                     />
@@ -631,7 +631,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                     onClick={searchInvoice}
                     buttonLoading={false}
                     label=""
-                    className="whitespace-nowrap bg-transparent! text-center mr-0 py-2 absolute -right-5 top-6"
+                    className="whitespace-nowrap bg-transparent! text-center mr-0 py-2 absolute right-0 top-6"
                     icon={<FiSearch className="text-black-2 text-lg mr-2" />}
                   />
                 </div>

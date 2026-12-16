@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -351,19 +352,19 @@ const TradingCombinedEntry = () => {
 
   const purchaseTotal = useMemo(
     () =>
-      formData.products.reduce(
+      branchMoney(formData.products.reduce(
         (sum, row) => sum + Number(row.qty || 0) * Number(row.purchase_price || 0),
         0,
-      ),
+      )),
     [formData.products],
   );
 
   const salesTotal = useMemo(
     () =>
-      formData.products.reduce(
+      branchMoney(formData.products.reduce(
         (sum, row) => sum + Number(row.qty || 0) * Number(row.sales_price || 0),
         0,
-      ),
+      )),
     [formData.products],
   );
 

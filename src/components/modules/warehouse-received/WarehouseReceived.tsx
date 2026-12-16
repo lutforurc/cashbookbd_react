@@ -548,8 +548,8 @@ const WarehouseReceived = () => {
         </div>
 
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-            <div className="md:col-span-4">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+            <div className="col-span-2 md:col-span-4">
               <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <RequisitionItemsDropdown
  id="receiveProduct"
@@ -620,7 +620,7 @@ const WarehouseReceived = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 mb-3">
         {isUpdatingLine ? (
           <ButtonLoading
             onClick={handleUpdateProduct}

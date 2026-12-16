@@ -313,13 +313,13 @@ const ProductTrackingSettings = () => {
 
         {/* ------------------ List ------------------ */}
         <div className="lg:col-span-2 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default">
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
               {/* The whole count, not this page's. It answers "how many are
                   set up", which does not change as the pages turn. */}
               {t('stockUi.tracking.trackedProducts', { n: total })}
             </h3>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-sm:w-full">
               {/* "All" sends an empty per_page; the endpoint then falls back to
                   its own default rather than returning everything, which is the
                   safer reading of a blank. */}
@@ -331,7 +331,7 @@ const ProductTrackingSettings = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('uiLabel.Search product')}
-                className="w-56 rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:text-[rgb(var(--c-text))]"
+                className="w-56 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:text-[rgb(var(--c-text))]"
               />
             </div>
           </div>

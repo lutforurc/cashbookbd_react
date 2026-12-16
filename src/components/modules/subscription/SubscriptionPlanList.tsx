@@ -33,7 +33,7 @@ const SubscriptionPlanList: React.FC = () => {
           </p>
         </div>
 
-        <Link to={routes.subscription_plan_entry} className="inline-flex">
+        <Link to={routes.subscription_plan_entry} className="inline-flex shrink-0">
           <ButtonLoading
             label="New Plan"
             className="px-4"

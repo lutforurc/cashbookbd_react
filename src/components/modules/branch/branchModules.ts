@@ -7,7 +7,7 @@ import routes from '../../services/appRoutes';
  * its screens show "module off" (DefaultLayout) -- on top of the role check,
  * never instead of it.
  *
- * Import, Manufacturing, Product Tracking, Company Scheme, Quotation, LPG Business, Somity / Area and Old Software read as off until
+ * Import, Manufacturing, Product Tracking, Company Scheme, Quotation, LPG Business, Somity / Area, Old Software and Business Insights read as off until
  * saved on; the other eight read as on (SettingsController settles them), so a
  * branch that used them before the switch existed keeps its menus.
  */
@@ -34,6 +34,7 @@ export const BRANCH_MODULES: { menu: string; key: string; title: string; extra?:
   { menu: 'help', key: 'help_module', title: 'Help', defaultOn: true },
   { menu: 'legacy', key: 'old_software_module', title: 'Old Software' },
   { menu: 'reseller', key: 'reseller_dashboard_module', title: 'Reseller Dashboard', defaultOn: true },
+  { menu: 'insights', key: 'business_insights_module', title: 'Business Insights' },
 ];
 
 /**

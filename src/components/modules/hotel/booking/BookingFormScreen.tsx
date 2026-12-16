@@ -1255,7 +1255,7 @@ const BookingFormScreen = ({ user }: any) => {
       </button>
 
       <div className={`mb-4 rounded-sm ${CARD} shadow-default p-4`}>
-        {form?.id || times || branches.length > 1 ? (
+        {form?.id || times ? (
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             {/* Only a booking that exists needs a heading of its own: "New
@@ -1278,12 +1278,18 @@ const BookingFormScreen = ({ user }: any) => {
               </p>
             ) : null}
           </div>
+        </div>
+        ) : null}
 
+        {/* One wrapping row, as on the reports: Property leads the fields
+            (it used to sit alone at the right of a line of its own), and
+            Search follows the last field wherever the line has room. */}
+        <div className="flex max-w-6xl flex-wrap items-end gap-3 [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(130px,100%)] [&>*]:flex-1">
           {/* Drawn only where there is a choice. A dropdown holding one option
               is a question with one answer -- but the answer is still needed,
               so a lone property is selected rather than merely assumed. */}
           {branches.length > 1 ? (
-            <div className="w-64">
+            <div>
               <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
               <BranchDropdown
                 value={branchId ? String(branchId) : ''}
@@ -1297,12 +1303,8 @@ const BookingFormScreen = ({ user }: any) => {
               />
             </div>
           ) : null}
-        </div>
-        ) : null}
 
-        {reading || !form ? (
-          <Loader />
-        ) : (
+        {reading || !form ? null : (
           <>
               {/* 0 -- WHAT IS BEING SOLD, above everything else, because it
           decides whether the rest of this form is about a room at all.
@@ -1320,7 +1322,7 @@ const BookingFormScreen = ({ user }: any) => {
           Nothing in this row carries a description any more -- the one
           that did lifted the row out of true, and what it said is said
           below, when it applies. */}
-              <div className="grid max-w-6xl grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-6">
+              <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(130px,100%)] [&>*]:flex-1">
                 <DropdownCommon
                   id="booking_type"
                   name="booking_type"
@@ -1366,24 +1368,27 @@ const BookingFormScreen = ({ user }: any) => {
                   />
                 ) : (
                   <>
-                    <InputDatePicker
-                      id="check_in_date"
-                      name="check_in_date"
-                      label={t('uiLabel.Arrival')}
-                      selectedDate={asDate(form.check_in_date)}
-                      setSelectedDate={setDate('check_in_date')}
-                      setCurrentDate={setDate('check_in_date')}
-                      className="w-full"
-                    />
-                    <InputDatePicker
-                      id="check_out_date"
-                      name="check_out_date"
-                      label={t('uiLabel.Departure')}
-                      selectedDate={asDate(form.check_out_date)}
-                      setSelectedDate={setDate('check_out_date')}
-                      setCurrentDate={setDate('check_out_date')}
-                      className="w-full"
-                    />
+                    {/* The two dates are one cell, so a full line never splits them. */}
+                    <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                      <InputDatePicker
+                        id="check_in_date"
+                        name="check_in_date"
+                        label={t('uiLabel.Arrival')}
+                        selectedDate={asDate(form.check_in_date)}
+                        setSelectedDate={setDate('check_in_date')}
+                        setCurrentDate={setDate('check_in_date')}
+                        className="w-full"
+                      />
+                      <InputDatePicker
+                        id="check_out_date"
+                        name="check_out_date"
+                        label={t('uiLabel.Departure')}
+                        selectedDate={asDate(form.check_out_date)}
+                        setSelectedDate={setDate('check_out_date')}
+                        setCurrentDate={setDate('check_out_date')}
+                        className="w-full"
+                      />
+                    </div>
                     <DropdownCommon
                       id="booking_building"
                       name="booking_building"
@@ -1398,7 +1403,7 @@ const BookingFormScreen = ({ user }: any) => {
                     {/* No padding under it: the row is items-end, so anything
                 below the button lifts it off the line the fields sit
                 on. */}
-                    <div>
+                    <div className="min-w-0! flex-none!">
                       <ButtonLoading
                         onClick={check}
                         buttonLoading={checking}
@@ -1413,6 +1418,9 @@ const BookingFormScreen = ({ user }: any) => {
               </div>
           </>
         )}
+        </div>
+
+        {reading || !form ? <Loader /> : null}
       </div>
 
       {reading || !form ? null : (
@@ -2046,7 +2054,10 @@ const BookingFormScreen = ({ user }: any) => {
                   </div>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-2">
+                {/* Full width only in the narrow side column. When the summary
+                    runs the width of a tablet, two full-width bars were far
+                    too heavy: there they sit at the right at their own size. */}
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <ButtonLoading
                     id="booking_save"
                     onClick={save}
@@ -2054,14 +2065,14 @@ const BookingFormScreen = ({ user }: any) => {
                     label={saveLabel}
                     variant="primary"
                     icon={<FiSave size={16} />}
-                    className="basis-full"
+                    className="px-6 @5xl:basis-full"
                   />
                   <ButtonLoading
                     onClick={() => navigate(backTo())}
                     buttonLoading={false}
                     label={t('uiLabel.Cancel')}
                     icon={<FiX size={16} />}
-                    className="flex-1"
+                    className="px-4 @5xl:flex-1"
                   />
                 </div>
               </div>

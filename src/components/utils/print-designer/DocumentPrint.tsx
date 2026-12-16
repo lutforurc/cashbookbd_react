@@ -38,6 +38,7 @@ import {
   isNumericField,
   isNumericLineField,
   sourceKeyFor,
+  unitFittingsColumns,
 } from './printTemplate';
 import { LPG_FOOTED_KEYS } from './papers/lpgPapers';
 import { BANK_INFORMATION_FOOTED_KEYS } from './papers/bankInformationPapers';
@@ -475,6 +476,72 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           `total_${key}`,
           rows.reduce((sum, row) => sum + num(row?.[key]), 0),
         ]),
+      ),
+      /**
+       * Unit Fittings' Total row: the quantities, the two line values and the
+       * charge. ⚠️ The rate columns are deliberately left out -- a rate is a
+       * price, and adding two prices together is not a figure anybody reads.
+       * The row starts at the first column here, the rates above it blank.
+       */
+      ...Object.fromEntries(
+        ['uf_qty', 'uf_line_total', 'uf_new_qty', 'uf_new_total', 'uf_charge'].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
+      ),
+      /**
+       * The remaining papers' additive columns, for their Total rows. Money and
+       * quantities only: rates, percentages, per-unit costs and running
+       * balances are left out on purpose -- adding two prices, or a column that
+       * carries its balance down, is not a figure anybody reads.
+       *
+       * ⚠️ Here rather than left to `totalOf`, which fills the totals BAND: the
+       * table's Grand Total row reads this map directly (see footOf), so a
+       * column missing here draws a blank cell even though the band adds up.
+       */
+      ...Object.fromEntries(
+        [
+          // Bank Reconciliation, Approval Audit, the Somity Collection Sheet.
+          'bkr_debit', 'bkr_credit', 'aa_total', 'cs_installment',
+          // Cash & Bank books (cb_balance is a running balance).
+          'cb_received', 'cb_payment', 'cb_cash_received', 'cb_bank_received',
+          'cb_cash_payment', 'cb_bank_payment', 'cb_amount',
+          // Date-wise totals (dw_balance is a running balance).
+          'dw_debit', 'dw_credit',
+          // General Ledger.
+          'gl_debit', 'gl_credit',
+          // Invoice Wise Profit.
+          'iwp_invoice_amount', 'iwp_received', 'iwp_discount', 'iwp_profit',
+          // Materials Issue.
+          'mi_total_qty', 'mi_issue_qty', 'mi_remaining', 'mi_qty',
+          // Production Register (pr_unit_cost is a price).
+          'pr_qty', 'pr_material_cost', 'pr_allocated_cost', 'pr_true_cost', 'pr_loss', 'pr_loss_abnormal',
+          // Batch Costing (rate, unit cost and share % are not summed).
+          'pc_expected_qty', 'pc_actual_qty', 'pc_difference', 'pc_base_qty',
+          'pc_fifo_cost', 'pc_qty', 'pc_cost',
+          // Product Profit & Loss (unit prices are not summed).
+          'ppl_sold_qty', 'ppl_purchase_total', 'ppl_sale_total', 'ppl_profit',
+          // Product Statement / Product Ledger / Godown Stock / Date-wise / Category-wise.
+          'ps_qty', 'ps_amount', 'pl_purchase', 'pl_sales_return', 'pl_sales',
+          'pl_purchase_return', 'pl_product_in', 'pl_product_out', 'gs_stock_qty',
+          'dw_in_qty', 'dw_out_qty', 'dw_damage', 'dw_over', 'cw_qty',
+          // Low Stock / Stock Alert / Product List / Product Tracking.
+          'ls_minimum', 'ls_stock_in', 'ls_stock_out', 'ls_current',
+          'sa_stock_in', 'sa_stock_out', 'sa_current', 'sa_minimum', 'sa_maximum', 'sa_difference',
+          'plist_stock', 'plist_current',
+          'pt_recv_opening', 'pt_recv_sales', 'pt_recv_return', 'pt_recv_received', 'pt_recv_closing',
+          'pt_pay_opening', 'pt_pay_purchase', 'pt_pay_return', 'pt_pay_payment', 'pt_pay_closing',
+          // Import Landed Cost (unit and suggested prices are not summed).
+          'lc_qty', 'lc_amount_fc', 'lc_amount_bdt', 'lc_costs', 'lc_landed_total',
+          // HRMS counts and money.
+          'dsc_employees', 'dsc_gross', 'dsc_deduction', 'dsc_net', 'dsc_overtime', 'dsc_total_cost',
+          'att_employees', 'att_present', 'att_late', 'att_early_out', 'att_half_day',
+          'att_absent', 'att_leave', 'att_holiday', 'att_overtime',
+          'am_present', 'am_paid_leave', 'am_unpaid_leave', 'am_absent', 'am_late',
+          'am_early_out', 'am_half_day', 'am_payable', 'am_deduction', 'emp_count',
+          // The two Quotation reports' figure columns.
+          'qt_quoted_amount', 'qt_invoiced_amount',
+        ].map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
       ),
       // Sales Summary, Sales Referrer, Return Ledger and Tiles Purchase: their
       // footed columns, for the Total row (Customer Sales foots qty/amount above).
@@ -2112,6 +2179,19 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
     const printTable = Boolean(tableBand && tableBand.show);
 
     /**
+     * Unit Fittings' two-sided paper: the default columns in one table, the
+     * buyer's change columns (plus Item and Rate, so a changed line can be read
+     * against what it replaced) in the other. Used only when the band asks for
+     * it; every other paper keeps its single table.
+     */
+    // With splitColumns saved, each table has its own set (`columns` = first,
+    // `splitColumns` = second). An older layout without it splits one set.
+    const splitColumns = (band: TableBand, side: 'defaults' | 'changes') =>
+      band.splitColumns?.length
+        ? side === 'changes' ? band.splitColumns : band.columns
+        : unitFittingsColumns(band.columns, side);
+
+    /**
      * Whether the foot should stamp the sheet with the time it was printed.
      *
      * Only when the paper does not already say a date somewhere of its own.
@@ -2248,19 +2328,52 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                 .map(renderBand)}
 
               {printTable && tableBand ? (
-                <TableBlock
-                  band={tableBand}
-                  pageRows={pageRows}
-                  allRows={rows}
-                  startIndex={startIndex}
-                  // Filler lines belong under the last product, not under every
-                  // page's worth of them.
-                  fillers={isLast ? tableBand.fillerRows : 0}
-                  withHeader={pageIndex === 0 || tableBand.repeatHeader}
-                  // Once, under the last product. A total repeated at the foot
-                  // of every page is a total repeated per page.
-                  withTotal={isLast && tableBand.totalRow}
-                />
+                tableBand.splitSides ? (
+                  <>
+                    {tableBand.splitFirstTitle ? (
+                      <div className="mb-1 mt-2 font-semibold">{tableBand.splitFirstTitle}</div>
+                    ) : null}
+                    <TableBlock
+                      band={{ ...tableBand, splitSides: false, columns: splitColumns(tableBand, 'defaults') }}
+                      pageRows={pageRows.filter((row) => row.__extra !== true)}
+                      allRows={rows.filter((row) => row.__extra !== true)}
+                      startIndex={startIndex}
+                      fillers={isLast ? tableBand.fillerRows : 0}
+                      withHeader={pageIndex === 0 || tableBand.repeatHeader}
+                      // The defaults are the whole list; their value is the
+                      // totals band's or the change table's to state, not a
+                      // second Grand Total under them.
+                      withTotal={false}
+                    />
+
+                    {tableBand.splitSecondTitle ? (
+                      <div className="mb-1 mt-4 font-semibold">{tableBand.splitSecondTitle}</div>
+                    ) : null}
+                    <TableBlock
+                      band={{ ...tableBand, splitSides: false, columns: splitColumns(tableBand, 'changes') }}
+                      pageRows={pageRows.filter((row) => row.__changed)}
+                      allRows={rows.filter((row) => row.__changed)}
+                      startIndex={0}
+                      fillers={0}
+                      withHeader={pageIndex === 0 || tableBand.repeatHeader}
+                      withTotal={isLast && tableBand.totalRow}
+                    />
+                  </>
+                ) : (
+                  <TableBlock
+                    band={tableBand}
+                    pageRows={pageRows}
+                    allRows={rows}
+                    startIndex={startIndex}
+                    // Filler lines belong under the last product, not under every
+                    // page's worth of them.
+                    fillers={isLast ? tableBand.fillerRows : 0}
+                    withHeader={pageIndex === 0 || tableBand.repeatHeader}
+                    // Once, under the last product. A total repeated at the foot
+                    // of every page is a total repeated per page.
+                    withTotal={isLast && tableBand.totalRow}
+                  />
+                )
               ) : null}
 
               {isLast ? closingBands.map(renderBand) : null}

@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -863,10 +864,10 @@ const TradingBusinessPurchase = () => {
 
 
   
-  const totalAmount = formData.products.reduce(
+  const totalAmount = branchMoney(formData.products.reduce(
     (sum, row) => sum + Number(row.qty) * Number(row.price),
     0,
-  );
+  ));
 
   // A saved bill is part of the supplier's balance, so a new voucher number
   // refreshes the Previous Balance line.
@@ -1260,11 +1261,11 @@ const TradingBusinessPurchase = () => {
 
   
   useEffect(() => {
-    const total = formData.products.reduce((acc, product) => {
+    const total = branchMoney(formData.products.reduce((acc, product) => {
       const qty = parseFloat(product.qty?.toString() || '0') || 0;
       const price = parseFloat(product.price?.toString() || '0') || 0;
       return acc + qty * price;
-    }, 0);
+    }, 0));
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
     const charges =
       (parseFloat(formData.carryingInwardAmt?.toString() || '0') || 0) +
@@ -1450,7 +1451,7 @@ const TradingBusinessPurchase = () => {
                 long enough to wrap would otherwise lift its own box out of line
                 with the other three. */}
             {isTilesBranch && (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-2 items-end">
                 <InputElement
                   id="manual_voucher_no"
                   value={formData.manual_voucher_no ?? ""}
@@ -1658,7 +1659,7 @@ const TradingBusinessPurchase = () => {
                 <WarehouseDropdown
                   id="warehouse"
                   onChange={handleWarehouseChange}
-                  className="w-60 font-medium text-sm p-2 "
+                  className="w-full font-medium text-sm p-2"
                   warehouseDdl={warehouseDdlData}
                   defaultValue={productData?.warehouse || ''}
                 />
@@ -1734,7 +1735,7 @@ const TradingBusinessPurchase = () => {
                 />
               </div>
             </div>
-            <div className="@container grid grid-cols-5 gap-x-1 gap-y-1">
+            <div className="@container grid grid-cols-3 @2xl:grid-cols-5 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}

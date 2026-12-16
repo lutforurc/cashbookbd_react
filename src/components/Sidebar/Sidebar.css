@@ -263,14 +263,19 @@ html:not(.dark) .dark-zone.app-sidebar-menu nav > div > ul > li > a > svg:first-
 }
 
 .topbar-menu nav > div > ul > li > div {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 0.7rem);
+  /* Fixed to the viewport, not absolute to the menu: the bar scrolls
+     sideways below lg, and an absolute panel was clipped by it (and by the
+     content column's overflow-x-hidden) before it reached the screen edge.
+     --topbar-flyout-left / -top are measured from the pressed menu. The
+     clamp keeps the panel's right edge on screen whatever menu opened it. */
+  position: fixed;
+  left: clamp(0.5rem, var(--topbar-flyout-left, 0.5rem), calc(100vw - 21.75rem));
+  top: var(--topbar-flyout-top, 4rem);
   z-index: 9999;
   min-width: 280px;
-  max-width: 340px;
-  max-height: none;
-  overflow: hidden;
+  max-width: min(340px, calc(100vw - 1rem));
+  max-height: calc(100dvh - var(--topbar-flyout-top, 4rem) - 1rem);
+  overflow-y: auto;
   border: 1px solid rgb(var(--c-border));
   border-radius: 0.5rem;
   background: rgb(var(--c-sidebar));
@@ -312,16 +317,19 @@ html:not(.dark) .dark-zone.app-sidebar-menu nav > div > ul > li > a > svg:first-
 
 .topbar-menu nav > div > ul > li > div[class*='max-h-180'] {
   display: block;
-  overflow: hidden !important;
-  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  max-height: calc(100dvh - var(--topbar-flyout-top, 4rem) - 1rem) !important;
 }
 
 .topbar-menu nav > div > ul > li > div[class*='max-h-180']:has(> ul > li:nth-child(9)) {
   max-width: min(760px, calc(100vw - 2rem));
+  left: clamp(0.5rem, var(--topbar-flyout-left, 0.5rem), calc(100vw - min(760px, calc(100vw - 1rem)) - 0.5rem));
 }
 
 .topbar-menu.topbar-menu-expanded nav > div > ul > li > div[class*='max-h-180']:has(> ul > li:nth-child(9)) {
   max-width: min(760px, calc(100vw - 2rem));
+  left: clamp(0.5rem, var(--topbar-flyout-left, 0.5rem), calc(100vw - min(760px, calc(100vw - 1rem)) - 0.5rem));
 }
 
 .topbar-menu nav > div > ul > li > div > ul {

@@ -202,8 +202,10 @@ const ChangePassword: React.FC = () => {
     <>
       <HelmetTitle title="Change Password" />
 
-      <div className="mx-auto max-w-5xl">
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mx-auto max-w-6xl">
+        {/* Side by side only from xl: at lg the 300px panel left the form so
+            narrow that its button's caption folded in two. */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
           {/* The form. A real one, so Enter submits and the browser's password
               manager sees a current-password / new-password pair and offers
               to update what it has saved. */}

@@ -43,6 +43,7 @@ import {
   composedPattern,
   isComposedField,
   DEFAULT_ORDER_ITEM_COLUMNS,
+  unitFittingsColumns,
 } from '../../../utils/print-designer/printTemplate';
 
 /**
@@ -137,7 +138,9 @@ export const CheckRow: React.FC<{
   hint?: string;
 }> = ({ checked, onChange, label, hint }) => (
   // The theme's switch (owner, 6 Dec 2026), the hint under its caption.
-  <div className="shrink-0 whitespace-nowrap py-1">
+  // No nowrap: the caption wraps only when its column is too narrow for it
+  // (a 1024px screen, where the switches share a line with the margins).
+  <div className="max-w-full shrink-0 py-1">
     <ToggleSwitch checked={checked} onChange={onChange} label={label} />
     {hint ? (
       <span className="block pl-12 text-xs text-slate-500 dark:text-slate-400">{hint}</span>
@@ -872,17 +875,36 @@ export const TableBandEditor: React.FC<{
   const docType = useDocType();
   const { t } = useTranslation('common');
   const { handlers, rowClass } = useRowDrag();
-  const move = (from: number, to: number) =>
-    onChange({ ...band, columns: reorder(band.columns, from, to) });
+  // ⚠️ The two tables of a Unit Fittings paper are designed separately. The
+  // list below edits BOTH: whichever side is chosen here is the array the
+  // column controls write to. The default side is the band's own `columns`
+  // (which the rest of the app reads); the change side is `splitColumns`.
+  const [tableSide, setTableSide] = React.useState<'defaults' | 'changes'>('defaults');
+  const designingChanges = Boolean(band.splitSides) && tableSide === 'changes';
+  // An older layout with one shared set is split into two on its first edit.
+  const firstColumns =
+    band.splitSides && !band.splitColumns ? unitFittingsColumns(band.columns, 'defaults') : band.columns;
+  const secondColumns = band.splitColumns ?? unitFittingsColumns(band.columns, 'changes');
+  const columns = designingChanges ? secondColumns : firstColumns;
+  const setColumns = (next: TableColumn[]) =>
+    onChange(
+      !band.splitSides
+        ? { ...band, columns: next }
+        : designingChanges
+          ? { ...band, columns: firstColumns, splitColumns: next }
+          : { ...band, columns: next, splitColumns: secondColumns },
+    );
+
+  const move = (from: number, to: number) => setColumns(reorder(columns, from, to));
   const rowId = (index: number) => `col-${index}`;
   // One column open at a time: its second-line settings show, the rest stay
   // one tidy line each (owner, 6 Dec 2026).
   const [openColumn, setOpenColumn] = React.useState<number | null>(null);
 
   const update = (index: number, patch: Partial<TableColumn>) => {
-    const next = band.columns.slice();
+    const next = columns.slice();
     next[index] = { ...next[index], ...patch };
-    onChange({ ...band, columns: next });
+    setColumns(next);
   };
 
   return (
@@ -924,6 +946,59 @@ export const TableBandEditor: React.FC<{
         ) : null}
       </div>
 
+      {docType === 'unit_fittings' ? (
+        <div className="rounded border border-[rgb(var(--c-border))] p-2">
+          <CheckRow
+            checked={Boolean(band.splitSides)}
+            onChange={(splitSides) =>
+              onChange(
+                splitSides
+                  ? {
+                      ...band,
+                      splitSides,
+                      columns: unitFittingsColumns(band.columns, 'defaults'),
+                      splitColumns: unitFittingsColumns(band.columns, 'changes'),
+                    }
+                  : {
+                      // Back to one table: the second table's columns join the first.
+                      ...band,
+                      splitSides,
+                      columns: [
+                        ...firstColumns,
+                        ...secondColumns.filter((c) => !firstColumns.some((f) => f.field === c.field)),
+                      ],
+                      splitColumns: undefined,
+                    },
+              )
+            }
+            label={t('uiLabel.Two tables, all defaults then only the changes')}
+            hint={t('uiLabel.First table lists every default line, second only what the buyer changed; each has its own columns, pick a table below to design it')}
+          />
+          {band.splitSides ? (
+            <div className="mt-2 grid grid-cols-1 gap-2">
+              <div>
+                <span className={SUB_LABEL}>{t('uiLabel.First table heading')}</span>
+                <Input
+                  value={band.splitFirstTitle ?? ''}
+                  placeholder="Fittings included with the unit"
+                  onChange={(event) => onChange({ ...band, splitFirstTitle: event.target.value })}
+                  className={CONTROL}
+                />
+              </div>
+              <div>
+                <span className={SUB_LABEL}>{t('uiLabel.Second table heading')}</span>
+                <Input
+                  value={band.splitSecondTitle ?? ''}
+                  placeholder="Changes requested by the buyer"
+                  onChange={(event) => onChange({ ...band, splitSecondTitle: event.target.value })}
+                  className={CONTROL}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       <NumberBox
         label="Blank lines after the last item"
         value={band.fillerRows}
@@ -933,8 +1008,22 @@ export const TableBandEditor: React.FC<{
         onChange={(fillerRows) => onChange({ ...band, fillerRows })}
       />
 
+      {band.splitSides ? (
+        <div>
+          <span className={SUB_LABEL}>{t('uiLabel.Which table these columns design')}</span>
+          <Select
+            value={tableSide}
+            onChange={(event) => setTableSide(event.target.value as 'defaults' | 'changes')}
+            className={CONTROL}
+          >
+            <option value="defaults">{band.splitFirstTitle || 'Fittings included with the unit'}</option>
+            <option value="changes">{band.splitSecondTitle || 'Changes requested by the buyer'}</option>
+          </Select>
+        </div>
+      ) : null}
+
       <ul className="flex flex-col gap-1.5">
-        {band.columns.map((column, index) => (
+        {columns.map((column, index) => (
           <li
             key={rowId(index)}
             {...handlers(rowId(index), (dragged, over) =>
@@ -987,15 +1076,13 @@ export const TableBandEditor: React.FC<{
             </Select>
 
 
-            <MoveButtons index={index} count={band.columns.length} onMove={move} />
+            <MoveButtons index={index} count={columns.length} onMove={move} />
 
             <Button
               type="button"
               draggable={false}
               title={t('uiLabel.Remove this column')}
-              onClick={() =>
-                onChange({ ...band, columns: band.columns.filter((_, at) => at !== index) })
-              }
+              onClick={() => setColumns(columns.filter((_, at) => at !== index))}
               className="rounded p-1 text-danger hover:bg-gray-100 dark:hover:bg-meta-4"
             >
               <FiTrash2 />
@@ -1133,17 +1220,14 @@ export const TableBandEditor: React.FC<{
         source="line"
         label="Add a column"
         onPick={(field) =>
-          onChange({
-            ...band,
-            columns: [
-              ...band.columns,
-              {
-                field,
-                width: 15,
-                align: isNumericField(field) ? 'right' : 'left',
-              },
-            ],
-          })
+          setColumns([
+            ...columns,
+            {
+              field,
+              width: 15,
+              align: isNumericField(field) ? 'right' : 'left',
+            },
+          ])
         }
       />
     </div>

@@ -564,28 +564,31 @@ const BalanceSheet = (user: any) => {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  {rl("Start Date")}
-                </label>
-                <InputDatePicker
-                  selectedDate={startDate}
-                  setSelectedDate={setStartDate}
-                  setCurrentDate={setStartDate}
-                  className="w-full "
-                />
-              </div>
+              {/* The two dates are one cell, so a full line never splits them. */}
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {rl("Start Date")}
+                  </label>
+                  <InputDatePicker
+                    selectedDate={startDate}
+                    setSelectedDate={setStartDate}
+                    setCurrentDate={setStartDate}
+                    className="w-full "
+                  />
+                </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  {rl("End Date")}
-                </label>
-                <InputDatePicker
-                  selectedDate={endDate}
-                  setSelectedDate={setEndDate}
-                  setCurrentDate={setEndDate}
-                  className="w-full "
-                />
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {rl("End Date")}
+                  </label>
+                  <InputDatePicker
+                    selectedDate={endDate}
+                    setSelectedDate={setEndDate}
+                    setCurrentDate={setEndDate}
+                    className="w-full "
+                  />
+                </div>
               </div>
 
               {/* Switches the layout of what Apply already fetched -- no
@@ -620,60 +623,55 @@ const BalanceSheet = (user: any) => {
                   icon={<FiRotateCcw />}
                 />
               </div>
-              {/* Apply/Print sit in the grid. The two groups need about 500px
-                  together, so the cell is sized by the panel's width:
-                  - two columns (@xl): a full row of its own under the fields;
-                  - three columns (@3xl, 768px+): beside Report Type, spanning the
-                    two cells it leaves, which are wide enough from there on;
-                  - very wide (@7xl): the fifth column of a single row.
-                  Each group stays on one line; only on a phone, narrower than
-                  both together, does Print drop under Apply. */}
-              {!useFilterMenuEnabled && (
-              <div className="flex flex-wrap items-end justify-between gap-2 @xl:col-span-2 @7xl:col-span-1">
-                <div className="flex flex-nowrap items-end gap-2">
-                  <ButtonLoading
-                    label={t('uiLabel.Apply')}
-                    onClick={handleActionButtonClick}
-                    buttonLoading={buttonLoading}
-                    className="px-6"
-                    icon={<FiCheckSquare />}
-                  />
-                  <ButtonLoading
-                    label={t('uiLabel.Reset')}
-                    onClick={handleResetFilters}
-                    buttonLoading={false}
-                    className="px-4"
-                    icon={<FiRotateCcw />}
-                  />
-
-                </div>
-                <div className="flex flex-nowrap items-end justify-start gap-2">
-                  <PrintRowsInput
-                    type="number"
-                    id="bs-per-page"
-                    label=""
-                    value={perPage}
-                    onChange={(e: any) => setPerPage(Number(e.target.value) || 0)}
-                    className="w-20! text-center"
-                  />
-                  <PrintFontInput
-                    type="number"
-                    id="bs-font-size"
-                    label=""
-                    value={fontSize}
-                    onChange={(e: any) => setFontSize(Number(e.target.value) || 12)}
-                    className="w-20! text-center"
-                  />
-                  <PrintButton
-                    label={t('uiLabel.Print')}
-                    onClick={printDesigned}
-                    className="px-6"
-                    disabled={!hasReportData || writeOffPending}
-                  />
-                </div>
-              </div>
-              )}
             </FilterMenuShell>
+
+            {/* Apply/Reset and the print options sit beside the fields, at the
+                right of the last line, and drop below only when it is full. */}
+            {!useFilterMenuEnabled && (
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+              <div className="flex flex-nowrap items-end gap-2">
+                <ButtonLoading
+                  label={t('uiLabel.Apply')}
+                  onClick={handleActionButtonClick}
+                  buttonLoading={buttonLoading}
+                  className="px-6"
+                  icon={<FiCheckSquare />}
+                />
+                <ButtonLoading
+                  label={t('uiLabel.Reset')}
+                  onClick={handleResetFilters}
+                  buttonLoading={false}
+                  className="px-4"
+                  icon={<FiRotateCcw />}
+                />
+
+              </div>
+              <div className="flex flex-nowrap items-end justify-start gap-2">
+                <PrintRowsInput
+                  type="number"
+                  id="bs-per-page"
+                  label=""
+                  value={perPage}
+                  onChange={(e: any) => setPerPage(Number(e.target.value) || 0)}
+                  className="w-20! text-center"
+                />
+                <PrintFontInput
+                  type="number"
+                  id="bs-font-size"
+                  label=""
+                  value={fontSize}
+                  onChange={(e: any) => setFontSize(Number(e.target.value) || 12)}
+                  className="w-20! text-center"
+                />
+                <PrintButton
+                  label={t('uiLabel.Print')}
+                  onClick={printDesigned}
+                  className="px-6"
+                  disabled={!hasReportData || writeOffPending}
+                />
+              </div>
+            </div>
+            )}
 
             <div className={`${useFilterMenuEnabled ? "hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300" : "hidden"}`}>
               {t('uiLabel.Use the filter')}
@@ -989,7 +987,7 @@ const NetProfitDebugPanel = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 px-5 py-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 px-5 py-5 lg:grid-cols-3">
         <div className="rounded-sm border border-sky-200 bg-[rgb(var(--c-surface))] p-4 dark:border-sky-500/20">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             {rl("Balance Sheet Stock")}

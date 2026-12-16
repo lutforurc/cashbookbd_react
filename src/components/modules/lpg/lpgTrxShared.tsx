@@ -154,7 +154,7 @@ export const CylinderSelect = ({
       minHeight: FIELD_HEIGHT_REM,
       borderRadius: 0,
       borderColor: state.isFocused ? 'rgb(var(--c-blue-500))' : dark ? 'rgb(var(--c-strokedark))' : 'rgb(var(--c-gray-300))',
-      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
+      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
       color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
       boxShadow: state.isFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : '',
       fontSize: '0.9rem',

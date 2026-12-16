@@ -1345,7 +1345,11 @@ const AttendanceEntries = ({ user }: any) => {
           </div>
         </div>
         <div className="p-3 sm:p-4">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
+        <div className="flex flex-wrap items-end gap-2">
+        {/* The fields share the width; the buttons sit beside them where there
+            is room, else together at the right of the next line. They used to
+            be squeezed into one fifth of a grid and stack in a column. */}
+        <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
         <InputDatePicker
           id="date_from"
           name="date_from"
@@ -1375,7 +1379,8 @@ const AttendanceEntries = ({ user }: any) => {
  className="w-full"
           />
         </div>
-        <div className="flex flex-wrap items-end gap-2 xl:flex-nowrap">
+        </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             type="button"
             onClick={() => loadEntries()}
@@ -1409,15 +1414,17 @@ const AttendanceEntries = ({ user }: any) => {
       </div>
 
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
-        <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-2.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
               <FiUsers className="h-5 w-5" />
             </span>
             <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Attendance List')}</h3>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <div className="w-48">
+          {/* ml-auto: wrapped under the title on a tablet, the controls stay
+              at the right, in line with the buttons of the box above. */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full max-sm:[&>button]:flex-1">
+            <div className="w-40">
               <DropdownCommon
                 id="list_department_id"
                 name="list_department_id"
@@ -1427,7 +1434,7 @@ const AttendanceEntries = ({ user }: any) => {
                   setDepartmentId(e.target.value);
                   loadEntries({ ...filters, department_id: e.target.value });
                 }}
-                className="bg-transparent"
+                className="w-full bg-transparent"
               />
             </div>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">

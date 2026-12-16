@@ -989,7 +989,7 @@ const TilesCombinedEntry = () => {
             <div className="grid grid-cols-1 gap-2">
               <div>
                 <p className="mb-0 mt-1 text-xs uppercase text-gray-500 dark:text-gray-400">{t('invoiceUi.purchase')}</p>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-2 items-end">
                   <InputElement
                     id="purchase_manual_voucher_no"
                     value={formData.purchase_manual_voucher_no ?? ''}
@@ -1036,7 +1036,7 @@ const TilesCombinedEntry = () => {
               </div>
               <div>
                 <p className="mb-0 mt-1 text-xs uppercase text-gray-500 dark:text-gray-400">{t('invoiceUi.sales')}</p>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-2 items-end">
                   <InputElement
                     id="manual_voucher_no"
                     value={formData.manual_voucher_no ?? ''}

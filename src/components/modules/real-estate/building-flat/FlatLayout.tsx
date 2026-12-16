@@ -969,11 +969,11 @@ const FlatLayout = () => {
 
       {selectedUnit && (
         <div
-          className="fixed inset-0 z-9998 flex items-center justify-center bg-black/45 px-4 py-6"
+          className="fixed inset-0 z-9998 flex items-center justify-center overflow-y-auto bg-black/45 px-4 py-6"
           role="dialog"
           aria-modal="true"
         >
-          <div className={`w-full max-w-2xl overflow-hidden rounded-lg ${CARD} shadow-2xl`}>
+          <div className={`w-full max-w-2xl max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-lg ${CARD} shadow-2xl`}>
             <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--c-border))] px-5 py-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-cyan-600 dark:text-cyan-400">

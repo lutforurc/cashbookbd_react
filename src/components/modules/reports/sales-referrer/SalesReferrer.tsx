@@ -298,7 +298,7 @@ const SalesReferrer = ({ user }: any) => {
       <HelmetTitle title={t('tabLabel.Referer')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Branch')}
@@ -312,32 +312,35 @@ const SalesReferrer = ({ user }: any) => {
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.Start Date')}
-            </label>
-            <InputDatePicker
-              className="w-full text-sm font-medium"
-              selectedDate={startDate}
-              setSelectedDate={setStartDate}
-              setCurrentDate={setStartDate}
-            />
-          </div>
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.Start Date')}
+              </label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+                setCurrentDate={setStartDate}
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.End Date')}
-            </label>
-            <InputDatePicker
-              className="w-full text-sm font-medium"
-              selectedDate={endDate}
-              setSelectedDate={setEndDate}
-              setCurrentDate={setEndDate}
-            />
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.End Date')}
+              </label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={endDate}
+                setSelectedDate={setEndDate}
+                setCurrentDate={setEndDate}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-[1_1_40%]">
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}
@@ -361,6 +364,7 @@ const SalesReferrer = ({ user }: any) => {
             icon={<FiList />}
             className="px-4"
           />
+          {designed.printBoxes}
           <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>

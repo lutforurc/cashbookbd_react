@@ -244,8 +244,11 @@ const CoaL4 = () => {
     return (
         <div>
             <HelmetTitle title={t('stockUi.coa.accountsHeadList')} />
-            <div className="flex overflow-x-auto justify-between mb-1">
-                <div className="flex">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+                {/* Grouped by kind: the filters together, then the search box
+                    with its own button. On a tablet they take a line each, the
+                    New button at the right of the second. */}
+                <div className="flex flex-wrap items-center gap-2">
                     <Select
                         id="coal1_filter"
                         name="coal1_filter"
@@ -254,7 +257,7 @@ const CoaL4 = () => {
                         disabled={coal1?.isLoading === true}
                         title={t('uiLabel.Filter by Chart of Accounts L1')}
                         aria-label={t('uiLabel.Filter by Chart of Accounts L1')}
-                        className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
+                        className={`${FIELD_SELECT} block p-2 text-sm w-56`}
                     >
                         <option value="">{t('uiLabel.All Chart of Accounts L1')}</option>
                         {coal1?.isLoading === true ? (
@@ -279,7 +282,7 @@ const CoaL4 = () => {
                         disabled={!coal1Id || coal2Loading}
                         title={t('uiLabel.Chart of Accounts Level 2')}
                         aria-label={t('uiLabel.Chart of Accounts Level 2')}
-                        className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
+                        className={`${FIELD_SELECT} block p-2 text-sm w-56`}
                     >
                         <option value="">
                             {!coal1Id
@@ -296,18 +299,20 @@ const CoaL4 = () => {
                     </Select>
                     <SelectOption
                         onChange={handleSelectChange}
-                        className="mr-1 md:mr-2"
-                    />
-                    <SearchInput
-                        search={search}
-                        setSearchValue={setSearchValue}
-                        className="text-nowrap"
-                        onEnter={handleSearchButton}
+                        className=""
                     />
                     <LocalNameMissingFilter
                         checked={missingLocal}
                         onChange={setMissingLocal}
-                        className="ml-1 md:ml-2"
+                        className="ml-1"
+                    />
+                </div>
+                <div className="flex min-w-[min(360px,100%)] flex-1 items-center gap-2">
+                    <SearchInput
+                        search={search}
+                        setSearchValue={setSearchValue}
+                        className="w-full text-nowrap"
+                        onEnter={handleSearchButton}
                     />
                     <ButtonLoading
                         onClick={handleSearchButton}

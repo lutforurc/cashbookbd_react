@@ -82,7 +82,9 @@ const AmenityIssue = () => {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* On a phone Issue and Opening share a line and Count Adjustment,
+            too long to fit beside them, takes the next one whole. */}
+        <div className="keep-size flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:basis-[calc(50%-0.25rem)] max-sm:[&>button]:grow max-sm:[&>button:last-child]:basis-full">
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_amenity_issue_new}?kind=issue`)}
             label={t('uiLabel.Issue')}
@@ -264,8 +266,8 @@ const Entries = () => {
 
   return (
     <div>
-      <div className="mb-2 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="lg:col-span-3">
+      <div className="mb-2 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:grid-cols-12">
+        <div className="xl:col-span-3">
           <SearchInput
             id="moveSearch"
             label={t('uiLabel.Search')}
@@ -275,7 +277,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-3">
+        <div className="xl:col-span-3">
           <DropdownCommon
             id="moveKind"
             name="moveKind"
@@ -291,7 +293,7 @@ const Entries = () => {
             description=""
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <InputDatePicker
             id="moveFrom"
             name="moveFrom"
@@ -302,7 +304,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <InputDatePicker
             id="moveTo"
             name="moveTo"
@@ -313,7 +315,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2 max-sm:[&>button]:w-full">
           <ButtonLoading onClick={load} label={t('uiLabel.Refresh')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>
@@ -508,7 +510,7 @@ const StockBalance = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 max-sm:[&>button]:w-full">
           <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Run')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>

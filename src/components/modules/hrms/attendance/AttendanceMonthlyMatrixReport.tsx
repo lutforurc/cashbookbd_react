@@ -668,6 +668,8 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="flex flex-wrap items-end gap-3">
+        {/* The three fields share the width; the buttons sit at the right. */}
+        <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
           <BranchDropdown
@@ -676,16 +678,17 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
  branchDdl={branches}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange}
- className="min-w-60 font-medium text-sm p-2"
+ className="w-full font-medium text-sm p-2"
           />
         </div>
-        <div className="min-w-60">
+        <div>
           <DropdownCommon id="month" name="month" label={t('uiLabel.Month')} value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="min-w-60">
+        <div>
           <DropdownCommon id="year" name="year" label={t('uiLabel.Year')} value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="ml-auto flex flex-wrap items-end gap-2 max-md:ml-0">
+        </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             onClick={() => loadReport()}
             buttonLoading={attendance.loading}
@@ -693,7 +696,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             icon={<FiCheckSquare />}
             className="px-6"
           />
-          <PrintButton label={t('uiLabel.Print A4')} onClick={handlePrint} className="px-6" disabled={attendance.loading} />
+          <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={attendance.loading} />
           <ButtonLoading
             label={t('uiLabel.Excel')}
             onClick={handleExcel}
@@ -710,11 +713,18 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className={TAB_BAR}>
           <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            <TabLabel>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</TabLabel>
+            {/* The full heading would wrap on a phone; there the tab says just the month. */}
+            <TabLabel>
+              <span className="sm:hidden">{t('hrmUi.amr_monthTab', { month: monthName, year })}</span>
+              <span className="max-sm:hidden">{t('hrmUi.amr_monthHeading', { month: monthName, year })}</span>
+            </TabLabel>
           </button>
           <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
             <FiGrid className="h-4 w-4" />
-            <TabLabel>{t('uiLabel.Monthly Attendance Summary')}</TabLabel>
+            <TabLabel>
+              <span className="sm:hidden">{t('uiLabel.Summary')}</span>
+              <span className="max-sm:hidden">{t('uiLabel.Monthly Attendance Summary')}</span>
+            </TabLabel>
           </button>
         </div>
       </div>

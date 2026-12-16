@@ -234,7 +234,7 @@ const BankInformation = ({ user }: any) => {
     <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title={t('tabLabel.Bank Information')} />
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid min-w-[320px] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-2 lg:grid-cols-4 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             {branchDdlData.isLoading == true ? <Loader /> : ''}
@@ -264,28 +264,31 @@ const BankInformation = ({ user }: any) => {
           {/* The app's own date box as every other report draws it -- no
               border or weight of this screen's own, so it stands level with
               the two dropdowns beside it. */}
-          <div>
-            <label className={labelClass}>{t('uiLabel.Start Date')}</label>
-            <InputDatePicker
-              setCurrentDate={setStartDate}
-              className="font-medium text-sm w-full "
-              selectedDate={startDate}
-              setSelectedDate={setStartDate}
-            />
-          </div>
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+            <div>
+              <label className={labelClass}>{t('uiLabel.Start Date')}</label>
+              <InputDatePicker
+                setCurrentDate={setStartDate}
+                className="font-medium text-sm w-full "
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+              />
+            </div>
 
-          <div>
-            <label className={labelClass}>{t('uiLabel.End Date')}</label>
-            <InputDatePicker
-              setCurrentDate={setEndDate}
-              className="font-medium text-sm w-full "
-              selectedDate={endDate}
-              setSelectedDate={setEndDate}
-            />
+            <div>
+              <label className={labelClass}>{t('uiLabel.End Date')}</label>
+              <InputDatePicker
+                setCurrentDate={setEndDate}
+                className="font-medium text-sm w-full "
+                selectedDate={endDate}
+                setSelectedDate={setEndDate}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
+        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto max-md:grid-cols-6 max-md:overflow-visible max-md:[&>*]:col-span-2 max-md:[&>:nth-child(-n+2)]:col-span-3 max-md:[&_input]:w-full! xl:ml-auto">
           <ButtonLoading
           onClick={handleLoad}
             buttonLoading={loading}

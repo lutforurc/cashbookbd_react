@@ -264,8 +264,8 @@ const SaleNomineeModal: React.FC<Props> = ({ unit, onClose, onSaved }) => {
             screen, then they can be named here.
           </div>
         ) : (
-          <div className="max-h-80 overflow-y-auto">
-            <table className="w-full text-sm">
+          <div className="max-h-80 overflow-auto">
+            <table className="w-full min-w-[32rem] text-sm">
               <thead className={`${TABLE_HEAD} text-left`}>
                 <tr>
                   <th className="w-8 p-2"></th>

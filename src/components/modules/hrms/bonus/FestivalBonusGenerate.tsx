@@ -479,15 +479,15 @@ const FestivalBonusGenerate = ({ user }: any) => {
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {/* <div className="border border-[rgb(var(--c-border))] bg-white px-5 py-4 shadow-sm dark:bg-slate-800">
-                <div className="text-sm text-slate-500 dark:text-slate-400">Total Basic Salary</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">{t('uiLabel.Total Basic Salary')}</div>
                 <div className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">{thousandSeparator(totalBasic)}</div>
               </div> */}
               {/* <div className="border border-[rgb(var(--c-border))] bg-white px-5 py-4 shadow-sm dark:bg-slate-800">
-                <div className="text-sm text-slate-500 dark:text-slate-400">Total Bonus Amount</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">{t('uiLabel.Total Bonus Amount')}</div>
                 <div className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">{thousandSeparator(totalBonus)}</div>
               </div> */}
               {/* <div className="border border-[rgb(var(--c-border))] bg-white px-5 py-4 shadow-sm dark:bg-slate-800">
-                <div className="text-sm text-slate-500 dark:text-slate-400">Employees in Batch</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">{t('uiLabel.Employees in Batch')}</div>
                 <div className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">{totalEmployees}</div>
               </div> */}
             </div>

@@ -556,31 +556,37 @@ const ProjectIncomeReport = ({ user }: any) => {
                   className="w-full p-2 text-sm font-medium"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                  {t('uiLabel.Start Date')}
-                </label>
-                <InputDatePicker
- selectedDate={startDate}
- setSelectedDate={setStartDate}
- setCurrentDate={setStartDate}
- className="w-full text-sm font-medium"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                  {t('uiLabel.End Date')}
-                </label>
-                <InputDatePicker
- selectedDate={endDate}
- setSelectedDate={setEndDate}
- setCurrentDate={setEndDate}
- className="w-full text-sm font-medium"
-                />
+              {/* The two dates are one cell, so a full line never splits them. */}
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                    {t('uiLabel.Start Date')}
+                  </label>
+                  <InputDatePicker
+   selectedDate={startDate}
+   setSelectedDate={setStartDate}
+   setCurrentDate={setStartDate}
+   className="w-full text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                    {t('uiLabel.End Date')}
+                  </label>
+                  <InputDatePicker
+   selectedDate={endDate}
+   setSelectedDate={setEndDate}
+   setCurrentDate={setEndDate}
+   className="w-full text-sm font-medium"
+                  />
+                </div>
               </div>
             </FilterMenuShell>
 
-            <div className="grid max-w-full max-md:overflow-x-auto md:min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
+            {/* Apply and Reset share a line on a phone; the print settings and
+                Print the next. A grid held them to one row and scrolled. */}
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <ButtonLoading
                 label={t('uiLabel.Apply')}
                 onClick={handleApply}
@@ -595,6 +601,8 @@ const ProjectIncomeReport = ({ user }: any) => {
                 className="px-4"
                 icon={<FiRotateCcw />}
               />
+              </div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
               <PrintRowsInput
    type="number"
    label=""
@@ -612,11 +620,12 @@ const ProjectIncomeReport = ({ user }: any) => {
    onChange={(e) => setFontSize(Number(e.target.value) || 12)}
               />
               <PrintButton label={t('uiLabel.Print')} onClick={onPrint} className="px-6" disabled={!hasData} />
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 px-1">
+        <div className="keep-size flex flex-wrap gap-2 px-1 max-sm:[&>button]:flex-auto">
           {SECTIONS.map((s) => (
             <Button
               key={s.key}

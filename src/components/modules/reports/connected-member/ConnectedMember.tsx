@@ -181,8 +181,8 @@ const ConnectedMember = (user: any) => {
           {/* The two wrappers are FilterMenuShell's inline pair, copied so the
               fields measure exactly as Cash Book's without that screen's
               filter-menu setting coming along. */}
-          <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
-          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
+          <div className="contents">
+          <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('reportUiA.connectedMember.selectProject')}</label>
               {branchDdlData?.isLoading ? <Loader /> : null}
@@ -195,24 +195,27 @@ const ConnectedMember = (user: any) => {
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
-              <InputDatePicker
-                setCurrentDate={setStartDate}
-                className="font-medium text-sm w-full"
-                selectedDate={startDate}
-                setSelectedDate={setStartDate}
-              />
-            </div>
+            {/* The two dates are one cell, so a full line never splits them. */}
+            <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
+                <InputDatePicker
+                  setCurrentDate={setStartDate}
+                  className="font-medium text-sm w-full"
+                  selectedDate={startDate}
+                  setSelectedDate={setStartDate}
+                />
+              </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
-              <InputDatePicker
-                setCurrentDate={setEndDate}
-                className="font-medium text-sm w-full"
-                selectedDate={endDate}
-                setSelectedDate={setEndDate}
-              />
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
+                <InputDatePicker
+                  setCurrentDate={setEndDate}
+                  className="font-medium text-sm w-full"
+                  selectedDate={endDate}
+                  setSelectedDate={setEndDate}
+                />
+              </div>
             </div>
           </div>
           </div>

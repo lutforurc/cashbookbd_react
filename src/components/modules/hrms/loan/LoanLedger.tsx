@@ -267,24 +267,27 @@ const LoanLedger = (user: any) => {
             />
           </div> 
 
-          <div className="min-w-[150px] flex-1">
-            <label htmlFor="">{t('reportLabel.Start Date')}</label>
-            <InputDatePicker
- setCurrentDate={handleStartDate}
- className="font-medium text-sm w-full "
- selectedDate={startDate}
- setSelectedDate={setStartDate}
-            />
-          </div>
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(312px,100%)] flex-[2_1_312px] gap-3">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="">{t('reportLabel.Start Date')}</label>
+              <InputDatePicker
+   setCurrentDate={handleStartDate}
+   className="font-medium text-sm w-full "
+   selectedDate={startDate}
+   setSelectedDate={setStartDate}
+              />
+            </div>
 
-          <div className="min-w-[150px] flex-1">
-            <label htmlFor="">{t('reportLabel.End Date')}</label>
-            <InputDatePicker
- setCurrentDate={handleEndDate}
- className="w-full font-medium text-sm "
- selectedDate={endDate}
- setSelectedDate={setEndDate}
-            />
+            <div className="min-w-0 flex-1">
+              <label htmlFor="">{t('reportLabel.End Date')}</label>
+              <InputDatePicker
+   setCurrentDate={handleEndDate}
+   className="w-full font-medium text-sm "
+   selectedDate={endDate}
+   setSelectedDate={setEndDate}
+              />
+            </div>
           </div>
 
           <div className="flex shrink-0 items-end gap-2">

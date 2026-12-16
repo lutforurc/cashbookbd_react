@@ -17,6 +17,7 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import Pagination from '../../utils/utils-functions/Pagination';
 import InputElement from '../../utils/fields/InputElement';
+import PrintFontInput from '../../utils/fields/PrintFontInput';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { useDispatch, useSelector } from 'react-redux';
 import { chartDate } from '../../utils/utils-functions/formatDate';
@@ -78,6 +79,8 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
   });
 
   const printRef = useRef<HTMLDivElement>(null);
+  // Type size of the printed sheet; empty keeps the sheet's own 12px.
+  const [fontSize, setFontSize] = useState(0);
   const rows = Array.isArray(data.rows) ? data.rows : [];
   const meta = data?.meta || {};
   const page = Number(meta.page || filters.page || 1);
@@ -199,7 +202,7 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
       {(loading || exporting) && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-6">
           <InputDatePicker
             id="date_from"
             name="date_from"
@@ -269,13 +272,26 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
             </Select>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2 max-sm:[&>a]:basis-full max-sm:[&>a]:justify-center max-sm:[&>button:not(.print-btn)]:basis-[calc(50%-0.25rem)] max-sm:[&>.print-font]:order-1 max-sm:[&>.print-font]:basis-[calc(33%-0.25rem)] max-sm:[&>.print-font_input]:min-w-full max-sm:[&>.print-btn]:order-1 max-sm:[&>a]:order-2">
           <ButtonLoading
             type="button"
             label="Load"
             onClick={loadWithFilters}
             className="min-w-[110px] whitespace-nowrap px-5"
             icon={<FiRefreshCcw className="mr-2" />}
+          />
+          <PrintFontInput
+            id="audit-print-font"
+            name="fontSize"
+            label=""
+            type="text"
+            value={fontSize ? String(fontSize) : ''}
+            placeholder="12"
+            onChange={(e) => {
+              const n = parseInt(e.target.value, 10);
+              setFontSize(Number.isNaN(n) || n < 0 ? 0 : n);
+            }}
+            className="font-medium text-sm w-20! text-center"
           />
           <PrintButton label="Print" onClick={handlePrint} className="" disabled={!rows.length} />
           <Button
@@ -328,7 +344,7 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
             {filters.date_from || 'Beginning'} to {filters.date_to || 'Today'}
             {filters.action ? ` | Action: ${actionLabel(filters.action)}` : ''}
           </p>
-          <table className="w-full border-collapse text-xs" style={{ borderColor: 'rgb(var(--c-slate-300))' }}>
+          <table className="w-full border-collapse text-xs" style={{ borderColor: 'rgb(var(--c-slate-300))', fontSize: fontSize || undefined }}>
             <thead>
               <tr>
                 {['Action At', 'Attendance Date', 'Employee', 'Serial', 'Branch/Project', 'Action', 'Action By', 'Remarks'].map((head) => (

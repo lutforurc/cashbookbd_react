@@ -51,7 +51,7 @@ const ExpenseItemSelect = ({ id, items, value, onSelect, showOnHand, placeholder
         : dark
           ? 'rgb(var(--c-strokedark))'
           : 'rgb(var(--c-gray-300))',
-      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
+      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
     }),
     menu: (base) => ({
       ...base,

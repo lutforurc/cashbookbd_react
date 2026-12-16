@@ -336,13 +336,16 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
       </h3>
 
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <SelectOption onChange={handleSelectChange} className="mr-1 md:mr-2" />
+        {/* Per page and the two filters on one line; the search and its
+            button on the next when the row is too narrow for both. */}
+        <div className="flex min-w-[min(380px,100%)] flex-[1_1_380px] items-center gap-2">
+        <SelectOption onChange={handleSelectChange} className="shrink-0" />
         {/* Same class as SelectOption beside it, so every control in the row
             stands at the one --control-height. */}
         <select
           value={approval}
           onChange={handleFilterChange('approval')}
-          className={`${FIELD_SELECT} block p-2 text-sm`}
+          className={`${FIELD_SELECT} block min-w-0 flex-1 p-2 text-sm`}
         >
           <option value="all">{t('uiLabel.All')}</option>
           <option value="pending">{t('uiLabel.Pending only')}</option>
@@ -351,7 +354,7 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
         <select
           value={reasonId}
           onChange={handleFilterChange('reasonId')}
-          className={`${FIELD_SELECT} block p-2 text-sm`}
+          className={`${FIELD_SELECT} block min-w-0 flex-[1.4] p-2 text-sm`}
         >
           <option value="">{t('uiLabel.Every reason')}</option>
           {reasons.map((r) => (
@@ -360,14 +363,19 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
             </option>
           ))}
         </select>
-        <SearchInput search={search} setSearchValue={setSearchValue} className="text-nowrap" />
+        </div>
+        <div className="flex min-w-[min(300px,100%)] flex-[1_1_300px] items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <SearchInput search={search} setSearchValue={setSearchValue} className="w-full text-nowrap" />
+        </div>
         <ButtonLoading
           onClick={handleSearch}
           buttonLoading={searchLoading}
           label={t('uiLabel.Search')}
-          className="whitespace-nowrap w-30 text-left"
+          className="whitespace-nowrap"
           icon={<FiSearch />}
         />
+        </div>
       </div>
 
       <div className="relative overflow-x-auto">

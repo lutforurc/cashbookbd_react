@@ -620,7 +620,7 @@ const InvoiceWiseProfit = (user: any) => {
       <div className="space-y-3">
         <div className="pl-0 pr-1 py-3">
           <div className={`gap-3 ${useFilterMenuEnabled ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-end"}`}>
-            <div className={useFilterMenuEnabled ? "relative shrink-0" : "min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none"}>
+            <div className={useFilterMenuEnabled ? "relative shrink-0" : "contents "}>
               {useFilterMenuEnabled && (
                 <Button
                   type="button"
@@ -638,14 +638,14 @@ const InvoiceWiseProfit = (user: any) => {
                   className={
                     useFilterMenuEnabled
                       ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
-                      : "w-full"
+                      : "contents"
                   }
                 >
                   <div
                     className={
                       useFilterMenuEnabled
                         ? "space-y-3"
-                        : "grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
+                        : "contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1"
                     }
                   >
                     <div>
@@ -675,28 +675,31 @@ const InvoiceWiseProfit = (user: any) => {
                       />
                     </div>
 
-                    <div>
-                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                        {t('uiLabel.Start Date')}
-                      </label>
-                      <InputDatePicker
-                        selectedDate={startDate}
-                        setSelectedDate={setStartDate}
-                        setCurrentDate={setStartDate}
-                        className="w-full"
-                      />
-                    </div>
+                    {/* The two dates are one cell, so a full line never splits them. */}
+                    <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                          {t('uiLabel.Start Date')}
+                        </label>
+                        <InputDatePicker
+                          selectedDate={startDate}
+                          setSelectedDate={setStartDate}
+                          setCurrentDate={setStartDate}
+                          className="w-full"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                        {t('uiLabel.End Date')}
-                      </label>
-                      <InputDatePicker
-                        selectedDate={endDate}
-                        setSelectedDate={setEndDate}
-                        setCurrentDate={setEndDate}
-                        className="w-full"
-                      />
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                          {t('uiLabel.End Date')}
+                        </label>
+                        <InputDatePicker
+                          selectedDate={endDate}
+                          setSelectedDate={setEndDate}
+                          setCurrentDate={setEndDate}
+                          className="w-full"
+                        />
+                      </div>
                     </div>
 
                     <div
@@ -764,7 +767,7 @@ const InvoiceWiseProfit = (user: any) => {
                 />
               </div>
             ) : (
-              <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
                     label={t('uiLabel.Apply')}
