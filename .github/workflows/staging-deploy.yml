@@ -42,24 +42,14 @@ jobs:
       # 3) Install deps
       - run: npm ci
 
-      # 4) Resolve API URL (No Secret - No Masking - Always Works)
-      - name: Resolve API URL
-        id: api
-        run: |
-          case "${{ matrix.site }}" in
-            cashbookbdaccountsstaging) URL="https://staging.cashbookbd.com" ;;
-            *) echo "Unknown site"; exit 1 ;;
-          esac
-
-          echo "url=$URL" >> $GITHUB_OUTPUT
-
       # 5) Build. ⚠️ Without it the job uploads the dist/ committed in the
       #    repo, so staging silently shows whatever was last built by hand
       #    (lost 7 Nov 2026 in "testing stageing deploy"; found 7 Dec 2026).
       - name: Build
         env:
           VITE_SITE_NAME: ${{ matrix.site }}
-          VITE_API_URL: ${{ steps.api.outputs.url }}
+          # Empty on purpose: the one-install build calls /api on its own host.
+          VITE_API_URL: ''
         run: npm run build -- --mode production
 
       # 6) Upload artifact
@@ -81,8 +71,8 @@ jobs:
         run: |
           case "${{ matrix.site }}" in
             cashbookbdaccountsstaging)
-              echo "dir=/home/cashbookbdaccountsstaging/htdocs/accounts.staging.cashbookbd.com"
-              echo "site=accounts.staging.cashbookbd.com" ;;
+              echo "dir=/var/www/accounts-staging"
+              echo "site=accounts-staging.cashbookbd.com" ;;
             *) echo "Unknown site"; exit 1 ;;
           esac >> $GITHUB_OUTPUT
 
