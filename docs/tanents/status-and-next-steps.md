@@ -1,0 +1,52 @@
+# Centralize tenants — বর্তমান অবস্থা ও বাকি কাজ (২০২৬-১২-১৬)
+
+পূর্ণ নকশা: `centralize-plan.md` · সার্ভার ধাপ: `step4-server.md` · nginx: `nginx-wildcard.conf`
+
+## Repo
+- API `cashbook_api`: `apistaging` = `centralize-tenants-api` = `94ea751e` (push করা)।
+- React `cashbookbd_react`: `react-staging`, commit `10d02de1` (Server Management পেজ Platform tab bar থেকে সরানো) **push হয়নি**।
+- Local API `.env`: `TENANCY_ENABLED=false` (true হলে local login-এ "Network error")।
+
+## Deploy
+- `apistaging` push → `.scripts/staging-deploy.sh` central install update করে ও `tenants:run` patch চালায়। ফল: server-এর `/root/deploy-run.log`, `/root/deploy-run.status`।
+- `react-staging` push → GitHub Actions build (`VITE_API_URL` খালি) → `/var/www/accounts-staging`।
+
+## Server (217.154.172.145, CloudPanel, 1.8 GB RAM + 2 GB swap)
+- API: `/home/cashbookbd-central/htdocs/central.cashbookbd.com` (user `cashbookbd-central`, PHP 8.4, php-fpm `127.0.0.1:19021`)।
+- DB user `centraluser` (password server-এর `/root/centraluser.pass`-এ)।
+- Database: `cashbookcentral` (table `tenants`), `stagingtenant`।
+- `.env`: `TENANCY_ENABLED=true`, `TENANT_ADMIN_HOST=accounts-staging.cashbookbd.com`, `APP_URL`-এ "staging" আছে (তাই demo login button দেখায়)।
+- nginx: `/etc/nginx/sites-enabled/accounts-staging-tenant.conf`; এটি `/etc/nginx/accounts-central-app.conf` ও `/etc/nginx/to-central.conf` include করে। **মোছা যাবে না।**
+- `central.cashbookbd.com`-এর root পুরো project; `.env` `/etc/nginx/deny-central.conf` দিয়ে বন্ধ। CloudPanel vhost নতুন করে লিখলে include আবার বসাতে হবে।
+- RAM tuning করা: MariaDB `999-lowmem.cnf`, Varnish 192m, php-fpm `pm.max_children=8` (backup `/root/pool.d.bak`)।
+- `/root/reset-stagingtenant.sh` **আর চালানো যাবে না।**
+
+## হয়ে গেছে
+- [x] Staging tenant system (`accounts-staging.cashbookbd.com`)
+- [x] Server Management মেনু: Tenants (add/edit/বন্ধ; delete ও DB তৈরি নেই), Server Health, Refusal Counts — শুধু admin host-এ, অনুমোদিত email-এর owner
+
+## ছোট কাজ
+- [ ] শেষ API deploy `status=0` কি না দেখা
+- [ ] React commit `10d02de1` push
+- [ ] `tenants` থেকে test row `central`, `accounts-central` মোছা; `accounts-central` site আর লাগে না
+- [ ] Google OAuth origin-এ `https://accounts-staging.cashbookbd.com` যোগ
+- [ ] আসল ব্যবহার দেখে opcache (এখন 768M) ছোট করা
+
+## আসল client নেওয়ার আগে (ঠিকানা: `accounts-<client>.cashbookbd.com`)
+- [ ] আলাদা live install, যাতে `apistaging` push client-এর কাছে না যায়
+- [ ] `PlatformAdmin` ঠিক করা: এখন প্রতিটি tenant-এর company 1 platform operator (নিজেকে যেকোনো plan দিতে পারে)। শুধু `TENANT_ADMIN_HOST`-এ সীমিত করতে হবে
+- [ ] `TRIGGER_DEFINER` একটি স্থায়ী DB user-এ
+- [ ] `accounts-*` wildcard SSL ও nginx
+- [ ] `/public/tenants/` সরাসরি access বন্ধ
+- [ ] Backup, বেশি RAM (2 vCPU / 8 GB plan)
+
+## প্রতি client-এ
+1. Backup
+2. DB access দেওয়া
+3. preflight + patch
+4. upload কপি: `public/tenants/<db>`, `storage/app/tenants/<db>`
+5. `tenants` table-এ row যোগ
+6. পরীক্ষা
+7. পুরনো site বন্ধ
+
+সাথে দেখতে হবে: mobile app ও attendance device-এর URL, `<client>.cashbookbd.com`-এর Blade user।
