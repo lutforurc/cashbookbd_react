@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useState } from 'react';
@@ -188,7 +189,7 @@ const AdminNotifications = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this notification for everyone it reached?')) {
+    if (!(await confirmDialog('Delete this notification for everyone it reached?'))) {
       return;
     }
     setDeletingId(id);

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useDispatch } from 'react-redux';
@@ -158,8 +159,8 @@ const ProductionScheme = () => {
     );
   };
 
-  const retire = (row: any) => {
-    if (!window.confirm(t('production.scheme.retireConfirm', { name: row.name }))) return;
+  const retire = async (row: any) => {
+    if (!(await confirmDialog(t('production.scheme.retireConfirm', { name: row.name })))) return;
 
     dispatch(
       destroyProductionScheme({ id: row.id }, (response: any) => {

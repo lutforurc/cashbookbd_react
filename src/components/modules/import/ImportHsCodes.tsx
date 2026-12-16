@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -125,12 +126,12 @@ const ImportHsCodes = () => {
       .finally(() => setBusy(''));
   };
 
-  const remove = (row: HsRow) => {
+  const remove = async (row: HsRow) => {
     if (!row.id) {
       setRows((list) => list.filter((r) => r.key !== row.key));
       return;
     }
-    if (!window.confirm(t('importFile.hsConfirmDelete', { code: row.code }))) return;
+    if (!(await confirmDialog(t('importFile.hsConfirmDelete', { code: row.code })))) return;
     setBusy(`x${row.id}`);
     dispatch(destroyHsCode(row.id))
       .unwrap()

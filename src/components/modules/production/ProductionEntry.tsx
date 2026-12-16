@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { FIELD_SELECT, FIELD_TRANSPARENT, fieldClass } from '../../../theme/fieldStyles';
 import { rowActionClass } from '../../../theme/buttonStyles';
 import { CARD, TABLE_HEAD } from '../../../theme/surfaceStyles';
@@ -765,8 +766,8 @@ const ProductionEntry = () => {
     );
   };
 
-  const reverse = (id: number) => {
-    if (!window.confirm(t('production.entry.confirmReverse'))) return;
+  const reverse = async (id: number) => {
+    if (!(await confirmDialog(t('production.entry.confirmReverse')))) return;
     dispatch(
       reverseProduction(id, {}, (response: any) => {
         if (response?.success) {
@@ -779,8 +780,8 @@ const ProductionEntry = () => {
     );
   };
 
-  const removeDraft = (id: number) => {
-    if (!window.confirm(t('production.entry.confirmDeleteDraft'))) return;
+  const removeDraft = async (id: number) => {
+    if (!(await confirmDialog(t('production.entry.confirmDeleteDraft')))) return;
     dispatch(destroyProduction(id, {}, (response: any) => {
       if (response?.success) {
         toast.success(t('production.entry.draftDeleted'));

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
@@ -97,7 +98,7 @@ const InventorySystem = () => {
   };
 
   const handleDelete = async (row: InventorySystemType) => {
-    if (!window.confirm(`Delete "${row.name}"?`)) {
+    if (!(await confirmDialog(`Delete "${row.name}"?`))) {
       return;
     }
     setDeletingId(row.id);

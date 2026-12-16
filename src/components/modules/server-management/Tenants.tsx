@@ -7,6 +7,7 @@ import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../theme/b
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
+import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANTS_URL } from '../../services/apiRoutes';
 
@@ -36,6 +37,7 @@ const Tenants = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
+  const [switchingOff, setSwitchingOff] = useState<Tenant | null>(null);
   const isEditing = form.id > 0;
 
   const openDrawer = (next = emptyForm) => {
@@ -89,9 +91,7 @@ const Tenants = () => {
 
   const toggle = async (row: Tenant) => {
     const next = Number(row.is_active) ? 0 : 1;
-    if (!next && !window.confirm(`Switch off ${row.domain}? Its users will not be able to sign in.`)) {
-      return;
-    }
+    setSwitchingOff(null);
     try {
       await httpService.patch(`${API_ADMIN_TENANTS_URL}/${row.id}/toggle`, { is_active: next });
       load();
@@ -179,7 +179,7 @@ const Tenants = () => {
                         {row.domain !== adminHost && (
                           <Button
                             type="button"
-                            onClick={() => toggle(row)}
+                            onClick={() => (Number(row.is_active) ? setSwitchingOff(row) : toggle(row))}
                             className={rowActionClass(Number(row.is_active) ? 'danger' : 'success', 'w-24 gap-1')}
                           >
                             <FiPower /> {Number(row.is_active) ? 'Switch off' : 'Switch on'}
@@ -194,6 +194,15 @@ const Tenants = () => {
           </table>
         </div>
       </div>
+
+      <ConfirmModal
+        show={switchingOff !== null}
+        title="Switch off tenant"
+        message={`Switch off ${switchingOff?.domain}? Its users will not be able to sign in.`}
+        confirmLabel="Switch off"
+        onConfirm={() => switchingOff && toggle(switchingOff)}
+        onCancel={() => setSwitchingOff(null)}
+      />
 
       {open && (
         // z-10000: above the sidebar.

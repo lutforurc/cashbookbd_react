@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -96,8 +97,8 @@ const ImportDocumentsTab = ({ fileId, documents, checklist, shipments, canManage
     }
   };
 
-  const remove = (doc: ImportDocument) => {
-    if (!window.confirm(t('importFile.confirmDeleteDoc'))) return;
+  const remove = async (doc: ImportDocument) => {
+    if (!(await confirmDialog(t('importFile.confirmDeleteDoc')))) return;
     setBusy(`x${doc.id}`);
     dispatch(destroyImportDocument(doc.id))
       .unwrap()

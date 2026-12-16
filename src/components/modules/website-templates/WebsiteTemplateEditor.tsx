@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -174,8 +175,8 @@ const WebsiteTemplateEditor = () => {
     }
   };
 
-  const handleDelete = () => {
-    if (!window.confirm(`Delete "${name}"? Companies that already used it keep their own copies.`)) return;
+  const handleDelete = async () => {
+    if (!(await confirmDialog(`Delete "${name}"? Companies that already used it keep their own copies.`))) return;
     setBusy(true);
     deleteWebsiteTemplate(id as string)
       .then(() => {

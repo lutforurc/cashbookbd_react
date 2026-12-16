@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../../utils/components/confirmDialog';
 import { useTranslation } from 'react-i18next';
 import { CARD, TABLE_HEAD, TABLE_BODY, TABLE_FOOT } from '../../../../theme/surfaceStyles';
 import LogoLoader from '../../../../common/Loader/LogoLoader';
@@ -972,8 +973,8 @@ export default function UnitSalePage() {
                                 title={t('unitSalePage.removeParking')}
                                 tone="danger"
                                 className={ROW_ICON}
-                                onClick={() => {
-                                  if (confirm(t('unitSalePage.removeParkingConfirm'))) {
+                                onClick={async () => {
+                                  if (await confirmDialog(t('unitSalePage.removeParkingConfirm'))) {
                                     removeParking();
                                   }
                                 }}

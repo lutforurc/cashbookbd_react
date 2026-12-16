@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -290,7 +291,7 @@ const ResellerAdmin: React.FC = () => {
   };
 
   const unassignCompany = async (companyId: number, resellerId: number) => {
-    if (!window.confirm(t('adminUi.reseller.cancelAssignConfirm'))) return;
+    if (!(await confirmDialog(t('adminUi.reseller.cancelAssignConfirm')))) return;
 
     try {
       await dispatch(assignCompanyToReseller({

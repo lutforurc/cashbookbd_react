@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../../utils/components/confirmDialog';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -651,8 +652,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
   const removeLayout = async () => {
     if (!layoutId) return;
 
-    // eslint-disable-next-line no-alert
-    if (!window.confirm(t('adminUi.printDesigner.confirmDelete', { name: layoutName }))) return;
+    if (!(await confirmDialog(t('adminUi.printDesigner.confirmDelete', { name: layoutName })))) return;
 
     setDeleting(true);
     try {
@@ -962,7 +962,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             <span className={SUB_LABEL}>{t('uiLabel.Saved layouts')}</span>
             <Select
               value={layoutId === null ? 'new' : String(layoutId)}
-              onChange={(event) => {
+              onChange={async (event) => {
                 if (event.target.value === 'new') return;
                 const picked = layouts.find((one) => String(one.id) === event.target.value);
                 // ⚠️ Asked before the work goes. Switching layouts REPLACES what
@@ -970,8 +970,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 // lose to a mis-click on a dropdown.
                 if (
                   dirty &&
-                  // eslint-disable-next-line no-alert
-                  !window.confirm(t('adminUi.printDesigner.confirmLeave'))
+                  !(await confirmDialog(t('adminUi.printDesigner.confirmLeave')))
                 ) {
                   return;
                 }

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
@@ -438,8 +439,8 @@ const Delivery = () => {
     );
   };
 
-  const handleCancel = (row: any) => {
-    if (!window.confirm(t('delivery.cancelConfirm'))) return;
+  const handleCancel = async (row: any) => {
+    if (!(await confirmDialog(t('delivery.cancelConfirm')))) return;
 
     dispatch(
       deliveryCancel({ id: row.id_hashed }, (message: string) => {
@@ -553,8 +554,8 @@ const Delivery = () => {
       .finally(() => setCancelSaving(false));
   };
 
-  const reverseCancellation = (row: any) => {
-    if (!window.confirm(t('delivery.cancelRemaining.reverseConfirm'))) return;
+  const reverseCancellation = async (row: any) => {
+    if (!(await confirmDialog(t('delivery.cancelRemaining.reverseConfirm')))) return;
     httpService
       .post(API_DELIVERY_CANCEL_REMAINING_REVERSE_URL, { id: row.id_hashed })
       .then((response) => {

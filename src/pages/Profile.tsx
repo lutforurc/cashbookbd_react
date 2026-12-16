@@ -164,7 +164,7 @@ const Profile = () => {
 
     const v = validateImage(file, 2);
     if (!v.ok) {
-      alert(v.msg);
+      toast.error(v.msg);
       e.target.value = '';
       return;
     }
@@ -185,7 +185,7 @@ const Profile = () => {
           }
         } else {
           setPickedPhoto('');
-          alert(res?.error?.message || res?.message || 'Photo upload failed');
+          toast.error(res?.error?.message || res?.message || 'Photo upload failed');
         }
       })
     );

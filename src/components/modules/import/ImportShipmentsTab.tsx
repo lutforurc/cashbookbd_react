@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useTranslation } from 'react-i18next';
 import { FiAlertTriangle, FiPlus, FiTrash2 } from 'react-icons/fi';
@@ -125,7 +126,7 @@ const ImportShipmentsTab = ({ shipments, setShipments, items, readOnly }: Props)
             {!readOnly && (
               <button
                 type="button"
-                onClick={() => window.confirm(t('importFile.confirmRemoveShipment')) && setShipments((list) => list.filter((x) => x.key !== s.key))}
+                onClick={async () => (await confirmDialog(t('importFile.confirmRemoveShipment'))) && setShipments((list) => list.filter((x) => x.key !== s.key))}
                 className={iconButtonQuiet('danger', 'rounded')}
                 aria-label={t('importFile.removeShipment')}
                 title={t('importFile.removeShipment')}

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import React, { useEffect, useState } from 'react';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { useDispatch, useSelector } from 'react-redux';
@@ -182,8 +183,8 @@ export default function BulkImageUpload(user: any): JSX.Element {
     setVoucherImageFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleRemoveFile = (index: number) => {
-    if (window.confirm('Are you sure you want to remove this file?')) {
+  const handleRemoveFile = async (index: number) => {
+    if (await confirmDialog('Are you sure you want to remove this file?')) {
       const updatedFiles = files.filter((_, i) => i !== index);
       setFiles(updatedFiles);
     }
