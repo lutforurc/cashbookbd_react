@@ -72,7 +72,11 @@ export default function ConversionSummary() {
       {/* The two dates share the width; Apply and Print sit at the right. */}
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="min-w-[min(140px,100%)] flex-1 sm:max-w-60">
-          <InputDatePicker label={t('quotationReport.from')} className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
+          <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }} label={t('quotationReport.from')} className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
         </div>
         <div className="min-w-[min(140px,100%)] flex-1 sm:max-w-60">
           <InputDatePicker label={t('quotationReport.to')} className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />

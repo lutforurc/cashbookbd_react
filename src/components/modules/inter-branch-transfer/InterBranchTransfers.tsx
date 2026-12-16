@@ -334,6 +334,10 @@ const InterBranchTransfers = ({ user }: any) => {
         <div className="min-w-[min(180px,100%)] flex-1 xl:min-w-[min(150px,100%)]">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From')}</label>
           <InputDatePicker
+            onRange={(from, to) => {
+              ((d: any) => { setFromDate(d); setPage(1); })(from);
+              ((d: any) => { setToDate(d); setPage(1); })(to);
+            }}
             className="w-full text-sm"
             selectedDate={fromDate}
             setSelectedDate={(d: any) => {

@@ -997,6 +997,10 @@ const ClosingStockReport = ({ user }: any) => {
                   <div>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t("uiLabel.Start Date")}</label>
                     <InputDatePicker
+                      onRange={(from, to) => {
+                        setStartDate(from);
+                        setEndDate(to);
+                      }}
                       setCurrentDate={setStartDate}
                       className="w-full text-sm"
                       selectedDate={startDate}

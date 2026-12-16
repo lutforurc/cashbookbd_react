@@ -332,6 +332,12 @@ const CustomerSalesReport = (user: any) => {
         <div className="min-w-0 flex-1">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From Date')}</label>
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              handleStartDate(from);
+              setEndDate(to);
+              handleEndDate(to);
+            }}
             selectedDate={startDate}
             setSelectedDate={setStartDate}
             setCurrentDate={handleStartDate}

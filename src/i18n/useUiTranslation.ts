@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import i18n from './index';
 
 /**
@@ -261,7 +261,11 @@ const restore = (root: Node) => {
 
 /** `language` is the resolved code from useLanguage(): 'en' or a local code. */
 export const useUiTranslation = (language: string) => {
-  useEffect(() => {
+  // A layout effect, not a plain one: this pass rewrites the words React did
+  // not label itself. As a plain effect it ran after the first paint, so the
+  // screen showed the new labels with old English beside them, then changed
+  // again -- two jumps. Here both land before the browser paints.
+  useLayoutEffect(() => {
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
 
     const body = document.body;

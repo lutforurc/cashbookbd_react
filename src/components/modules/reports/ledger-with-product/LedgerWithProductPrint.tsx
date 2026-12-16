@@ -145,7 +145,7 @@ const LedgerWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
       ['Inv. Amt', summary.inv_amt],
       ['Debit', footer.debit],
       ['Credit', footer.credit],
-      ['Closing', footer.closing],
+      ['Closing', summary.closing_balance ?? footer.closing],
     ].filter(Boolean) as [string, unknown][];
     const footerFs = fs;
 

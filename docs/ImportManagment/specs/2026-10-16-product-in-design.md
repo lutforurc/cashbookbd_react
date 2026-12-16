@@ -330,15 +330,15 @@ screen; this list is a starting point, not a specification):
 
 | name | needs_party | sort |
 |---|---|---|
-| গুদামে হিসাব করে পাওয়া গেছে | 0 | 1 |
-| কাস্টমার ফেরত দিয়েছে | 1 | 2 |
-| ঠিকাদার কাজ শেষে ফেরত দিয়েছে | 1 | 3 |
-| সাপ্লায়ারের বোনাস / ফ্রি মাল | 1 | 4 |
+| গুদামে হিসাব করে পাওয়া গেছে | 0 | 1 |
+| কাস্টমার ফেরত দিয়েছে | 1 | 2 |
+| ঠিকাদার কাজ শেষে ফেরত দিয়েছে | 1 | 3 |
+| সাপ্লায়ারের বোনাস / ফ্রি মাল | 1 | 4 |
 | ট্রান্সফারে বেশি এসেছে | 0 | 5 |
-| ভুলে বেশি পাঠানো হয়েছে | 1 | 6 |
+| ভুলে বেশি পাঠানো হয়েছে | 1 | 6 |
 | মেরামতের পর আবার ব্যবহারযোগ্য | 0 | 7 |
 | নমুনা ফেরত এসেছে | 1 | 8 |
-| পুরনো হিসাব সমন্বয় | 0 | 9 |
+| পুরনো হিসাব সমন্বয় | 0 | 9 |
 | দোকানের নিজের ব্যবহার করা মাল ফেরত | 0 | 10 |
 
 ## 9. Voucher, routes, screens, permissions
@@ -581,7 +581,7 @@ fetches its own details into local state and prints from there — the note on
 
 The owner asked for Product In and Product Out here too *("কারণ এটা প্রতি দিনের হিসাব")*,
 and for **every** voucher number on the page to print when clicked — *"এটা শুধুমাত্র
-দেখাবে; কোন হিসাবে যোগ বা বিয়োগ হবে না."*
+দেখাবে; কোন হিসাবে যোগ বা বিয়োগ হবে না."*
 
 **Two sections, both memoranda.** `PRODUCT IN (STOCK)` on the receipt side and
 `PRODUCT OUT (STOCK)` on the payment side, each `in_total => false`. That is the

@@ -9,7 +9,8 @@ import RealEstateDashboard from './RealEstateDashboard';
 import TradingDashboard from './TradingDashboard';
 import { ViewBranchProvider, useViewBranch } from './dashboardRange';
 import { useLocalDigits } from '../../../i18n/useLocalDigits';
-import { getCurrentLanguage } from '../../../i18n/currentLanguage';
+import { useTranslation } from 'react-i18next';
+import QuickActions from './QuickActions';
 
 /**
  * The page is chosen for the branch being LOOKED AT, not the one logged in.
@@ -22,6 +23,7 @@ import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 function DashboardIndex() {
   return (
     <ViewBranchProvider>
+      <QuickActions />
       <DashboardPage />
     </ViewBranchProvider>
   );
@@ -36,7 +38,9 @@ function DashboardPage() {
   // Every figure on the page -- amounts, dates, counts -- in Bangla digits
   // when a local language is on.
   const digitsRef = React.useRef<HTMLDivElement>(null);
-  useLocalDigits(digitsRef, getCurrentLanguage() !== 'en');
+  // useTranslation re-renders on a language switch, so the hook turns off too.
+  const { i18n } = useTranslation();
+  useLocalDigits(digitsRef, (i18n.language || 'en') !== 'en');
 
   useEffect(() => {
     if (!ownBranch?.business_type_id) {

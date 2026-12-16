@@ -1260,6 +1260,10 @@ const SalesLedger = (user: any) => {
                       <InputDatePicker
                         setCurrentDate={handleStartDate}
                         className="w-full font-medium text-sm "
+                        onRange={(from, to) => {
+                          setStartDate(from);
+                          setEndDate(to);
+                        }}
                         selectedDate={startDate}
                         setSelectedDate={setStartDate}
                       />
@@ -1400,6 +1404,10 @@ const SalesLedger = (user: any) => {
                         <InputDatePicker
                           setCurrentDate={handleStartDate}
                           className="w-full font-medium text-sm "
+                          onRange={(from, to) => {
+                            setStartDate(from);
+                            setEndDate(to);
+                          }}
                           selectedDate={startDate}
                           setSelectedDate={setStartDate}
                         />

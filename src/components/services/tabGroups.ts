@@ -122,6 +122,7 @@ export const ADMIN_SETTINGS_TABS: RouteTab[] = [
 export const PLATFORM_TABS: RouteTab[] = [
   { label: 'Resellers', path: routes.reseller_admin, permission: 'reseller.view' },
   { label: 'Admin Notifications', path: routes.admin_notifications, permission: 'admin.notifications.view' },
+  { label: 'Problem Reports', path: routes.admin_problem_reports, permission: 'admin.notifications.view' },
   { label: 'In-App Messages', path: routes.admin_in_app_messages, permission: 'admin.in.app.messages.view', forms: true },
   { label: 'Business Types', path: routes.business_types, permission: 'business.create' },
   { label: 'Inventory Systems', path: routes.inventory_systems, permission: 'inventory.systems.view' },
@@ -184,6 +185,7 @@ export const PARTY_TABS: RouteTab[] = [
 ];
 
 export const COA_TABS: RouteTab[] = [
+  { label: 'Chart of Accounts', path: routes.chart_of_accounts, permission: 'coa.l4.view' },
   { label: 'CoA L1', path: routes.coal1_list, permission: 'coa.l1.view' },
   { label: 'CoA L2', path: routes.coal2_list, permission: 'coa.l2.view' },
   { label: 'CoA L3', path: routes.coal3_list, permission: 'coa.l3.view' },

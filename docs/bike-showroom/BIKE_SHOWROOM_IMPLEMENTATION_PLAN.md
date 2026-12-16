@@ -1,7 +1,7 @@
-# Bike Showroom মডিউল — বিস্তারিত বাস্তবায়ন পরিকল্পনা (CashBookBD ERP)
+# Bike Showroom মডিউল — বিস্তারিত বাস্তবায়ন পরিকল্পনা (CashBookBD ERP)
 
 **তারিখ:** ২০২৬-১২-০৯
-**অবস্থা:** পরিকল্পনা মাত্র — কোনো ফিচার implement, migration run বা database পরিবর্তন করা হয়নি।
+**অবস্থা:** পরিকল্পনা মাত্র — কোনো ফিচার implement, migration run বা database পরিবর্তন করা হয়নি।
 **Frontend repo:** `F:\All_Database\cashbookbd_react` (React + Vite + Redux-thunk + axios)
 **Backend repo:** Laravel `cashbook_api`, `F:\All_Database\www\cashbook_api`। সংশ্লিষ্ট routes, branch settings ও sales controller source দেখা হয়েছে।
 **যাচাই-সীমা:** tenant schema, voucher legs, stock posting ও reversal test database-এ যাচাই করে backend contract চূড়ান্ত করতে হবে।
@@ -14,7 +14,7 @@
 
 ### ১.১ প্ল্যাটফর্ম কাঠামো (এক নজরে)
 
-CashBookBD একটি **multi-company, multi-branch ERP**, যেখানে প্রতি কোম্পানির জন্য আলাদা tenant database (`docs/tenant-model-is-per-client-database-copy.md`)। সব লেনদেন **branch-scoped**; branch = auth user-এর `branch_id` (কিছু report-এ explicit `branch_id`)। Branch-এর ব্যবসায়িক আচরণ server-computed boolean দিয়ে ঠিক হয় (`is_trading`, `is_tiles_and_sanitary`, `is_real_estate`...) — numeric `business_type_id` install-ভেদে ভিন্ন হয় বলে ভরসা করা হয় না।
+CashBookBD একটি **multi-company, multi-branch ERP**, যেখানে প্রতি কোম্পানির জন্য আলাদা tenant database (`docs/tenant-model-is-per-client-database-copy.md`)। সব লেনদেন **branch-scoped**; branch = auth user-এর `branch_id` (কিছু report-এ explicit `branch_id`)। Branch-এর ব্যবসায়িক আচরণ server-computed boolean দিয়ে ঠিক হয় (`is_trading`, `is_tiles_and_sanitary`, `is_real_estate`...) — numeric `business_type_id` install-ভেদে ভিন্ন হয় বলে ভরসা করা হয় না।
 
 ### ১.২ ডাবল-এন্ট্রি হিসাবের মেরুদণ্ড (backend)
 
@@ -29,14 +29,14 @@ main_trx_master            → একটি voucher (company_id, branch_id, vr_n
 ```
 
 - **Voucher prefix (`main_trx_master.voucher_type`)**: `1` Cash/Bank Receipt, `2` Cash/Bank Payment, `3` Sales, `4` Purchase, `5` Journal, `9` Credit Purchase, `10` Credit Sales, `12` Purchase Return, `13` Sales Return, `24` Delivery, `25` Product In, `26` Product Out।
-- **⚠️ দুই ভিন্ন `voucher_type` space**: `main_trx_master.voucher_type` = prefix; `acc_transaction_master.voucher_type_id` = 1 Cash / 2 Bank / 3 Journal / 4 Non-Accounts। গুলিয়ে ফেলা যাবে না।
-- Convenience `foundData()` envelope: `{success, message, data:{data, transaction_date?}}` → frontend `res.data.data.data` পড়ে।
+- **⚠️ দুই ভিন্ন `voucher_type` space**: `main_trx_master.voucher_type` = prefix; `acc_transaction_master.voucher_type_id` = 1 Cash / 2 Bank / 3 Journal / 4 Non-Accounts। গুলিয়ে ফেলা যাবে না।
+- Convenience `foundData()` envelope: `{success, message, data:{data, transaction_date?}}` → frontend `res.data.data.data` পড়ে।
 
 ### ১.৩ Chart of Accounts (CoA) ও গুরুত্বপূর্ণ fixed head
 
 CoA ৪ স্তর: L1 (Assets/Liabilities/Income/Expense) → L2 → L3 (group head) → **L4 = posting account / ledger head**। L4-এ `company_id = null` মানে shared/global head।
 
-| জিনিস | মান / নিয়ম |
+| জিনিস | মান / নিয়ম |
 |---|---|
 | Cash L3 group | `1` (একমাত্র L4 = **coa4 17** “Cash”) |
 | Bank L3 group | `2` |
@@ -49,18 +49,18 @@ CoA ৪ স্তর: L1 (Assets/Liabilities/Income/Expense) → L2 → L3 (grou
 | Carrying inward (freight) | coa4 `197`/`198` |
 | Party types (`cust_party_types`) | `1` Customer, `2` Supplier, `3` Customer+Supplier, `4` Advance |
 
-**Receivable/Payable কোনো আলাদা টেবিল নয়** — এটি একটি head-এর `SUM(debit)-SUM(credit)`; sign দিয়ে customer (debit>0) বা supplier (credit>0) বের করা হয়। **Customer Advance = customer head-এর negative (credit) ব্যালেন্স** (`max(-balance,0)`), আলাদা advance ledger নেই।
+**Receivable/Payable কোনো আলাদা টেবিল নয়** — এটি একটি head-এর `SUM(debit)-SUM(credit)`; sign দিয়ে customer (debit>0) বা supplier (credit>0) বের করা হয়। **Customer Advance = customer head-এর negative (credit) ব্যালেন্স** (`max(-balance,0)`), আলাদা advance ledger নেই।
 
 ### ১.৪ বিদ্যমান Product ও Inventory
 
-| বিষয় | বাস্তবতা | ফাইল |
+| বিষয় | বাস্তবতা | ফাইল |
 |---|---|---|
 | Product master | `product_items`: name, code, brand (`manufacture_id`), category, group, purchase/sales price, unit, warranty, measurement/package, opening | `modules/product/AddProduct.tsx` (Add+Edit একই), `Product.tsx` (list) |
 | Brand | `brands` | `product/brand/Brands.tsx` |
 | Category / Group / Unit / PackSize | আলাদা master | `category/`, `productgroup/`, `product/unit/`, `packsize/` |
 | Stock | **quantity per (product, branch) [+ per godown]**; `current_stock` server-computed | `Product.tsx`, `StockAlertProducts.tsx` |
 | Serial/IMEI | **শুধু newline-separated string** (`serial_no`), কোনো unit entity/status/uniqueness নেই | `Product.tsx`, `reports/imei-stock/ImeiStock.tsx` |
-| FIFO costing | পুরোপুরি **server-side**; frontend শুধু দেখায় | `production/BatchCosting.tsx`, comments in `ProductionEntry.tsx` |
+| FIFO costing | পুরোপুরি **server-side**; frontend শুধু দেখায় | `production/BatchCosting.tsx`, comments in `ProductionEntry.tsx` |
 | Landed cost allocator | একমাত্র frontend-implemented cost allocation — import মডিউলে | `import/landedCost.js` + `scripts/check-landed-cost.mjs` |
 | Warehouse/Godown | `godown_id` invoice line-এ; warehouse CRUD screen নেই, শুধু DDL | `warehouse/ddlWarehouseSlider.tsx` |
 | **Per-unit model precedent** | Asset Register — এক physical thing = এক row (deliberately stock/FIFO bypass) | `asset/AssetItemsTab.tsx` |
@@ -68,7 +68,7 @@ CoA ৪ স্তর: L1 (Assets/Liabilities/Income/Expense) → L2 → L3 (grou
 ### ১.৫ Purchase flow
 
 - **Purchase Invoice** (`invoices/purchase/*`, মূলত `TradingBusinessPurchase.tsx`): server-side সব posting; cash/bank = `4-` series, credit = `9-` series। Header charge → fixed coa4 (carrying 197/198, tds/vat 41, service 42, discount 40)। Line-এ **per-line discount/VAT নেই**; `serial_no` response-এ আসে কিন্তু ইনপুট নেই।
-- **Purchase Advance** (`purchase-advance/`): ⚠️ এটি **employee (staff buyer)-কে advance**, supplier-কে নয়। direction = balance-এর sign। কোনো supplier advance screen নেই।
+- **Purchase Advance** (`purchase-advance/`): ⚠️ এটি **employee (staff buyer)-কে advance**, supplier-কে নয়। direction = balance-এর sign। কোনো supplier advance screen নেই।
 - **Purchase Return** (`invoices/purchase/TilesBusinessPurchaseReturn.tsx`): `12-` debit note; payload key invoice-এর থেকে আলাদা (`supplier_id/total/netpayment/table_data[{code,qty,price,godown}]`)।
 - **Product In / Product Out** (`product-in/`, `product-out/`): শুধু stock slip, **কোনো voucher/টাকা নেই**।
 - **Import** (`import/`): LC purchase; landed cost allocation, post করলে purchase voucher + cost journals।
@@ -77,8 +77,8 @@ CoA ৪ স্তর: L1 (Assets/Liabilities/Income/Expense) → L2 → L3 (grou
 
 - **Sales Invoice** (`invoices/sales/*`): `acType='3'` party; cash = coa4 17 (receivedAmt auto), bank/mobile আলাদা voucher। Header discount/charges; per-line discount/VAT নেই। `3-` (paid) বা `10-` (credit)। Server posting।
 - **Deduct-on-delivery**: শুধু Tiles form-এ `invoice_deducts_stock` toggle + `deduct_stock_on_delivery` branch setting। Laravel `ElectronicsSalesController`-এও setting validation আছে। Delivery মডিউল (`delivery/`) invoice-ভিত্তিক partial/complete/cancel challan; per-line `pending = ordered − delivered − cancelled`। **কোনো reservation ledger নেই।**
-- **Order / Quotation**: commitment মাত্র, ledger/stock নয়; invoice-এ convert হয় (`multi_product_order`, `?quotation=` — শুধু Tiles-এ wired)।
-- **Unit-sale precedent (সবচেয়ে কাছাকাছি)**: `real-estate/sales/UnitSalePage.tsx` — `payment_mode` (CASH/BKASH/NAGAD/ROCKET/UPAY/BANK_TRANSFER/CHEQUE/POS_CARD/MOBILE_BANKING/OTHERS), money receipt, booking/down-payment/installment charge items।
+- **Order / Quotation**: commitment মাত্র, ledger/stock নয়; invoice-এ convert হয় (`multi_product_order`, `?quotation=` — শুধু Tiles-এ wired)।
+- **Unit-sale precedent (সবচেয়ে কাছাকাছি)**: `real-estate/sales/UnitSalePage.tsx` — `payment_mode` (CASH/BKASH/NAGAD/ROCKET/UPAY/BANK_TRANSFER/CHEQUE/POS_CARD/MOBILE_BANKING/OTHERS), money receipt, booking/down-payment/installment charge items।
 
 ### ১.৭ Installment
 
@@ -95,13 +95,13 @@ CoA ৪ স্তর: L1 (Assets/Liabilities/Income/Expense) → L2 → L3 (grou
 - **Branch module switch**: `modules/branch/branchModules.ts` `BRANCH_MODULES` + `isModuleOn(branch,menu)` + `moduleOffFor`; `AddBranch.tsx`-এর “Modules” step।
 - **Approval**: `main_trx_master.is_approved/approved_by/approved_date`; Approval Center (`/approval-center/{summary,action,audit}`) + voucher-approval date-range। approved voucher edit/reverse lock।
 
-### ১.৯ নতুন module wiring (কোথায় কী যোগ হয়)
+### ১.৯ নতুন module wiring (কোথায় কী যোগ হয়)
 
 1. `src/components/services/appRoutes.tsx` — path।
 2. `src/components/services/apiRoutes.tsx` — endpoint const।
 3. `src/App.tsx` — route + `<RequirePermission anyOf={[...]}>`।
 4. `src/components/services/tabGroups.ts` — tab group (একাধিক route এক পেজে হলে)।
-5. `src/components/Sidebar/index.tsx` — `SIDEBAR_SUBMENUS`, `SIDEBAR_MENUS`, `SIDEBAR_MENU_ICONS`, JSX block (৪ জায়গা)।
+5. `src/components/Sidebar/index.tsx` — `SIDEBAR_SUBMENUS`, `SIDEBAR_MENUS`, `SIDEBAR_MENU_ICONS`, JSX block (৪ জায়গা)।
 6. `src/components/Sidebar/menuPermissions.ts` + `menuRoutes.ts`।
 7. `src/components/modules/branch/branchModules.ts` — branch switch।
 8. `src/components/Header/globalSearchItems.ts`।
@@ -122,16 +122,16 @@ CoA ৪ স্তর: L1 (Assets/Liabilities/Income/Expense) → L2 → L3 (grou
 | Approval | **Reuse** (Approval Center) | `approval-center/` |
 | Branch module switch + menu | **Reuse pattern** (new key) | `branchModules.ts` |
 | **Physical bike unit + status lifecycle** | **New** (`showroom_units`) | কোনো unit entity নেই |
-| **Booking + advance** | **New** (`showroom_bookings`) | নেই (real-estate ছাড়া) |
+| **Booking + advance** | **New** (`showroom_bookings`) | নেই (real-estate ছাড়া) |
 | **Registration + documents** | **New** | নেই |
 | **Lender finance / settlement** | **New** | নেই |
 | **Warranty/service/job card** | **New (পরবর্তী phase)** | নেই |
 
 ---
 
-## ২. শোরুমের ব্যবসায়িক কার্যপ্রবাহ
+## ২. শোরুমের ব্যবসায়িক কার্যপ্রবাহ
 
-নিচে প্রতিটি flow-এর ধাপ, status, ভূমিকা, validation ও exception। **Unit status lifecycle** (কেন্দ্রীয়):
+নিচে প্রতিটি flow-এর ধাপ, status, ভূমিকা, validation ও exception। **Unit status lifecycle** (কেন্দ্রীয়):
 
 ```
 in_stock → booked → invoiced → delivered
@@ -143,12 +143,12 @@ in_stock → returned_out (supplier return), delivered → returned → in_stock
 
 ### ২.১ Motorcycle Stock (unit-level)
 
-- **Model/Variant** = একটি `product_items` row (brand = `manufacture_id`)। **CC, Model Year, ফুয়েল/ট্রান্সমিশন** = `showroom_model_specs` companion table। **Color** = unit-level (এবং spec-এ available colors তালিকা)।
+- **Model/Variant** = একটি `product_items` row (brand = `manufacture_id`)। **CC, Model Year, ফুয়েল/ট্রান্সমিশন** = `showroom_model_specs` companion table। **Color** = unit-level (এবং spec-এ available colors তালিকা)।
 - প্রতিটি বাইক = `showroom_units` row: `chassis_no` (unique per company), `engine_no` (unique per company), `color`, `model_year`, `unit_cost`, `status`, `branch_id`, `warehouse_id`।
 - **ধাপ:** Purchase intake → `in_stock` → ঐচ্ছিক `booked` → `invoiced` → `delivered`। Registration ও settlement-এর status নিজ নিজ record-এ থাকবে।
 - **Validation:** chassis/engine unique (DB unique index + server check); model/variant অবশ্যই বিদ্যমান product; একই chassis দুইবার entry দিলে reject।
 - **পুরোনো stock import/migrate:** Stock আগে posted থাকলে existing posting reference-এ unit link করুন এবং product/branch/godown অনুযায়ী quantity ও value মিলিয়ে নিন। নতুন opening balance হলে opening posting ও unit creation একই transaction-এ করুন। Preview-তে duplicate ও mismatch দেখান। একই batch retry-তে নতুন posting ঠেকান।
-- **ভুল entry সংশোধন:** `in_stock` অবস্থায় chassis/engine/cost editable (audit log সহ)। `booked`+ হলে শুধু flag/notes editable; chassis/engine পরিবর্তন করতে stock correction workflow (old unit reverse + new unit)।
+- **ভুল entry সংশোধন:** `in_stock` অবস্থায় chassis/engine/cost editable (audit log সহ)। `booked`+ হলে শুধু flag/notes editable; chassis/engine পরিবর্তন করতে stock correction workflow (old unit reverse + new unit)।
 - **ভূমিকা:** Inventory Staff (entry), Branch Manager (correction approve)।
 
 ### ২.২ Purchase ও Stock Intake
@@ -172,9 +172,9 @@ in_stock → returned_out (supplier return), delivered → returned → in_stock
   3. Unit reserve হলে unit.status `booked`, `booking_id` set।
    4. **Expiry (MVP):** scheduled job booking ও unit lock করে booking `expired` করবে এবং unit release করবে। Conversion ও নতুন reservation-এর সময়ও expiry যাচাই করুন। Advance refund approval-এর জন্য অবশিষ্ট টাকা দৃশ্যমান থাকবে।
    5. **Cancellation/refund:** সক্রিয় booking cancel করলে unit release করুন। Active booking cancellation বা expired booking refund-এর ক্ষেত্রে অনুমোদিত amount-এর `2-` voucher দিন। Cap হবে posted receipts থেকে আগের refund ও net applied advance বাদ দিয়ে অবশিষ্ট টাকা।
-  6. **Invoice conversion:** advance **আবার cash receipt হিসেবে post হবে না**; invoice-এ customer head debit হয়ে বিদ্যমান credit (advance) offset করবে।
+  6. **Invoice conversion:** advance **আবার cash receipt হিসেবে post হবে না**; invoice-এ customer head debit হয়ে বিদ্যমান credit (advance) offset করবে।
 - **Status:** booking `active | expired | cancelled | converted`।
-- **Validation:** advance ≤ expected price; expired booking-এ আর convert নয়; এক unit-এ একই সময়ে এক booking।
+- **Validation:** advance ≤ expected price; expired booking-এ আর convert নয়; এক unit-এ একই সময়ে এক booking।
 - **Exception:** booking ও unit lock করে scope, customer, model, expiry ও binding যাচাই করুন। Converted booking-এর advance সংশোধন invoice reversal flow দিয়ে হবে।
 - **ভূমিকা:** Salesperson (booking), Cashier (receipt), Branch Manager (cancel/refund approval)।
 
@@ -200,8 +200,8 @@ in_stock → returned_out (supplier return), delivered → returned → in_stock
 - **Posting:** EMI collection = `1-` receipt (credit customer) + optional late fee income journal।
 
 **B. Third-party lender financing:**
-- Lender approval reference capture; down payment customer দেয়; বাকি lender settle করে।
-- **Posting:** Dr Lender receivable / Cr Sales (বিক্রয়ের সময়); lender settlement এ Dr Cash/Bank / Cr Lender receivable। Customer-এর কোনো receivable থাকে না (down payment ছাড়া)।
+- Lender approval reference capture; down payment customer দেয়; বাকি lender settle করে।
+- **Posting:** Dr Lender receivable / Cr Sales (বিক্রয়ের সময়); lender settlement এ Dr Cash/Bank / Cr Lender receivable। Customer-এর কোনো receivable থাকে না (down payment ছাড়া)।
 - Lender settlement / early settlement / overdue (lender → showroom) tracking।
 - **Status:** finance `pending | approved | settled | overdue`।
 - **Exception:** lender reject → finance void, unit release; over-settlement block; double settlement dedup (idempotency)।
@@ -210,7 +210,7 @@ in_stock → returned_out (supplier return), delivered → returned → in_stock
 ### ২.৬ Registration ও Customer Documents
 
 - **ধাপ:** delivery-এর পর BRTA registration tracking; document checklist (NID, photo, form, invoice copy, ...); fee collection; **সরকারি ফি ও showroom service charge আলাদা হিসাব**; pending documents; handover status।
-- **⚠️ কোনো সরকারি ফি/নিয়ম/integration hardcode করা হবে না** — সব configurable/entry-based; BRTA integration পরবর্তী সিদ্ধান্ত।
+- **⚠️ কোনো সরকারি ফি/নিয়ম/integration hardcode করা হবে না** — সব configurable/entry-based; BRTA integration পরবর্তী সিদ্ধান্ত।
 - **Status:** registration `pending | docs_due | submitted | registered | handed_over`।
 - **Posting:** সরকারি ফি সংগ্রহে Dr Cash/Bank · Cr Govt fee payable। কর্তৃপক্ষকে পরিশোধে Dr Govt fee payable · Cr Cash/Bank। Showroom service fee-তে Dr Customer/Cash · Cr Service income। Customer সরাসরি কর্তৃপক্ষকে দিলে payment reference track করুন।
 - **Privacy:** document PII → restricted permission + private file storage + access audit।
@@ -221,7 +221,7 @@ in_stock → returned_out (supplier return), delivered → returned → in_stock
 - **Return (স্তরভেদে):**
   - Invoice-এর আগে → booking cancel/release। Delivery-এর আগে invoice cancellation → §২.৪।
   - Delivery-এর পরে, registration-এর আগে → return voucher (`13-`) + unit `returned` (restock/refurbish status)।
-  - Registration-এর পরে → ⚠️ নিয়ম-নির্ভর (deed/registration reversal), default block + manager approval।
+  - Registration-এর পরে → ⚠️ নিয়ম-নির্ভর (deed/registration reversal), default block + manager approval।
 - **Exchange/Replacement:** return (পুরোনো) + নতুন sale (নতুন unit); voucher reversal + unit status।
 - **Branch transfer:** dispatch (`in_transit`), receiving branch confirm (`in_stock` at dest)। Reuse stock transfer challan + unit rows। Money inter-branch আন্দোলন আলাদা (যদি cost transfer লাগে)।
 - **Status:** sales return `returned`, supplier return `returned_out`, transfer dispatch `in_transit`। Exchange পুরোনো unit return ও নতুন unit sale দিয়ে track করুন।
@@ -267,16 +267,16 @@ in_stock → returned_out (supplier return), delivered → returned → in_stock
 
 > **Reversal rule:** approved voucher-এর edit lock মেনে সংশ্লিষ্ট backend flow-এর অনুমোদিত reversal ব্যবহার করুন। নির্বাচিত flow-তে GL, stock, COGS ও unit link একসঙ্গে reverse হয় কি না test database-এ যাচাই করুন।
 
-> **Voucher prefix বাড়ানো:** showroom-নির্দিষ্ট কিছু নিজস্ব prefix চাইলে (যেমন booking receipt `33-`) backend-এ নতুন `acc_vr_type` + `VoucherPrintRegistry` case + `voucherEditNavigation` map। অন্যথায় বিদ্যমান prefix reuse করুন (সহজ, কম ঝুঁকি)।
+> **Voucher prefix বাড়ানো:** showroom-নির্দিষ্ট কিছু নিজস্ব prefix চাইলে (যেমন booking receipt `33-`) backend-এ নতুন `acc_vr_type` + `VoucherPrintRegistry` case + `voucherEditNavigation` map। অন্যথায় বিদ্যমান prefix reuse করুন (সহজ, কম ঝুঁকি)।
 
 ### ৩.২ Specific Identification vs FIFO — পাশাপাশি
 
 - **সমস্যা:** বিদ্যমান খরচ FIFO (server-side), কিন্তু বাইকের প্রতিটি unit-এর নিজস্ব actual cost (`unit_cost`)। unit বিক্রির COGS = **ঐ unit-এর `unit_cost`** (specific identification)।
 - **প্রস্তাবিত পদ্ধতি:**
-  1. Serialised unit-এর বিক্রয়ে COGS = `showroom_units.unit_cost` (server journal), FIFO layer নয়।
+  1. Serialised unit-এর বিক্রয়ে COGS = `showroom_units.unit_cost` (server journal), FIFO layer নয়।
   2. Stock value নির্ধারণে inventory recognition দেখুন। `invoiced` unit invoice-এ deducted হলে valuation থেকে বাদ যাবে, delivery-তে deduction হলে delivery পর্যন্ত থাকবে। In-transit value কোম্পানির মোট valuation-এ একবার ধরুন। Physical custody আলাদাভাবে দেখান।
   3. **Reconciliation report:** showroom unit cost ও quantity-এর সঙ্গে stock movements এবং inventory GL মেলান। একই invoice-এ bike line specific identification ও accessories line FIFO অনুসরণ করবে।
-  4. Unit cost edit হলে (audit + approval) inventory value সমন্বয় journal।
+  4. Unit cost edit হলে (audit + approval) inventory value সমন্বয় journal।
 - **উদাহরণ:**
   - Purchase: `Dr Inventory ১,৫০,০০০ / Cr Supplier ১,৫০,০০০`; unit cost ১,৫০,০০০।
   - Sale cash: `Dr Cash ১,৮০,০০০ / Cr Sales ১,৮০,০০০`; `Dr COGS ১,৫০,০০০ / Cr Inventory ১,৫০,০০০`; gross profit ৩০,০০০।
@@ -325,7 +325,7 @@ Bike Showroom  (menu group, branch module switch: showroom_module)
 | **Registration** | unit, BRTA app/reg no, govt fee, service charge, docs checklist, handover | chassis, model, status | save, upload doc, handover | pending/docs_due/submitted/registered/handed_over |
 | **Transfers** | from/to branch, units[], challan, driver | branch, status, date | dispatch, receive, print | issued/in_transit/partial/received |
 
-- **Global search** প্রয়োজন: Engine/Chassis No, Model, Customer mobile, Invoice No — `globalSearchItems.ts` + backend search endpoint।
+- **Global search** প্রয়োজন: Engine/Chassis No, Model, Customer mobile, Invoice No — `globalSearchItems.ts` + backend search endpoint।
 
 ### ৪.৩ Role / Permission Matrix
 
@@ -354,12 +354,12 @@ Bike Showroom  (menu group, branch module switch: showroom_module)
 | `showroom.report.view` | – | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 - **Frontend:** `hasPermission(settings.data.permissions,'key')` — menu (`menuPermissions.ts`), route (`RequirePermission`), action button।
-- **Backend:** একই key middleware/`CompanyRoleScope`-এ authorize — শুধু frontend লুকানো যথেষ্ট নয়।
+- **Backend:** একই key middleware/`CompanyRoleScope`-এ authorize — শুধু frontend লুকানো যথেষ্ট নয়।
 - **আলাদা:** discount override, refund, cancellation, cost/profit view, document access, branch transfer — সব স্বতন্ত্র key।
 
 ### ৪.৪ Reports
 
-| Report | বিষয়বস্তু |
+| Report | বিষয়বস্তু |
 |---|---|
 | Unit-wise stock | status-wise unit list (chassis/engine/color/cost) |
 | Stock aging | intake date থেকে কত দিন stock-এ |
@@ -375,7 +375,7 @@ Bike Showroom  (menu group, branch module switch: showroom_module)
 
 ### ৪.৫ Print requirements
 
-- **Invoice** — বিদ্যমান designer ব্যবহার: নতুন `DocType` (`bike_sales_invoice`) `printTemplate.ts`-এ (DocType + catalogue + default + sampleDocument), API `PrintTemplateController::DOC_TYPES`-এ যোগ। field: chassis/engine/color/year/cost-ছাড়া, accessories লাইন।
+- **Invoice** — বিদ্যমান designer ব্যবহার: নতুন `DocType` (`bike_sales_invoice`) `printTemplate.ts`-এ (DocType + catalogue + default + sampleDocument), API `PrintTemplateController::DOC_TYPES`-এ যোগ। field: chassis/engine/color/year/cost-ছাড়া, accessories লাইন।
 - **Booking Receipt** — advance amount, unit/model, expiry, refund policy।
 - **Delivery Challan** — unit-এর chassis/engine, receiver, driver, custody (designer বা bespoke `DeliveryPrint`-style)।
 - **Money Receipt** — installment/advance/refund।
@@ -392,7 +392,7 @@ Bike Showroom  (menu group, branch module switch: showroom_module)
 | **Phase 1 (MVP)** | Purchase intake → Booking, advance, expiry ও approved refund → Bike sales → Pre-delivery cancellation → Delivery → Basic registration → Stock/sales/profit/registration reports | Phase 0 এবং যাচাইকৃত posting contracts |
 | **Phase 2** | In-house EMI, late fee, lender finance, sales return/exchange ও unit branch transfer | Phase 1 |
 | **Phase 3** | Warranty history, free-service schedule, job card/service module, accessories analytics | Phase 2 |
-| **Phase 4** | BRTA integration (যদি সিদ্ধান্ত হয়), mobile app API | Phase 3 |
+| **Phase 4** | BRTA integration (যদি সিদ্ধান্ত হয়), mobile app API | Phase 3 |
 
 **ক্রম:** Unit model → Stock → Purchase intake → Booking → Sales → Delivery → Registration → Finance → Returns/Transfer → Warranty/Service।
 
@@ -476,7 +476,7 @@ GET    /showroom/settings  /  POST /showroom/settings
 - নতুন ডিরেক্টরি: `src/components/modules/showroom/` (hotel-এর মতো sub-dir: `units/`, `purchase/`, `bookings/`, `sales/`, `delivery/`, `finance/`, `registration/`, `transfers/`, `reports/`, `settings/`, `types.ts`, `showroomSlice.tsx`)।
 - **Reuse:** `Table`, `Pagination`, `InputElement`, `DdlMultiline` (party), `ProductDropdown`, `WarehouseDropdown`, `BranchDropdown`, `ConfirmModal`, `StockShortageModal`, `toast`, `hasPermission`, `HelmetTitle`, `useCtrlS`, `useReactToPrint`/`useSavedPaper`, print-designer.
 - **Slice:** house-style Redux-thunk `showroomSlice.tsx`; `{params}` GET; refusal = HTTP 200 `success:false` reading।
-- Route/permission wiring §১.৯ অনুযায়ী।
+- Route/permission wiring §১.৯ অনুযায়ী।
 
 ### ৫.৫ Compatibility ও Migration strategy
 
@@ -488,7 +488,7 @@ GET    /showroom/settings  /  POST /showroom/settings
 
 ### ৫.৬ Privacy, Audit Trail ও Approval rules
 
-- **Document privacy:** `showroom.document.view` permission; file private storage (public নয়); access log; retention policy। PII encryption-at-rest যাচাই।
+- **Document privacy:** `showroom.document.view` permission; file private storage (public নয়); access log; retention policy। PII encryption-at-rest যাচাই।
 - **Audit trail:** unit status পরিবর্তন (`status_history`), cost edit, discount override, refund, invoice cancellation, registration handover — user+time+old/new।
 - **Approval rules (Approval Center pattern):**
   - Discount > threshold → `showroom.discount.override` + manager/অ্যাপ্রুভাল।
@@ -512,10 +512,10 @@ GET    /showroom/settings  /  POST /showroom/settings
 
 **Acceptance:**
 1. প্রতিটি unit chassis/engine unique; duplicate reject।
-2. Booking advance একবারই cash হিসেবে post হয়; invoice-এ offset, দ্বিতীয় cash নয়।
-3. Invoiced-এর আগে unit available/booking ছাড়া বিক্রি হবে না।
-4. COGS = unit_cost (specific identification), FIFO দ্বিগুণ নয়।
-5. Switch off branch-এ কোনো UI পরিবর্তন নেই; permission ছাড়া কোনো action চলে না (frontend+backend)।
+2. Booking advance একবারই cash হিসেবে post হয়; invoice-এ offset, দ্বিতীয় cash নয়।
+3. Invoiced-এর আগে unit available/booking ছাড়া বিক্রি হবে না।
+4. COGS = unit_cost (specific identification), FIFO দ্বিগুণ নয়।
+5. Switch off branch-এ কোনো UI পরিবর্তন নেই; permission ছাড়া কোনো action চলে না (frontend+backend)।
 6. সব report সঠিক status reflect করে।
 
 **বিশেষ Test:**
@@ -527,16 +527,16 @@ GET    /showroom/settings  /  POST /showroom/settings
 - **Partial installment:** EMI partial payment → `paid_amount/due_amount` সঠিক; status `partial`; overdue report update।
 - **Cost edit:** unit sold-এর পর cost edit block; in-stock cost edit → audit + inventory value adjustment।
 
-### ৫.৯ যেসব ব্যবসায়িক সিদ্ধান্ত শোরুম মালিকের সঙ্গে নিশ্চিত করতে হবে
+### ৫.৯ যেসব ব্যবসায়িক সিদ্ধান্ত শোরুম মালিকের সঙ্গে নিশ্চিত করতে হবে
 
 1. Discount override threshold ও অনুমোদনকারী কে।
-2. Booking advance %, expiry মেয়াদ, cancel/refund নীতি (কত ফেরত)।
+2. Booking advance %, expiry মেয়াদ, cancel/refund নীতি (কত ফেরত)।
 3. নিজস্ব কিস্তি না third-party lender, নাকি দুটোই; সুদ/মুনাফা ও late fee-এর হার।
-4. Registration-এ সরকারি ফি কে আদায় করে (showroom না customer), service charge হার।
+4. Registration-এ সরকারি ফি কে আদায় করে (showroom না customer), service charge হার।
 5. Exchange/replacement নীতি (কত দিনের মধ্যে, registration-এর পরে অনুমোদন)।
 6. Warranty শুরু কখন (invoice নাকি delivery/registration)।
 7. Accessories/spare parts একই invoice-এ নাকি আলাদা সেলে।
-8. Unit cost valuation specific-identification মেনে নেওয়া (FIFO-এর সঙ্গে reconcile)।
+8. Unit cost valuation specific-identification মেনে নেওয়া (FIFO-এর সঙ্গে reconcile)।
 9. পুরোনো stock-এর opening balance ও cost কীভাবে আনবে।
 10. BRTA integration দরকার কিনা, নাকি manual tracking।
 
@@ -545,6 +545,6 @@ GET    /showroom/settings  /  POST /showroom/settings
 ## পরিশিষ্ট: সংশ্লিষ্ট ফাইল (frontend) যেগুলো বদলাবে/নতুন হবে
 
 **নতুন:** `src/components/modules/showroom/**` (সম্পূর্ণ module), `src/locales/{en,bn}/showroom.json`, `public/help/showroom.json`।
-**সম্পাদনা:** `services/appRoutes.tsx`, `services/apiRoutes.tsx`, `services/tabGroups.ts`, `App.tsx`, `Sidebar/index.tsx` (৪ জায়গা), `Sidebar/menuPermissions.ts`, `Sidebar/menuRoutes.ts`, `modules/branch/branchModules.ts`, `modules/branch/AddBranch.tsx`, `Header/globalSearchItems.ts`, `public/help/index.json`, `src/components/help/helpTopicForPath.ts`, `docs/help-coverage.md`, `utils/print-designer/printTemplate.ts`।
+**সম্পাদনা:** `services/appRoutes.tsx`, `services/apiRoutes.tsx`, `services/tabGroups.ts`, `App.tsx`, `Sidebar/index.tsx` (৪ জায়গা), `Sidebar/menuPermissions.ts`, `Sidebar/menuRoutes.ts`, `modules/branch/branchModules.ts`, `modules/branch/AddBranch.tsx`, `Header/globalSearchItems.ts`, `public/help/index.json`, `src/components/help/helpTopicForPath.ts`, `docs/help-coverage.md`, `utils/print-designer/printTemplate.ts`।
 
 **Backend (cashbook_api — আলাদা Laravel repo):** নতুন migrations + models (`ShowroomUnit`, `ShowroomBooking`, `ShowroomRegistration`, `ShowroomFinance`, `ShowroomLenderSettlement`), `ShowroomController` + report controllers, routes (`routes/api.php`), permissions seed, `VoucherPrintRegistry`/`printTemplate` DocType, COGS specific-identification hook।

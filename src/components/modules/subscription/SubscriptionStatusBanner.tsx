@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import routes from '../../services/appRoutes';
 import { formatDayMonthYear } from '../../utils/utils-functions/formatDate';
 import type { CurrentSubscription, SubscriptionAccessState } from './subscriptionSlice';
@@ -7,12 +8,6 @@ import type { CurrentSubscription, SubscriptionAccessState } from './subscriptio
 interface SubscriptionStatusBannerProps {
   subscription: CurrentSubscription | null;
 }
-
-const GRACE_TONE =
-  'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-900/20 dark:text-amber-100';
-
-const BLOCKED_TONE =
-  'border-red-300 bg-red-50 text-red-900 dark:border-red-500/40 dark:bg-red-900/20 dark:text-red-100';
 
 /**
  * The line across the top of every screen once a subscription has lapsed.
@@ -29,6 +24,8 @@ const BLOCKED_TONE =
 const SubscriptionStatusBanner: React.FC<SubscriptionStatusBannerProps> = ({
   subscription,
 }) => {
+  const { t } = useTranslation();
+
   if (!subscription || !subscription.status) return null;
 
   // Falls back to the stored column for an API that has not been redeployed.
@@ -40,43 +37,57 @@ const SubscriptionStatusBanner: React.FC<SubscriptionStatusBannerProps> = ({
         ? 'grace'
         : 'full');
 
-  if (state === 'full') return null;
+  const planName = subscription.plan_name || '';
+  // One message at a time: the grace countdown once lapsed, else days to expiry.
+  let badge = '';
+  let detail = '';
+  const blocked = state === 'blocked';
 
-  const planName = subscription.plan_name || 'Current plan';
-  const daysLeft = subscription.grace_days_left;
-  const isGrace = state === 'grace';
-
-  // The API speaks ISO; every date the rest of the app puts on screen is
-  // day-first, and a banner is no place to make somebody parse 2026-09-10.
-  const endedOn = subscription.end_date ? formatDayMonthYear(subscription.end_date) : null;
-
-  const headline = isGrace
-    ? `${planName} - Subscription expired`
-    : `${planName} - Access closed`;
-
-  const detail = isGrace
-    ? daysLeft === 0
-      ? `Your subscription ended${endedOn ? ` on ${endedOn}` : ''}. Access closes at the end of today — renew now to keep working.`
-      : daysLeft != null
-        ? `Your subscription ended${endedOn ? ` on ${endedOn}` : ''}. Access closes in ${daysLeft} day${daysLeft === 1 ? '' : 's'} unless it is renewed.`
-        : `Your subscription has expired. Renew to keep your access.`
-    : `Entries and reports are closed${endedOn ? ` — the plan ended on ${endedOn}` : ''}. Renew to restore access.`;
+  if (state === 'grace') {
+    const left = subscription.grace_days_left ?? 0;
+    badge = t(left === 1 ? 'shellUi.graceDayLeft' : 'shellUi.graceDaysLeft', { n: left });
+  } else if (blocked) {
+    const endedOn = subscription.end_date ? formatDayMonthYear(subscription.end_date) : null;
+    badge = t('shellUi.accessClosed');
+    detail = `Entries and reports are closed${endedOn ? ` — the plan ended on ${endedOn}` : ''}. Renew to restore access.`;
+  } else {
+    // A trial counts down its whole length, a paid plan only its last week.
+    const trial = subscription.status === 'trialing';
+    const ends = String((trial && subscription.trial_end_at) || subscription.end_date || '').slice(0, 10);
+    const [y, m, d] = ends.split('-').map(Number);
+    const left = y ? Math.round((new Date(y, m - 1, d).getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000) : -1;
+    if (left < 0 || (!trial && left > 7)) return null;
+    badge = left === 0 ? t('shellUi.expiresToday') : t(left === 1 ? 'shellUi.expiresInDay' : 'shellUi.expiresInDays', { n: left });
+  }
 
   return (
-    <div className={`mb-4 rounded border px-4 py-3 ${isGrace ? GRACE_TONE : BLOCKED_TONE}`}>
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-sm font-semibold capitalize">{headline}</p>
-          <p className="text-xs opacity-90">{detail}</p>
-        </div>
-        <div className="flex gap-4 text-sm font-medium">
-          <Link to={routes.my_subscription} className="hover:underline">
-            My Subscription
-          </Link>
-          <Link to={routes.subscription_payment_submit} className="hover:underline">
-            Submit Payment
-          </Link>
-        </div>
+    <div
+      className={`mb-4 flex flex-col gap-3 rounded-md border border-l-4 bg-[rgb(var(--c-surface))] px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between ${
+        blocked ? 'border-[rgb(var(--c-border))] border-l-red-600' : 'border-[rgb(var(--c-border))] border-l-amber-500'
+      }`}
+    >
+      <div className="min-w-0 sm:flex sm:flex-wrap sm:items-center sm:gap-x-3">
+        <p className="text-sm font-semibold text-[rgb(var(--c-text))]">
+          {t('shellUi.planTitle', { plan: planName })}
+        </p>
+        <span
+          className={`mt-1 inline-block sm:mt-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            blocked
+              ? 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-200'
+              : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
+          }`}
+        >
+          {badge}
+        </span>
+        {detail ? <p className="mt-1 text-xs text-[rgb(var(--c-text-muted))] sm:mt-0">{detail}</p> : null}
+      </div>
+      <div className="flex flex-wrap gap-2 text-sm font-medium">
+        <Link to={routes.my_subscription} className="rounded border border-[rgb(var(--c-border))] px-3 py-1.5 text-[rgb(var(--c-text))] hover:border-blue-500 hover:text-blue-500">
+          {t('shellUi.mySubscription')}
+        </Link>
+        <Link to={routes.subscription_payment_submit} className="rounded bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700">
+          {t('uiLabel.Submit Payment')}
+        </Link>
       </div>
     </div>
   );

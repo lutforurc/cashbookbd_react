@@ -1,7 +1,7 @@
 # Aluminium & Glass Business — Feature Spec
 
 > **Status:** Planned (not started). Reference spec for a future "aluminium & glass"
-> (থাই অ্যালুমিনিয়াম ও গ্লাস) module/app. Last updated: 2026-07-05.
+> (থাই অ্যালুমিনিয়াম ও গ্লাস) module/app. Last updated: 2026-07-05.
 
 ## Overview
 

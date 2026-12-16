@@ -29,6 +29,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Reseller Dashboard', path: routes.reseller_dashboard, group: 'Reseller', permissions: ['reseller.dashboard.view'] },
   { title: 'Business Insights', path: routes.business_insights, group: 'Dashboard', keywords: ['graph', 'chart', 'insights', 'analytics'], permissions: ['business.insights.view'] },
 
+  { title: 'Due Collection', path: routes.due_collection, group: 'Transaction', keywords: ['due', 'collection', 'receive', 'bulk'], permissions: ['due.collection'] },
   { title: 'Cash Received', path: routes.cash_receive, group: 'Transaction', keywords: ['cash receive', 'new cash receive', 'money received'], permissions: ['cash.received.create'], when: 'separateReceived' },
   { title: 'Cash Payment', path: routes.cash_payment, group: 'Transaction', keywords: ['new cash payment', 'pay cash'], permissions: ['cash.payment.create'], when: 'separatePayment' },
   { title: 'Bank Received', path: routes.bank_receive, group: 'Transaction', permissions: ['bank.received.create'], when: 'separateReceived' },
@@ -315,6 +316,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Company User', path: routes.company_user_list, group: 'Admin', permissions: ['company.user'] },
   { title: 'Resellers', path: routes.reseller_admin, group: 'Admin', permissions: ['reseller.view'] },
   { title: 'Admin Notifications', path: routes.admin_notifications, group: 'Admin', permissions: ['admin.notifications.view'] },
+  { title: 'Problem Reports', path: routes.admin_problem_reports, group: 'Admin', permissions: ['admin.notifications.view'] },
   { title: 'In-App Messages', path: routes.admin_in_app_messages, group: 'Admin', permissions: ['admin.in.app.messages.view'] },
   { title: 'Business Types', path: routes.business_types, group: 'Admin', permissions: ['business.create'] },
   { title: 'Inventory Systems', path: routes.inventory_systems, group: 'Admin', permissions: ['inventory.systems.view'] },

@@ -7,6 +7,13 @@
     "video": "",
     "intro": "নির্বাচিত শাখার নগদ আয়-ব্যয় তারিখ ধরে এই রিপোর্টে দেখা যায়, সাথে ব্যালেন্স। নগদে কেনাকাটার সারির Description-এ যে হিসাবে খরচ হয়েছে তার নাম আসে (যেমন Food Management A/c); সাপ্লায়ার থাকলে সাপ্লায়ারের নামের নিচে Purchase লেখা থাকে।",
     "sections": [
+        {
+          "heading": "তৈরি সময়সীমা",
+          "steps": [
+            "Start Date-এর ক্যালেন্ডারের নিচে Today, Yesterday, This Month, Last Month বা This Financial Year চাপলে Start Date ও End Date দুটোই বসে যায়। তারপর Apply চাপুন।",
+            "তারিখগুলো শাখার Transaction Date থেকে গোনা হয়।"
+          ]
+        },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Reports → Cash & Bank → Cash Book",

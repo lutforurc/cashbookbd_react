@@ -698,6 +698,10 @@ const CashBookTwoColumn = ({ user }: any) => {
                 {t('uiLabel.Start Date')}
               </label>
               <InputDatePicker
+                onRange={(from, to) => {
+                  setStartDate(from);
+                  setEndDate(to);
+                }}
                 className="w-full text-sm font-medium"
                 selectedDate={startDate}
                 setSelectedDate={setStartDate}

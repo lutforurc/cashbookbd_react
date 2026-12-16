@@ -196,6 +196,12 @@ const ProductOutReport = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end mb-3">
         <InputDatePicker
+          onRange={(from, to) => {
+            setFromDate(from);
+            ((date: Date | null) => { setFromDate(date); setFrom(date ? dayjs(date).format('YYYY-MM-DD') : ''); })(from);
+            setToDate(to);
+            ((date: Date | null) => { setToDate(date); setTo(date ? dayjs(date).format('YYYY-MM-DD') : ''); })(to);
+          }}
           id="fromDate"
           name="fromDate"
           label={t('uiLabel.From')}

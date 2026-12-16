@@ -293,6 +293,10 @@ const DeliveryReport = () => {
 
       <div className="print:hidden mb-3 grid grid-cols-1 md:grid-cols-6 gap-2 items-end rounded border border-[rgb(var(--c-border))] p-3">
         <InputDatePicker
+          onRange={(from, to) => {
+            ((date: Date | null) => setFrom(asText(date)))(from);
+            ((date: Date | null) => setTo(asText(date)))(to);
+          }}
           id="from"
           name="from"
           label={t('delivery.report.from')}

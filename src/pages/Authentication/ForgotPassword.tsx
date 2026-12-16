@@ -170,7 +170,7 @@ const ForgotPassword: React.FC = () => {
       sessionStorage.setItem(MOBILE_STORAGE_KEY, normalizedMobile);
       sessionStorage.setItem(SESSION_STORAGE_KEY, nextSession);
       sessionStorage.removeItem(RESET_TOKEN_STORAGE_KEY);
-      toast.success(response?.data?.message || 'OTP has been sent to your mobile number.');
+      toast.success(response?.data?.message || 'If this number is registered, an OTP has been sent.');
     } catch (error: any) {
       toast.error(getErrorMessage(error));
     } finally {
@@ -284,7 +284,7 @@ const ForgotPassword: React.FC = () => {
           <h2 className="text-2xl font-bold text-[rgb(var(--c-text))]">Forgot Password</h2>
           <p className="mt-2 text-sm text-[rgb(var(--c-text))]/60 dark:text-[rgb(var(--c-text))]/60">
             {step === 'request' && 'Enter your mobile number to receive a password reset OTP.'}
-            {step === 'verify' && `OTP sent to ${maskedMobile || mobile}. Enter it to continue.`}
+            {step === 'verify' && `If ${maskedMobile || mobile} is a registered number, an OTP has been sent to it. Enter it to continue.`}
             {step === 'reset' && 'OTP verified. Now set a new password for your account.'}
           </p>
 

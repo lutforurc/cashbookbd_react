@@ -1,10 +1,10 @@
 # Help coverage — every form and report
 
 প্রতিটি সারি `src/App.tsx`-এর একটি route। **Screen** component বা route-এর নাম,
-**Route** ঠিকানা, **Topic** `public/help/`-এর বিষয়, **Status** তিনটির একটি:
+**Route** ঠিকানা, **Topic** `public/help/`-এর বিষয়, **Status** তিনটির একটি:
 `done` (লেখা ও `?` আছে), `skipped` (কারণ লেখা), `not done` (এখনো বাকি)।
 
-> **অবস্থা: কাজ চলছে।** নিচে যত সারিতে `not done` আছে, Help সেখানে এখনো যোগ হয়নি।
+> **অবস্থা: কাজ চলছে।** নিচে যত সারিতে `not done` আছে, Help সেখানে এখনো যোগ হয়নি।
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
@@ -23,6 +23,7 @@
 | budget | Accounts → Budget Against Actual | `/accounts/budget` | `budget` | done |
 | cash_payment | Transaction → Cash Payment | `/accounts/cash/payment` | `cash-payment` | done |
 | cash_received | Transaction → Cash Received | `/accounts/cash/receive` | `cash-received` | done |
+| due_collection | Transaction → Due Collection | `/accounts/cash/due-collection` | `due-collection` | done |
 | cheque_register | Accounts → Cheque Register | `/accounts/cheque-register` | `cheque-register` | done |
 | employee_loan | Accounts → Employee Loan | `/accounts/employee-loan` | `employee-loan` | done |
 | purchase_advance | Accounts → Purchase Advance | `/accounts/purchase-advance` | `purchase-advance` | done |
@@ -45,6 +46,7 @@
 | inventory_systems | Admin → Platform → Inventory Systems | `/admin/inventory-systems` | `admin-inventory-systems` | done |
 | day_jump | Admin → Jump Date | `/admin/jumpdate` | `admin-jumpdate` | done |
 | admin_notifications | Admin → Platform → Admin Notifications | `/admin/notifications` | `admin-notifications` | done |
+| admin_problem_reports | Admin → Platform → Problem Reports | `/admin/problem-reports` | `admin-support-reports` | done |
 | admin_remove_approval | Admin → Daily Control → Approval Remove | `/admin/remove-approval` | `admin-remove-approval` | done |
 | reseller_admin | Admin → Platform → Resellers | `/admin/resellers` | `admin-resellers` | done |
 | tutorial_videos | Admin → Platform → Tutorial Videos | `/admin/tutorial-videos` | `admin-tutorial-videos` | done |
@@ -77,6 +79,7 @@
 | coal3_edit | Accounts → Chart of Accounts L3 → Edit | `/coal3/edit-coal3/:id` | `coa-l3-form` | done |
 | coal4_add | Accounts → Accounts Head List → New Head Entry | `/coal4/add-coal4` | `coa-l4-form` | done |
 | coal4_list | Customer & Supplier → Chart of Accounts → Accounts Head List | `/coal4/coal4-list` | `coa-l4` | done |
+| chart_of_accounts | Customer & Supplier → Chart of Accounts → Chart of Accounts | `/coal4/chart-of-accounts` | `chart-of-accounts` | done |
 | coal4_edit | Accounts → Accounts Head List → Edit | `/coal4/edit-coal4/:id` | `coa-l4-form` | done |
 | account_opening_balance | Customer & Supplier → Chart of Accounts → Bank Opening | `/coal4/opening-balance` | `account-opening-balance` | done |
 | company_scheme_receipts | Reports → Company Scheme Receipts | `/company-scheme/receipts` | `scheme-receipts` | done |

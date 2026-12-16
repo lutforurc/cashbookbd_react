@@ -12,6 +12,8 @@ import Pagination from '../../utils/utils-functions/Pagination';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Abbr } from '../../utils/others/useTooltip';
 import { toast } from 'react-toastify';
 import SearchInput from '../../utils/fields/SearchInput';
 import routes from '../../services/appRoutes';
@@ -21,6 +23,7 @@ import httpService from '../../services/httpService';
 import { API_USER_LIST_URL } from '../../services/apiRoutes';
 
 const UserList = () => {
+  const { t } = useTranslation();
   const userList = useSelector((state) => state.users);
   const mobileFormat = useMobileFormat();
   const settings = useSelector((state: any) => state.settings);
@@ -112,9 +115,11 @@ const UserList = () => {
   const expandedColumns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: '#',
+      // Only as wide as its own heading; the table is table-fixed.
+      width: '48px',
       headerClass: 'text-center',
-      cellClass: 'text-center w-20',
+      cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
     {
@@ -401,17 +406,18 @@ const UserList = () => {
       : []),
     {
       key: 'serial',
-      header: 'Sl. No.',
-      // Held on one line whatever the column is worth: "Sl. No." breaking after
-      // "Sl." made a two-line header out of a two-word one. The <th> carries its
-      // own px-3, so the left gutter is dropped here as well as on the cells.
+      header: '#',
+      // Only as wide as its own heading; the table is table-fixed.
+      width: '48px',
+      // The <th> carries its own px-3, so the left gutter is dropped here as well
+      // as on the cells.
       headerClass: isSaasOwnerList && !showAllUsers
         ? 'text-center whitespace-nowrap pl-0!'
         : 'text-center whitespace-nowrap',
       // Its left gutter dropped so the serial sits beside the expander rather
       // than across a gap, but wide enough that the heading still fits.
       cellClass: isSaasOwnerList && !showAllUsers
-        ? 'text-center w-24 pl-0!'
+        ? 'text-center pl-0!'
         : 'text-center',
     },
     {
@@ -423,6 +429,17 @@ const UserList = () => {
           {
             key: 'company',
             header: 'Company',
+          },
+          {
+            key: 'last_transaction_date',
+            header: <Abbr short="LTD" full={t('uiLabel.Last Transaction Date')} />,
+            headerClass: 'text-center',
+            cellClass: 'text-center whitespace-nowrap',
+            // yyyy-mm-dd from the server, shown day first.
+            render: (row: any) =>
+              row?.last_transaction_date
+                ? String(row.last_transaction_date).split('-').reverse().join('/')
+                : '-',
           },
         ]
       : []),

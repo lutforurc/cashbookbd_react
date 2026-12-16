@@ -116,6 +116,10 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
         )}
         <div className="w-full sm:w-40">
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }}
  label={t('uiLabel.From')}
  className="font-medium text-sm w-full "
  selectedDate={startDate}

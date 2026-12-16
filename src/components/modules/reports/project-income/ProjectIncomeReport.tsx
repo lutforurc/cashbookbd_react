@@ -563,6 +563,10 @@ const ProjectIncomeReport = ({ user }: any) => {
                     {t('uiLabel.Start Date')}
                   </label>
                   <InputDatePicker
+                    onRange={(from, to) => {
+                      setStartDate(from);
+                      setEndDate(to);
+                    }}
    selectedDate={startDate}
    setSelectedDate={setStartDate}
    setCurrentDate={setStartDate}

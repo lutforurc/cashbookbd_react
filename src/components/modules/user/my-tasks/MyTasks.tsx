@@ -1085,6 +1085,10 @@ export default function MyTasks() {
           <div className="flex flex-1 flex-wrap items-end gap-2 sm:flex-none">
             <div className="min-w-[min(90px,100%)] flex-1 sm:w-36 sm:flex-none">
               <InputDatePicker
+                onRange={(from, to) => {
+                  setFromDate(from);
+                  setToDate(to);
+                }}
  id="search_from"
  name="search_from"
  label={t('uiLabel.From')}

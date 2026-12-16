@@ -132,6 +132,9 @@ const LoginLogReport: React.FC = () => {
       {
         key: 'user_name',
         header: t('uiLabel.User'),
+        // The table is `table-fixed`, so a column with no width only gets what
+        // the others leave -- a name over an email address was cut short.
+        width: 240,
         cellClass: 'text-left',
         // An attempt on a login nobody has names no user. What it CAN show is
         // what was typed, which is the whole value of the row: it says which
@@ -168,6 +171,7 @@ const LoginLogReport: React.FC = () => {
       {
         key: 'in_time',
         header: t('adminUi.loginLog.loggedIn'),
+        width: 190,
         cellClass: 'text-left',
         render: (row: any) => dateTime(row.in_time),
       },
@@ -227,8 +231,9 @@ const LoginLogReport: React.FC = () => {
       {
         key: 'computer_name',
         header: t('adminUi.loginLog.device'),
+        width: 240,
         cellClass: 'text-left',
-        render: (row: any) => row.computer_name || '-',
+        render: (row: any) => <span title={row.computer_name || undefined}>{row.computer_name || '-'}</span>,
       },
     ],
     [t],
@@ -263,6 +268,10 @@ const LoginLogReport: React.FC = () => {
             <div>
               <label className="block text-sm">{t('uiLabel.From')}</label>
               <InputDatePicker
+                onRange={(from, to) => {
+                  setDateFrom(from);
+                  setDateTo(to);
+                }}
                 className="w-full text-sm font-medium"
                 selectedDate={dateFrom}
                 setSelectedDate={setDateFrom}
@@ -352,7 +361,7 @@ const LoginLogReport: React.FC = () => {
               // Address into a few characters each; above that it fills the panel
               // (width 100%). Set inline, because the
               // table's own `min-w-full` would otherwise win over a class.
-              tableStyle={{ minWidth: 900, width: '100%' }}
+              tableStyle={{ minWidth: 1300, width: '100%' }}
               toolbarLeft={<span className="text-sm text-gray-500 dark:text-gray-400">
               {t(total === 1 ? 'adminUi.loginLog.recordOne' : 'adminUi.loginLog.recordMany', { count: total })}
             </span>}

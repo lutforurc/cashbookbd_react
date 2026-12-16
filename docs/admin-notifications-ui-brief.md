@@ -1,13 +1,13 @@
 # Admin Notification UI — Build Brief (Web)
 
 ## এক লাইনে
-Platform admin একটা বার্তা লিখে নির্দিষ্ট audience-এ পাঠাবে; সেই বার্তা ঐ ইউজারদের notification center-এ (ঘণ্টা আইকন) দেখাবে। **ব্যাকএন্ড পুরোপুরি তৈরি — শুধু ওয়েবে UI নেই।** এই কাজটা শুধু ৩টা API-এর ওপর একটা admin স্ক্রিন।
+Platform admin একটা বার্তা লিখে নির্দিষ্ট audience-এ পাঠাবে; সেই বার্তা ঐ ইউজারদের notification center-এ (ঘণ্টা আইকন) দেখাবে। **ব্যাকএন্ড পুরোপুরি তৈরি — শুধু ওয়েবে UI নেই।** এই কাজটা শুধু ৩টা API-এর ওপর একটা admin স্ক্রিন।
 
-কোনো নতুন realtime/websocket/push লাগবে না — সব request/response, notification center আগে থেকেই poll করে দেখায়।
+কোনো নতুন realtime/websocket/push লাগবে না — সব request/response, notification center আগে থেকেই poll করে দেখায়।
 
 ---
 
-## কোথায় বসবে
+## কোথায় বসবে
 - শুধু **platform admin** দেখবে — যাদের `company_id ∈ config('subscription.platform_company_ids')` (ডিফল্ট `[1]`)। বাকিরা 403 পাবে।
 - Admin সেকশনে একটা নতুন মেনু: **"Admin Notifications"** (composer + list একই পেজে, নিচে দেখুন)।
 
@@ -43,10 +43,10 @@ body: {
 success (201): data.data.data.id + message "Notification sent successfully."
 error   (422): { success:false, message:"A branch_id is required for the 'branch' audience." }
 ```
-সার্ভার শুধু প্রাসঙ্গিক target কলামটাই রাখে, বাকিগুলো null করে দেয় — client-এ আলাদা করে null পাঠানোর দরকার নেই, কিন্তু ভুল টার্গেট থাকলেও ক্ষতি নেই।
+সার্ভার শুধু প্রাসঙ্গিক target কলামটাই রাখে, বাকিগুলো null করে দেয় — client-এ আলাদা করে null পাঠানোর দরকার নেই, কিন্তু ভুল টার্গেট থাকলেও ক্ষতি নেই।
 
 ### 3) মুছে ফেলা — `DELETE admin/notifications/{id}`
-Broadcast + তার সব read row মুছে দেয়।
+Broadcast + তার সব read row মুছে দেয়।
 ```
 success: message "Notification deleted successfully."
 404:     "Notification not found"
@@ -69,9 +69,9 @@ export const API_ADMIN_NOTIFICATIONS_URL = `${API_BASE_URL}/admin/notifications`
 - **Message** — textarea, required
 - **Tone** — select: Info / Warning / Danger / Success (ডিফল্ট Info)। প্রিভিউতে notification center-এর মতো accent রং দেখালে ভালো (info=blue, warning=amber, danger=red, success=green)
 - **Audience** — select: Global / Company / Branch / Role / User
-  - **conditional field:** audience অনুযায়ী একটা extra picker দেখাও —
+  - **conditional field:** audience অনুযায়ী একটা extra picker দেখাও —
     - Company → company dropdown → `company_id`
-    - Branch → branch dropdown (`getDdlProtectedBranch` যেটা অন্য পেজে ব্যবহার হয়) → `branch_id`
+    - Branch → branch dropdown (`getDdlProtectedBranch` যেটা অন্য পেজে ব্যবহার হয়) → `branch_id`
     - Role → role dropdown → `role_id`
     - User → user dropdown → `user_id`
     - Global → কোনো extra field নেই
@@ -81,7 +81,7 @@ export const API_ADMIN_NOTIFICATIONS_URL = `${API_BASE_URL}/admin/notifications`
 
 ### B. Sent list (নিচে)
 `GET`-এর তালিকা টেবিল/কার্ডে:
-- Columns: Title • Tone (রঙিন pill) • Audience (audience_type + target-এর নাম, শুধু id নয় হলে ভালো) • Read count • Created • Expires • Delete
+- Columns: Title • Tone (রঙিন pill) • Audience (audience_type + target-এর নাম, শুধু id নয় হলে ভালো) • Read count • Created • Expires • Delete
 - **Delete** → confirm → DELETE → row সরাও
 
 ---
@@ -99,4 +99,4 @@ export const API_ADMIN_NOTIFICATIONS_URL = `${API_BASE_URL}/admin/notifications`
 - Backend controller: `app/Http/Controllers/AdminNotificationController.php`
 - Routes: `routes/api.php` → `Route::prefix('admin/notifications')->middleware('platform.admin')`
 - Tables: `database/migrations/2026_07_21_120000_create_admin_notification_tables.php`
-- Notification center (এগুলো এখানেই দেখায়, ইতিমধ্যে আছে): `src/components/Header/DropdownNotification.tsx`
+- Notification center (এগুলো এখানেই দেখায়, ইতিমধ্যে আছে): `src/components/Header/DropdownNotification.tsx`

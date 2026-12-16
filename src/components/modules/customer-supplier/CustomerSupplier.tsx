@@ -33,6 +33,7 @@ import { normalizeTemplate } from "../../utils/print-designer/printTemplate";
 import type { PrintTemplate } from "../../utils/print-designer/printTemplate";
 import { toCustomerListDocumentData } from "../../utils/print-designer/papers/customerListPapers";
 import PartyLedgerModal from "./PartyLedgerModal";
+import ReceiveDueModal from "./ReceiveDueModal";
 import BalanceRangeMenu, { balanceRangeExpression, useBalanceRanges } from "./BalanceRangeMenu";
 import { formatMobile, useMobileFormat } from "../../utils/utils-functions/mobileFormat";
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -233,6 +234,11 @@ const CustomerSupplier = () => {
   const employees = useSelector((state: any) => state.employees);
   const canEditCustomer = hasPermission(settings?.data?.permissions, 'cs.edit');
   const canDeleteCustomer = hasPermission(settings?.data?.permissions, 'cs.delete');
+  // Head office takes money from branches on its own screen, not from customers.
+  const canReceive =
+    hasPermission(settings?.data?.permissions, 'customer.receive') &&
+    Number(settings?.data?.branch?.business_type_id) !== 1;
+  const [receiveParty, setReceiveParty] = useState<any>(null);
   // Deleting an opening balance deletes a voucher, so it answers to the voucher
   // permission -- the same one the API checks. Gating it on cs.delete instead
   // would offer a button that comes back 403.
@@ -1199,7 +1205,20 @@ const CustomerSupplier = () => {
       // Grouped the way the branch's own decimal setting asks, through the same
       // helper the Ledger's running balance uses -- which is also what turns a
       // nought (or a row with no ledger at all) into a dash.
-      render: (row: any) => thousandSeparator(Number(row?.balance ?? 0)),
+      render: (row: any) => (
+        <div className="flex items-center justify-end gap-2">
+          {canReceive && !openingOn && row?.coa4_id && Number(row?.balance) > 0 ? (
+            <Button
+              type="button"
+              onClick={() => setReceiveParty(row)}
+              className="rounded border border-blue-500/40 px-2 py-0.5 text-xs text-blue-500 hover:border-blue-500 hover:bg-blue-500/10"
+            >
+              {t('uiLabel.Receive')}
+            </Button>
+          ) : null}
+          <span>{thousandSeparator(Number(row?.balance ?? 0))}</span>
+        </div>
+      ),
     },
     {
       key: "action",
@@ -1879,6 +1898,14 @@ const CustomerSupplier = () => {
 
       {/* The transactions popup: the party's last N days, N coming from Branch
           Setup, with the dates editable inside. */}
+      {receiveParty && (
+        <ReceiveDueModal
+          party={receiveParty}
+          onClose={() => setReceiveParty(null)}
+          onSaved={() => setSearchRun((run) => run + 1)}
+        />
+      )}
+
       {reportParty && (
         <PartyLedgerModal
           party={reportParty}

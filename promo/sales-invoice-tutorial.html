@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sales Invoice এন্ট্রি – টিউটোরিয়াল</title>
+<title>Sales Invoice এন্ট্রি – টিউটোরিয়াল</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -95,14 +95,14 @@
 <div id="stage">
 
   <div id="start">
-    <h2>Sales Invoice – ব্রাউজারে এন্ট্রির নিয়ম<br><small style="font-size:24px;color:#94a3b8">ধাপে ধাপে টিউটোরিয়াল</small></h2>
+    <h2>Sales Invoice – ব্রাউজারে এন্ট্রির নিয়ম<br><small style="font-size:24px;color:#94a3b8">ধাপে ধাপে টিউটোরিয়াল</small></h2>
     <button class="btnx" id="play">▶ প্লে করুন</button>
     <button class="btnx alt" id="rec">⏺ রেকর্ড করে .webm ডাউনলোড</button>
-    <div id="hint">রেকর্ডে ক্লিক করলে ব্রাউজার "কোন ট্যাব শেয়ার করবেন" জিজ্ঞেস করবে — এই ট্যাবটি বেছে নিন। ভিডিও শেষ হলে নিজে থেকেই ফাইল নামবে। (Chrome/Edge)</div>
+    <div id="hint">রেকর্ডে ক্লিক করলে ব্রাউজার "কোন ট্যাব শেয়ার করবেন" জিজ্ঞেস করবে — এই ট্যাবটি বেছে নিন। ভিডিও শেষ হলে নিজে থেকেই ফাইল নামবে। (Chrome/Edge)</div>
   </div>
 
   <div class="card" id="c-title">
-    <div class="brand">CashbookBD · টিউটোরিয়াল</div>
+    <div class="brand">CashbookBD · টিউটোরিয়াল</div>
     <h1>Sales Invoice<br><span class="accent">কীভাবে এন্ট্রি করবেন</span></h1>
     <p>কাস্টমার বেছে, পণ্য যোগ করে, সেভ — ধাপে ধাপে</p>
   </div>
@@ -232,25 +232,25 @@
     [8,   () => $('s-sales').classList.add('hl')],
     [11,  () => { caption(2, 'Select Customer থেকে কাস্টমার বেছে নিন', 'নতুন কাস্টমার হলে তালিকার নিচে "+ Add New Customer"'); focus('f-cust'); dropdown('f-cust', ['রহিম এন্টারপ্রাইজ', 'করিম ট্রেডার্স', 'সালমা স্টোর'], 0, '+ Add New Customer'); }],
     [15,  () => { closeDd(); val('f-cust').textContent = 'রহিম এন্টারপ্রাইজ'; focus('f-cust', true); }],
-    [18,  () => { caption(3, 'গাড়ির নম্বর লিখে Enter চাপুন', 'ঐচ্ছিক — না থাকলে Enter দিয়ে এগিয়ে যান'); focus('f-veh', true); type('f-veh', 'ঢাকা মেট্রো-ট ১২-৩৪৫৬', 2200); }],
-    [22,  () => { caption(4, 'কত টাকা পেলেন — Received Amount', 'পরে প্রোডাক্ট যোগ হলেও এখানকার অঙ্ক বদলানো যায়'); focus('f-rec', true); type('f-rec', bn(30000), 1000); }],
-    [26,  () => { caption(5, 'ডিসকাউন্ট ও নোট লিখুন', 'নোট আগে লিখলে suggestion তালিকা থেকেও বেছে নেওয়া যায়'); focus('f-dis', true); type('f-dis', bn(800), 700); }],
+    [18,  () => { caption(3, 'গাড়ির নম্বর লিখে Enter চাপুন', 'ঐচ্ছিক — না থাকলে Enter দিয়ে এগিয়ে যান'); focus('f-veh', true); type('f-veh', 'ঢাকা মেট্রো-ট ১২-৩৪৫৬', 2200); }],
+    [22,  () => { caption(4, 'কত টাকা পেলেন — Received Amount', 'পরে প্রোডাক্ট যোগ হলেও এখানকার অঙ্ক বদলানো যায়'); focus('f-rec', true); type('f-rec', bn(30000), 1000); }],
+    [26,  () => { caption(5, 'ডিসকাউন্ট ও নোট লিখুন', 'নোট আগে লিখলে suggestion তালিকা থেকেও বেছে নেওয়া যায়'); focus('f-dis', true); type('f-dis', bn(800), 700); }],
     [29,  () => { focus('f-note', true); type('f-note', 'নগদ + বাকি', 1000); }],
-    [33,  () => { caption(6, 'ডান পাশে Select Product থেকে পণ্য বাছুন', 'নামের কিছু অংশ লিখলেই তালিকা ছোট হয়ে আসে'); focus('f-prod'); dropdown('f-prod', ['সিমেন্ট (৫০ কেজি)', 'রড ১০ মি.মি.', 'ইট (প্রথম শ্রেণি)'], 0); }],
+    [33,  () => { caption(6, 'ডান পাশে Select Product থেকে পণ্য বাছুন', 'নামের কিছু অংশ লিখলেই তালিকা ছোট হয়ে আসে'); focus('f-prod'); dropdown('f-prod', ['সিমেন্ট (৫০ কেজি)', 'রড ১০ মি.মি.', 'ইট (প্রথম শ্রেণি)'], 0); }],
     [37,  () => { closeDd(); val('f-prod').textContent = 'সিমেন্ট (৫০ কেজি)'; caption(7, 'Warehouse (গোডাউন) নির্বাচন করুন', 'কোন গোডাউন থেকে মাল যাবে'); focus('f-wh'); val('f-wh').textContent = 'প্রধান গোডাউন'; }],
-    [40,  () => { caption(8, 'Quantity ও Price লিখুন', 'Enter চাপলেই কার্সর Quantity → Price → Add New-এ যায়'); focus('f-qty', true); type('f-qty', bn(20), 500); }],
+    [40,  () => { caption(8, 'Quantity ও Price লিখুন', 'Enter চাপলেই কার্সর Quantity → Price → Add New-এ যায়'); focus('f-qty', true); type('f-qty', bn(20), 500); }],
     [43,  () => { focus('f-price', true); type('f-price', bn(540), 600); }],
-    [46,  () => { caption(9, 'Add New চাপুন — পণ্য নিচের তালিকায় যোগ হবে'); focus('f-price'); $('keyhint').classList.remove('show'); press('b-add'); }],
+    [46,  () => { caption(9, 'Add New চাপুন — পণ্য নিচের তালিকায় যোগ হবে'); focus('f-price'); $('keyhint').classList.remove('show'); press('b-add'); }],
     [47,  () => { addRow('সিমেন্ট (৫০ কেজি)', 20, 540); clearProduct(); }],
-    [49,  () => { caption(10, 'আরেকটি পণ্য — একই নিয়মে', 'কার্সর নিজে থেকে আবার Select Product-এ ফিরে আসে'); focus('f-prod'); val('f-prod').textContent = 'রড ১০ মি.মি.'; val('f-wh').textContent = 'প্রধান গোডাউন'; }],
+    [49,  () => { caption(10, 'আরেকটি পণ্য — একই নিয়মে', 'কার্সর নিজে থেকে আবার Select Product-এ ফিরে আসে'); focus('f-prod'); val('f-prod').textContent = 'রড ১০ মি.মি.'; val('f-wh').textContent = 'প্রধান গোডাউন'; }],
     [52,  () => { focus('f-qty', true); type('f-qty', bn(5), 300); }],
     [54,  () => { focus('f-price', true); type('f-price', bn(7200), 600); }],
     [56,  () => { press('b-add'); $('keyhint').classList.remove('show'); }],
-    [57,  () => { addRow('রড ১০ মি.মি.', 5, 7200); clearProduct(); caption(11, 'নিচের তালিকায় সব পণ্য ও মোট টাকা দেখুন', 'ভুল হলে Action ঘরের ✎ দিয়ে এডিট, 🗑 দিয়ে মুছুন'); focus('f-prod'); }],
+    [57,  () => { addRow('রড ১০ মি.মি.', 5, 7200); clearProduct(); caption(11, 'নিচের তালিকায় সব পণ্য ও মোট টাকা দেখুন', 'ভুল হলে Action ঘরের ✎ দিয়ে এডিট, 🗑 দিয়ে মুছুন'); focus('f-prod'); }],
     [62,  () => { caption(12, 'সব ঠিক থাকলে Save চাপুন'); document.querySelectorAll('.in.focus').forEach(e => e.classList.remove('focus')); press('b-save'); }],
-    [63.5,() => { toast('Voucher No.: ১০২৪ (নমুনা)'); caption(13, 'সেভ হলে ভাউচার নম্বর দেখা যায়', 'পাশে সবুজ বার্তা — এই নম্বরটি খাতায় টুকে রাখতে পারেন'); }],
-    [68,  () => { caption(14, 'Print – ইনভয়েস প্রিন্ট', 'আগে সেভ করুন, অথবা Search Invoice দিয়ে পুরনোটি খুলে প্রিন্ট'); press('b-print'); }],
-    [72,  () => { caption(15, 'নতুন ইনভয়েসের জন্য Reset চাপুন'); press('b-reset'); }],
+    [63.5,() => { toast('Voucher No.: ১০২৪ (নমুনা)'); caption(13, 'সেভ হলে ভাউচার নম্বর দেখা যায়', 'পাশে সবুজ বার্তা — এই নম্বরটি খাতায় টুকে রাখতে পারেন'); }],
+    [68,  () => { caption(14, 'Print – ইনভয়েস প্রিন্ট', 'আগে সেভ করুন, অথবা Search Invoice দিয়ে পুরনোটি খুলে প্রিন্ট'); press('b-print'); }],
+    [72,  () => { caption(15, 'নতুন ইনভয়েসের জন্য Reset চাপুন'); press('b-reset'); }],
     [73.5,() => { resetUI(); $('side').classList.add('open'); }],
     [75,  () => showCard('c-end')],
   ];
@@ -285,7 +285,7 @@
       await new Promise(r => setTimeout(r, 800));
       rec.start();
       play(() => setTimeout(() => rec.stop(), 600));
-    } catch (e) { alert('রেকর্ড শুরু করা যায়নি: ' + e.message); }
+    } catch (e) { alert('রেকর্ড শুরু করা যায়নি: ' + e.message); }
   };
 </script>
 </body>

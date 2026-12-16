@@ -570,7 +570,6 @@ const BankBook = (user: any) => {
             isOpen={filterOpen}
             onToggle={() => setFilterOpen((prev) => !prev)}
             menuWidthClassName="w-[min(92vw,320px)]"
-            inlineClassName="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
           >
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
@@ -589,6 +588,12 @@ const BankBook = (user: any) => {
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
                 <InputDatePicker
+                  onRange={(from, to) => {
+                    setStartDate(from);
+                    handleStartDate(from);
+                    setEndDate(to);
+                    handleEndDate(to);
+                  }}
    setCurrentDate={handleStartDate}
    className="font-medium text-sm w-full "
    selectedDate={startDate}

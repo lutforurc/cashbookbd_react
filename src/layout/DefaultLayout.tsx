@@ -13,6 +13,7 @@ import InAppMessageHost from '../components/modules/in-app-messages/InAppMessage
 import { isUserFeatureEnabled } from '../components/utils/userFeatureSettings';
 import useCtrlUUpdate from '../components/utils/hooks/useCtrlUUpdate';
 import { useTrxDateSync } from '../components/utils/hooks/useTrxDateSync';
+import WhyFailedDialog from '../components/modules/support/WhyFailedDialog';
 import HelpProvider from '../components/help/HelpProvider';
 import UiTranslator from '../i18n/UiTranslator';
 import { moduleOffFor } from '../components/modules/branch/branchModules';
@@ -114,6 +115,8 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
                   open their topic, and it sits above the routed screen so a
                   half-typed form is never unmounted. */}
               <HelpProvider>
+                {/* One "Why did this fail?" dialog; refusal toasts open it. */}
+                <WhyFailedDialog />
                 <SubscriptionStatusBanner subscription={subscription.current} />
                 <DayCloseReminder />
                 {moduleOff ? (

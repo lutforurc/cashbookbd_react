@@ -147,7 +147,7 @@ export const toLedgerDetailsDocumentData = ({
       ledger_product: productName ?? 'All',
       report_trx_type: transactionTypeLabel ?? 'All',
       opening_balance: parseAmount(summary?.opening_balance),
-      closing_balance: footer.closing,
+      closing_balance: summary?.closing_balance ?? footer.closing,
       // ⚠️ THE TOTALS BAND HIDES A LINE WHEN `basic` HAS NO SUCH KEY, even when
       // the running totals map carries a figure -- its `nothing()` test reads
       // `basic[field]`, sees nought and drops the line. Without these four the

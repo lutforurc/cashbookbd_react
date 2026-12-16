@@ -419,6 +419,10 @@ const OrdersUndelivery: React.FC = () => {
               {t('uiLabel.Order Start Date')}
             </label>
             <InputDatePicker
+              onRange={(from, to) => {
+                ((date: any) => setStartDate(formatDateValue(date)))(from);
+                ((date: any) => setEndDate(formatDateValue(date)))(to);
+              }}
               id="undelivery_start_date"
               name="undelivery_start_date"
               setCurrentDate={(date: any) => setStartDate(formatDateValue(date))}

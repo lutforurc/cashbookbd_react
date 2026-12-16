@@ -72,6 +72,10 @@ const FreeGoodsReport = () => {
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="w-full md:w-44">
           <InputDatePicker
+            onRange={(from, to) => {
+              ((date) => setFrom(isoFromDate(date)))(from);
+              ((date) => setTo(isoFromDate(date)))(to);
+            }}
             id="freeGoodsFrom"
             name="from"
             label={t('production.freeGoods.from')}

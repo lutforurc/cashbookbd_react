@@ -295,6 +295,10 @@ const Entries = () => {
         </div>
         <div className="xl:col-span-2">
           <InputDatePicker
+            onRange={(from, to) => {
+              ((date: Date | null) => setFrom(asText(date)))(from);
+              ((date: Date | null) => setTo(asText(date)))(to);
+            }}
             id="moveFrom"
             name="moveFrom"
             label={t('uiLabel.From')}
@@ -490,6 +494,10 @@ const StockBalance = () => {
         </div>
         <div className="lg:col-span-2">
           <InputDatePicker
+            onRange={(from, to) => {
+              ((date: Date | null) => setFrom(asText(date)))(from);
+              ((date: Date | null) => setTo(asText(date)))(to);
+            }}
             id="balanceFrom"
             name="balanceFrom"
             label={t('uiLabel.From')}

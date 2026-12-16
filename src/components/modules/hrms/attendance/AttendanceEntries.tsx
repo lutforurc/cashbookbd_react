@@ -1351,6 +1351,10 @@ const AttendanceEntries = ({ user }: any) => {
             be squeezed into one fifth of a grid and stack in a column. */}
         <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
         <InputDatePicker
+          onRange={(from, to) => {
+            ((date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) })))(from);
+            ((date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) })))(to);
+          }}
           id="date_from"
           name="date_from"
           label={t('uiLabel.From')}

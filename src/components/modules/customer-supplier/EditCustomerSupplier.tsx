@@ -23,7 +23,6 @@ import { useTranslation } from 'react-i18next';
 import BilingualInput from "../../utils/fields/BilingualInput";
 import DropdownCommon from "../../utils/utils-functions/DropdownCommon";
 import {
-  ClientType,
   nomineeRelationType,
   relationType,
   sexType,
@@ -45,6 +44,7 @@ import {
 } from "./customerSlice";
 import Loader from "../../../common/Loader";
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import PartyTypeTabs, { partyTypeName } from './PartyTypeTabs';
 
 /**
  * The API returns guarantor/nominee rows straight from the DB, so optional
@@ -537,14 +537,14 @@ const EditCustomerSupplier = () => {
     <div>
       <HelmetTitle title={t('uiLabel.Edit Customers')} />
 
-      <div className="flex justify-between mb-1">
-        <div />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <PartyTypeTabs value={formik.values.party_type_id} onChange={(id) => formik.setFieldValue('party_type_id', id)} />
         {/* Back to the list where it was left, not to the top of it. */}
         <ButtonLoading
           onClick={() => navigate(returnTo)}
           buttonLoading={false}
           label={t('uiLabel.Customer List')}
-          className="whitespace-nowrap text-center mr-0"
+          className="whitespace-nowrap text-center ml-auto mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />
       </div>
@@ -578,22 +578,6 @@ const EditCustomerSupplier = () => {
               </div>
             )}
 
-            <div className="text-left flex flex-col">
-              <DropdownCommon
- id="party_type_id"
- name="party_type_id"
- label={t('stockUi.customer.selectType')}
- onChange={formik.handleChange}
- value={formik.values.party_type_id}
- className="bg-transparent"
- data={ClientType}
-              />
-              {formik.errors.party_type_id && formik.touched.party_type_id && (
-                <div className="text-red-500 text-sm">
-                  {formik.errors.party_type_id as any}
-                </div>
-              )}
-            </div>
 
             {/* Who looks after this customer. Drawn after the type, because it
                 is the type that decides whether it belongs here at all -- and
@@ -1272,7 +1256,7 @@ const EditCustomerSupplier = () => {
               type="submit"
               disabled={updating}
               buttonLoading={updating}
-              label={`${t('uiLabel.Update')} (Ctrl + U)`}
+              label={`${t('uiLabel.Update')} (${partyTypeName(formik.values.party_type_id)}) (Ctrl + U)`}
               className="whitespace-nowrap text-center pt-2 pb-2"
               icon={<FiSave className="text-lg mr-2" />}
             />

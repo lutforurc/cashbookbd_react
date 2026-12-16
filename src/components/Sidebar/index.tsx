@@ -56,6 +56,7 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   ],
   'transaction': [
     { id: 'cash_receive', title: "Cash Received" },
+    { id: 'due_collection', title: "Due Collection" },
     { id: 'accounts/cash/payment', title: "Cash Payment" },
     { id: 'accounts/bank/receive', title: "Bank Received" },
     { id: 'accounts/bank/payment', title: "Bank Payment" },
@@ -974,6 +975,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </li>
                           )}
                           
+
+                          {/* Head office takes money from branches, not customers. */}
+                          {hasPermission(permissions, 'due.collection') && Number(settings?.data?.branch?.business_type_id) !== 1 && (
+                            <li style={subSlot('transaction', 'due_collection')}>
+                              <NavLink to={routes.due_collection} className={subMenuLinkClass}>
+                                {ml("Due Collection")}
+                              </NavLink>
+                            </li>
+                          )}
 
                           {hasPermission(permissions, 'cash.payment.create') && showSeparatePayment && (
                             <li style={subSlot('transaction', 'accounts/cash/payment')}>

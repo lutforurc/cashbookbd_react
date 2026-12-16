@@ -54,6 +54,21 @@ import {
 } from '../../../services/apiRoutes';
 import { localDate } from '../localDate';
 
+/** 13312 minutes → "9d 12h 25m"; parts that are zero are left out. */
+const offlineDuration = (minutes: number, t: any) => {
+  const total = Math.max(0, Math.floor(minutes));
+  const d = Math.floor(total / 1440);
+  const h = Math.floor((total % 1440) / 60);
+  const m = total % 60;
+  return [
+    d ? t('hrmDevices.durDays', { n: d }) : '',
+    h ? t('hrmDevices.durHours', { n: h }) : '',
+    m || (!d && !h) ? t('hrmDevices.durMinutes', { n: m }) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+};
+
 /**
  * The face terminals, and who is enrolled on each of them.
  *
@@ -862,7 +877,7 @@ const AttendanceDevices = ({ user }: any) => {
                 className="text-xs font-semibold text-danger"
                 title={t('hrmDevices.offlineTitle')}
               >
-                {row.minutes_since_seen === null ? t('hrmDevices.neverCalled') : t('hrmDevices.offlineFor', { n: row.minutes_since_seen })}
+                {row.minutes_since_seen === null ? t('hrmDevices.neverCalled') : t('hrmDevices.offlineFor', { n: offlineDuration(row.minutes_since_seen, t) })}
               </div>
             ) : null}
             {skew ? (

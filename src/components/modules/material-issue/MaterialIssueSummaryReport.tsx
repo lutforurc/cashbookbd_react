@@ -188,6 +188,12 @@ const MaterialIssueSummaryReport = () => {
 
         <div className="min-w-[min(180px,100%)] flex-1">
           <InputDatePicker
+            onRange={(from, to) => {
+              setFromDate(from);
+              ((date: Date | null) => { setFromDate(date); setFrom(date ? dayjs(date).format('YYYY-MM-DD') : ''); })(from);
+              setToDate(to);
+              ((date: Date | null) => { setToDate(date); setTo(date ? dayjs(date).format('YYYY-MM-DD') : ''); })(to);
+            }}
             id="miSummaryFromDate"
             name="miSummaryFromDate"
             label={t('materialIssueReport.from')}

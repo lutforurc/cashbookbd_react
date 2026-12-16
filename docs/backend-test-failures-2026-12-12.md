@@ -2,13 +2,13 @@
 
 তারিখ: ২০২৬-১২-১২
 রিপো: `F:\All_Database\www\cashbook_api` (Laravel)
-প্রসঙ্গ: quotation/fittings/print টেমপ্লেট কাজের পরে পুরো backend টেস্ট স্যুট চালানো হয়েছিল। এই ডকুমেন্টে শুধু **আগে থেকেই থাকা** ফেলগুলোর কারণ ও সমাধানের দিক লিপিবদ্ধ।
+প্রসঙ্গ: quotation/fittings/print টেমপ্লেট কাজের পরে পুরো backend টেস্ট স্যুট চালানো হয়েছিল। এই ডকুমেন্টে শুধু **আগে থেকেই থাকা** ফেলগুলোর কারণ ও সমাধানের দিক লিপিবদ্ধ।
 
 ---
 
 ## ১. পরিবেশ ও ফল
 
-| বিষয় | মান |
+| বিষয় | মান |
 |---|---|
 | PHP | 8.4.28 (NTS, Windows x64) |
 | Laravel | 13.45.0 |
@@ -18,7 +18,7 @@
 | কমান্ড | `php artisan test --no-coverage` |
 | ফল | **172 passed, 69 failed, 855 assertions, 56.48s** |
 
-টেস্ট bootstrap: `tests/TestCase.php`। আসল migration MySQL-নির্ভর (raw statements, triggers), তাই টেস্টের জন্য **হাতে গড়া SQLite schema** (`createSchema()`) ব্যবহার হয়। এটি non-memory DB হলে নিজেই refuse করে, অর্থাৎ আসল বই ছোঁয়ার ঝুঁকি নেই।
+টেস্ট bootstrap: `tests/TestCase.php`। আসল migration MySQL-নির্ভর (raw statements, triggers), তাই টেস্টের জন্য **হাতে গড়া SQLite schema** (`createSchema()`) ব্যবহার হয়। এটি non-memory DB হলে নিজেই refuse করে, অর্থাৎ আসল বই ছোঁয়ার ঝুঁকি নেই।
 
 পুরো রানের লগ:
 `C:\Users\lutfo\AppData\Local\Temp\commandcode\shellout\2026-12-12T12-14-20-206Z-fg-fugkin.log`
@@ -47,7 +47,7 @@
 
 ---
 
-## ৩. কারণ ১ — হাতে গড়া schema-য় টেবিল/কলাম নেই (HRMS-এর প্রায় সব ফেল)
+## ৩. কারণ ১ — হাতে গড়া schema-য় টেবিল/কলাম নেই (HRMS-এর প্রায় সব ফেল)
 
 একক ক্লাস আলাদা চালালেও একই ফল:
 
@@ -61,9 +61,9 @@ SQLSTATE[HY000]: General error: 1 no such table: metas
       and "meta_key" = hrm_module limit 1)
 ```
 
-- অ্যাপের HRMS রিকোয়েস্টে `hrm_module` মেটা-গেট আছে। `metas` আসল প্রোডাকশন টেবিল (seeder-এ ব্যবহৃত), কিন্তু `tests/TestCase::createSchema()` বা HRMS টেস্টগুলোর নিজস্ব `create...Schema()`-এ এটি তৈরি হয় না।
-- `SalaryComponentTest`-এর একটি টেস্ট আলাদা চালিয়ে `storage/logs/laravel.log`-এও একই `no such table: metas` পাওয়া গেছে (log timestamp `2026-12-12 18:25:05`)। অর্থাৎ Attendance ও Salary — দুই ক্ষেত্রেই একই root cause।
-- `PayrollEngineFixesTest`-এ schema-য় আরও দুটি কলাম নেই:
+- অ্যাপের HRMS রিকোয়েস্টে `hrm_module` মেটা-গেট আছে। `metas` আসল প্রোডাকশন টেবিল (seeder-এ ব্যবহৃত), কিন্তু `tests/TestCase::createSchema()` বা HRMS টেস্টগুলোর নিজস্ব `create...Schema()`-এ এটি তৈরি হয় না।
+- `SalaryComponentTest`-এর একটি টেস্ট আলাদা চালিয়ে `storage/logs/laravel.log`-এও একই `no such table: metas` পাওয়া গেছে (log timestamp `2026-12-12 18:25:05`)। অর্থাৎ Attendance ও Salary — দুই ক্ষেত্রেই একই root cause।
+- `PayrollEngineFixesTest`-এ schema-য় আরও দুটি কলাম নেই:
 
 ```
 SQLSTATE[HY000]: General error: 1 no such column: house_rent
@@ -75,14 +75,14 @@ SQLSTATE[HY000]: General error: 1 no such column: updated_by
  "updated_by" = ?, "updated_at" = ... where "id" = 40)
 ```
 
-- HRMS টেস্ট ক্লাসগুলো নিজেরাই `Schema::connection('site_check')->create(...)` দিয়ে টেবিল বানায় (যেমন `SalaryRevisionTest::createRevisionSchema()`, `hrm_employees` সহ), কিন্তু সেগুলো অ্যাপের বর্তমান schema-র চেয়ে পুরোনো।
-- `meta_key = hrm_module` প্রশ্নটি `identify_id = 21`, `branch_id = 21` দিয়ে আসে — অর্থাৎ অ্যাপের module-gate কোড সক্রিয়, শুধু টেবিলটি অনুপস্থিত।
+- HRMS টেস্ট ক্লাসগুলো নিজেরাই `Schema::connection('site_check')->create(...)` দিয়ে টেবিল বানায় (যেমন `SalaryRevisionTest::createRevisionSchema()`, `hrm_employees` সহ), কিন্তু সেগুলো অ্যাপের বর্তমান schema-র চেয়ে পুরোনো।
+- `meta_key = hrm_module` প্রশ্নটি `identify_id = 21`, `branch_id = 21` দিয়ে আসে — অর্থাৎ অ্যাপের module-gate কোড সক্রিয়, শুধু টেবিলটি অনুপস্থিত।
 
-**উপসংহার:** ৫০০ এররগুলো অ্যাপের বাগ নয় — টেস্ট-হার্নেস পুরোনো schema-তে চলছে।
+**উপসংহার:** ৫০০ এররগুলো অ্যাপের বাগ নয় — টেস্ট-হার্নেস পুরোনো schema-তে চলছে।
 
 ---
 
-## ৪. কারণ ২ — rate limiter টেস্টের মধ্যে রিসেট হয় না (429)
+## ৪. কারণ ২ — rate limiter টেস্টের মধ্যে রিসেট হয় না (429)
 
 ```
 Expected response status code [200] but received 429.
@@ -100,11 +100,11 @@ FAILED  submission creates only a request and sets no guard → expected 200, go
 ```
 
 - `routes/site_api.php` → `POST public/site/contact`-এ `throttle:20,1`। পুরো স্যুটে ৪টি Contact টেস্টই 429; **একা চালালে** ৩টি পাস, শুধু genuine submission 422 (নিচে কারণ ৩)।
-- সব রিকোয়েস্ট `127.0.0.1` থেকে; লিমিটার কাউন্টার টেস্টের মাঝে clear হয় না — তাই টেস্ট অর্ডার/একই মিনিটে আগের রান অনুযায়ী ফল বদলায়। পুরো রানে Deletion-এ ১টি, একা চালালে ৩টি — এটাই order-dependence-এর প্রমাণ।
+- সব রিকোয়েস্ট `127.0.0.1` থেকে; লিমিটার কাউন্টার টেস্টের মাঝে clear হয় না — তাই টেস্ট অর্ডার/একই মিনিটে আগের রান অনুযায়ী ফল বদলায়। পুরো রানে Deletion-এ ১টি, একা চালালে ৩টি — এটাই order-dependence-এর প্রমাণ।
 
 ---
 
-## ৫. কারণ ৩ — পুরোনো প্রত্যাশা (feature বেড়েছে, টেস্ট আপডেট হয়নি)
+## ৫. কারণ ৩ — পুরোনো প্রত্যাশা (feature বেড়েছে, টেস্ট আপডেট হয়নি)
 
 ### ক) Template gallery — ২ প্রত্যাশা, বাস্তবে ৭
 
@@ -124,7 +124,7 @@ Expected: id, title, description, category, price, price_text, image_url, is_fea
 Actual:   ... image_url, image_srcset, image_alt, image_width, image_height, is_featured
 ```
 
-### গ) Contact form — নতুন bot-delay নিয়ম
+### গ) Contact form — নতুন bot-delay নিয়ম
 
 `ContactApiTest::test_a_genuine_submission_is_stored_for_the_owning_company` একা চালালে:
 
@@ -132,7 +132,7 @@ Actual:   ... image_url, image_srcset, image_alt, image_width, image_height, is_
 Expected 200, received 422
 ```
 
-কারণ `PublicContactApiController`-এ নতুন নিয়ম:
+কারণ `PublicContactApiController`-এ নতুন নিয়ম:
 
 ```php
 public const MIN_ELAPSED_MS = 3000;
@@ -141,7 +141,7 @@ if ((int) $request->input('_elapsed_ms', 0) < self::MIN_ELAPSED_MS) {
 }
 ```
 
-টেস্ট `_elapsed_ms` পাঠায় না। honeypot/validation/unknown-host টেস্টগুলো আগেই return করে বলে পাস করে।
+টেস্ট `_elapsed_ms` পাঠায় না। honeypot/validation/unknown-host টেস্টগুলো আগেই return করে বলে পাস করে।
 
 ---
 
@@ -153,16 +153,16 @@ Expected response status code [200] but received 403.
 at tests\Feature\Site\BuilderApiTest.php:64   (GET /api/site)
 ```
 
-- টেস্ট `grantThroughRole($viewer, ['site.view'])` দিয়ে role + `role_has_permissions` + `model_has_roles` (team_id = company) হাতে বসায়।
-- অ্যাপের `SiteAccess::allows()` → `CompanyRoleScope::isPrivileged()` / `effectivePermissions()` পথ ব্যবহার করে। হয় টেস্ট-ফিক্সচারের team-scoped role wiring এখন অসম্পূর্ণ, নয়তো access-এর আচরণ বদলেছে।
-- এটি isolated-ভাবেও reproduce হয়। quotation/fittings/print কমিটে `site` বা role কোড ছোঁয়া হয়নি।
-- সিদ্ধান্ত নেওয়া দরকার: টেস্ট পুরোনো, না আসল permission regression।
+- টেস্ট `grantThroughRole($viewer, ['site.view'])` দিয়ে role + `role_has_permissions` + `model_has_roles` (team_id = company) হাতে বসায়।
+- অ্যাপের `SiteAccess::allows()` → `CompanyRoleScope::isPrivileged()` / `effectivePermissions()` পথ ব্যবহার করে। হয় টেস্ট-ফিক্সচারের team-scoped role wiring এখন অসম্পূর্ণ, নয়তো access-এর আচরণ বদলেছে।
+- এটি isolated-ভাবেও reproduce হয়। quotation/fittings/print কমিটে `site` বা role কোড ছোঁয়া হয়নি।
+- সিদ্ধান্ত নেওয়া দরকার: টেস্ট পুরোনো, না আসল permission regression।
 
 ---
 
-## ৭. কেন এই ফেলগুলো quotation/fittings/print কাজের ফল নয়
+## ৭. কেন এই ফেলগুলো quotation/fittings/print কাজের ফল নয়
 
-Backend-এ শেষ দুটি কমিটি মোট **৭টি ফাইল** ছুঁয়েছে:
+Backend-এ শেষ দুটি কমিটি মোট **৭টি ফাইল** ছুঁয়েছে:
 
 ```
 87ee7d09  Quotation permanent delete; Unit Fittings includes parking
@@ -178,19 +178,19 @@ b0d26162  Update
 ```
 
 - ফেল করা ক্লাসগুলোর একটি نیز উপরের কোনো ফাইল ব্যবহার করে না।
-- Backend tree `b0d26162`-এ পরিষ্কার; ফেলগুলো HEAD কোড থেকেই reproduce হয় (আলাদা চালিয়েও)।
-- অর্থাৎ এগুলো **pre-existing**; নতুন regression শনাক্ত করা কঠিন হয়ে পড়ছে, কারণ স্যুট আগে থেকেই লাল।
+- Backend tree `b0d26162`-এ পরিষ্কার; ফেলগুলো HEAD কোড থেকেই reproduce হয় (আলাদা চালিয়েও)।
+- অর্থাৎ এগুলো **pre-existing**; নতুন regression শনাক্ত করা কঠিন হয়ে পড়ছে, কারণ স্যুট আগে থেকেই লাল।
 
-> টেস্ট রান `storage/logs/laravel.log` ও `.phpunit.cache/test-run-history` বদলায়; এগুলো কমিটে না রাখাই ভালো।
+> টেস্ট রান `storage/logs/laravel.log` ও `.phpunit.cache/test-run-history` বদলায়; এগুলো কমিটে না রাখাই ভালো।
 
 ---
 
 ## ৮. ঠিক করার প্রস্তাবিত ক্রম
 
-1. **`metas` টেবিল যোগ করুন** `tests/TestCase::createSchema()`-এ (প্রোডাকশন schema অনুযায়ী: `identify_id`, `branch_id`, `meta_key`, `meta_value`, timestamps ইত্যাদি)। এতে HRMS-এর বেশিরভাগ ৫০০ একসাথে ঠিক হবে।
-   বিকল্প: টেস্টে `hrm_module` গেট config দিয়ে বন্ধ করা — কিন্তু তখন গেটের নিজের আচরণ আর টেস্ট হবে না।
-2. **HRMS টেস্ট-স্কিমায় অনুপস্থিত কলাম** যোগ করুন: `hrm_employees.house_rent`, `hrm_employees.updated_by` (এবং অন্য যা যা ৫০০ দেয় — response/log দেখে নিন)।
-3. **Rate limiter রিসেট**: `TestCase::setUp()`/`tearDown()`-এ সংশ্লিষ্ট কী clear, অথবা থ্রটল-আক্রান্ত ক্লাসে `withoutMiddleware(ThrottleRequests::class)` ব্যবহার। `throttle:5,1` ক্লাসের নিজের পোস্ট-সংখ্যার চেয়ে কম, তাই শুধু order ঠিক করলে হবে না।
+1. **`metas` টেবিল যোগ করুন** `tests/TestCase::createSchema()`-এ (প্রোডাকশন schema অনুযায়ী: `identify_id`, `branch_id`, `meta_key`, `meta_value`, timestamps ইত্যাদি)। এতে HRMS-এর বেশিরভাগ ৫০০ একসাথে ঠিক হবে।
+   বিকল্প: টেস্টে `hrm_module` গেট config দিয়ে বন্ধ করা — কিন্তু তখন গেটের নিজের আচরণ আর টেস্ট হবে না।
+2. **HRMS টেস্ট-স্কিমায় অনুপস্থিত কলাম** যোগ করুন: `hrm_employees.house_rent`, `hrm_employees.updated_by` (এবং অন্য যা যা ৫০০ দেয় — response/log দেখে নিন)।
+3. **Rate limiter রিসেট**: `TestCase::setUp()`/`tearDown()`-এ সংশ্লিষ্ট কী clear, অথবা থ্রটল-আক্রান্ত ক্লাসে `withoutMiddleware(ThrottleRequests::class)` ব্যবহার। `throttle:5,1` ক্লাসের নিজের পোস্ট-সংখ্যার চেয়ে কম, তাই শুধু order ঠিক করলে হবে না।
 4. **পুরোনো প্রত্যাশা আপডেট**:
    - template তালিকা — ৭টি কী assert করুন, বা `assertContains` ব্যবহার করুন;
    - product payload — নতুন image কী-গুলো যোগ করুন;

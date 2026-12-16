@@ -9,6 +9,7 @@ import {
     CURRENT_LANGUAGE_STORAGE_KEY,
 } from '../../i18n/currentLanguage';
 import i18n from '../../i18n';
+import { noteRefusal } from '../../lib/whyFailed/refusalContext';
 import { NEGATIVE_VALUE_MESSAGE, findNegativePath } from '../utils/utils-functions/nonNegative';
 
 const AUTH_TOKEN_COOKIE = '_trio_lead_token';
@@ -134,8 +135,13 @@ const isSignInRequest = (config: any): boolean => {
 };
 
 httpService.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        // A refusal arrives as HTTP 200 + success:false; remember it for "Why did this fail?".
+        noteRefusal(response);
+        return response;
+    },
     (error) => {
+        noteRefusal(error?.response);
         // No response object = network failure, timeout, CORS, or a cancelled request.
         if (!error?.response) {
             const isCancelled = (typeof axios.isCancel === 'function' && axios.isCancel(error)) || error?.code === 'ERR_CANCELED';

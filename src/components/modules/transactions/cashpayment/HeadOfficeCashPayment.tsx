@@ -689,13 +689,14 @@ const HeadOfficeCashPayment = () => {
             </div>
           </div>
         </div>
-        <div className="lg:col-span-2 overflow-x-auto lg:mt-6">
+        <div className="lg:col-span-2 max-h-[calc(100dvh-12rem)] self-start overflow-auto lg:mt-6">
           {cashPayment.isLoading ? <Loader /> : null}
           <table
             className={`w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400`}
           >
-            <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
+            <thead className="sticky top-0 text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
               <tr className="bg-black-700">
+                <th scope="col" className="px-2 py-2 text-center w-10">#</th>
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
                   {t('uiLabel.Description')}{' '}
@@ -724,11 +725,12 @@ const HeadOfficeCashPayment = () => {
               </tr>
             </thead>
             <tbody className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
-              {tableData.map((row) => (
+              {tableData.map((row, index) => (
                 <tr
-                  key={row.id}
+                  key={`${row.id}-${index}`}
                   className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
+                  <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))] `}
                   >
@@ -775,10 +777,10 @@ const HeadOfficeCashPayment = () => {
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))] [&>td]:sticky [&>td]:bottom-0 [&>td]:bg-[rgb(var(--c-table-head))]">
                 <td
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
-                  colSpan={3}
+                  colSpan={4}
                 >
                   {t('uiLabel.Payment Total')}
                 </td>

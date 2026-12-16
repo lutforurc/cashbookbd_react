@@ -17,6 +17,7 @@ const ROUTES = {
   subscription_onboarding_incomplete: '/subscription/admin/onboarding-incomplete',
   reseller_admin: '/admin/resellers',
   admin_notifications: '/admin/notifications',
+  admin_problem_reports: '/admin/problem-reports',
   admin_in_app_messages: '/admin/in-app-messages',
   admin_in_app_message_create: '/admin/in-app-messages/create',
   admin_in_app_message_edit: '/admin/in-app-messages/edit/:id',
@@ -82,6 +83,7 @@ const ROUTES = {
 
   // Transactions
   cash_receive: '/accounts/cash/receive',
+  due_collection: '/accounts/cash/due-collection',
   bank_receive: '/accounts/bank/receive',
 
   cash_payment: '/accounts/cash/payment',
@@ -232,6 +234,7 @@ const ROUTES = {
   // COA L4
   coal4_ddl_list: '/coal4/coal4-list',
   coal4_list: '/coal4/coal4-list',
+  chart_of_accounts: '/coal4/chart-of-accounts',
   coal4_add: '/coal4/add-coal4',
   coal4_edit: '/coal4/edit-coal4/:id',
 

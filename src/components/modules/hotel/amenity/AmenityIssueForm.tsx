@@ -409,6 +409,10 @@ const AmenityIssueForm = () => {
               folds in two; the empty last column keeps the dates compact. */}
           <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)]">
             <InputDatePicker
+              onRange={(from, to) => {
+                ((date: Date | null) => setFrom(asText(date)))(from);
+                ((date: Date | null) => setTo(asText(date)))(to);
+              }}
               id="dueFrom"
               name="dueFrom"
               label={t('hotelUi.amenityIssueForm.nightsFrom')}

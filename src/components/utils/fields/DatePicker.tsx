@@ -7,6 +7,7 @@ import { useLanguage } from '../../../i18n/useLanguage';
 import { toLocalDigits } from '../../../i18n/mapper';
 import { datePickerFormat } from '../utils-functions/appDate';
 import { useTranslation } from 'react-i18next';
+import DatePresets from './DatePresets';
 
 // The calendar's month names and weekday headings come from a date-fns locale,
 // so Bangla is registered once and drawn when the screen is in Bangla.
@@ -74,9 +75,11 @@ interface DatePickerProps {
   isClearable?: boolean;
   /** Earliest day the calendar will offer, when a field has a lower bound. */
   minDate?: Date | null;
+  /** Given on a report's Start Date: offers ready-made ranges that set both ends. */
+  onRange?: (from: Date, to: Date) => void;
 }
 
-const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, year = false, showTime = false, disabled = false, isClearable = false, minDate = null }) => {
+const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, year = false, showTime = false, disabled = false, isClearable = false, minDate = null, onRange }) => {
   const datePickerRef = React.useRef<ReactDatePicker>(null);
   const { code } = useLanguage();
   const { t } = useTranslation();
@@ -183,7 +186,16 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         showYearPicker={year}
         showMonthDropdown={!month && !year}
         showYearDropdown={!year}
-      />
+      >
+        {onRange ? (
+          <DatePresets
+            onPick={(from, to) => {
+              onRange(from, to);
+              datePickerRef.current?.setOpen(false);
+            }}
+          />
+        ) : null}
+      </DatePicker>
       <style>
         {`
             .cashbook-date-picker-popper,

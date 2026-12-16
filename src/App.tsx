@@ -106,6 +106,7 @@ import GeneralBusinessSalesReturn from './components/modules/invoices/sales/Gene
 import TradingCombinedEntry from './components/modules/invoices/trading/TradingCombinedEntry';
 import TilesCombinedEntry from './components/modules/invoices/tiles/TilesCombinedEntry';
 import CashReceivedIndex from './components/modules/transactions/cashreceived/CashReceivedIndex';
+import DueCollection from './components/modules/customer-supplier/DueCollection';
 import CashPaymentIndex from './components/modules/transactions/cashpayment/CashPaymentIndex';
 import ChangeVoucherType from './components/modules/change_voucher_type/ChangeVoucherType';
 import CustomerSupplier from './components/modules/customer-supplier/CustomerSupplier';
@@ -198,6 +199,7 @@ import AttendanceSetup from './components/modules/hrms/attendance/AttendanceSetu
 import AttendanceEntries from './components/modules/hrms/attendance/AttendanceEntries';
 import AttendanceReport from './components/modules/hrms/attendance/AttendanceReport';
 import RouteTabs from './components/utils/others/RouteTabs';
+import ChartOfAccounts from './components/modules/chartofaccounts/ChartOfAccounts';
 import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS, LPG_REPORT_TABS, LPG_SETUP_TABS, LPG_TRX_TABS, PRODUCTION_TRX_TABS, PRODUCTION_SETUP_TABS, PRODUCTION_REPORT_TABS } from './components/services/tabGroups';
 import AttendanceAuditHistory from './components/modules/hrms/attendance/AttendanceAuditHistory';
 import AttendanceDevices from './components/modules/hrms/attendance/AttendanceDevices';
@@ -354,6 +356,7 @@ import PaymentSubmit from './components/modules/subscription/PaymentSubmit';
 import BillingHistory from './components/modules/subscription/BillingHistory';
 import SubscriptionAdmin from './components/modules/subscription/SubscriptionAdmin';
 import OnboardingIncomplete from './components/modules/subscription/OnboardingIncomplete';
+import ProblemReports from './components/modules/support/ProblemReports';
 import AdminNotifications from './components/modules/admin-notifications/AdminNotifications';
 import AdminInAppMessages from './components/modules/in-app-messages/AdminInAppMessages';
 import AdminInAppMessageForm from './components/modules/in-app-messages/AdminInAppMessageForm';
@@ -536,6 +539,10 @@ function App() {
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.notifications.view']} loading={permissionsLoading} />}>
                   <Route path={routes.admin_notifications} element={<AdminNotifications />} />
                 </Route>
+                {/* Same key as Admin Notifications: both are the platform admin's, and the API's platform.admin is what protects the data. */}
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.notifications.view']} loading={permissionsLoading} />}>
+                  <Route path={routes.admin_problem_reports} element={<ProblemReports />} />
+                </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.in.app.messages.view']} loading={permissionsLoading} />}>
                   <Route path={routes.admin_in_app_messages} element={<AdminInAppMessages />} />
                 </Route>
@@ -596,6 +603,7 @@ function App() {
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['coa.l4.view']} loading={permissionsLoading} />}>
                   <Route path={routes.coal4_list} element={<CoaL4 />} />
+                  <Route path={routes.chart_of_accounts} element={<ChartOfAccounts />} />
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['bank.opening.view']} loading={permissionsLoading} />}>
                   <Route path={routes.account_opening_balance} element={<AccountOpeningBalance />} />
@@ -811,6 +819,9 @@ function App() {
             {/* Transactions */}
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['cash.received.create']} loading={permissionsLoading} />}>
               <Route path={routes.cash_received} element={<CashReceivedIndex />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['due.collection']} loading={permissionsLoading} />}>
+              <Route path={routes.due_collection} element={<DueCollection />} />
             </Route>
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['cash.payment.create']} loading={permissionsLoading} />}>
               <Route path={routes.cash_payment} element={<CashPaymentIndex />} />

@@ -449,6 +449,9 @@ export const API_COAL3_LIST_URL = `${API_BASE_URL}/coal3/coal3-list`;
 
 // COAL4
 export const API_COAL4_LIST_URL = `${API_BASE_URL}/coal4/coal4-list`;
+export const API_COAL4_CHART_URL = `${API_BASE_URL}/coal4/chart`;
+export const API_COAL4_STORE_URL_V = `${API_BASE_URL}/coal4/store`;
+export const API_COAL4_UPDATE_URL_V = `${API_BASE_URL}/coal4/update/`;
 export const API_COAL4_DDL_URL = `${API_BASE_URL}/chart_of_accounts/ddl/l4-list`;
 
 // Reports
@@ -1013,6 +1016,7 @@ export const API_EMPLOYEE_LOAN_BALANCE_URL = `${API_BASE_URL}/hrms/loan/balance`
 export const API_SALARY_VIEW_URL = `${API_BASE_URL}/hrms/salary-view`;
 export const API_SALARY_GENERATE_URL = `${API_BASE_URL}/hrms/salary-generate`;
 export const API_SALARY_SHEET_URL = `${API_BASE_URL}/hrms/salary-sheet`;
+export const API_SALARY_SHEET_YEARLY_URL = `${API_BASE_URL}/hrms/salary-sheet-yearly`;
 export const API_SALARY_SHEET_PRINT_URL = `${API_BASE_URL}/hrms/salary-sheet-print`;
 export const API_SALARY_DEPARTMENT_COST_URL = `${API_BASE_URL}/hrms/salary-department-cost`;
 export const API_SALARY_SHEET_UPDATE_URL = `${API_BASE_URL}/hrms/salary-sheet-update`;
@@ -1724,3 +1728,10 @@ export const API_IMPORT_PAYMENT_CANCEL_URL = `${API_BASE_URL}/import/payment/can
 
 // Import Management (Phase 5): reports, as /import/report/<name>[/<id>].
 export const API_IMPORT_REPORT_URL = `${API_BASE_URL}/import/report`;
+
+// "Why did this fail?" -- the client reports a refusal to the owner; the platform admin reads them.
+export const API_SUPPORT_PROBLEM_REPORT_URL = `${API_BASE_URL}/support/problem-report`;
+export const API_SUPPORT_MY_REPORTS_URL = `${API_BASE_URL}/support/my-reports`;
+export const API_ADMIN_SUPPORT_REPORTS_URL = `${API_BASE_URL}/admin/support/reports`;
+export const API_ADMIN_SUPPORT_REFUSAL_STATS_URL = `${API_BASE_URL}/admin/support/refusal-stats`;
+export const API_ADMIN_SUPPORT_SERVER_HEALTH_URL = `${API_BASE_URL}/admin/support/server-health`;

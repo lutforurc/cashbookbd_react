@@ -6,7 +6,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { generateUserTemporaryPassword, getUser, toggleUserStatus } from './userSlice';
 import Loader from '../../../common/Loader';
-import { FiCheckSquare, FiEdit2, FiKey, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiEdit2, FiKey, FiMinus, FiPlus } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import { Abbr } from '../../utils/others/useTooltip';
+import LogoLoader from '../../../common/Loader/LogoLoader';
+import httpService from '../../services/httpService';
+import { API_USER_LIST_URL } from '../../services/apiRoutes';
 import Pagination from '../../utils/utils-functions/Pagination';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
@@ -19,6 +24,7 @@ import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
 
 const UserList = () => {
+  const { t } = useTranslation();
   const userList = useSelector((state) => state.users);
   const mobileFormat = useMobileFormat();
   const settings = useSelector((state: any) => state.settings);  const subscription = useSelector((state: any) => state.subscription);
@@ -52,9 +58,8 @@ const UserList = () => {
   const [temporaryPasswordLoadingId, setTemporaryPasswordLoadingId] = useState<string | null>(null);
   const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
   const [statusOverrides, setStatusOverrides] = useState<Record<string, number>>({});
-  // Off, and the list is this company's people. On, it is everybody's, and the
-  // Company column appears with them — a list of names from four companies with
-  // no company against them is a list nobody can read.
+  // Off, and the list is this company's people. On, it is one row per company,
+  // opening into its branches and the people in each.
   const [allCompanies, setAllCompanies] = useState(false);
   const maxUsers = subscription?.current?.max_users;
   const currentUsers = Number(userList?.data?.total || 0);
@@ -62,6 +67,39 @@ const UserList = () => {
 
   // Every list request asks the same question, so it is asked in one place.
   const showEveryCompany = canViewAllCompanies && allCompanies;
+
+  // One company open at a time.
+  const [openCompany, setOpenCompany] = useState<{ id: number; users: any[] } | null>(null);
+  const [openingCompanyId, setOpeningCompanyId] = useState<number | null>(null);
+
+  const toggleCompany = async (companyId: number) => {
+    if (openCompany?.id === companyId) {
+      setOpenCompany(null);
+      return;
+    }
+    setOpeningCompanyId(companyId);
+    try {
+      // ponytail: 200 users per company in one go; page it when one outgrows that.
+      const response = await httpService.get(
+        `${API_USER_LIST_URL}?page=1&per_page=200&search=&company_id=${companyId}`,
+      );
+      setOpenCompany({ id: companyId, users: response?.data?.data?.data?.data ?? [] });
+    } catch {
+      toast.error(t('uiLabel.Could not load that company'));
+      setOpenCompany(null);
+    } finally {
+      setOpeningCompanyId(null);
+    }
+  };
+
+  // The open company's people, under the branch each one works in.
+  const openBranches = (openCompany?.users ?? []).reduce(
+    (groups: Record<string, any[]>, user: any) => {
+      (groups[user?.branch || '-'] ||= []).push(user);
+      return groups;
+    },
+    {},
+  );
 
   const handleSelectChange = (page: any) => {
     setPerPage(page.target.value);
@@ -74,16 +112,21 @@ const UserList = () => {
   const handleSearchButton = () => {
     setCurrentPage(1);
     setPage(1);
-    dispatch(getUser({ page: 1, perPage, search, allTenantUsers: showEveryCompany })); // Use 'search' instead
+    dispatch(getUser({ page: 1, perPage, search, ownersOnly: showEveryCompany })); // Use 'search' instead
   };
 
   useEffect(() => {
-    dispatch(getUser({ page, perPage, search, allTenantUsers: showEveryCompany }));
+    dispatch(getUser({ page, perPage, search, ownersOnly: showEveryCompany }));
     if (userList?.data?.total) {
       setTotalPages(Math.ceil(userList?.data?.total / perPage));
       setTableData(userList.data.data);
     }
   }, [page, perPage, showEveryCompany, userList?.data?.total]);
+
+  // A different page or list has different companies on it.
+  useEffect(() => {
+    setOpenCompany(null);
+  }, [page, perPage, showEveryCompany]);
 
   useEffect(() => {
     setTableData(userList.data.data);
@@ -256,7 +299,9 @@ const UserList = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: '#',
+      // Only as wide as its own heading; the table is table-fixed.
+      width: '48px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
@@ -264,16 +309,6 @@ const UserList = () => {
       key: 'name',
       header: 'User Name',
     },
-    // Only carried while the list spans more than one company. A column that
-    // says the same word on every row is a column in the way.
-    ...(showEveryCompany
-      ? [
-          {
-            key: 'company',
-            header: 'Company',
-          },
-        ]
-      : []),
     {
       key: 'branch',
       header: 'Working Branch',
@@ -354,6 +389,62 @@ const UserList = () => {
     },
   ];
 
+  const companyColumns = [
+    {
+      key: 'expander',
+      header: '',
+      headerClass: 'text-center',
+      cellClass: 'text-center w-10',
+      render: (row: any) => {
+        const companyId = Number(row?.company_id || 0);
+        const isOpen = openCompany?.id === companyId;
+        return (
+          <Button
+            type="button"
+            title={t(isOpen ? 'uiLabel.Hide users' : 'uiLabel.Show users')}
+            onClick={() => toggleCompany(companyId)}
+            className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
+          >
+            {openingCompanyId === companyId ? (
+              <LogoLoader size={14} />
+            ) : isOpen ? (
+              <FiMinus className="h-4 w-4" />
+            ) : (
+              <FiPlus className="h-4 w-4" />
+            )}
+          </Button>
+        );
+      },
+    },
+    columns[0],
+    { key: 'company', header: 'Company' },
+    {
+      key: 'last_transaction_date',
+      header: <Abbr short="LTD" full={t('uiLabel.Last Transaction Date')} />,
+      headerClass: 'text-center',
+      cellClass: 'text-center whitespace-nowrap',
+      // yyyy-mm-dd from the server, shown day first.
+      render: (row: any) =>
+        row?.last_transaction_date
+          ? String(row.last_transaction_date).split('-').reverse().join('/')
+          : '-',
+    },
+    { key: 'name', header: t('uiLabel.Owner') },
+    {
+      key: 'phone',
+      header: 'Mobile',
+      render: (row: any) => formatMobile(row?.phone, mobileFormat) || '-',
+    },
+    {
+      key: 'company_user_count',
+      header: t('uiLabel.Users'),
+      headerClass: 'text-center',
+      cellClass: 'text-center',
+    },
+  ];
+  // Inside a branch's own table the branch needs no column.
+  const branchUserColumns = columns.filter((column) => column.key !== 'branch');
+
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
@@ -408,7 +499,35 @@ const UserList = () => {
 
       <div className="relative overflow-x-auto overflow-y-hidden">
         {userList.isLoading == true ? <Loader /> : ''}
-        <Table columns={columns} data={userList?.data?.data} className="" />
+        <Table
+          columns={showEveryCompany ? companyColumns : columns}
+          data={userList?.data?.data}
+          className=""
+          renderRowExpansion={(row: any) =>
+            showEveryCompany && openCompany?.id === Number(row?.company_id) ? (
+              <div className="space-y-3 border-y border-blue-500/30 bg-gray-2 px-3 py-3 dark:bg-meta-4">
+                {Object.entries(openBranches).map(([branch, users]) => (
+                  <div key={branch}>
+                    <h3 className="mb-1 text-sm font-semibold text-[rgb(var(--c-text))]">
+                      {branch}
+                      <span className="ml-2 text-xs font-normal text-[rgb(var(--c-text-muted))]">
+                        {t('uiLabel.Users')}: {(users as any[]).length}
+                      </span>
+                    </h3>
+                    <div className="overflow-x-auto rounded border border-[rgb(var(--c-border))]">
+                      <Table
+                        columns={branchUserColumns}
+                        // Numbered afresh inside each branch.
+                        data={(users as any[]).map((user, index) => ({ ...user, serial: index + 1 }))}
+                        className=""
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : null
+          }
+        />
 
         {totalPages > 1 ? (
           <Pagination

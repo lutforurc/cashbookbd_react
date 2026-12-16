@@ -3,14 +3,14 @@ Tracking System” implement করতে হবে।
 
 Companion file: docs/company-product-financial-tracking-schema.sql
 
-এই document বাস্তব codebase inspect করে লেখা হয়েছে। এখানে যেসব table, column
-ও ID উল্লেখ আছে সেগুলো যাচাই করা — অনুমান নয়।
+এই document বাস্তব codebase inspect করে লেখা হয়েছে। এখানে যেসব table, column
+ও ID উল্লেখ আছে সেগুলো যাচাই করা — অনুমান নয়।
 
 Frontend : f:\All_Database\cashbookbd_react
 Backend  : F:\All_Database\www\cashbook_api
 
 ============================================================
-০. INSPECTION RESULT — যা যাচাই করা হয়েছে
+০. INSPECTION RESULT — যা যাচাই করা হয়েছে
 ============================================================
 
 ০.১ Company / Branch / Product
@@ -24,11 +24,11 @@ Company ও tenant একই entity।
     users               id INT UNSIGNED (PK), company_id, branch_id
     acc_coa_level4s     id INT UNSIGNED (PK), company_id      -- party/account
 
-Authenticated user-এর Company সরাসরি `auth()->user()->company_id` থেকে পাওয়া
-যায় — এটাই পুরো codebase-এর প্রতিষ্ঠিত pattern। Client থেকে পাঠানো company_id
+Authenticated user-এর Company সরাসরি `auth()->user()->company_id` থেকে পাওয়া
+যায় — এটাই পুরো codebase-এর প্রতিষ্ঠিত pattern। Client থেকে পাঠানো company_id
 কোথাও ব্যবহার করা হবে না।
 
-Product ownership `product_items.company_id` দিয়ে নির্ধারিত। তাই একই নামের
+Product ownership `product_items.company_id` দিয়ে নির্ধারিত। তাই একই নামের
 Product এক Company-তে tracked এবং অন্য Company-তে untracked রাখা সম্ভব।
 
 ০.২ Cash Received / Payment — save chain
@@ -49,7 +49,7 @@ Product এক Company-তে tracked এবং অন্য Company-তে untr
                         coa4_id = 17 → Cash contra row
 
 Received ও Payment একই table ব্যবহার করে। পার্থক্য
-`main_trx_master.transaction_type` দিয়ে।
+`main_trx_master.transaction_type` দিয়ে।
 
 API endpoints (routes/api.php):
 
@@ -63,13 +63,13 @@ API endpoints (routes/api.php):
 ০.৩ ⚠ Individual row-এর permanent unique ID নেই
 ------------------------------------------------
 
-এটি এই feature-এর সবচেয়ে গুরুত্বপূর্ণ finding।
+এটি এই feature-এর সবচেয়ে গুরুত্বপূর্ণ finding।
 
-    main_trx_master           update হয়            → id স্থায়ী ✅
-    acc_transaction_master    update হয়            → id স্থায়ী ✅
-    acc_transaction_details   delete → re-insert   → id স্থায়ী নয় ❌
-    inventory_sales_details   delete → re-insert   → id স্থায়ী নয় ❌
-    inventory_purchase_details delete → re-insert  → id স্থায়ী নয় ❌
+    main_trx_master           update হয়            → id স্থায়ী ✅
+    acc_transaction_master    update হয়            → id স্থায়ী ✅
+    acc_transaction_details   delete → re-insert   → id স্থায়ী নয় ❌
+    inventory_sales_details   delete → re-insert   → id স্থায়ী নয় ❌
+    inventory_purchase_details delete → re-insert  → id স্থায়ী নয় ❌
 
 প্রমাণ:
     ReceivedController.php:1420   AccTransactionDetails::where('trx_mstr_id',...)->delete()
@@ -77,11 +77,11 @@ API endpoints (routes/api.php):
     TradingCombinedController.php:596  inventory_sales_details delete
     TradingCombinedController.php:553  inventory_purchase_details delete
 
-অর্থাৎ detail row-এর id প্রতি edit-এ বদলে যায়। সেটিকে mapping key বানালে
-একবার voucher edit করলেই mapping অনাথ হয়ে যেত, Product-এর Cash Received
+অর্থাৎ detail row-এর id প্রতি edit-এ বদলে যায়। সেটিকে mapping key বানালে
+একবার voucher edit করলেই mapping অনাথ হয়ে যেত, Product-এর Cash Received
 কমে যেত এবং Receivable মিথ্যাভাবে বেড়ে যেত।
 
-সিদ্ধান্ত: স্থায়ী anchor হবে
+সিদ্ধান্ত: স্থায়ী anchor হবে
 
     (company_id, transaction_type, main_trx_id, row_seq)
 
@@ -116,7 +116,7 @@ row_seq = ঐ voucher-এর party row গুলোর (coa4_id <> 17) ১-ভ�
                                               quantity, return_price,
                                               return_pct, line_net_total, is_return
 
-লক্ষণীয়: sales return-এর FK `sal_mstr_id`, কিন্তু purchase return-এর FK
+লক্ষণীয়: sales return-এর FK `sal_mstr_id`, কিন্তু purchase return-এর FK
 `pur_return_mstr_id` — নাম আলাদা।
 
 ০.৫ ⚠ Invoice line-এ "net amount" column নেই
@@ -134,8 +134,8 @@ Discount শুধু master level-এ (`inventory_*_masters.discount`), এব�
 `master.total` = ঐ invoice-এর সব line-এর gross যোগফল (controller নিজেই এভাবে
 হিসাব করে রাখে)।
 
-তাই "existing accounting rule অনুযায়ী tax/charge/rounding বিবেচনা করা হবে" —
-এই দাবি এই system-এ প্রযোজ্য নয়। প্রকৃত formula §১২-তে দেওয়া হলো।
+তাই "existing accounting rule অনুযায়ী tax/charge/rounding বিবেচনা করা হবে" —
+এই দাবি এই system-এ প্রযোজ্য নয়। প্রকৃত formula §১২-তে দেওয়া হলো।
 
 ০.৬ ⚠ Return-এর `line_net_total` সব writer populate করে না
 -----------------------------------------------------------
@@ -145,7 +145,7 @@ Discount শুধু master level-এ (`inventory_*_masters.discount`), এব�
 
 তাই return net amount-এ COALESCE fallback দরকার (§১২ দ্রষ্টব্য)।
 
-০.৭ ⚠ ইতিমধ্যে প্রায় একই feature বিদ্যমান
+০.৭ ⚠ ইতিমধ্যে প্রায় একই feature বিদ্যমান
 -------------------------------------------
 
 Frontend : src/components/modules/reports/ledger-with-product/
@@ -153,17 +153,17 @@ Frontend : src/components/modules/reports/ledger-with-product/
 Backend  : routes/api.php:297 → ReportsController@apiCustomerSupplierStatement
            ReportsController.php:2792 → ledgerWithProductOpeningBalance()
 
-এটি এখনই party + product ভিত্তিক statement দেয় — opening balance, received,
+এটি এখনই party + product ভিত্তিক statement দেয় — opening balance, received,
 payment ও running balance সহ। Product filter করে invoice detail-এর
-`whereExists` দিয়ে।
+`whereExists` দিয়ে।
 
 সীমাবদ্ধতা: invoice-এ Product থাকলে **পুরো voucher amount** ঐ Product-এর ধরে
-নেয়। এটাই সেই ambiguity যা নতুন mapping দূর করবে।
+নেয়। এটাই সেই ambiguity যা নতুন mapping দূর করবে।
 
 সিদ্ধান্ত: নতুন সমান্তরাল report বানানো হবে না। এই বিদ্যমান report-কেই
 upgrade করা হবে — mapping থাকলে exact হিসাব, না থাকলে বর্তমান আচরণ অক্ষত।
 
-০.৮ ⚠ Journal ও Bank voucher বাদ দেওয়া যাবে না
+০.৮ ⚠ Journal ও Bank voucher বাদ দেওয়া যাবে না
 -----------------------------------------------
 
 `ledgerWithProductOpeningBalance()` transaction_type = 5 (Journal)-কেও
@@ -176,20 +176,20 @@ cash, bank ও journal — তিনটিই অন্তর্ভুক্ত�
 ০.৯ Voucher delete flow
 ------------------------
 
-`ReceivedController::destroy()` খালি। বাস্তব delete/cancel হয়
-`main_trx_master.status` পরিবর্তন করে এবং VoucherModificationController দিয়ে।
+`ReceivedController::destroy()` খালি। বাস্তব delete/cancel হয়
+`main_trx_master.status` পরিবর্তন করে এবং VoucherModificationController দিয়ে।
 Audit-এর জন্য MainTransactionObserver + MainTransactionHistory (old/new
 snapshot) ইতিমধ্যে আছে।
 
-তাই mapping cleanup hook status পরিবর্তনের জায়গায় বসাতে হবে — শুধু
-destroy() নয়।
+তাই mapping cleanup hook status পরিবর্তনের জায়গায় বসাতে হবে — শুধু
+destroy() নয়।
 
 ০.১০ নাম সংঘাত — সাবধান
 ------------------------
 
 Cash Received/Payment form-এর row interface-এ ইতিমধ্যেই `currentProduct`
 নামে একটি field আছে (GeneralCashReceived.tsx:43, GeneralCashPayment.tsx:51)।
-কিন্তু সেটি Product নয় — account dropdown-এর suggestion object, যা remarks ও
+কিন্তু সেটি Product নয় — account dropdown-এর suggestion object, যা remarks ও
 amount pre-fill করে।
 
 নতুন field-এর নাম আলাদা রাখতে হবে: `trackedProductId`।
@@ -201,13 +201,13 @@ amount pre-fill করে।
 শুধু নির্দিষ্ট Company এবং সেই Company-এর নির্দিষ্ট কিছু Product-এর জন্য
 নিচের হিসাব রাখতে হবে:
 
-1. Productটির বিপরীতে কত টাকার Sales Bill/Invoice দেওয়া হয়েছে।
-2. Productটির বিপরীতে কত টাকার Purchase Bill/Invoice পাওয়া হয়েছে।
-3. Productটির বিপরীতে কত টাকা Received হয়েছে।
-4. Productটির বিপরীতে কত টাকা Payment হয়েছে।
+1. Productটির বিপরীতে কত টাকার Sales Bill/Invoice দেওয়া হয়েছে।
+2. Productটির বিপরীতে কত টাকার Purchase Bill/Invoice পাওয়া হয়েছে।
+3. Productটির বিপরীতে কত টাকা Received হয়েছে।
+4. Productটির বিপরীতে কত টাকা Payment হয়েছে।
 5. Productটির বর্তমান Receivable কত।
 6. Productটির বর্তমান Payable কত।
-7. Date range অনুযায়ী opening, bill, received/payment এবং closing balance।
+7. Date range অনুযায়ী opening, bill, received/payment এবং closing balance।
 
 এটি সব Company বা সব Product-এর জন্য হবে না।
 
@@ -217,7 +217,7 @@ amount pre-fill করে।
 - Company B + Rice Product → tracking বন্ধ
 - Company C + Wheat Product → tracking চালু
 
-অর্থাৎ Company এবং Product combination অনুযায়ী featureটি opt-in হবে।
+অর্থাৎ Company এবং Product combination অনুযায়ী featureটি opt-in হবে।
 
 ============================================================
 ২. NON-NEGOTIABLE DATABASE RULE
@@ -237,14 +237,14 @@ amount pre-fill করে।
 - Existing financial data rewrite করা যাবে না।
 - Existing migration modify করা যাবে না।
 
-প্রয়োজনীয় configuration, mapping ও audit data শুধু নতুন dedicated table
+প্রয়োজনীয় configuration, mapping ও audit data শুধু নতুন dedicated table
 তৈরি করে রাখতে হবে।
 
 READ-ONLY VIEW তৈরি করা অনুমোদিত — view শুধু SELECT করে, কোনো legacy table
 পরিবর্তন করে না।
 
-স্মর্তব্য: এই project-এ schema পরিবর্তন সরাসরি SQL দিয়ে হয়, Laravel migration
-দিয়ে নয়। তাই আসল deliverable হলো
+স্মর্তব্য: এই project-এ schema পরিবর্তন সরাসরি SQL দিয়ে হয়, Laravel migration
+দিয়ে নয়। তাই আসল deliverable হলো
 docs/company-product-financial-tracking-schema.sql ফাইলটি।
 
 যাচাই: ঐ ফাইলে ALTER TABLE / UPDATE / DELETE / DROP / TRUNCATE একটিও থাকবে না।
@@ -254,16 +254,16 @@ docs/company-product-financial-tracking-schema.sql ফাইলটি।
 ============================================================
 
 “Sales Bill Given” = নির্দিষ্ট Product-এর Sales Invoice line-এর net amount
-(§১২-এর formula অনুযায়ী হিসাব করা, কারণ এমন কোনো column নেই)।
+(§১২-এর formula অনুযায়ী হিসাব করা, কারণ এমন কোনো column নেই)।
 
 “Purchase Bill Received” = নির্দিষ্ট Product-এর Purchase Invoice line-এর
 net amount (একই formula)।
 
 “Received” = Cash/Bank/Journal Received transaction-এর যে amount নতুন mapping
-table দিয়ে Productটির সঙ্গে যুক্ত করা হয়েছে, তার মোট।
+table দিয়ে Productটির সঙ্গে যুক্ত করা হয়েছে, তার মোট।
 
 “Payment” = Cash/Bank/Journal Payment transaction-এর যে amount নতুন mapping
-table দিয়ে Productটির সঙ্গে যুক্ত করা হয়েছে, তার মোট।
+table দিয়ে Productটির সঙ্গে যুক্ত করা হয়েছে, তার মোট।
 
 মূল হিসাব:
 
@@ -272,13 +272,13 @@ table দিয়ে Productটির সঙ্গে যুক্ত করা
 
 ⚠ গুরুত্বপূর্ণ ঘোষণা — এই report General Ledger-এর সঙ্গে মিলবে না
 
-Cash mapping opt-in, তাই unmapped টাকা এই statement-এ দেখানো হয় না (§২১.৭)।
-এটি ইচ্ছাকৃত design — অনুমান করে টাকা দেখানোর চেয়ে না দেখানো নিরাপদ।
+Cash mapping opt-in, তাই unmapped টাকা এই statement-এ দেখানো হয় না (§২১.৭)।
+এটি ইচ্ছাকৃত design — অনুমান করে টাকা দেখানোর চেয়ে না দেখানো নিরাপদ।
 
 তাই print/screen-এ স্পষ্টভাবে লিখতে হবে:
 
     "Product Financial Statement — memo statement.
-     এটি General Ledger-এর সঙ্গে মেলানোর জন্য নয়।"
+     এটি General Ledger-এর সঙ্গে মেলানোর জন্য নয়।"
 
 এবং প্রতিটি report-এ একটি "Unmapped Received/Payment (এই period)" ঘর দেখাতে
 হবে, যাতে ব্যবহারকারী ফাঁকটা দেখতে পান।
@@ -306,19 +306,19 @@ Fields:
 
 UNIQUE (company_id, branch_id, product_id)
 
-BRANCH SCOPE নিয়ম:
+BRANCH SCOPE নিয়ম:
 
     branch_id = 0  → ঐ Company-র সব branch-এ প্রযোজ্য
     branch_id > 0  → শুধু ঐ branch-এ প্রযোজ্য
     দুটোই থাকলে branch-specific row জেতে; না থাকলে 0-row fallback।
 
-EFFECTIVE PERIOD নিয়ম:
+EFFECTIVE PERIOD নিয়ম:
 
-    effective_from / effective_to শুধু *নতুন mapping তৈরি* নিয়ন্ত্রণ করে।
-    Report সবসময় সম্পূর্ণ history পড়বে।
+    effective_from / effective_to শুধু *নতুন mapping তৈরি* নিয়ন্ত্রণ করে।
+    Report সবসময় সম্পূর্ণ history পড়বে।
 
-    কারণ: পুরোনো bill বাদ দিয়ে পুরোনো cash রেখে দিলে Opening Receivable
-    ঋণাত্মক হয়ে যেত। Opening ও closing-এর মধ্যে অসঙ্গতি তৈরি হতো।
+    কারণ: পুরোনো bill বাদ দিয়ে পুরোনো cash রেখে দিলে Opening Receivable
+    ঋণাত্মক হয়ে যেত। Opening ও closing-এর মধ্যে অসঙ্গতি তৈরি হতো।
 
 Setting-এর company ও product ownership backend থেকে validate করতে হবে।
 Client-এর পাঠানো company_id বিশ্বাস করা যাবে না।
@@ -333,8 +333,8 @@ existing platform-admin authorization অনুসরণ করবে।
 Table: transaction_product_maps
 
 এই table ledger-ready — amount, date ও party এখানেই denormalized আছে।
-কারণ acc_transaction_details প্রতি edit-এ মুছে যায় (§০.৩), তাই report-কে
-সেখানে ফিরে যেতে দেওয়া যাবে না।
+কারণ acc_transaction_details প্রতি edit-এ মুছে যায় (§০.৩), তাই report-কে
+সেখানে ফিরে যেতে দেওয়া যাবে না।
 
 Fields:
 
@@ -385,7 +385,7 @@ mapping_method-এর মান:
     manual  automatic_single_tracked_product
     historical_backfill  reconciliation
 
-REWRITE CONTRACT (অলঙ্ঘনীয়):
+REWRITE CONTRACT (অলঙ্ঘনীয়):
 
     voucher store   → mapping insert
     voucher update  → ঐ main_trx_id-এর সব mapping delete + নতুন করে insert
@@ -395,7 +395,7 @@ REWRITE CONTRACT (অলঙ্ঘনীয়):
 
 একটি voucher row-এর সঙ্গে সর্বোচ্চ একটি Product যুক্ত হবে।
 
-Existing table-এর উপর কোনো foreign key বা index দেওয়া যাবে না। নতুন mapping
+Existing table-এর উপর কোনো foreign key বা index দেওয়া যাবে না। নতুন mapping
 table-এর reference গুলো application-level, সব index নতুন table-এর ভিতরে।
 
 ============================================================
@@ -422,7 +422,7 @@ action-এর মান:
     auto_mapped  manually_mapped  remapped  cleared
     ambiguous    source_not_found  ignored
 
-“Unmapped queue” আলাদা table নয় — সেটি একটি query: যেসব live voucher row-এর
+“Unmapped queue” আলাদা table নয় — সেটি একটি query: যেসব live voucher row-এর
 বিপরীতে transaction_product_maps-এ কোনো row নেই, সেগুলোই pending।
 
 ============================================================
@@ -435,8 +435,8 @@ SQL ফাইলে তিনটি view আছে। এগুলো legacy tab
     v_product_cash_lines     mapped Received/Payment
     v_product_ledger_lines   উপরের দুটির UNION — statement-এর row source
 
-Report query এই view গুলোর উপর দাঁড়াবে, যাতে formula এক জায়গায় থাকে এবং
-test করা যায়।
+Report query এই view গুলোর উপর দাঁড়াবে, যাতে formula এক জায়গায় থাকে এবং
+test করা যায়।
 
 ============================================================
 ৮. COMPANY–PRODUCT TRACKING SETTINGS UI
@@ -451,7 +451,7 @@ test করা যায়।
     Actions: Add tracked product / Edit / Activate-Deactivate / Search / Filter / Pagination
 
 Product dropdown-এ শুধু selected Company-এর Product দেখাবে
-(product_items.company_id দিয়ে filter)।
+(product_items.company_id দিয়ে filter)।
 
 Setting deactivate করলে:
 - নতুন mapping বন্ধ হবে।
@@ -476,15 +476,15 @@ Rules:
 
 1. Dropdown-এ শুধু current Company-এর active track_cash_received products।
 2. অন্য Company-এর Product দেখানো যাবে না।
-3. Branch scope অনুযায়ী filter (§৪-এর precedence নিয়ম)।
+3. Branch scope অনুযায়ী filter (§৪-এর precedence নিয়ম)।
 4. Product নির্বাচন না করলে existing flow হুবহু আগের মতো।
 5. product_id existing transaction table-এ save করা যাবে না।
-6. প্রথমে existing logic দিয়ে transaction save হবে।
-7. main_trx_id ও row_seq পাওয়ার পর mapping table-এ save হবে।
+6. প্রথমে existing logic দিয়ে transaction save হবে।
+7. main_trx_id ও row_seq পাওয়ার পর mapping table-এ save হবে।
 8. Transaction ও mapping একই DB transaction-এর মধ্যে।
 9. Product current Company-এর এবং tracking active কি না backend validate করবে।
 10. Order/Invoice selected থাকলে Product ঐ Order/Invoice-এর কি না validate হবে।
-11. একই voucher-এর বিভিন্ন row-তে বিভিন্ন Product দেওয়া যাবে।
+11. একই voucher-এর বিভিন্ন row-তে বিভিন্ন Product দেওয়া যাবে।
 12. Edit-এ mapping table থেকে selected Product load হবে (main_trx_id + row_seq)।
 13. Update-এ ঐ voucher-এর সব mapping মুছে নতুন করে লেখা হবে (REWRITE CONTRACT)।
 14. Product clear করলে শুধু ঐ row-এর mapping বাদ যাবে।
@@ -498,7 +498,7 @@ Rules:
 
 Cash Received-এর অনুরূপ। Dropdown-এ শুধু active track_cash_payment products।
 
-Create, edit, update, clear ও delete lifecycle সম্পূর্ণ একই নিয়মে।
+Create, edit, update, clear ও delete lifecycle সম্পূর্ণ একই নিয়মে।
 অন্য Company-এর Product map করা যাবে না।
 
 ============================================================
@@ -519,7 +519,7 @@ Product Receivable/Payable-কে প্রভাবিত করে (§০.৮)
 ১২. PRODUCT-WISE BILL CALCULATION
 ============================================================
 
-Bill mapping table থেকে নেওয়া হবে না। Bill আসবে existing invoice detail থেকে।
+Bill mapping table থেকে নেওয়া হবে না। Bill আসবে existing invoice detail থেকে।
 
 এই system-এ line-level discount, tax/VAT, additional charge বা rounding-এর
 কোনো column নেই (§০.৫)। Discount শুধু master level-এ। প্রকৃত formula:
@@ -542,7 +542,7 @@ Return line-এর জন্য:
 
 COALESCE লাগছে কারণ PurchaseReturn.php `line_net_total` লেখে না (§০.৬)।
 
-Cancelled/void বাদ দেওয়ার শর্ত: `main_trx_master.status = 1`
+Cancelled/void বাদ দেওয়ার শর্ত: `main_trx_master.status = 1`
 
 এক invoice-এ একাধিক Product থাকলেও হিসাব সম্ভব, কারণ invoice detail-এ
 প্রতিটি Product-এর আলাদা row ও amount আছে।
@@ -556,7 +556,7 @@ test করতে হবে।
 
 Existing Sales/Purchase Invoice form, table ও schema পরিবর্তন করা যাবে না।
 
-Invoice save-এর সময় Received Amount / Payment Amount থেকে automatic cash
+Invoice save-এর সময় Received Amount / Payment Amount থেকে automatic cash
 transaction তৈরি হলে (`inventory_*_masters.netpayment`):
 
 1. Invoice-এ ঠিক একটি active tracked Product থাকলে এবং generated cash amount
@@ -566,7 +566,7 @@ transaction তৈরি হলে (`inventory_*_masters.netpayment`):
    নামে map করা যাবে না।
 4. Ambiguous mapping ছাড়া থাকবে; audit log-এ `ambiguous` লেখা হবে।
 5. Invoice form-এ নতুন allocation UI যোগ করা যাবে না।
-6. Invoice update/delete/cancel হলে REWRITE CONTRACT অনুযায়ী mapping sync হবে।
+6. Invoice update/delete/cancel হলে REWRITE CONTRACT অনুযায়ী mapping sync হবে।
 7. কোনো invoice বা invoice detail row rewrite করা যাবে না।
 
 ============================================================
@@ -581,7 +581,7 @@ transaction তৈরি হলে (`inventory_*_masters.netpayment`):
     Backend  : ReportsController@apiCustomerSupplierStatement
                ReportsController::ledgerWithProductOpeningBalance()
 
-পরিবর্তনের নিয়ম:
+পরিবর্তনের নিয়ম:
 
 - Product নির্বাচন না করলে query, opening, rows, debit/credit, balance ও
   print হুবহু আগের মতো চলবে।
@@ -604,7 +604,7 @@ Product Financial Statement summary:
     Payment
     Closing Purchase Payable
 
-    Unmapped Received / Payment (এই period)        ← §৩ অনুযায়ী বাধ্যতামূলক
+    Unmapped Received / Payment (এই period)        ← §৩ অনুযায়ী বাধ্যতামূলক
 
 Detail rows:
 
@@ -616,10 +616,10 @@ Row source: v_product_ledger_lines
 সম্ভব report সমূহ (একই view থেকে):
 
 1. Product Financial Statement (ledger, running balance সহ)
-2. Product-wise Receivable/Payable summary (সব tracked product এক তালিকায়)
+2. Product-wise Receivable/Payable summary (সব tracked product এক তালিকায়)
 3. Product + Party statement (কোন পার্টির কাছে কোন পণ্যের কত পাওনা)
 4. Product-wise Received/Payment register (দৈনিক/মাসিক)
-5. Bill vs Collection (আদায়ের হার %)
+5. Bill vs Collection (আদায়ের হার %)
 6. Branch × Product summary
 7. Unmapped transaction report (reconciliation gap)
 
@@ -642,8 +642,8 @@ Closing Receivable =
 Closing Payable =
       Opening Payable + Range Purchase Bill − Range Purchase Return − Range Payment
 
-Opening, range totals এবং closing — তিন জায়গায় হুবহু একই company_id,
-branch_id, product_id filter প্রয়োগ করতে হবে। শুধু displayed rows filter করে
+Opening, range totals এবং closing — তিন জায়গায় হুবহু একই company_id,
+branch_id, product_id filter প্রয়োগ করতে হবে। শুধু displayed rows filter করে
 unfiltered opening ব্যবহার করা যাবে না।
 
 effective_from opening-এ প্রভাব ফেলবে না (§৪)।
@@ -654,10 +654,10 @@ effective_from opening-এ প্রভাব ফেলবে না (§৪)।
 
 কোনো legacy table/data পরিবর্তন করা যাবে না।
 
-Historical Product Bill: existing invoice detail থেকে সরাসরি পাওয়া যাবে।
+Historical Product Bill: existing invoice detail থেকে সরাসরি পাওয়া যাবে।
 
 Historical Received/Payment: পুরোনো transaction-এ mapping না থাকলে নিশ্চিতভাবে
-Product বলা যায় না। শুধু deterministic case-এ mapping হবে।
+Product বলা যায় না। শুধু deterministic case-এ mapping হবে।
 
     php artisan product-tracking:backfill --dry-run
 
@@ -677,7 +677,7 @@ Backfill rules:
 5. Mixed invoice-এ amount নিশ্চিত না হলে auto-map করবে না।
 6. Invoice/order reference না থাকলে party/date দেখে অনুমান করবে না।
 7. Duplicate mapping তৈরি করবে না (UNIQUE key এটি নিশ্চিত করে)।
-8. পুনরায় চালানো নিরাপদ/idempotent হবে।
+8. পুনরায় চালানো নিরাপদ/idempotent হবে।
 9. Legacy transaction বা invoice row update করবে না।
 10. প্রতিটি সিদ্ধান্ত audit log-এ লিখবে।
 
@@ -729,10 +729,10 @@ Middleware group: ['auth:sanctum', 'ensure.user', LastUserActivity::class]
     GET    product-tracking/reconciliation
     POST   product-tracking/reconciliation/resolve
 
-company_id কোনো request-এ নেওয়া হবে না — auth থেকে আসবে। Platform admin-এর
+company_id কোনো request-এ নেওয়া হবে না — auth থেকে আসবে। Platform admin-এর
 ক্ষেত্রে existing platform-admin authorization pattern অনুসরণ করতে হবে।
 
-Existing Received/Payment request-এ optional trackedProductId নেওয়া যাবে,
+Existing Received/Payment request-এ optional trackedProductId নেওয়া যাবে,
 কিন্তু existing transaction table-এ save করা যাবে না।
 
 API response existing envelope (foundData / notFound) অনুসরণ করবে।
@@ -745,7 +745,7 @@ API response existing envelope (foundData / notFound) অনুসরণ কর�
 
 প্রতিটি request-এ backend নিশ্চিত করবে:
 
-1. Company সবসময় auth()->user()->company_id থেকে — client থেকে নয়।
+1. Company সবসময় auth()->user()->company_id থেকে — client থেকে নয়।
 2. Product ঐ Company-এর (product_items.company_id)।
 3. Company + Product tracking setting আছে এবং active।
 4. Requested operation-এর flag active
@@ -761,10 +761,10 @@ API response existing envelope (foundData / notFound) অনুসরণ কর�
 ২০. PERFORMANCE AND INDEXING
 ============================================================
 
-শুধু নতুন table-এর ভিতরে index — SQL ফাইলে সংজ্ঞায়িত।
+শুধু নতুন table-এর ভিতরে index — SQL ফাইলে সংজ্ঞায়িত।
 
 Existing table-এ নতুন index যোগ করা যাবে না। বিদ্যমান invoice/report query
-ধীর হলে আগে EXPLAIN করে দেখাতে হবে; অনুমতি ছাড়া legacy table alter নয়।
+ধীর হলে আগে EXPLAIN করে দেখাতে হবে; অনুমতি ছাড়া legacy table alter নয়।
 
 Report pagination ব্যবহার করবে এবং বড় data memory-তে load করবে না।
 
@@ -783,7 +783,7 @@ Report pagination ব্যবহার করবে এবং বড় data memor
    দেখানো যাবে না, তবে "Unmapped" ঘরে গণনা হবে।
 8. Tracking deactivate করলে historical mapping delete হবে না।
 9. Existing accounting permissions অপরিবর্তিত; নতুন permission যোগ করা যাবে
-   কিন্তু existing permission table alter নয়।
+   কিন্তু existing permission table alter নয়।
 10. কোনো unrelated code change করা যাবে না।
 
 ============================================================
@@ -795,21 +795,21 @@ Backend:
 1. Company A + Rice tracked, Company A + Pen untracked, Company B + Rice untracked।
 2. Received dropdown-এ শুধু track_cash_received Product আসে।
 3. Payment dropdown-এ শুধু track_cash_payment Product আসে।
-4. Cross-company Product mapping reject হয়।
-5. Untracked Product mapping reject হয়।
-6. Product ছাড়া existing transaction আগের মতো save হয়।
+4. Cross-company Product mapping reject হয়।
+5. Untracked Product mapping reject হয়।
+6. Product ছাড়া existing transaction আগের মতো save হয়।
 7. Mapping create/update/delete কাজ করে।
-8. Duplicate mapping হয় না।
+8. Duplicate mapping হয় না।
 9. ⚠ Voucher edit করার পরেও mapping টিকে থাকে এবং সঠিক row-এর সঙ্গে থাকে
-   (§০.৩-এর regression test — সবচেয়ে গুরুত্বপূর্ণ)।
-10. Voucher cancel (status=0) করলে ঐ mapping report থেকে বাদ যায়।
+   (§০.৩-এর regression test — সবচেয়ে গুরুত্বপূর্ণ)।
+10. Voucher cancel (status=0) করলে ঐ mapping report থেকে বাদ যায়।
 11. Sales Bill সঠিক invoice line থেকে আসে, master discount apportioned।
 12. Purchase Bill একইভাবে।
-13. Cancelled invoice বাদ যায়।
-14. Sales/Purchase return সঠিকভাবে adjust হয়, line_net_total না থাকলেও।
+13. Cancelled invoice বাদ যায়।
+14. Sales/Purchase return সঠিকভাবে adjust হয়, line_net_total না থাকলেও।
 15. Received শুধু mapped transaction থেকে আসে।
 16. Payment শুধু mapped transaction থেকে আসে।
-17. Bank ও Journal voucher-ও গণনায় আসে।
+17. Bank ও Journal voucher-ও গণনায় আসে।
 18. Opening calculation সঠিক এবং effective_from তাতে প্রভাব ফেলে না।
 19. Closing Receivable/Payable সঠিক।
 20. Branch scope precedence (branch-specific > branch_id 0) সঠিক।
@@ -817,19 +817,19 @@ Backend:
 22. Product filter ছাড়া legacy ledger response byte-for-byte অপরিবর্তিত।
 23. Untracked Product নির্বাচন করলে পুরোনো heuristic আচরণ অপরিবর্তিত।
 24. Backfill idempotent।
-25. Ambiguous transaction auto-map হয় না।
+25. Ambiguous transaction auto-map হয় না।
 26. Unauthorized admin settings পরিবর্তন করতে পারে না।
-27. কোনো legacy table alter হয়নি।
+27. কোনো legacy table alter হয়নি।
 
 Frontend:
 
-1. Company অনুযায়ী Product dropdown।
-2. Received/Payment context অনুযায়ী dropdown।
+1. Company অনুযায়ী Product dropdown।
+2. Received/Payment context অনুযায়ী dropdown।
 3. Product optional behaviour।
 4. Add New row-এ Product state সংরক্ষণ।
 5. Edit load-এ selected Product।
 6. Product clear behaviour।
-7. `currentProduct` field-এর সঙ্গে সংঘাত হয়নি।
+7. `currentProduct` field-এর সঙ্গে সংঘাত হয়নি।
 8. Product statement filters।
 9. Loading/error/empty states।
 10. Print header ও "memo statement" ঘোষণা।
@@ -862,11 +862,11 @@ Implementation ক্রম:
 13. Build/typecheck।
 14. php artisan route:clear
 
-শেষে বাংলায় report করতে হবে:
+শেষে বাংলায় report করতে হবে:
 
 - Inspect করা actual legacy tables এবং IDs
-- কোন existing table অপরিবর্তিত রাখা হয়েছে (প্রমাণসহ)
-- তৈরি হওয়া নতুন tables ও views
+- কোন existing table অপরিবর্তিত রাখা হয়েছে (প্রমাণসহ)
+- তৈরি হওয়া নতুন tables ও views
 - তৈরি/পরিবর্তিত files
 - Company–Product configuration flow
 - Sales/Purchase Bill calculation formula
@@ -883,20 +883,20 @@ Implementation ক্রম:
 ২৪. FINAL ACCEPTANCE CRITERIA
 ============================================================
 
-1. নির্দিষ্ট Company + নির্দিষ্ট Product combination configure করা যায়।
-2. অন্য Company বা untracked Product প্রভাবিত হয় না।
-3. Product-wise Sales Bill, Purchase Bill, Received, Payment দেখা যায়।
-4. Product-wise Receivable ও Payable সঠিক দেখা যায়।
+1. নির্দিষ্ট Company + নির্দিষ্ট Product combination configure করা যায়।
+2. অন্য Company বা untracked Product প্রভাবিত হয় না।
+3. Product-wise Sales Bill, Purchase Bill, Received, Payment দেখা যায়।
+4. Product-wise Receivable ও Payable সঠিক দেখা যায়।
 5. Opening ও closing balance সঠিক।
 6. ⚠ Voucher edit করার পরেও হিসাব অপরিবর্তিত থাকে।
 7. Bank ও Journal voucher হিসাবে আসে।
 8. Historical bills existing invoice items থেকে আসে।
-9. Historical cash mapping শুধু নিশ্চিত transaction-এর ক্ষেত্রে হয়।
-10. Ambiguous data manual reconciliation করা যায়।
+9. Historical cash mapping শুধু নিশ্চিত transaction-এর ক্ষেত্রে হয়।
+10. Ambiguous data manual reconciliation করা যায়।
 11. Product filter ছাড়া Ledger আগের মতো থাকে।
 12. Untracked Product নির্বাচনে পুরোনো আচরণ অক্ষত থাকে।
 13. Report-এ "memo statement" ঘোষণা ও Unmapped ঘর আছে।
-14. কোনো legacy table ALTER হয়নি।
+14. কোনো legacy table ALTER হয়নি।
 15. Tenant/company isolation tests pass করে।
 
 ============================================================
@@ -910,7 +910,7 @@ Implementation ক্রম:
     Product cash movement
         = Existing Received/Payment/Journal voucher row
           + নতুন transaction_product_maps relation
-          anchor: main_trx_id + row_seq  (detail row id নয়)
+          anchor: main_trx_id + row_seq  (detail row id নয়)
 
     কোন Company-এর কোন Product track হবে
         = নতুন company_product_tracking_settings

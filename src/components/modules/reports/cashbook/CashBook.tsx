@@ -605,13 +605,15 @@ const CashBook = (user: any) => {
             <p className="font-bold">{selectedOption.label}</p>
           </div>
         )}
-        <div className="flex flex-wrap items-end gap-3">
+        {/* The same bar as the Daily Account Book's: one column per question, the
+            buttons beside them where there is room and below where there is not. */}
+        <div className={useFilterMenuEnabled ? 'flex flex-wrap items-end gap-3' : 'flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between'}>
           <FilterMenuShell
             enabled={useFilterMenuEnabled}
             isOpen={filterOpen}
             onToggle={() => setFilterOpen((prev) => !prev)}
             menuWidthClassName="w-[min(92vw,320px)]"
-            inlineClassName="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
+            inlineClassName="grid w-full min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-3 xl:flex-1 [&>*]:min-w-0"
           >
             <div>
               <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
@@ -620,32 +622,33 @@ const CashBook = (user: any) => {
                 defaultValue={user?.user?.branch_id}
                 value={branchId == null ? '' : String(branchId)}
                 onChange={handleBranchChange}
-                className="w-full font-medium text-sm p-2 "
+                className="w-full px-3 text-sm font-medium"
                 branchDdl={dropdownData}
               />
             </div>
 
-            {/* The two dates are one cell, so a full line never splits them. */}
-            <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
-                <InputDatePicker
-                  setCurrentDate={handleStartDate}
-                  className="font-medium text-sm w-full "
-                  selectedDate={startDate}
-                  setSelectedDate={setStartDate}
-                />
-              </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
+              <InputDatePicker
+                setCurrentDate={handleStartDate}
+                className="w-full text-sm font-medium"
+                onRange={(from, to) => {
+                  setStartDate(from);
+                  setEndDate(to);
+                }}
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+              />
+            </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
-                <InputDatePicker
-                  setCurrentDate={handleEndDate}
-                  className="font-medium text-sm w-full "
-                  selectedDate={endDate}
-                  setSelectedDate={setEndDate}
-                />
-              </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
+              <InputDatePicker
+                setCurrentDate={handleEndDate}
+                className="w-full text-sm font-medium"
+                selectedDate={endDate}
+                setSelectedDate={setEndDate}
+              />
             </div>
 
             <div className={`flex gap-2 pt-1 ${useFilterMenuEnabled ? 'justify-end md:col-span-2 xl:col-span-4' : 'hidden'}`}>
@@ -719,7 +722,7 @@ const CashBook = (user: any) => {
               />
             </div>
           ) : (
-            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+            <div className="flex min-w-0 flex-wrap items-end gap-2 xl:shrink-0">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}

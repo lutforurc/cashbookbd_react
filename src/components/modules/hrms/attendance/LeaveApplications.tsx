@@ -236,6 +236,10 @@ const LeaveApplications = ({ user }: any) => {
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-5">
         <InputDatePicker
+          onRange={(from, to) => {
+            ((date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) })))(from);
+            ((date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) })))(to);
+          }}
           id="date_from"
           name="date_from"
           label={t('hrmLeaveApp.from')}

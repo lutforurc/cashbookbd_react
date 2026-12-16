@@ -321,6 +321,10 @@ const ApprovalCenter = ({ user }: any) => {
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-6">
           <InputDatePicker
+            onRange={(from, to) => {
+              ((date) => setFilters((prev) => ({ ...prev, date_from: dateToString(date) })))(from);
+              ((date) => setFilters((prev) => ({ ...prev, date_to: dateToString(date) })))(to);
+            }}
             id="date_from"
             name="date_from"
             label={t('uiLabel.From')}

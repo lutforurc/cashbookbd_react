@@ -7,7 +7,7 @@ import Loader from '../../common/Loader';
 import { authCheck, getToken, login } from '../../features/authReducer';
 import HelmetTitle from '../../components/utils/others/HelmetTitle';
 import { getSettings } from '../../components/modules/settings/settingsSlice';
-import { FiEye, FiEyeOff, FiLogIn, FiBookOpen, FiShoppingCart, FiUsers, FiPieChart, FiSmartphone, FiMail, FiLock, FiUserPlus } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiLogIn, FiBookOpen, FiShoppingCart, FiUsers, FiPieChart, FiCheck, FiMail, FiLock, FiUserPlus } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../UiElements/CustomButtons';
 import { getSignInTitleByHost } from '../../components/services/tenantTitles';
 import DeviceLimitNotice from '../../components/modules/devices/DeviceLimitNotice';
@@ -164,33 +164,20 @@ const SignIn: React.FC = () => {
 
               {/* Heading */}
               <h1 className="mt-5 text-[2.25rem] font-bold leading-[1.05] tracking-tight text-white 2xl:mt-7 2xl:text-[3.25rem]">
-                Accounts,
+                {t('auth.headingLine1')}
                 <br />
-                Inventory and{' '}
+                {t('auth.headingLine2')}{' '}
                 <span className="bg-linear-to-r from-meta-3 to-secondary bg-clip-text text-transparent">
-                  HRM
+                  {t('auth.headingHighlight')}
                 </span>
               </h1>
 
-              {/* Brighter than the surrounding copy, with the three pillars
-                  tinted to match their cards further down the panel. */}
               <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-white/70 2xl:mt-5 2xl:text-base">
-                Multi-branch{' '}
-                <span className="font-semibold text-meta-3">accounting</span>,{' '}
-                <span className="font-semibold text-meta-5">inventory</span> and{' '}
-                <span className="font-semibold text-meta-6">payroll</span> — with
-                role-based permissions and a full audit trail.
+                {t('auth.taglineStart')}{' '}
+                <span className="font-semibold text-meta-3">{t('auth.taglineAccounting')}</span>,{' '}
+                <span className="font-semibold text-meta-5">{t('auth.taglineInventory')}</span> {t('auth.taglineAnd')}{' '}
+                <span className="font-semibold text-meta-6">{t('auth.taglinePayroll')}</span> {t('auth.taglineEnd')}
               </p>
-
-              {/* The Android app signs in against this same API, so it is worth
-                  saying up front rather than only in the footer line. */}
-              <div className="mt-4 inline-flex items-center gap-2.5 rounded-lg border border-meta-3/20 bg-meta-3/10 py-1.5 pl-2.5 pr-3.5">
-                <FiSmartphone className="h-4 w-4 shrink-0 text-meta-3" />
-                <span className="text-[13px] font-semibold text-white">
-                  Mobile app available
-                  <span className="font-normal text-white/45"> — on Android</span>
-                </span>
-              </div>
 
               {/* Features. A 2x2 grid of tiles rather than a single narrow
                   column, so the panel's width is actually used. */}
@@ -199,26 +186,26 @@ const SignIn: React.FC = () => {
                   {
                     icon: FiBookOpen,
                     tint: 'bg-meta-3/15 text-meta-3',
-                    title: 'Cash, Bank and Journal Transaction',
-                    desc: 'Receipts, payments and journal entries',
+                    title: t('auth.accounts'),
+                    desc: t('auth.accountsDesc'),
                   },
                   {
                     icon: FiShoppingCart,
                     tint: 'bg-primary/20 text-secondary',
-                    title: 'Sales, Purchase and Stock',
-                    desc: 'Invoices, returns, orders and warehouse transfer',
+                    title: t('auth.stock'),
+                    desc: t('auth.stockDesc'),
                   },
                   {
                     icon: FiUsers,
                     tint: 'bg-meta-10/20 text-meta-10',
-                    title: 'HR, Attendance and Payroll',
-                    desc: 'Salary, festival bonus, leave and overtime',
+                    title: t('auth.hr'),
+                    desc: t('auth.hrDesc'),
                   },
                   {
                     icon: FiPieChart,
                     tint: 'bg-meta-6/15 text-meta-6',
-                    title: 'Reports and Statements',
-                    desc: 'Cash book, ledger, trial balance and P&L',
+                    title: t('auth.reports'),
+                    desc: t('auth.reportsDesc'),
                   },
                 ].map(({ icon: Icon, tint, title, desc }) => (
                   <li
@@ -242,30 +229,48 @@ const SignIn: React.FC = () => {
                 ))}
               </ul>
 
-              {/* Footer: the secondary modules, each with its own accent so the
-                  row reads as a set rather than a wall of grey. Every one is a
-                  real module in the API (realestate, installment, requisition,
-                  warehouse-transfer, sms routes) — nothing aspirational here. */}
-              <ul className="mt-6 flex max-w-2xl flex-wrap gap-2 border-t border-white/[0.07] pt-5 2xl:mt-8 2xl:gap-2.5 2xl:pt-7">
-                {[
-                  // Business types the app has dedicated purchase/sales flows for.
-                  { label: 'General Business', ring: 'border-meta-3/40', text: 'text-meta-3' },
-                  { label: 'Electronics Business', ring: 'border-meta-5/40', text: 'text-meta-5' },
-                  { label: 'Trading Business', ring: 'border-meta-8/40', text: 'text-meta-8' },
-                  { label: 'Real Estate Business', ring: 'border-meta-7/40', text: 'text-meta-7' },
-                  // Secondary modules.
-                  { label: 'Installments Sales', ring: 'border-meta-10/40', text: 'text-meta-10' },
-                  { label: 'Warehouse Transfer', ring: 'border-meta-6/40', text: 'text-meta-6' },
-                  { label: 'SMS Alerts', ring: 'border-meta-1/40', text: 'text-meta-1' },
-                ].map(({ label, ring, text }) => (
-                  <li
-                    key={label}
-                    className={`rounded-lg border bg-black/25 px-2.5 py-1.5 text-xs font-bold tracking-tight ${ring} ${text} 2xl:px-3 2xl:py-2 2xl:text-[13px]`}
-                  >
-                    {label}
-                  </li>
-                ))}
-              </ul>
+              {/* The trades the app serves, then the add-ons that go with any of them. */}
+              <div className="mt-6 max-w-2xl border-t border-white/[0.07] pt-5 2xl:mt-8 2xl:pt-7">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  {t('auth.builtFor')}
+                </p>
+                <ul className="mt-2.5 flex flex-wrap gap-2">
+                  {[
+                    { key: 'tiles', tint: 'border-meta-8/40 text-meta-8' },
+                    { key: 'lpg', tint: 'border-meta-1/40 text-meta-1' },
+                    { key: 'electronics', tint: 'border-meta-5/40 text-meta-5' },
+                    { key: 'general', tint: 'border-meta-3/40 text-meta-3' },
+                    { key: 'trading', tint: 'border-meta-6/40 text-meta-6' },
+                    { key: 'realEstate', tint: 'border-meta-7/40 text-meta-7' },
+                    { key: 'hotel', tint: 'border-meta-10/40 text-meta-10' },
+                    { key: 'manufacturing', tint: 'border-meta-6/40 text-meta-6' },
+                    { key: 'attendance', tint: 'border-meta-3/40 text-meta-3' },
+                    { key: 'construction', tint: 'border-meta-8/40 text-meta-8' },
+                    { key: 'resort', tint: 'border-meta-5/40 text-meta-5' },
+                    { key: 'importManagement', tint: 'border-meta-10/40 text-meta-10' },
+                    { key: 'rodCement', tint: 'border-meta-7/40 text-meta-7' },
+                  ].map(({ key, tint }) => (
+                    <li
+                      key={key}
+                      className={`rounded-lg border bg-black/25 px-2.5 py-1.5 text-xs font-bold tracking-tight 2xl:px-3 2xl:py-2 2xl:text-[13px] ${tint}`}
+                    >
+                      {t(`auth.${key}`)}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-3.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/60">
+                  {[
+                    { key: 'installment', tint: 'text-meta-10' },
+                    { key: 'sms', tint: 'text-meta-1' },
+                    { key: 'android', tint: 'text-meta-3' },
+                  ].map(({ key, tint }) => (
+                    <li key={key} className={`inline-flex items-center gap-1.5 font-semibold ${tint}`}>
+                      <FiCheck className="h-3.5 w-3.5" />
+                      {t(`auth.${key}`)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 
