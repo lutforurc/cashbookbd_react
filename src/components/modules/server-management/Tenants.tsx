@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { FiPlus, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
+import { FiEdit2, FiPlus, FiPower, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
 
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
-import { buttonClass } from '../../../theme/buttonStyles';
+import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../theme/buttonStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
@@ -35,7 +35,20 @@ const Tenants = () => {
   const [form, setForm] = useState({ ...emptyForm });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
   const isEditing = form.id > 0;
+
+  const openDrawer = (next = emptyForm) => {
+    setForm({ ...next });
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   const load = async () => {
     setLoading(true);
@@ -65,7 +78,7 @@ const Tenants = () => {
     try {
       const response = await httpService.post(API_ADMIN_TENANTS_URL, form);
       toast.success(response?.data?.message || 'Saved.');
-      setForm({ ...emptyForm });
+      setOpen(false);
       load();
     } catch (error: any) {
       toast.error(errorText(error, 'Could not save.'));
@@ -108,49 +121,22 @@ const Tenants = () => {
     <div className="text-slate-900 dark:text-[rgb(var(--c-text))]">
       <HelmetTitle title="Tenants" />
 
-      <div className={`mb-6 p-4 sm:p-6 ${cardClass}`}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{isEditing ? 'Edit Tenant' : 'Add Tenant'}</h2>
-          {isEditing && (
-            <Button
-              type="button"
-              onClick={() => setForm({ ...emptyForm })}
-              className={buttonClass('outline', 'gap-1 px-3 text-sm')}
-            >
-              <FiX /> Cancel
-            </Button>
-          )}
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {field('domain', 'Domain', 'accounts-abc.cashbookbd.com')}
-          {field('db_name', 'Database name', 'abctenant')}
-          {field('note', 'Note', 'Client name')}
-        </div>
-        <p className="mt-3 text-xs text-slate-400">
-          Create the database first. DNS, nginx and SSL are not set up here.
-        </p>
-        <div className="mt-4 flex justify-end">
-          <ButtonLoading
-            onClick={save}
-            buttonLoading={saving}
-            label={saving ? 'Saving...' : isEditing ? 'Update' : 'Add'}
-            icon={isEditing ? <FiSave /> : <FiPlus />}
-            className="px-6"
-          />
-        </div>
-      </div>
-
       <div className={cardClass}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h2 className="text-lg font-bold">Tenants</h2>
-          <Button
-            type="button"
-            onClick={load}
-            className={buttonClass('outline', 'w-8 shrink-0')}
-            aria-label="Refresh list"
-          >
-            <FiRefreshCw className={loading ? 'animate-spin' : ''} />
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              onClick={load}
+              className={buttonClass('outline', 'w-8 shrink-0')}
+              aria-label="Refresh list"
+            >
+              <FiRefreshCw className={loading ? 'animate-spin' : ''} />
+            </Button>
+            <Button type="button" onClick={() => openDrawer()} className={buttonClass('default', 'gap-1 px-3 text-sm')}>
+              <FiPlus /> Add Tenant
+            </Button>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-sm">
@@ -184,15 +170,19 @@ const Tenants = () => {
                         <Button
                           type="button"
                           onClick={() =>
-                            setForm({ id: row.id, domain: row.domain, db_name: row.db_name, note: row.note ?? '' })
+                            openDrawer({ id: row.id, domain: row.domain, db_name: row.db_name, note: row.note ?? '' })
                           }
-                          className={buttonClass('outline', 'px-3 text-sm')}
+                          className={rowActionClass('default', 'gap-1')}
                         >
-                          Edit
+                          <FiEdit2 /> Edit
                         </Button>
                         {row.domain !== adminHost && (
-                          <Button type="button" onClick={() => toggle(row)} className={buttonClass('outline', 'px-3 text-sm')}>
-                            {Number(row.is_active) ? 'Switch off' : 'Switch on'}
+                          <Button
+                            type="button"
+                            onClick={() => toggle(row)}
+                            className={rowActionClass(Number(row.is_active) ? 'danger' : 'success', 'w-24 gap-1')}
+                          >
+                            <FiPower /> {Number(row.is_active) ? 'Switch off' : 'Switch on'}
                           </Button>
                         )}
                       </div>
@@ -204,6 +194,43 @@ const Tenants = () => {
           </table>
         </div>
       </div>
+
+      {open && (
+        // z-10000: above the sidebar, as the other drawers are.
+        <div className="fixed inset-0 z-10000 flex justify-end bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="flex h-full w-full max-w-md flex-col border-l border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-5 py-3">
+              <h2 className="text-lg font-bold">{isEditing ? 'Edit Tenant' : 'Add Tenant'}</h2>
+              <button type="button" onClick={() => setOpen(false)} className={ICON_BUTTON_QUIET} aria-label="Close">
+                <FiX size={20} />
+              </button>
+            </div>
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {field('domain', 'Domain', 'accounts-abc.cashbookbd.com')}
+              {field('db_name', 'Database name', 'abctenant')}
+              {field('note', 'Note', 'Client name')}
+              <p className="text-xs text-slate-400">Create the database first. DNS, nginx and SSL are not set up here.</p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-[rgb(var(--c-border))] px-5 py-3">
+              <Button type="button" onClick={() => setOpen(false)} className={buttonClass('outline', 'px-4 text-sm')}>
+                Cancel
+              </Button>
+              <ButtonLoading
+                onClick={save}
+                buttonLoading={saving}
+                label={saving ? 'Saving...' : isEditing ? 'Update' : 'Add'}
+                icon={isEditing ? <FiSave /> : <FiPlus />}
+                className="px-6"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
