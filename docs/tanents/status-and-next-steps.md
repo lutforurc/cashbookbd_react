@@ -4,7 +4,7 @@
 
 ## Repo
 - API `cashbook_api`: `apistaging` = `centralize-tenants-api` = `94ea751e` (push করা)।
-- React `cashbookbd_react`: `react-staging`, commit `10d02de1` (Server Management পেজ Platform tab bar থেকে সরানো) **push হয়নি**।
+- React `cashbookbd_react`: `react-staging`, commit `10d02de1` (Server Management পেজ Platform tab bar থেকে সরানো) push করা (২০২৬-১২-১৬)।
 - Local API `.env`: `TENANCY_ENABLED=false` (true হলে local login-এ "Network error")।
 
 ## Deploy
@@ -27,7 +27,7 @@
 
 ## ছোট কাজ
 - [ ] শেষ API deploy `status=0` কি না দেখা
-- [ ] React commit `10d02de1` push
+- [x] React commit `10d02de1` push (২০২৬-১২-১৬)
 - [ ] `tenants` থেকে test row `central`, `accounts-central` মোছা; `accounts-central` site আর লাগে না
 - [ ] Google OAuth origin-এ `https://accounts-staging.cashbookbd.com` যোগ
 - [ ] আসল ব্যবহার দেখে opcache (এখন 768M) ছোট করা
