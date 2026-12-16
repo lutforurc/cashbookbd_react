@@ -196,12 +196,12 @@ const Tenants = () => {
       </div>
 
       {open && (
-        // z-10000: above the sidebar, as the other drawers are.
-        <div className="fixed inset-0 z-10000 flex justify-end bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)}>
+        // z-10000: above the sidebar.
+        <div className="fixed inset-0 z-10000 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"
-            className="flex h-full w-full max-w-md flex-col border-l border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-2xl"
+            className="flex max-h-full w-full max-w-md flex-col rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-5 py-3">
