@@ -534,6 +534,10 @@ function App() {
                   platform.admin is what actually protects the data. */}
               {/* Admin → Platform as tabs; message and template editors stay full-page.
                   Website Templates' tab shows to the platform admin only (platformOnly). */}
+              {/* Server Management: the sidebar is its menu, so no tab bar. */}
+              <Route path={routes.tenants} element={<Tenants />} />
+              <Route path={routes.server_health} element={<ServerHealthTab />} />
+              <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
               <Route element={<RouteTabs tabs={PLATFORM_TABS} />}>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['reseller.view']} loading={permissionsLoading} />}>
                   <Route path={routes.reseller_admin} element={<ResellerAdmin />} />
@@ -551,9 +555,6 @@ function App() {
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['business.create']} loading={permissionsLoading} />}>
                   <Route path={routes.business_types} element={<BusinessType />} />
                 </Route>
-                <Route path={routes.tenants} element={<Tenants />} />
-                <Route path={routes.server_health} element={<ServerHealthTab />} />
-                <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['inventory.systems.view']} loading={permissionsLoading} />}>
                   <Route path={routes.inventory_systems} element={<InventorySystem />} />
                 </Route>
