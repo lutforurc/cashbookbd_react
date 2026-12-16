@@ -265,6 +265,7 @@ export const API_ADMIN_NOTIFICATIONS_URL = `${API_BASE_URL}/admin/notifications`
 // Business Type lookup (platform admin CRUD + open ddl for branch settings).
 // The registration form reads its own public copy -- see API_REGISTER_BUSINESS_TYPES_URL.
 export const API_ADMIN_BUSINESS_TYPES_URL = `${API_BASE_URL}/admin/business-types`;
+export const API_ADMIN_TENANTS_URL = `${API_BASE_URL}/admin/support/tenants`;
 export const API_BUSINESS_TYPES_DDL_URL = `${API_BASE_URL}/business-types/ddl`;
 
 // Inventory System lookup (platform admin CRUD + open ddl for branch settings)

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FiRefreshCw } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -60,11 +61,14 @@ const when = (value?: string | null) => {
   return parsed.isValid() ? parsed.format(appDayjsFormat()) : '-';
 };
 
-const ProblemReports = () => {
+/** `only` = opened as its own page (Server Management), so there is no tab bar. */
+const ProblemReports = ({ only }: { only?: 'counts' }) => {
+  // The owner reaches Refusal Counts and Server Health from the sidebar instead.
+  const inMenu = useSelector((state: any) => Boolean(state.settings?.data?.is_tenant_admin));
   const { t, i18n } = useTranslation();
   const bn = (i18n.language || 'en').startsWith('bn');
 
-  const [tab, setTab] = useState<Tab>('reports');
+  const [tab, setTab] = useState<Tab>(only ?? 'reports');
   const [status, setStatus] = useState('');
   const [source, setSource] = useState('');
   const [search, setSearch] = useState('');
@@ -209,9 +213,12 @@ const ProblemReports = () => {
 
   return (
     <div className="text-slate-900 dark:text-[rgb(var(--c-text))]">
-      <HelmetTitle title={t('problemReports.title')} helpTopic="admin-support-reports" />
+      <HelmetTitle
+        title={only ? t('problemReports.tabCounts') : t('problemReports.title')}
+        helpTopic="admin-support-reports"
+      />
 
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className={only || inMenu ? 'hidden' : 'mb-3 flex flex-wrap items-center gap-2'}>
         <button type="button" onClick={() => switchTab('reports')} className={tabPill(tab === 'reports')}>
           {t('problemReports.tabReports')}
         </button>

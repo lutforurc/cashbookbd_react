@@ -361,6 +361,8 @@ import AdminNotifications from './components/modules/admin-notifications/AdminNo
 import AdminInAppMessages from './components/modules/in-app-messages/AdminInAppMessages';
 import AdminInAppMessageForm from './components/modules/in-app-messages/AdminInAppMessageForm';
 import BusinessType from './components/modules/business-type/BusinessType';
+import Tenants from './components/modules/server-management/Tenants';
+import ServerHealthTab from './components/modules/support/ServerHealthTab';
 import InventorySystem from './components/modules/inventory-system/InventorySystem';
 import TutorialVideos from './components/modules/tutorial-videos/TutorialVideos';
 import WebsiteTemplates from './components/modules/website-templates/WebsiteTemplates';
@@ -549,6 +551,9 @@ function App() {
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['business.create']} loading={permissionsLoading} />}>
                   <Route path={routes.business_types} element={<BusinessType />} />
                 </Route>
+                <Route path={routes.tenants} element={<Tenants />} />
+                <Route path={routes.server_health} element={<ServerHealthTab />} />
+                <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['inventory.systems.view']} loading={permissionsLoading} />}>
                   <Route path={routes.inventory_systems} element={<InventorySystem />} />
                 </Route>

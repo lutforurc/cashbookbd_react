@@ -256,6 +256,7 @@ export const SIDEBAR_MENUS = [
   { id: 'labour_items', title: 'Labour Items' },
   { id: 'admin', title: 'Admin' },
   { id: 'vr_settings', title: 'VR Settings' },
+  { id: 'server_management', title: 'Server Management' },
   { id: 'hrm', title: 'HRM' },
   { id: 'customer-supplier', title: 'Customer & Supplier' },
   { id: 'al-charts', title: 'Analytics' },
@@ -282,6 +283,7 @@ import {
   FiHelpCircle,
   FiHome,
   FiPieChart,
+  FiServer,
   FiTool,
   FiTrendingUp,
   FiUser,
@@ -2197,6 +2199,63 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               </NavLink>
                             </li>
                           )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* Server Management: the owner only. The API decides. */}
+              {Boolean(settings?.data?.is_tenant_admin) && (
+                <SidebarLinkGroup
+                  activeCondition={pathname.startsWith('/server-management')}
+                  menuId="server_management"
+                  style={menuSlot('server_management')}
+                  open={openMenu === 'server_management'}
+                  handleClick={() => handleMenuClick('server_management')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${pathname.startsWith('/server-management') &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiServer className="text-indigo-600" />
+                        {ml("Server Management")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          <li style={subSlot('server_management', 'tenants')}>
+                            <NavLink to={routes.tenants} className={subMenuLinkClass}>
+                              {ml("Tenants")}
+                            </NavLink>
+                          </li>
+                          <li style={subSlot('server_management', 'server_health')}>
+                            <NavLink to={routes.server_health} className={subMenuLinkClass}>
+                              {ml("Server Health")}
+                            </NavLink>
+                          </li>
+                          <li style={subSlot('server_management', 'refusal_counts')}>
+                            <NavLink to={routes.refusal_counts} className={subMenuLinkClass}>
+                              {ml("Refusal Counts")}
+                            </NavLink>
+                          </li>
                         </ul>
                       </div>
                     </React.Fragment>

@@ -22,6 +22,10 @@ const ROUTES = {
   admin_in_app_message_create: '/admin/in-app-messages/create',
   admin_in_app_message_edit: '/admin/in-app-messages/edit/:id',
   business_types: '/admin/business-types',
+  // Server Management -- the owner only (is_tenant_admin, enforced by the API).
+  tenants: '/server-management/tenants',
+  server_health: '/server-management/server-health',
+  refusal_counts: '/server-management/refusal-counts',
   inventory_systems: '/admin/inventory-systems',
   tutorial_videos: '/admin/tutorial-videos',
   // Master website templates -- the platform's catalogue of company-website
