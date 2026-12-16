@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { FiEdit2, FiPlus, FiPower, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
+import { FiCreditCard, FiEdit2, FiPlus, FiPower, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
 
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../theme/buttonStyles';
@@ -10,6 +10,8 @@ import InputElement from '../../utils/fields/InputElement';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANTS_URL } from '../../services/apiRoutes';
+
+import TenantPlanModal from './TenantPlanModal';
 
 type Tenant = {
   id: number;
@@ -37,6 +39,7 @@ const Tenants = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
+  const [planFor, setPlanFor] = useState<Tenant | null>(null);
   const [switchingOff, setSwitchingOff] = useState<Tenant | null>(null);
   const isEditing = form.id > 0;
 
@@ -176,6 +179,12 @@ const Tenants = () => {
                         >
                           <FiEdit2 /> Edit
                         </Button>
+                        {/* The admin host's own plans are on the Subscription page. */}
+                        {row.domain !== adminHost && (
+                          <Button type="button" onClick={() => setPlanFor(row)} className={rowActionClass('default', 'gap-1')}>
+                            <FiCreditCard /> Plan
+                          </Button>
+                        )}
                         {row.domain !== adminHost && (
                           <Button
                             type="button"
@@ -194,6 +203,8 @@ const Tenants = () => {
           </table>
         </div>
       </div>
+
+      {planFor && <TenantPlanModal tenant={planFor} onClose={() => setPlanFor(null)} />}
 
       <ConfirmModal
         show={switchingOff !== null}

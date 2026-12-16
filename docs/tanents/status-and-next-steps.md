@@ -68,3 +68,11 @@
 - Tenancy code এখনো `main`-এ নেই।
 - Staging-এ দুটি tenant: `stagingtenant` (demo সহ) ও `accounts-staging2` (demo ছাড়া, শুধু বানানো test data)। দেখতে হবে: login/data/upload আলাদা থাকা, patch দুটিতেই চলা, একটি বন্ধ করলে অন্যটি চালু থাকা, এক tenant-এর owner অন্যটির কিছু করতে না পারা।
 - ক্রম: দ্বিতীয় tenant → `PlatformAdmin` ঠিক করা → পরীক্ষা → `main`-এ merge → live install → প্রথমে একটি ছোট client।
+
+## ২০২৬-১২-১৬: যা যোগ হলো
+
+- [x] `PlatformAdmin`: tenancy-তে শুধু admin host-এর database-এ platform operator; Server Health / Tenants gate-ও একই নিয়মে (request host নয়)।
+- [x] Tenants পেজে প্রতি client-এর **Plan** popup: company, plan, মেয়াদ, অপেক্ষমাণ payment approve/reject (`TenantPlanController`)।
+- [ ] Staging-এ **দ্বিতীয় tenant** (আলাদা DB) বানিয়ে Plan popup ও data আলাদা থাকা পরীক্ষা।
+- [ ] তারপর: আলাদা live central install (admin host `app.cashbookbd.com`), `main`-এ merge, প্রথমে kbr।
+- kbr: আসল client, staging-এ যাবে না। backup নেওয়া হয়েছে (server `/root/backups/`, PC `F:\All_Database\backups\`)। কপি করতে হবে `public/{images,company_image,project_voucher,assets}` (মোট ~14 MB)। একই VPS, RAM চাপে; live-এর আগে upgrade করা ভালো।
