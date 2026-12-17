@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { FiActivity, FiBriefcase, FiLogIn, FiRefreshCw, FiSearch, FiSun, FiUsers } from 'react-icons/fi';
+import { FiActivity, FiAlertTriangle, FiHome, FiBriefcase, FiLogIn, FiRefreshCw, FiSearch, FiSun, FiUsers } from 'react-icons/fi';
 
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
@@ -78,6 +78,8 @@ const TABS = [
   ['Users', FiUsers],
   ['Login log', FiLogIn],
   ['Clients', FiBriefcase],
+  ['Companies', FiHome],
+  ['Idle', FiAlertTriangle],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -89,7 +91,32 @@ const USER_COLUMNS: Column[] = [
   ['Last activity', (r) => <Seen value={r.last_seen_at} />],
 ];
 
+const COMPANY_COLUMNS: Column[] = [
+  ['Company', (r) => <Person name={r.name || '-'} sub={r.phone} />],
+  ['Client', (r) => <Badge text={r.client} />],
+  [
+    'Status',
+    (r) => (
+      <span
+        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+          !r.active
+            ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+            : r.idle
+              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+        }`}
+      >
+        {!r.active ? 'Inactive' : r.idle ? 'No entry' : 'Active'}
+      </span>
+    ),
+  ],
+  ['Entries (30 days)', (r) => <Count value={r.recent_entries} tone="bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300" />],
+  ['Last entry', (r) => (r.last_entry_at ? <Seen value={r.last_entry_at} /> : <span className="text-slate-400">never</span>)],
+];
+
 const COLUMNS: Record<Tab, Column[]> = {
+  Companies: COMPANY_COLUMNS,
+  Idle: COMPANY_COLUMNS,
   Live: USER_COLUMNS,
   Users: USER_COLUMNS,
   'Login log': [
@@ -153,7 +180,11 @@ const UserActivity = () => {
         ? data?.users ?? []
         : tab === 'Login log'
           ? data?.logins ?? []
-          : data?.clients ?? [];
+          : tab === 'Clients'
+            ? data?.clients ?? []
+            : tab === 'Companies'
+              ? data?.companies ?? []
+              : (data?.companies ?? []).filter((c: Row) => c.idle);
   const needle = search.trim().toLowerCase();
   const rows = needle ? source.filter((r) => Object.values(r).join(' ').toLowerCase().includes(needle)) : source;
   const columns = COLUMNS[tab];
@@ -169,13 +200,15 @@ const UserActivity = () => {
     ['Active today', sum('today'), FiSun, 'from-amber-500 to-orange-600', 'Users'],
     ['Total users', sum('users'), FiUsers, 'from-blue-500 to-indigo-600', 'Users'],
     ['Clients', data?.clients?.length ?? 0, FiBriefcase, 'from-violet-500 to-fuchsia-600', 'Clients'],
+    ['Companies', data?.companies?.length ?? 0, FiHome, 'from-cyan-500 to-sky-600', 'Companies'],
+    ['Idle companies', (data?.companies ?? []).filter((c: Row) => c.idle).length, FiAlertTriangle, 'from-rose-500 to-red-600', 'Idle'],
   ] as const;
 
   return (
     <div className="text-slate-900 dark:text-[rgb(var(--c-text))]">
       <HelmetTitle title="User Activity" />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
         {cards.map(([label, value, Icon, gradient, target]) => (
           <button
             key={label}
@@ -224,6 +257,10 @@ const UserActivity = () => {
 
         {tab === 'Live' && data ? (
           <p className="px-4 pt-3 text-xs text-slate-500">Active in the last {data.live_minutes} minutes.</p>
+        ) : null}
+
+        {tab === 'Idle' && data ? (
+          <p className="px-4 pt-3 text-xs text-slate-500">Inactive, or no voucher entry in the last {data.idle_days} days.</p>
         ) : null}
 
         <div className="overflow-x-auto">
