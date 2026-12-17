@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { FiCreditCard, FiEdit2, FiPlus, FiPower, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
+import { FiDatabase, FiExternalLink, FiGlobe, FiShield, FiSmartphone, FiCreditCard, FiEdit2, FiPlus, FiPower, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
 
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../theme/buttonStyles';
@@ -12,6 +12,7 @@ import httpService from '../../services/httpService';
 import { API_ADMIN_TENANTS_URL } from '../../services/apiRoutes';
 
 import TenantPlanModal from './TenantPlanModal';
+import { hue, Pill, TONE } from './tenantKit';
 
 type Tenant = {
   id: number;
@@ -27,6 +28,14 @@ const cardClass =
   'rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default';
 
 const errorText = (error: any, fallback: string) => error?.response?.data?.message || fallback;
+
+/** `accounts-kbr...` is the web screen, `kbr...` the address the mobile app uses. */
+const kindOf = (domain: string, adminHost: string) =>
+  domain === adminHost
+    ? { label: 'Admin', icon: FiShield, tone: TONE.warn }
+    : domain.startsWith('accounts')
+      ? { label: 'Web', icon: FiGlobe, tone: TONE.info }
+      : { label: 'Mobile API', icon: FiSmartphone, tone: TONE.good };
 
 /**
  * The owner's list of which address opens which client database. The server
@@ -161,13 +170,47 @@ const Tenants = () => {
                   </td>
                 </tr>
               ) : (
-                rows.map((row, index) => (
-                  <tr key={row.id}>
-                    <td className="px-4 py-2 text-center">{index + 1}</td>
-                    <td className="px-4 py-2">{row.domain}</td>
-                    <td className="px-4 py-2">{row.db_name}</td>
-                    <td className="px-4 py-2">{row.note || '-'}</td>
-                    <td className="px-4 py-2 text-center">{Number(row.is_active) ? 'On' : 'Off'}</td>
+                rows.map((row, index) => {
+                  const kind = kindOf(row.domain, adminHost);
+                  const Icon = kind.icon;
+                  // Both addresses of a client share its colour.
+                  const colour = hue(row.db_name);
+                  const on = Boolean(Number(row.is_active));
+                  return (
+                  <tr key={row.id} className={`transition-colors hover:bg-[rgb(var(--c-page))] ${on ? '' : 'opacity-60'}`}>
+                    <td className="px-4 py-3 text-center text-slate-500">{index + 1}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${colour}`}>
+                          <Icon />
+                        </span>
+                        <span>
+                          <a
+                            href={`https://${row.domain}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-1.5 font-semibold hover:text-primary hover:underline"
+                          >
+                            {row.domain} <FiExternalLink className="text-xs text-slate-400" />
+                          </a>
+                          <span className="mt-0.5 block">
+                            <Pill text={kind.label} tone={kind.tone} />
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${colour}`}>
+                        <FiDatabase /> {row.db_name}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-medium">{row.note || <span className="text-slate-400">-</span>}</td>
+                    <td className="px-4 py-3 text-center">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${on ? TONE.good : TONE.bad}`}>
+                        <span className={`h-2 w-2 rounded-full ${on ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                        {on ? 'On' : 'Off'}
+                      </span>
+                    </td>
                     <td className="px-4 py-2">
                       <div className="flex justify-center gap-2">
                         <Button
@@ -197,7 +240,8 @@ const Tenants = () => {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

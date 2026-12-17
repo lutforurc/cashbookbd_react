@@ -67,7 +67,7 @@ const HUES = [
 ];
 
 /** The same name always gets the same colour. */
-const hue = (text: string) => HUES[[...String(text)].reduce((n, c) => n + c.charCodeAt(0), 0) % HUES.length];
+export const hue = (text: string) => HUES[[...String(text)].reduce((n, c) => n + c.charCodeAt(0), 0) % HUES.length];
 
 export const TONE = {
   good: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
