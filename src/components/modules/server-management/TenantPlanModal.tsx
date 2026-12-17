@@ -98,7 +98,8 @@ const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
     try {
       const response = await httpService.post(`${url}/payments/${payment.id}/${decision}`, {});
       toast.success(response?.data?.message || 'Done.');
-      await load(companyId);
+      if (decision === 'approve') onClose();
+      else await load(companyId);
     } catch (error: any) {
       toast.error(errorText(error, 'Could not do it.'));
     } finally {
