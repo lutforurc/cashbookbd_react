@@ -2,6 +2,7 @@ import { toast } from 'react-toastify';
 import {
   FiActivity, FiAlertTriangle, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
 } from 'react-icons/fi';
+import { FaAndroid } from 'react-icons/fa';
 
 import { rowActionClass } from '../../../theme/buttonStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -15,16 +16,27 @@ import {
 
 const client: Column = ['Client', (r) => <Badge text={r.client} />, (r) => r.client];
 
-const FROM: Record<string, [string, string]> = {
-  app: ['Mobile app', TONE.good],
-  web: ['Web', TONE.info],
-  'web-phone': ['Web (phone)', TONE.warn],
+const FROM: Record<string, [string, string, typeof FiMonitor]> = {
+  app: ['Mobile app', TONE.good, FaAndroid],
+  web: ['Web', TONE.info, FiMonitor],
+  'web-phone': ['Web (phone)', TONE.warn, FiSmartphone],
+};
+
+const Device = ({ way }: { way: string }) => {
+  const known = FROM[way];
+  if (!known) return <span className="text-slate-400">-</span>;
+  const [label, tone, Icon] = known;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${tone}`}>
+      <Icon className="text-base" /> {label}
+    </span>
+  );
 };
 
 /** App or browser, and on a browser whether it was a phone. */
 const from: Column = [
   'From',
-  (r) => (FROM[r.from] ? <Pill text={FROM[r.from][0]} tone={FROM[r.from][1]} /> : <span className="text-slate-400">-</span>),
+  (r) => <Device way={r.from} />,
   (r) => FROM[r.from]?.[0],
 ];
 
