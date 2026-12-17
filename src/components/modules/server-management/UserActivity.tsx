@@ -1,6 +1,6 @@
 import { toast } from 'react-toastify';
 import {
-  FiActivity, FiAlertTriangle, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
+  FiActivity, FiAlertTriangle, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
 } from 'react-icons/fi';
 
 import { rowActionClass } from '../../../theme/buttonStyles';
@@ -14,6 +14,19 @@ import {
 } from './tenantKit';
 
 const client: Column = ['Client', (r) => <Badge text={r.client} />, (r) => r.client];
+
+const FROM: Record<string, [string, string]> = {
+  app: ['Mobile app', TONE.good],
+  web: ['Web', TONE.info],
+  'web-phone': ['Web (phone)', TONE.warn],
+};
+
+/** App or browser, and on a browser whether it was a phone. */
+const from: Column = [
+  'From',
+  (r) => (FROM[r.from] ? <Pill text={FROM[r.from][0]} tone={FROM[r.from][1]} /> : <span className="text-slate-400">-</span>),
+  (r) => FROM[r.from]?.[0],
+];
 
 const status = (r: Row) => (!r.active ? 'Inactive' : r.idle ? 'No entry' : 'Active');
 
@@ -51,6 +64,7 @@ const UserActivity = () => {
     client,
     ['Company', (r) => r.company || '-', (r) => r.company],
     ['Branch', (r) => r.branch || '-', (r) => r.branch],
+    from,
     ['Last activity', (r) => <Seen value={r.last_seen_at} />, (r) => when(r.last_seen_at)],
     ['Phone / Email', (r) => <Contact phone={r.phone} />, (r) => r.phone || r.email],
     [
@@ -81,6 +95,7 @@ const UserActivity = () => {
       columns: [
         ['User', (r) => <Person name={r.name || r.login_input || '-'} sub={r.ip_address} />, (r) => r.name || r.login_input],
         client,
+        from,
         ['Result', (r) => <Pill text={r.result || '-'} tone={r.result === 'success' ? TONE.good : TONE.bad} />, (r) => r.result],
         ['Time', (r) => <Seen value={r.in_time} />, (r) => when(r.in_time)],
         ['IP', (r) => r.ip_address || '-', (r) => r.ip_address],
@@ -124,6 +139,8 @@ const UserActivity = () => {
   ];
 
   const sum = (key: string) => clients.reduce((n, c) => n + Number(c[key] || 0), 0);
+  const todayIs = new Date().toLocaleDateString('en-CA');
+  const today = (way: string) => users.filter((u) => u.from === way && String(u.last_seen_at).startsWith(todayIs)).length;
   const cards: Card[] = [
     ['Live now', sum('live'), FiActivity, 'from-emerald-500 to-teal-600', 'Live'],
     ['Active today', sum('today'), FiSun, 'from-amber-500 to-orange-600', 'Users'],
@@ -131,6 +148,8 @@ const UserActivity = () => {
     ['Clients', clients.length, FiBriefcase, 'from-violet-500 to-fuchsia-600', 'Clients'],
     ['Companies', companies.length, FiHome, 'from-cyan-500 to-sky-600', 'Companies'],
     ['Idle companies', idle.length, FiAlertTriangle, 'from-rose-500 to-red-600', 'Idle'],
+    ['On mobile app today', today('app'), FiSmartphone, 'from-lime-500 to-green-600', 'Users'],
+    ['On web today', today('web') + today('web-phone'), FiMonitor, 'from-sky-500 to-blue-700', 'Users'],
   ];
 
   return (
