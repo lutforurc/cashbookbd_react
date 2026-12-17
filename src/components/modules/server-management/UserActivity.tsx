@@ -56,7 +56,7 @@ const UserActivity = () => {
     [
       'Action',
       (r) => (
-        <Button type="button" onClick={() => signOut(r)} className={rowActionClass('danger', 'gap-1')}>
+        <Button type="button" onClick={() => signOut(r)} className={rowActionClass('outline', 'gap-1.5 rounded-full px-3! whitespace-nowrap border-danger! text-danger! hover:bg-danger! hover:text-white!')}>
           <FiLogOut /> Log out
         </Button>
       ),
