@@ -268,6 +268,9 @@ export const API_ADMIN_BUSINESS_TYPES_URL = `${API_BASE_URL}/admin/business-type
 export const API_ADMIN_TENANTS_URL = `${API_BASE_URL}/admin/support/tenants`;
 export const API_ADMIN_TENANT_ACTIVITY_URL = `${API_BASE_URL}/admin/support/tenant-activity`;
 export const API_ADMIN_TENANT_SIZES_URL = `${API_BASE_URL}/admin/support/tenant-sizes`;
+export const API_ADMIN_TENANT_PAYMENTS_URL = `${API_BASE_URL}/admin/support/tenant-payments`;
+export const API_ADMIN_TENANT_ANNOUNCEMENTS_URL = `${API_BASE_URL}/admin/support/tenant-announcements`;
+export const API_ADMIN_TENANT_REMINDERS_URL = `${API_BASE_URL}/admin/support/tenant-reminders`;
 export const API_BUSINESS_TYPES_DDL_URL = `${API_BASE_URL}/business-types/ddl`;
 
 // Inventory System lookup (platform admin CRUD + open ddl for branch settings)

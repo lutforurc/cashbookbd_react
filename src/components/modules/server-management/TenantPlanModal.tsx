@@ -31,6 +31,8 @@ const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
   const [companyId, setCompanyId] = useState('');
   const [form, setForm] = useState({ plan_id: '', status: 'active', start_date: '', end_date: '', notes: '' });
   const [saving, setSaving] = useState(false);
+  const noMoney = { paid_amount: '', paid_method: 'cash', paid_reference: '' };
+  const [money, setMoney] = useState(noMoney);
 
   const currentOf = (source: any, id: string) =>
     source?.subscriptions?.find((one: any) => String(one.company_id) === id);
@@ -80,7 +82,9 @@ const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
         end_date: form.end_date,
         trial_end_at: form.status === 'trialing' ? form.end_date : null,
         notes: form.notes || null,
+        ...(Number(money.paid_amount) > 0 ? { ...money, paid_amount: Number(money.paid_amount) } : {}),
       });
+      setMoney(noMoney);
       toast.success(response?.data?.message || 'Saved.');
       await load(companyId);
     } catch (error: any) {
@@ -177,6 +181,25 @@ const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
               <div>
                 <label className={label}>Note</label>
                 <Input value={form.notes} onChange={change('notes')} className={box} />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className={label}>Money received</label>
+                  <Input type="number" min="0" value={money.paid_amount} onChange={(e) => setMoney((x) => ({ ...x, paid_amount: e.target.value }))} placeholder="Optional" className={box} />
+                </div>
+                <div>
+                  <label className={label}>Method</label>
+                  <Select value={money.paid_method} onChange={(e) => setMoney((x) => ({ ...x, paid_method: e.target.value }))} className={box}>
+                    {['cash', 'bkash', 'nagad', 'bank'].map((way) => (
+                      <option key={way} value={way}>{way}</option>
+                    ))}
+                  </Select>
+                </div>
+                <div>
+                  <label className={label}>Reference</label>
+                  <Input value={money.paid_reference} onChange={(e) => setMoney((x) => ({ ...x, paid_reference: e.target.value }))} placeholder="Trx ID" className={box} />
+                </div>
               </div>
 
               <div>

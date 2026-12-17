@@ -364,6 +364,7 @@ import BusinessType from './components/modules/business-type/BusinessType';
 import Tenants from './components/modules/server-management/Tenants';
 import UserActivity from './components/modules/server-management/UserActivity';
 import Billing from './components/modules/server-management/Billing';
+import Announcements from './components/modules/server-management/Announcements';
 import ClientSizes from './components/modules/server-management/ClientSizes';
 import ServerHealthTab from './components/modules/support/ServerHealthTab';
 import InventorySystem from './components/modules/inventory-system/InventorySystem';
@@ -541,6 +542,7 @@ function App() {
               <Route path={routes.tenants} element={<Tenants />} />
               <Route path={routes.user_activity} element={<UserActivity />} />
               <Route path={routes.billing} element={<Billing />} />
+              <Route path={routes.announcements} element={<Announcements />} />
               <Route path={routes.server_health} element={<><ServerHealthTab /><ClientSizes /></>} />
               <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
               <Route element={<RouteTabs tabs={PLATFORM_TABS} />}>

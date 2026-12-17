@@ -26,6 +26,7 @@ const ROUTES = {
   tenants: '/server-management/tenants',
   user_activity: '/server-management/user-activity',
   billing: '/server-management/billing',
+  announcements: '/server-management/announcements',
   server_health: '/server-management/server-health',
   refusal_counts: '/server-management/refusal-counts',
   inventory_systems: '/admin/inventory-systems',
