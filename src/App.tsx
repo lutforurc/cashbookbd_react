@@ -366,6 +366,7 @@ import UserActivity from './components/modules/server-management/UserActivity';
 import Billing from './components/modules/server-management/Billing';
 import Announcements from './components/modules/server-management/Announcements';
 import ClientSizes from './components/modules/server-management/ClientSizes';
+import HelmetTitle from './components/utils/others/HelmetTitle';
 import ServerHealthTab from './components/modules/support/ServerHealthTab';
 import InventorySystem from './components/modules/inventory-system/InventorySystem';
 import TutorialVideos from './components/modules/tutorial-videos/TutorialVideos';
@@ -543,7 +544,7 @@ function App() {
               <Route path={routes.user_activity} element={<UserActivity />} />
               <Route path={routes.billing} element={<Billing />} />
               <Route path={routes.announcements} element={<Announcements />} />
-              <Route path={routes.server_health} element={<><ServerHealthTab /><ClientSizes /></>} />
+              <Route path={routes.server_health} element={<><HelmetTitle title="Server Health" /><ServerHealthTab /><ClientSizes /></>} />
               <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
               <Route element={<RouteTabs tabs={PLATFORM_TABS} />}>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['reseller.view']} loading={permissionsLoading} />}>
