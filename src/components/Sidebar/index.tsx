@@ -2246,6 +2246,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               {ml("Tenants")}
                             </NavLink>
                           </li>
+                          <li style={subSlot('server_management', 'user_activity')}>
+                            <NavLink to={routes.user_activity} className={subMenuLinkClass}>
+                              {ml("User Activity")}
+                            </NavLink>
+                          </li>
                           <li style={subSlot('server_management', 'server_health')}>
                             <NavLink to={routes.server_health} className={subMenuLinkClass}>
                               {ml("Server Health")}

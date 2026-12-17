@@ -362,6 +362,7 @@ import AdminInAppMessages from './components/modules/in-app-messages/AdminInAppM
 import AdminInAppMessageForm from './components/modules/in-app-messages/AdminInAppMessageForm';
 import BusinessType from './components/modules/business-type/BusinessType';
 import Tenants from './components/modules/server-management/Tenants';
+import UserActivity from './components/modules/server-management/UserActivity';
 import ServerHealthTab from './components/modules/support/ServerHealthTab';
 import InventorySystem from './components/modules/inventory-system/InventorySystem';
 import TutorialVideos from './components/modules/tutorial-videos/TutorialVideos';
@@ -536,6 +537,7 @@ function App() {
                   Website Templates' tab shows to the platform admin only (platformOnly). */}
               {/* Server Management: the sidebar is its menu, so no tab bar. */}
               <Route path={routes.tenants} element={<Tenants />} />
+              <Route path={routes.user_activity} element={<UserActivity />} />
               <Route path={routes.server_health} element={<ServerHealthTab />} />
               <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
               <Route element={<RouteTabs tabs={PLATFORM_TABS} />}>
