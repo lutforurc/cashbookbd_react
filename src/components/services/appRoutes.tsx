@@ -25,6 +25,7 @@ const ROUTES = {
   // Server Management -- the owner only (is_tenant_admin, enforced by the API).
   tenants: '/server-management/tenants',
   user_activity: '/server-management/user-activity',
+  billing: '/server-management/billing',
   server_health: '/server-management/server-health',
   refusal_counts: '/server-management/refusal-counts',
   inventory_systems: '/admin/inventory-systems',

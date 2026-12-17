@@ -1,0 +1,287 @@
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import { FiDownload, FiMessageCircle, FiPhone, FiRefreshCw, FiSearch } from 'react-icons/fi';
+import type { IconType } from 'react-icons';
+
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass, iconButtonQuiet } from '../../../theme/buttonStyles';
+import { fieldClass } from '../../../theme/fieldStyles';
+import { Button } from '../../../pages/UiElements/CustomButtons';
+import { Input, Select } from '../../utils/fields/FormControls';
+import Pagination from '../../utils/utils-functions/Pagination';
+import httpService from '../../services/httpService';
+import { API_ADMIN_TENANT_ACTIVITY_URL } from '../../services/apiRoutes';
+
+/** What User Activity and Billing share: the data, the cells and the table. */
+
+export type Row = Record<string, any>;
+/** Heading, cell, and the plain value an Excel download gets (absent = not downloaded). */
+export type Column = [string, (row: Row) => React.ReactNode, ((row: Row) => unknown)?];
+export type Tab = { name: string; icon: IconType; rows: Row[]; columns: Column[]; note?: string };
+export type Card = [string, number, IconType, string, string];
+
+export const useTenantActivity = () => {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const response = await httpService.get(API_ADMIN_TENANT_ACTIVITY_URL);
+      setData(response?.data?.data?.data ?? null);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not load activity.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return { data, loading, load };
+};
+
+const parse = (value: string) => new Date(value.replace(' ', 'T'));
+export const when = (value?: string | null) => (value ? parse(value).toLocaleString('en-GB') : '-');
+
+/** "5 min ago" beside the exact time: how long ago is what the eye looks for. */
+const ago = (value?: string | null) => {
+  if (!value) return '';
+  const min = Math.max(0, Math.round((Date.now() - parse(value).getTime()) / 60000));
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 1440) return `${Math.floor(min / 60)} h ago`;
+  return `${Math.floor(min / 1440)} d ago`;
+};
+
+const HUES = [
+  'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300',
+  'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+  'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
+  'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+  'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
+  'bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300',
+  'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/20 dark:text-fuchsia-300',
+];
+
+/** The same name always gets the same colour. */
+const hue = (text: string) => HUES[[...String(text)].reduce((n, c) => n + c.charCodeAt(0), 0) % HUES.length];
+
+export const TONE = {
+  good: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+  warn: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+  bad: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
+  info: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300',
+};
+
+export const Pill = ({ text, tone }: { text: string; tone: string }) => (
+  <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{text}</span>
+);
+
+export const Badge = ({ text }: { text: string }) => <Pill text={String(text).toUpperCase()} tone={hue(text)} />;
+
+export const Person = ({ name, sub, live }: { name: string; sub?: string; live?: boolean }) => (
+  <div className="flex items-center gap-3">
+    <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold uppercase ${hue(name)}`}>
+      {String(name).trim().slice(0, 2)}
+      {live ? (
+        <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[rgb(var(--c-surface))] bg-emerald-500" />
+      ) : null}
+    </span>
+    <span>
+      <span className="block font-semibold">{name}</span>
+      {sub ? <span className="block text-xs text-slate-500 dark:text-slate-400">{sub}</span> : null}
+    </span>
+  </div>
+);
+
+export const Seen = ({ value }: { value?: string | null }) => (
+  <div>
+    <span className="block font-medium">{ago(value) || '-'}</span>
+    {value ? <span className="block text-xs text-slate-500 dark:text-slate-400">{when(value)}</span> : null}
+  </div>
+);
+
+export const Count = ({ value, tone }: { value: number; tone: string }) => (
+  <span className={`inline-block min-w-8 rounded-full px-2 py-0.5 text-center text-sm font-bold ${value ? tone : 'text-slate-400'}`}>
+    {value}
+  </span>
+);
+
+/** Call and WhatsApp. A Bangladeshi number written 01... needs 88 in front for WhatsApp. */
+export const Contact = ({ phone }: { phone?: string | null }) => {
+  const digits = String(phone ?? '').replace(/\D/g, '');
+  if (!digits) return <span className="text-slate-400">-</span>;
+  return (
+    <div className="flex gap-1">
+      <a href={`tel:${digits}`} title={`Call ${phone}`} className={iconButtonQuiet('edit', 'rounded')}>
+        <FiPhone />
+      </a>
+      <a
+        href={`https://wa.me/${digits.startsWith('0') ? `88${digits}` : digits}`}
+        target="_blank"
+        rel="noreferrer"
+        title={`WhatsApp ${phone}`}
+        className={iconButtonQuiet('success', 'rounded')}
+      >
+        <FiMessageCircle />
+      </a>
+    </div>
+  );
+};
+
+/** CSV that Excel opens with Bangla intact. */
+const download = (name: string, columns: Column[], rows: Row[]) => {
+  const wanted = columns.filter((c) => c[2]);
+  const cell = (value: unknown) => {
+    let text = String(value ?? '');
+    // A company name beginning with = would run as a formula in Excel.
+    if (/^[=+\-@]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const lines = [wanted.map((c) => cell(c[0])), ...rows.map((r) => wanted.map((c) => cell(c[2]!(r))))];
+  const blob = new Blob(['﻿' + lines.map((l) => l.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `${name.toLowerCase().replace(/\s+/g, '-')}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
+type BoardProps = { tabs: Tab[]; cards: Card[]; ready: boolean; loading: boolean; onRefresh: () => void };
+
+/** Cards, tabs, search, table, pages. A card opens its tab. */
+export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) => {
+  const [name, setName] = useState(tabs[0].name);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(20);
+
+  const tab = tabs.find((t) => t.name === name) ?? tabs[0];
+  const needle = search.trim().toLowerCase();
+  const rows = needle ? tab.rows.filter((r) => Object.values(r).join(' ').toLowerCase().includes(needle)) : tab.rows;
+  const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+  const current = Math.min(page, totalPages);
+  const first = (current - 1) * perPage;
+
+  useEffect(() => {
+    setPage(1);
+  }, [name, needle, perPage]);
+
+  return (
+    <>
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
+        {cards.map(([label, value, Icon, gradient, target]) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setName(target)}
+            className={`flex items-center justify-between rounded-lg bg-linear-to-br p-4 text-left text-white shadow-default transition-transform hover:-translate-y-0.5 ${gradient}`}
+          >
+            <span>
+              <span className="block text-3xl font-bold">{ready ? value : '…'}</span>
+              <span className="block text-sm opacity-90">{label}</span>
+            </span>
+            <Icon className="text-4xl opacity-50" />
+          </button>
+        ))}
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
+          <div className="flex flex-wrap gap-1">
+            {tabs.map(({ name: one, icon: Icon }) => (
+              <Button
+                key={one}
+                type="button"
+                onClick={() => setName(one)}
+                className={buttonClass(tab.name === one ? 'default' : 'outline', 'gap-1.5 px-3 text-sm')}
+              >
+                <Icon /> {one}
+              </Button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <div className="relative">
+              <FiSearch className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search"
+                className={fieldClass(undefined, 'w-52 pl-8! text-sm')}
+              />
+            </div>
+            <Button
+              type="button"
+              onClick={() => download(tab.name, tab.columns, rows)}
+              disabled={!rows.length}
+              className={buttonClass('outline', 'gap-1.5 px-3 text-sm')}
+              title="Download for Excel"
+            >
+              <FiDownload /> Excel
+            </Button>
+            <Button type="button" onClick={onRefresh} className={buttonClass('outline', 'w-8 shrink-0')} aria-label="Refresh">
+              <FiRefreshCw className={loading ? 'animate-spin' : ''} />
+            </Button>
+          </div>
+        </div>
+
+        {tab.note && ready ? <p className="px-4 pt-3 text-xs text-slate-500">{tab.note}</p> : null}
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
+            <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
+              <tr>
+                <th className="w-14 px-4 py-3 text-center">#</th>
+                {tab.columns.map(([head]) => (
+                  <th key={head} className="px-4 py-3 text-left">{head}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-strokedark">
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={tab.columns.length + 1} className="px-4 py-10 text-center text-slate-500">
+                    {loading ? 'Loading...' : 'Nothing to show.'}
+                  </td>
+                </tr>
+              ) : (
+                rows.slice(first, first + perPage).map((row, index) => (
+                  <tr key={index} className="transition-colors hover:bg-[rgb(var(--c-page))]">
+                    <td className="px-4 py-2 text-center text-slate-500">{first + index + 1}</td>
+                    {tab.columns.map(([head, cell]) => (
+                      <td key={head} className="px-4 py-2">{cell(row)}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {rows.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgb(var(--c-border))] px-4 py-3 text-sm">
+            <div className="flex items-center gap-2 text-slate-500">
+              <Select
+                value={perPage}
+                onChange={(e) => setPerPage(Number(e.target.value))}
+                className={fieldClass(undefined, 'w-20 text-sm')}
+                aria-label="Rows per page"
+              >
+                {[10, 20, 50, 100].map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </Select>
+              {first + 1}-{Math.min(first + perPage, rows.length)} of {rows.length}
+            </div>
+            {totalPages > 1 ? (
+              <Pagination currentPage={current} totalPages={totalPages} handlePageChange={(next: number) => setPage(next)} />
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+};

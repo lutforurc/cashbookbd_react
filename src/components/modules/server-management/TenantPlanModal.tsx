@@ -10,7 +10,7 @@ import { confirmDialog } from '../../utils/components/confirmDialog';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANTS_URL } from '../../services/apiRoutes';
 
-type Props = { tenant: { id: number; domain: string }; onClose: () => void };
+type Props = { tenant: { id: number; domain: string }; companyId?: number; onClose: () => void };
 
 const ACCESS: Record<string, string> = {
   active: 'full',
@@ -25,7 +25,7 @@ const day = (value?: string | null) => (value ? String(value).slice(0, 10) : '')
 const errorText = (error: any, fallback: string) => error?.response?.data?.message || fallback;
 
 /** One client's plans and waiting payments, changed from the admin host. */
-const TenantPlanModal = ({ tenant, onClose }: Props) => {
+const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
   const url = `${API_ADMIN_TENANTS_URL}/${tenant.id}`;
   const [data, setData] = useState<any>(null);
   const [companyId, setCompanyId] = useState('');
@@ -61,7 +61,7 @@ const TenantPlanModal = ({ tenant, onClose }: Props) => {
   };
 
   useEffect(() => {
-    load();
+    load(initial ? String(initial) : '');
   }, []);
 
   const save = async () => {
