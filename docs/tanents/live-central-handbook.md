@@ -129,3 +129,26 @@ rsync -av --partial -e "ssh -i /home/lutfor/.ssh/id_rsa" root@217.154.172.145:/r
 7. পুরনো server অন্তত ১ সপ্তাহ রাখা
 
 সরানোর আগে server থেকে এই script-গুলোর কপি নেওয়া: `/root/move.sh`, `check.sh`, `eworld-move.sh`, `daily-backup.sh` (এগুলো কোনো repo-তে নেই)।
+
+## ১০. নতুন VPS-এ Claude-কে দিয়ে কাজ করানো (মালিকের পরিকল্পনা, ২০২৬-১২-১৭)
+
+মালিক নতুন VPS নিলে Claude নিজেই SSH দিয়ে server সাজাতে, database বসাতে, script লিখতে ও migration করতে পারে।
+
+- **password chat-এ দেওয়া হবে না।** PC-তে আলাদা SSH key বানানো → server-এ শুধু public key → Claude-কে IP ও user নাম। কাজ শেষে public key মুছে দিলে প্রবেশ বন্ধ।
+- নিজে করবে: দেখা, install, নতুন database, কপি, পরীক্ষা।
+- আগে অনুমতি নেবে: কিছু মোছা, চালু service বন্ধ, DNS ঘোরানো।
+- মালিক নিজে করবেন: password বসানো, কেনাকাটা, account খোলা।
+- চালু server-এ প্রবেশ দিলে আগে backup।
+- ক্রম: অংশ ৯ দেখুন (পুরনো server চালু রেখে সাজানো ও পরীক্ষা, শেষে Cloudflare-এ IP বদল)।
+
+## ১১. ১৭ ডিসেম্বরে যা যোগ হলো
+
+- `accounts-admin` → Server Management: **User Activity** (live, login log, companies, idle, falling, suspicious, force logout), **Billing** (মেয়াদ, payment, ইতিহাস, রসিদ, Plan popup-এ টাকা লেখা), **Announcements** (সব client-এর notification), Server Health-এ প্রতি client-এর জায়গা।
+- live API এখন **auto-deploy** হয়: `live-central` push → `.github/workflows/live-central-deploy.yml` (pull, backup, patch)। অংশ ২-এর "auto-deploy নেই" কথাটি আর খাটে না।
+- cron (workflow বসায়): `cashbook-weekly` (রবিবার ৮টা সারাংশ mail), `cashbook-reminders` (প্রতিদিন ১০টা মেয়াদের SMS, Billing-এ চালু না করলে কিছু যায় না)।
+
+### বাকি
+- [ ] সাপ্তাহিক mail যায় কি না পরীক্ষা: `php8.4 artisan tenants:weekly-summary`
+- [ ] SMS gateway-র API key `config/sms.php`-এ লেখা আছে — key বদলে শুধু server `.env`-এ রাখা
+- [ ] bKash/Nagad online payment (merchant account লাগবে)
+- [ ] backup যাচাই + server-এর বাইরে কপি
