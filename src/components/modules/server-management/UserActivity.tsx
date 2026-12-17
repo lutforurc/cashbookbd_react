@@ -6,8 +6,9 @@ import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button } from '../../../pages/UiElements/CustomButtons';
-import { Input } from '../../utils/fields/FormControls';
+import { Input, Select } from '../../utils/fields/FormControls';
 import { fieldClass } from '../../../theme/fieldStyles';
+import Pagination from '../../utils/utils-functions/Pagination';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANT_ACTIVITY_URL } from '../../services/apiRoutes';
 
@@ -126,6 +127,8 @@ const UserActivity = () => {
   const [tab, setTab] = useState<Tab>('Live');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(20);
 
   const load = async () => {
     setLoading(true);
@@ -154,6 +157,12 @@ const UserActivity = () => {
   const needle = search.trim().toLowerCase();
   const rows = needle ? source.filter((r) => Object.values(r).join(' ').toLowerCase().includes(needle)) : source;
   const columns = COLUMNS[tab];
+  const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+  const current = Math.min(page, totalPages);
+  const first = (current - 1) * perPage;
+  useEffect(() => {
+    setPage(1);
+  }, [tab, needle, perPage]);
   const sum = (key: string) => (data?.clients ?? []).reduce((n: number, c: Row) => n + Number(c[key] || 0), 0);
   const cards = [
     ['Live now', sum('live'), FiActivity, 'from-emerald-500 to-teal-600', 'Live'],
@@ -235,9 +244,9 @@ const UserActivity = () => {
                   </td>
                 </tr>
               ) : (
-                rows.map((row, index) => (
+                rows.slice(first, first + perPage).map((row, index) => (
                   <tr key={index} className="transition-colors hover:bg-[rgb(var(--c-page))]">
-                    <td className="px-4 py-2 text-center text-slate-500">{index + 1}</td>
+                    <td className="px-4 py-2 text-center text-slate-500">{first + index + 1}</td>
                     {columns.map(([head, cell]) => (
                       <td key={head} className="px-4 py-2">{cell(row)}</td>
                     ))}
@@ -247,6 +256,27 @@ const UserActivity = () => {
             </tbody>
           </table>
         </div>
+
+        {rows.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgb(var(--c-border))] px-4 py-3 text-sm">
+            <div className="flex items-center gap-2 text-slate-500">
+              <Select
+                value={perPage}
+                onChange={(e) => setPerPage(Number(e.target.value))}
+                className={fieldClass(undefined, 'w-20 text-sm')}
+                aria-label="Rows per page"
+              >
+                {[10, 20, 50, 100].map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </Select>
+              {first + 1}-{Math.min(first + perPage, rows.length)} of {rows.length}
+            </div>
+            {totalPages > 1 ? (
+              <Pagination currentPage={current} totalPages={totalPages} handlePageChange={(next: number) => setPage(next)} />
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );
