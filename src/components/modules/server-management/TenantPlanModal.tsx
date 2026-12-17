@@ -92,7 +92,8 @@ const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
 
   const decide = async (payment: any, decision: 'approve' | 'reject') => {
     const word = decision === 'approve' ? 'Approve' : 'Reject';
-    if (!(await confirmDialog(`${word} ${payment.amount} ${payment.currency ?? ''} from ${payment.company_name}?`))) return;
+    const look = { confirmLabel: word, className: decision === 'approve' ? 'bg-success hover:opacity-90' : '' };
+    if (!(await confirmDialog(`${word} ${payment.amount} ${payment.currency ?? ''} from ${payment.company_name}?`, look))) return;
     setSaving(true);
     try {
       const response = await httpService.post(`${url}/payments/${payment.id}/${decision}`, {});

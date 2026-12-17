@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import ConfirmModal from './ConfirmModalProps';
 
-type Pending = { message: string; resolve: (ok: boolean) => void };
+/** Red is the default; a go-ahead such as approving passes its own word and colour. */
+type Look = { confirmLabel?: string; className?: string };
+type Pending = Look & { message: string; resolve: (ok: boolean) => void };
 
 let open: ((next: Pending) => void) | null = null;
 
 /** window.confirm's shape, drawn by the app's own ConfirmModal: `if (!(await confirmDialog(msg))) return;` */
-export const confirmDialog = (message: string) =>
-  new Promise<boolean>((resolve) => (open ? open({ message, resolve }) : resolve(false)));
+export const confirmDialog = (message: string, look: Look = {}) =>
+  new Promise<boolean>((resolve) => (open ? open({ ...look, message, resolve }) : resolve(false)));
 
 /** Mounted once, in App. */
 export const ConfirmDialogHost = () => {
@@ -33,6 +35,8 @@ export const ConfirmDialogHost = () => {
     <ConfirmModal
       show={pending !== null}
       message={pending?.message}
+      confirmLabel={pending?.confirmLabel}
+      className={pending?.className}
       onConfirm={() => answer(true)}
       onCancel={() => answer(false)}
     />
