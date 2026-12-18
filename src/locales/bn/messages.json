@@ -30,5 +30,10 @@
   "Updated": "হালনাগাদ হয়েছে",
   "Please select at least one employee.": "অন্তত একজন কর্মচারী বাছুন।",
   "Attendance has not been entered for this month yet, so the salary cannot be generated.": "এই মাসের কোনো হাজিরা নেই, তাই বেতন তৈরি করা যাবে না। হাজিরা দেয়ার পর আবার চেষ্টা করুন।",
-  "Nothing to generate for this month.": "এই মাসে তৈরি করার মতো কিছু নেই।"
+  "Nothing to generate for this month.": "এই মাসে তৈরি করার মতো কিছু নেই।",
+  "Please select a product.": "অনুগ্রহ করে একটি পণ্য নির্বাচন করুন।",
+  "Please enter a valid quantity.": "অনুগ্রহ করে সঠিক পরিমাণ লিখুন।",
+  "Please enter a valid price.": "অনুগ্রহ করে সঠিক দাম লিখুন।",
+  "Please select an account.": "অনুগ্রহ করে একটি হিসাব নির্বাচন করুন।",
+  "Please enter a valid amount.": "অনুগ্রহ করে সঠিক টাকার পরিমাণ লিখুন।"
 }
