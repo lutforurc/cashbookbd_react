@@ -1,6 +1,7 @@
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { findRefusal, type RefusalEntry } from './refusalContext';
+import { translateMessage } from '../../i18n/translateMessage';
 
 /**
  * The one place the "Why did this fail?" button is added.
@@ -20,7 +21,7 @@ const RefusalToast = ({ text, entry }: { text: string; entry: RefusalEntry }) =>
 
   return (
     <div>
-      <div>{text}</div>
+      <div>{translateMessage(text)}</div>
       <button
         type="button"
         className="mt-1 text-xs font-semibold underline underline-offset-2"
@@ -54,8 +55,17 @@ export const installRefusalToast = (): void => {
       }
     }
 
-    return original(content, options);
+    return original(typeof content === 'string' ? translateMessage(content) : content, options);
   };
+
+  // Every other kind of toast says its sentence in the screen's language too (the refusal toast above
+  // looks its sentence up as the server wrote it, then shows it translated).
+  for (const kind of ['success', 'info', 'warning', 'warn'] as const) {
+    const wrapped = (toast as any)[kind]?.bind(toast);
+    if (!wrapped) continue;
+    (toast as any)[kind] = (content: any, options?: any) =>
+      wrapped(typeof content === 'string' ? translateMessage(content) : content, options);
+  }
 };
 
 installRefusalToast();

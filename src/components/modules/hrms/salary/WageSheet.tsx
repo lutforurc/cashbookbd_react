@@ -3,17 +3,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { FiPrinter, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import Loader from '../../../../common/Loader';
 import httpService from '../../../services/httpService';
 import {
   API_HRMS_DEPARTMENT_DDL_URL,
   API_PRINT_TEMPLATE_URL,
   API_SALARY_WAGE_SHEET_LOCK_URL,
+  API_SALARY_WAGE_SHEET_POST_URL,
   API_SALARY_WAGE_SHEET_UNLOCK_URL,
   API_SALARY_WAGE_SHEET_URL,
 } from '../../../services/apiRoutes';
@@ -107,7 +110,7 @@ const toWageDocument = (rows: any[], monthLabel: string, branch: any, department
 });
 
 /** The three things worth knowing before a sheet is printed or paid from. */
-const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows: any[]; onLock: (lock: boolean) => void; monthLoaded: boolean }) => {
+const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMeta; rows: any[]; onLock: (lock: boolean) => void; onPost: () => void; monthLoaded: boolean }) => {
   const { attendance, lock, voucher } = meta;
   const gaps = rows.filter((row) => Number(row.missing_days) > 0);
   const gapDays = gaps.reduce((sum, row) => sum + Number(row.missing_days), 0);
@@ -132,6 +135,18 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
               লক খুলুন
             </button>
           ) : null}
+          {lock.posted ? (
+            <div className="mt-1 text-green-800">
+              ✔ এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে{lock.posted.vr_no ? ` (ভাউচার ${bn(lock.posted.vr_no)})` : ''}
+              {lock.posted.active ? '' : ' — ভাউচারটি বাতিল'}।
+            </div>
+          ) : (
+            <div className="mt-1">
+              <button type="button" className="rounded border border-sky-600 bg-sky-50 px-2 py-0.5 text-xs text-sky-900" onClick={onPost}>
+                এই শিট থেকে বেতনের ভাউচার তৈরি করুন
+              </button>
+            </div>
+          )}
         </div>
       ) : monthLoaded && rows.length ? (
         <div className="mb-2 text-right">
@@ -216,6 +231,7 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
 };
 
 const WageSheet = ({ user }: any) => {
+  const { t } = useTranslation('common');
   const dispatch: any = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -361,6 +377,24 @@ const WageSheet = ({ user }: any) => {
     }
   };
 
+  const postVoucher = async () => {
+    const [year, mon] = loadedMonth.split('-');
+    const ok = await confirmDialog(
+      `${bn(`${BANGLA_MONTHS[Number(mon) - 1]}-${year}`)} মাসের লক করা শিট থেকে বেতনের ভাউচার তৈরি হবে।` +
+        (meta?.lock?.changed ? ' লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে, তবু লক করা সংখ্যাই তোলা হবে।' : '') +
+        ' একবার তৈরি হলে এই মাসের লক আর খোলা যাবে না, ভাউচার আগে বাতিল করতে হবে। এগোবেন?',
+      { confirmLabel: 'ভাউচার তৈরি করুন' },
+    );
+    if (!ok) return;
+    try {
+      const response = await httpService.post(API_SALARY_WAGE_SHEET_POST_URL, { branch_id: loadedBranch, month_id: `${mon}-${year}` });
+      toast.success(response?.data?.message || 'Salary voucher made.');
+      await show();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not make the salary voucher.');
+    }
+  };
+
   const monthLabel = loadedMonth ? `${BANGLA_MONTHS[Number(loadedMonth.split('-')[1]) - 1]}-${loadedMonth.split('-')[0]}` : '';
   // One group per department when "department-wise"; otherwise everyone in a single group.
   const groups = useMemo(() => {
@@ -405,7 +439,7 @@ const WageSheet = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Monthly Wage Sheet" />
+      <HelmetTitle title={t('tabLabel.Monthly Wage Sheet', { defaultValue: 'Monthly Wage Sheet' })} />
 
       <div className="mb-2 flex flex-wrap items-end gap-2">
         <div className="min-w-[min(200px,100%)] flex-[2]">
@@ -432,15 +466,20 @@ const WageSheet = ({ user }: any) => {
             ))}
           </select>
         </label>
-        <label className="flex flex-col text-xs">
-          Month
-          <input
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="rounded border border-gray-300 bg-transparent p-1.5 text-sm"
+        {/* The app's month picker: Bangla month names and digits while the screen is Bangla (a browser's
+            month box always writes the computer's language). The month is kept as 'yyyy-mm'. */}
+        <div className="w-44">
+          <InputDatePicker
+            id="wage_sheet_month"
+            label="Month"
+            month
+            fullMonth
+            className="text-sm"
+            selectedDate={new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1)}
+            setSelectedDate={(date) => date && setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)}
+            setCurrentDate={() => undefined}
           />
-        </label>
+        </div>
         <ButtonLoading
           onClick={show}
           buttonLoading={loading}
@@ -480,7 +519,7 @@ const WageSheet = ({ user }: any) => {
 
       <div className="relative overflow-x-auto">
         {loading ? <Loader /> : null}
-        {meta && rows ? <SheetNotes meta={meta} rows={rows} onLock={lockMonth} monthLoaded={!!loadedMonth} /> : null}
+        {meta && rows ? <SheetNotes meta={meta} rows={rows} onLock={lockMonth} onPost={postVoucher} monthLoaded={!!loadedMonth} /> : null}
         {groups.length ? (
           <>
             {groups.map((group) => (

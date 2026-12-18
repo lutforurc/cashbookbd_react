@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import { payHeadName } from '../payHeadName';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSave } from 'react-icons/fi';
 
@@ -521,7 +522,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                     className="flex items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-3 py-2 last:border-b-0"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">{component.name}</div>
+                      <div className="truncate text-sm font-medium">{payHeadName(component, i18n.language)}</div>
                       <div className="truncate text-xs text-[rgb(var(--c-text-muted))]">
                         {component.code}
                       </div>
@@ -529,7 +530,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                     <button
                       type="button"
                       onClick={() => addComponent(component)}
-                      title={t('hrmUi.ss_addHead', { name: component.name })}
+                      title={t('hrmUi.ss_addHead', { name: payHeadName(component, i18n.language) })}
                       className={iconButtonQuiet('edit', 'rounded-sm')}
                     >
                       <FiPlus />
@@ -564,7 +565,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                       className="border-b border-[rgb(var(--c-border))] last:border-b-0"
                     >
                       <td className="px-2 py-2">
-                        <div className="font-medium">{draft.name}</div>
+                        <div className="font-medium">{payHeadName(draft, i18n.language)}</div>
                         <div className="text-xs text-[rgb(var(--c-text-muted))]">
                           {draft.code}
                           {draft.component_type === 'deduction' ? ` · ${t('hrmSalaryComp.typeDeduction')}` : ''}
@@ -608,7 +609,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         <button
                           type="button"
                           onClick={() => removeComponent(draft.component_id)}
-                          title={t('hrmUi.ss_removeHead', { name: draft.name })}
+                          title={t('hrmUi.ss_removeHead', { name: payHeadName(draft, i18n.language) })}
                           className="rounded-sm px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-500/20"
                         >
                           {t('uiLabel.Remove')}
