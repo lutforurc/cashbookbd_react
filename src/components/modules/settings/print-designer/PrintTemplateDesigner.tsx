@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { docTypeHint, docTypeName } from '../../../utils/print-designer/docTypeNames';
 import { FIELD_HEIGHT_REM, fieldClass, withFieldHeight } from '../../../../theme/fieldStyles';
 import {
   FiCheckCircle,
@@ -207,7 +208,7 @@ const ROUTE_OF: Partial<Record<DocType, string>> = {
 const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const settings = useSelector((state: any) => state.settings?.data);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const sessionBranchId = settings?.branch?.id;
@@ -220,10 +221,10 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
   // The Paper picker's list, A–Z by name.
   const paperOptions = useMemo(
     () =>
-      DOC_TYPES.map((one) => ({ value: one.id, label: one.name })).sort((a, b) =>
+      DOC_TYPES.map((one) => ({ value: one.id, label: docTypeName(one.id, one.name, i18n.language), english: one.name })).sort((a, b) =>
         a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }),
       ),
-    [],
+    [i18n.language],
   );
   type PaperOption = (typeof paperOptions)[number];
   const paperSelectBase: StylesConfig<PaperOption, false> = {
@@ -749,7 +750,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
         {/* Named, so the browser tab says which paper is being laid out. */}
         <HelmetTitle
           title={t('adminUi.printDesigner.pageTitle', {
-            name: DOC_TYPES.find((one) => one.id === docType)?.name ?? t('uiLabel.Print'),
+            name: docTypeName(docType, DOC_TYPES.find((one) => one.id === docType)?.name ?? '', i18n.language) || t('uiLabel.Print'),
           })}
           screen="print-template-designer"
         />
@@ -818,10 +819,10 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               options={paperOptions}
               value={paperOptions.find((option) => option.value === docType) ?? null}
               isSearchable
-              filterOption={(option, input) => matchesWords(option.label, input)}
+              filterOption={(option, input) => matchesWords(option.label, input) || matchesWords(option.data.english, input)}
               formatOptionLabel={(option) => (
                 <span className="flex items-center gap-2">
-                  <PaperIcon name={option.label} />
+                  <PaperIcon name={option.english} />
                   <span className="truncate">{option.label}</span>
                 </span>
               )}
@@ -854,7 +855,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 of line for the sake of a blank space. */}
             {DOC_TYPES.find((paper) => paper.id === docType)?.hint ? (
               <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
-                {DOC_TYPES.find((paper) => paper.id === docType)?.hint}
+                {docTypeHint(docType, DOC_TYPES.find((paper) => paper.id === docType)?.hint ?? '', i18n.language)}
               </p>
             ) : null}
           </div>

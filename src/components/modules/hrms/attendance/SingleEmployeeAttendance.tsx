@@ -318,12 +318,14 @@ const SingleEmployeeAttendance = ({ user }: any) => {
             }}
           />
           {mode === 'month' ? (
-            <InputElement
-              name="single_month"
-              type="month"
+            <InputDatePicker
+              id="single_month"
               label={t('attendanceSingle.month')}
-              value={month}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMonth(e.target.value)}
+              month
+              fullMonth
+              selectedDate={new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1)}
+              setSelectedDate={(date) => date && setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)}
+              setCurrentDate={() => undefined}
             />
           ) : (
             <InputDatePicker

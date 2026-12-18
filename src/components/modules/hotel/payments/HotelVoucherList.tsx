@@ -1,4 +1,5 @@
 import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import { useCallback, useEffect, useState } from 'react';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
@@ -158,15 +159,14 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
         <div className="flex flex-wrap items-end gap-3">
           <h2 className="text-base font-semibold text-black dark:text-white">{t(`hotelUi.voucherList.${HEADING[kind]}`)}</h2>
           <div className="w-40">
-            <label htmlFor={`voucher_list_month_${kind}`} className={FIELD_LABEL}>
-              {t('uiLabel.Month')}
-            </label>
-            <input
+            <InputDatePicker
               id={`voucher_list_month_${kind}`}
-              type="month"
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-              className={fieldClass(undefined, 'w-full')}
+              label={t('uiLabel.Month')}
+              month
+              fullMonth
+              selectedDate={new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1)}
+              setSelectedDate={(date) => date && setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)}
+              setCurrentDate={() => undefined}
             />
           </div>
         </div>

@@ -31,7 +31,8 @@ const text = (key: string, name: string): FieldDef => ({ key, name, group: 'line
 const money = (key: string, name: string): FieldDef => ({ key, name, group: 'line' });
 
 /** A wage figure as written: the app's thousandSeparator, like every report. */
-export const wageMoney = (value: any): string => thousandSeparator(Number(value) || 0);
+export const wageMoney = (value: any): string =>
+  Number(value) ? Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '-';
 
 export const WAGE_SHEET_LINE_FIELDS: FieldDef[] = [
   text('sl', 'Sl. No.'),

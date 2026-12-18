@@ -62,7 +62,7 @@ const hours = (value: any) => (Number(value) ? String(Math.round(Number(value) *
 /** Columns the Total row adds up. Hours are summed too; dates, rates and days are not. */
 const FOOTED = [
   'basic', 'house_rent', 'food', 'medical', 'transport', 'total_salary',
-  'weekly_holiday', 'festival_holiday', 'sick_leave', 'earned_leave', 'absent_days', 'late_days',
+  'working_days', 'weekly_holiday', 'festival_holiday', 'present_days', 'casual_leave', 'sick_leave', 'earned_leave', 'absent_days', 'late_days',
   'ot_hours', 'ot_rate', 'ot_amount',
   'attendance_bonus', 'present_pay', 'leave_pay', 'total_earning', 'absence_deduction', 'arrear',
   'other_amount', 'advance', 'revenue_stamp', 'payable',
