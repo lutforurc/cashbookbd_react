@@ -93,6 +93,8 @@ const UserActivity = () => {
   const clients: Row[] = data?.clients ?? [];
   const suspicious: Row[] = data?.suspicious ?? [];
   const idle = companies.filter((c) => c.idle);
+  const todayIs = new Date().toLocaleDateString('en-CA');
+  const today = (...ways: string[]) => users.filter((u) => ways.includes(u.from) && String(u.last_seen_at).startsWith(todayIs));
   const falling = companies.filter((c) => c.falling);
 
   const tabs: Tab[] = [
@@ -101,6 +103,8 @@ const UserActivity = () => {
       note: `Active in the last ${data?.live_minutes} minutes.`,
     },
     { name: 'Users', icon: FiUsers, rows: users, columns: userColumns },
+    { name: 'Mobile app today', icon: FiSmartphone, rows: today('app'), columns: userColumns },
+    { name: 'Web today', icon: FiMonitor, rows: today('web', 'web-phone'), columns: userColumns },
     {
       name: 'Login log', icon: FiLogIn, rows: data?.logins ?? [],
       columns: [
@@ -150,8 +154,6 @@ const UserActivity = () => {
   ];
 
   const sum = (key: string) => clients.reduce((n, c) => n + Number(c[key] || 0), 0);
-  const todayIs = new Date().toLocaleDateString('en-CA');
-  const today = (way: string) => users.filter((u) => u.from === way && String(u.last_seen_at).startsWith(todayIs)).length;
   const cards: Card[] = [
     ['Live now', sum('live'), FiActivity, 'from-emerald-500 to-teal-600', 'Live'],
     ['Active today', sum('today'), FiSun, 'from-amber-500 to-orange-600', 'Users'],
@@ -159,8 +161,8 @@ const UserActivity = () => {
     ['Clients', clients.length, FiBriefcase, 'from-violet-500 to-fuchsia-600', 'Clients'],
     ['Companies', companies.length, FiHome, 'from-cyan-500 to-sky-600', 'Companies'],
     ['Idle companies', idle.length, FiAlertTriangle, 'from-rose-500 to-red-600', 'Idle'],
-    ['On mobile app today', today('app'), FiSmartphone, 'from-lime-500 to-green-600', 'Users'],
-    ['On web today', today('web') + today('web-phone'), FiMonitor, 'from-sky-500 to-blue-700', 'Users'],
+    ['On mobile app today', today('app').length, FiSmartphone, 'from-lime-500 to-green-600', 'Mobile app today'],
+    ['On web today', today('web', 'web-phone').length, FiMonitor, 'from-sky-500 to-blue-700', 'Web today'],
   ];
 
   return (
