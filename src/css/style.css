@@ -767,6 +767,15 @@
   }
 }
 
+/* Messages -- toasts and confirm dialogs -- write Bangla in NikoshBAN. The font is declared for Bangla
+   script only, so a message's English and digits keep the app's own font. react-toastify sets its own
+   font on each toast, hence the doubled selector. */
+.msg-nikosh,
+.Toastify .Toastify__toast,
+.Toastify .Toastify__toast-body {
+  font-family: 'NikoshBAN', Satoshi, sans-serif;
+}
+
 .no-scrollbar {
   /* Chrome, Safari and Opera */
   &::-webkit-scrollbar {

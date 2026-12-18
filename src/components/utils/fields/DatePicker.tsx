@@ -33,9 +33,11 @@ const BanglaDateInput = React.forwardRef<HTMLInputElement, any>((props, ref) => 
   const { code } = useLanguage();
   const [focused, setFocused] = React.useState(false);
 
-  const { onFocus, onBlur, value, ...rest } = props;
+  // `keepLocalDigits`: a month picker is clicked, not typed into, so its year stays in Bangla digits
+  // while the field is focused too (a typed date is what needs the Latin ones to parse).
+  const { onFocus, onBlur, value, keepLocalDigits, ...rest } = props;
   const raw = value == null ? '' : String(value);
-  const display = !focused && code && code !== 'en' ? toLocalDigits(raw, code) : raw;
+  const display = (!focused || keepLocalDigits) && code && code !== 'en' ? toLocalDigits(raw, code) : raw;
 
   return (
     <input
@@ -66,6 +68,8 @@ interface DatePickerProps {
   label?: string; // Label for the date picker component
   placeholder?: string; // Placeholder text for the date picker input
   month?: boolean; // Show month/year picker instead of date picker
+  /** With `month`: whole month names ("জানুয়ারি", "January") instead of the short ones ("জানু"). */
+  fullMonth?: boolean;
   /** A year alone (2025, 2026) -- for reports kept by calendar year. */
   year?: boolean;
   /** Also pick a time — for fields that schedule something, not just date it. */
@@ -79,7 +83,7 @@ interface DatePickerProps {
   onRange?: (from: Date, to: Date) => void;
 }
 
-const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, year = false, showTime = false, disabled = false, isClearable = false, minDate = null, onRange }) => {
+const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, fullMonth = false, year = false, showTime = false, disabled = false, isClearable = false, minDate = null, onRange }) => {
   const datePickerRef = React.useRef<ReactDatePicker>(null);
   const { code } = useLanguage();
   const { t } = useTranslation();
@@ -161,7 +165,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         onChange={handleDateChange} // Update state when a new date is selected
         onFocus={openCalendar}
         onInputClick={openCalendar}
-        dateFormat={year ? 'yyyy' : month ? 'MMM yyyy' : showTime ? `${datePickerFormat()} HH:mm` : datePickerFormat()} // The branch's Date Format
+        dateFormat={year ? 'yyyy' : month ? (fullMonth ? 'MMMM yyyy' : 'MMM yyyy') : showTime ? `${datePickerFormat()} HH:mm` : datePickerFormat()} // The branch's Date Format
         showTimeSelect={showTime}
         timeFormat="HH:mm"
         timeIntervals={15}
@@ -180,9 +184,10 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         disabled={disabled}
         isClearable={isClearable}
         minDate={minDate ?? undefined}
-        customInput={<BanglaDateInput />}
+        customInput={<BanglaDateInput keepLocalDigits={month && fullMonth} />}
         className={`${FIELD_BASE} pl-3 ${className ?? ''}`}
         showMonthYearPicker={month}
+        showFullMonthYearPicker={month && fullMonth}
         showYearPicker={year}
         showMonthDropdown={!month && !year}
         showYearDropdown={!year}

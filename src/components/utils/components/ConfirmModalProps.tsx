@@ -69,7 +69,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     // the nearest. form-strokedark (#3A4451) draws the edge, a heavier and
     // blurred backdrop pushes the page away, and the divider under the title
     // gives the box a structure to be seen by.
-    <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+    <div className="msg-nikosh fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
       <div
         ref={box}
         role="dialog"
