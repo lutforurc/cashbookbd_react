@@ -1426,7 +1426,7 @@ const AddBranch = () => {
    * live in hrm_attendance_settings and are saved by their own endpoint, one
    * request per branch, not as part of the branch form.
    */
-  const [attendanceDevice, setAttendanceDevice] = useState<any>({ auto_approve: false, retention_days: 0 });
+  const [attendanceDevice, setAttendanceDevice] = useState<any>({ auto_approve: false, retention_days: 0, allow_advance: false });
   const [attendanceDeviceLoading, setAttendanceDeviceLoading] = useState(false);
 
   /** Read this branch's terminal choices when the step is opened. */
@@ -1482,6 +1482,7 @@ const AddBranch = () => {
         branch_id: branchId,
         auto_approve: attendanceDevice.auto_approve ? 1 : 0,
         retention_days: Number(attendanceDevice.retention_days || 0),
+        allow_advance: attendanceDevice.allow_advance ? 1 : 0,
       });
 
       if (response?.data?.success === false) {
@@ -3885,6 +3886,32 @@ const AddBranch = () => {
                               the attendance rows built from them are never touched. The punch log is the evidence
                               behind a day’s pay, so set this only when the branch has decided how long it is worth
                               keeping.
+                            </p>
+                          </div>
+
+                          <div className="rounded border border-[rgb(var(--c-border))] p-3">
+                            <DropdownCommon
+                              id="allow_advance_attendance"
+                              name="allow_advance_attendance"
+                              label="Enter attendance ahead of the day"
+                              value={attendanceDevice.allow_advance ? '1' : '0'}
+                              data={[
+                                { id: '1', name: 'Yes — up to the end of this month' },
+                                { id: '0', name: 'No — only up to today' },
+                              ]}
+                              onChange={(event: any) =>
+                                setAttendanceDevice((prev: any) => ({
+                                  ...prev,
+                                  allow_advance: event.target.value === '1',
+                                }))
+                              }
+                              className="font-medium"
+                            />
+                            <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              For a branch that pays salary before the month ends. On: days after today, up to this
+                              month’s last day, can be entered by hand or filled as a range. Fill every employee, or
+                              the ones left out are counted absent for those days. Once the salary sheet is made the
+                              month is locked and a day entered by mistake can no longer be corrected.
                             </p>
                           </div>
                         </div>
