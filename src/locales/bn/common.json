@@ -10968,6 +10968,7 @@
       "payment": "পরিশোধ",
       "bookBalanceAsOnHint": "{{date}} তারিখের ক্যাশ বুক ব্যালেন্স — শাখা চালুর পর থেকে ক্যাশ হেডের সব লেনদেন",
       "netOverRange": "সময়সীমায় নিট {{amount}}",
+      "receivedFoot": "{{count}}টি ভাউচার · {{pending}}টি গ্রহণ বাকি",
       "reorderNow": "এখনই পুনরায় অর্ডার করুন",
       "lowestStock": "সর্বনিম্ন স্টক",
       "nothingBelowReorder": "রি-অর্ডার লেভেলের নিচে কিছু নেই",

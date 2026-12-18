@@ -10,7 +10,14 @@ import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import Loader from '../../../../common/Loader';
 import httpService from '../../../services/httpService';
-import { API_HRMS_DEPARTMENT_DDL_URL, API_PRINT_TEMPLATE_URL, API_SALARY_WAGE_SHEET_URL } from '../../../services/apiRoutes';
+import {
+  API_HRMS_DEPARTMENT_DDL_URL,
+  API_PRINT_TEMPLATE_URL,
+  API_SALARY_WAGE_SHEET_LOCK_URL,
+  API_SALARY_WAGE_SHEET_UNLOCK_URL,
+  API_SALARY_WAGE_SHEET_URL,
+} from '../../../services/apiRoutes';
+import { confirmDialog } from '../../../utils/components/confirmDialog';
 import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { defaultTemplate, normalizeTemplate } from '../../../utils/print-designer/printTemplate';
@@ -18,6 +25,12 @@ import type { PrintTemplate } from '../../../utils/print-designer/printTemplate'
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { BANGLA_MONTHS } from '../../../../i18n/mapper';
 import { wageMoney } from '../../../utils/print-designer/papers/wageSheetPapers';
+
+const bn = (text: string | number) => String(text).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
+const taka = (value: number) => bn(wageMoney(value) === '-' ? '0' : wageMoney(value));
+
+/** What the sheet says about itself besides its rows: attendance, the month's lock, the vouchers. */
+type SheetMeta = { attendance: any; lock: any; voucher: any };
 
 /** The summary paper's figures, one line for each department. */
 const SUMMARY_MONEY = ['total_salary', 'ot_amount', 'total_earning', 'absence_deduction', 'advance', 'revenue_stamp', 'payable'];
@@ -83,6 +96,113 @@ const toWageDocument = (rows: any[], monthLabel: string, branch: any, department
   branch,
 });
 
+/** The three things worth knowing before a sheet is printed or paid from. */
+const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows: any[]; onLock: (lock: boolean) => void; monthLoaded: boolean }) => {
+  const { attendance, lock, voucher } = meta;
+  const gaps = rows.filter((row) => Number(row.missing_days) > 0);
+  const gapDays = gaps.reduce((sum, row) => sum + Number(row.missing_days), 0);
+  const box = 'mb-2 rounded border px-3 py-2 text-sm';
+  const dmy = (iso?: string | null) => (iso ? bn(iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4)) : '');
+
+  return (
+    <div className="mb-2">
+      {/* Locked month: the sheet is the copy taken then. */}
+      {lock ? (
+        <div className={`${box} ${lock.changed ? 'border-red-400 bg-red-50 text-red-900' : 'border-gray-300 bg-gray-100 text-gray-800'}`}>
+          <b>🔒 এই মাসের শিট লক করা আছে</b> — {lock.locked_by}, {bn(String(lock.locked_at).slice(0, 16).replace('T', ' '))}
+          {lock.note ? ` (${lock.note})` : ''}
+          {lock.changed ? (
+            <div className="mt-1">
+              ⚠ লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় {taka(lock.payable_total)}, এখনকার হিসাবে {taka(lock.live_payable_total)}।
+              নতুন হিসাব চাইলে লক খুলে আবার লক করতে হবে।
+            </div>
+          ) : null}
+          {lock.can_unlock ? (
+            <button type="button" className="ml-3 rounded border border-gray-500 px-2 py-0.5 text-xs" onClick={() => onLock(false)}>
+              লক খুলুন
+            </button>
+          ) : null}
+        </div>
+      ) : monthLoaded && rows.length ? (
+        <div className="mb-2 text-right">
+          <button type="button" className="rounded border border-gray-500 px-3 py-1 text-xs" onClick={() => onLock(true)}>
+            🔒 এই মাসের শিট লক করুন
+          </button>
+        </div>
+      ) : null}
+
+      {/* 1. Attendance that has not been entered. */}
+      {attendance?.not_started ? (
+        <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>⚠ এই মাসের কোনো হাজিরা তোলা হয়নি।</div>
+      ) : null}
+      {attendance?.incomplete ? (
+        <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
+          ⚠ হাজিরা {dmy(attendance.window_end)} পর্যন্ত তোলা, মাস {dmy(attendance.month_end)} পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।
+        </div>
+      ) : null}
+      {gaps.length ? (
+        <details className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
+          <summary className="cursor-pointer">
+            ⚠ {bn(gaps.length)} জনের মোট {bn(gapDays)} দিনের হাজিরা নেই, সেগুলো absent ধরে কাটা হয়েছে (দেখুন)
+          </summary>
+          <ul className="mt-1 list-disc pl-5">
+            {gaps.map((row) => (
+              <li key={row.employee_id}>
+                {row.name_local || row.name} — {bn(row.missing_days)} দিন:{' '}
+                {bn(row.missing_dates.slice(0, 12).join(', '))}
+                {row.missing_dates.length > 12 ? ' …' : ''}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      {/* 2. The sheet against the salary vouchers. */}
+      {voucher && !voucher.posted ? (
+        <div className={`${box} border-sky-300 bg-sky-50 text-sky-900`}>
+          ℹ এই মাসের বেতন এখনো ভাউচারে (Salary Generate) তোলা হয়নি। শিটের মোট প্রদেয় {taka(voucher.sheet_total)}।
+        </div>
+      ) : null}
+      {voucher?.posted && !voucher.mismatches.length && !voucher.unposted ? (
+        <div className={`${box} border-green-400 bg-green-50 text-green-900`}>
+          ✔ শিটের মোট প্রদেয় {taka(voucher.sheet_total)}, ভাউচারে তোলা {taka(voucher.posted_total)}: মিলেছে।
+        </div>
+      ) : null}
+      {voucher?.posted && (voucher.mismatches.length || voucher.unposted) ? (
+        <details className={`${box} border-red-400 bg-red-50 text-red-900`} open={voucher.mismatches.length > 0 && voucher.mismatches.length <= 5}>
+          <summary className="cursor-pointer">
+            ⚠ শিট ও ভাউচার মেলেনি: শিট {taka(voucher.sheet_total)}, ভাউচারে {taka(voucher.posted_total)}, পার্থক্য {taka(voucher.difference)}
+            {voucher.unposted ? ` · ${bn(voucher.unposted)} জন ভাউচারে নেই` : ''}
+            {voucher.mismatches.length ? ` · ${bn(voucher.mismatches.length)} জনের টাকা আলাদা` : ''}
+          </summary>
+          {voucher.mismatches.length ? (
+            <table className="mt-1 w-full border-collapse text-xs">
+              <thead>
+                <tr>
+                  <th className="border px-1 text-left">কর্মী</th>
+                  <th className="border px-1 text-right">শিট</th>
+                  <th className="border px-1 text-right">ভাউচার</th>
+                  <th className="border px-1 text-right">পার্থক্য</th>
+                </tr>
+              </thead>
+              <tbody>
+                {voucher.mismatches.map((m: any) => (
+                  <tr key={m.employee_id}>
+                    <td className="border px-1">{m.name}</td>
+                    <td className="border px-1 text-right">{taka(m.sheet)}</td>
+                    <td className="border px-1 text-right">{taka(m.posted)}</td>
+                    <td className="border px-1 text-right">{taka(m.difference)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+        </details>
+      ) : null}
+    </div>
+  );
+};
+
 const WageSheet = ({ user }: any) => {
   const dispatch: any = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -101,6 +221,8 @@ const WageSheet = ({ user }: any) => {
   const [rows, setRows] = useState<any[] | null>(null);
   const [loadedMonth, setLoadedMonth] = useState<string>('');
   const [loadedMode, setLoadedMode] = useState<string>('');
+  const [meta, setMeta] = useState<SheetMeta | null>(null);
+  const [loadedBranch, setLoadedBranch] = useState<string | number>('');
   const [loading, setLoading] = useState(false);
   const [template, setTemplate] = useState<PrintTemplate>(() => defaultTemplate('salary_wage_sheet'));
   const [summaryTemplate, setSummaryTemplate] = useState<PrintTemplate>(() => defaultTemplate('salary_wage_summary'));
@@ -190,6 +312,8 @@ const WageSheet = ({ user }: any) => {
           .catch(() => null),
       ]);
       setRows(sheet?.data?.data?.rows ?? []);
+      setMeta({ attendance: sheet?.data?.data?.attendance ?? null, lock: sheet?.data?.data?.lock ?? null, voucher: sheet?.data?.data?.voucher ?? null });
+      setLoadedBranch(branchId);
       setLoadedMonth(month);
       setLoadedMode(deptMode);
       setTemplate(layout ? normalizeTemplate(layout, 'salary_wage_sheet') : defaultTemplate('salary_wage_sheet'));
@@ -200,6 +324,28 @@ const WageSheet = ({ user }: any) => {
       toast.error(error?.response?.data?.message || 'Could not load the wage sheet.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const lockMonth = async (lock: boolean) => {
+    const [year, mon] = loadedMonth.split('-');
+    const monthName = `${BANGLA_MONTHS[Number(mon) - 1]}-${year}`;
+    const ok = await confirmDialog(
+      lock
+        ? `${bn(monthName)} মাসের শিট লক করবেন? লক করলে পরে হাজিরা বদলালেও এই শিটের সংখ্যা বদলাবে না।`
+        : `${bn(monthName)} মাসের শিটের লক খুলবেন? তখন শিট আবার হাজিরা থেকে হিসাব হবে।`,
+      { confirmLabel: lock ? 'লক করুন' : 'লক খুলুন' },
+    );
+    if (!ok) return;
+    try {
+      const response = await httpService.post(lock ? API_SALARY_WAGE_SHEET_LOCK_URL : API_SALARY_WAGE_SHEET_UNLOCK_URL, {
+        branch_id: loadedBranch,
+        month_id: `${mon}-${year}`,
+      });
+      toast.success(response?.data?.message || (lock ? 'Month locked.' : 'Month unlocked.'));
+      await show();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not change the lock.');
     }
   };
 
@@ -322,6 +468,7 @@ const WageSheet = ({ user }: any) => {
 
       <div className="relative overflow-x-auto">
         {loading ? <Loader /> : null}
+        {meta && rows ? <SheetNotes meta={meta} rows={rows} onLock={lockMonth} monthLoaded={!!loadedMonth} /> : null}
         {groups.length ? (
           <>
             {groups.map((group) => (
