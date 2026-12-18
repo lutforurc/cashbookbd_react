@@ -144,7 +144,7 @@ const LabourLedger = (user: any) => {
     <div className="">
       <HelmetTitle title={'Labour Ledger'} />
       <div className="py-3">
-        <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-center gap-3' : 'flex flex-wrap items-end'}`}>
+        <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-center gap-3' : 'grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'}`}>
           <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'contents '}>
             {useFilterMenuEnabled && (
               <Button
@@ -302,8 +302,8 @@ const LabourLedger = (user: any) => {
             </div>
           ) : (
             <>
-              <div className="flex w-full flex-wrap items-end gap-2 xl:ml-auto xl:w-auto">
-                <div className="min-w-[min(180px,100%)] flex-1">
+              <div className="contents">
+                <div className="min-w-0">
                   <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                     {t('uiLabel.Start Date')}
                   </label>
@@ -315,23 +315,23 @@ const LabourLedger = (user: any) => {
                       handleEndDate(to);
                     }}
  setCurrentDate={handleStartDate}
- className="w-full xl:w-30! font-medium text-sm "
+ className="w-full font-medium text-sm "
  selectedDate={startDate}
  setSelectedDate={setStartDate}
                   />
                 </div>
-                <div className="min-w-[min(180px,100%)] flex-1">
+                <div className="min-w-0">
                   <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                     {t('uiLabel.End Date')}
                   </label>
                   <InputDatePicker
  setCurrentDate={handleEndDate}
- className="w-full xl:w-30! font-medium text-sm "
+ className="w-full font-medium text-sm "
  selectedDate={endDate}
  setSelectedDate={setEndDate}
                   />
                 </div>
-                <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+                <div className="col-span-full flex items-end justify-end gap-2 max-sm:[&>*]:flex-1">
                   <ButtonLoading
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}

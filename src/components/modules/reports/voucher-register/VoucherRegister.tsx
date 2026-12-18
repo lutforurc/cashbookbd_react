@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { banglaMonth, toLocalDigits, toLocalMonth } from '../../../../i18n/mapper';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -67,7 +68,11 @@ const parseApiDate = (said: any): Date | null => {
 };
 
 const VoucherRegister = ({ user }: any) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const shortDate = (v: any) => {
+    const d = dayjs(v);
+    return i18n.language === 'en' ? d.format('D-MMM-YYYY') : toLocalDigits(`${d.date()}-${banglaMonth(d.month() + 1)}-${d.year()}`, i18n.language);
+  };
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -268,7 +273,7 @@ const VoucherRegister = ({ user }: any) => {
       header: t('uiLabel.Particulars'),
       render: (row: any) => (
         <span className={row.total || row.cancelled ? 'cursor-pointer hover:underline' : ''}>
-          {row.label}
+          {toLocalMonth(row.label, i18n.language)}
         </span>
       ),
     },
@@ -338,7 +343,7 @@ const VoucherRegister = ({ user }: any) => {
               <div className="text-center font-normal">
                 <div className="italic">{report.voucher_type?.id ? report.voucher_type?.name : t('uiLabel.All Voucher Types')}</div>
                 <div>
-                  {dayjs(report.from).format('D-MMM-YYYY')} {t('reportLabel.to')} {dayjs(report.to).format('D-MMM-YYYY')}
+                  {shortDate(report.from)} {t('reportLabel.to')} {shortDate(report.to)}
                 </div>
               </div>
             ),
