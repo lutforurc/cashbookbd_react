@@ -269,7 +269,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
     const rootRef = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
     const { i18n } = useTranslation();
-    useLocalDigits(rootRef, (i18n.language || 'en') !== 'en');
+    // The Monthly Wage Sheet is a Bangla paper: its digits are Bangla whatever the screen says.
+    useLocalDigits(rootRef, (i18n.language || 'en') !== 'en' || (template.docType === 'salary_wage_sheet' || template.docType === 'salary_wage_summary'));
 
     /**
      * Who is at the printer.
@@ -1774,6 +1775,15 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           totals[`total_${field}`] ?? totals[`total_${field.replace(/_lines$/, '')}`];
 
         if (figure === undefined) return null;
+        // The wage sheet's Total row: the app's thousandSeparator, like its lines.
+        // Hours and the rate read to two places, days keep a half day; money follows the branch.
+        if (template.docType === 'salary_wage_sheet' || template.docType === 'salary_wage_summary') {
+          if (field === 'ot_hours' || field === 'ot_rate') return thousandSeparator(figure, 2);
+          if (['weekly_holiday', 'festival_holiday', 'sick_leave', 'earned_leave', 'absent_days', 'late_days'].includes(field)) {
+            return figure ? figure.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '-';
+          }
+          return thousandSeparator(figure);
+        }
         return fieldFormat(field)?.format === 'count' ? countText(figure) : thousandSeparator(figure);
       };
 
@@ -1972,9 +1982,11 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                    * wants its second line quiet again would need an option of
                    * its own; there is none.
                    */
-                  const sub = column.subField
-                    ? String(cell(row, startIndex + rowIndex, column.subField) ?? '').trim()
-                    : '';
+                  // One field, or several -- "card_no,designation" -- each on a line of its own;
+                  // a field with nothing to say on this row adds no line.
+                  const subLines = (column.subField ? column.subField.split(',') : [])
+                    .map((key) => String(cell(row, startIndex + rowIndex, key.trim()) ?? '').trim())
+                    .filter(Boolean);
 
                   // ⚠️ The rate column only, and only where it disagrees with
                   // the order. Marked in the paper's own black -- bold, with an
@@ -2097,11 +2109,11 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                           : cell(row, startIndex + rowIndex, column.field)}
                       {marked ? ' *' : ''}
 
-                      {sub ? (
-                        <div className="leading-snug">
+                      {subLines.map((sub, subIndex) => (
+                        <div key={subIndex} className="leading-snug">
                           {column.subInBrackets ? `(${sub})` : sub}
                         </div>
-                      ) : null}
+                      ))}
                       </Turned>
                     </td>
                   );
