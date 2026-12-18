@@ -340,6 +340,7 @@ const EmployeeEdit = ({ user }: any) => {
               placeholder={t('hrmEmployeeForm.nidPh')}
               label={t('hrmEmployeeForm.nid')}
               name="nid"
+              localDigits
               value={formData.nid}
               onChange={handleChange}
             />
@@ -348,6 +349,7 @@ const EmployeeEdit = ({ user }: any) => {
               placeholder={t('hrmEmployeeForm.cardNoPh')}
               label={rl('Card No')}
               name="card_no"
+              localDigits
               value={formData.card_no || ''}
               onChange={handleChange}
             />
@@ -395,6 +397,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="mobile"
               label={t('hrmEmployeeForm.mobile')}
               name="mobile"
+              localDigits
               value={formData.mobile}
               onChange={handleChange}
             />
@@ -571,6 +574,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="basic_salary"
               label={t('hrmEmployeeForm.basicSalary')}
               name="basic_salary"
+              localDigits
               value={formData.basic_salary}
               onChange={handleChange}
             />
@@ -579,6 +583,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="house_rent"
               label={t('hrmEmployeeForm.houseRent')}
               name="house_rent"
+              localDigits
               value={formData.house_rent}
               onChange={handleChange}
             />
@@ -587,6 +592,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="medical"
               label={t('hrmEmployeeForm.medical')}
               name="medical"
+              localDigits
               value={formData.medical}
               onChange={handleChange}
             />
@@ -595,6 +601,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="others_allowance"
               label={t('hrmEmployeeForm.othersAllowance')}
               name="others_allowance"
+              localDigits
               value={formData.others_allowance}
               onChange={handleChange}
             />
@@ -602,6 +609,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="daily_wage"
               label={t('hrmEmployeeForm.dailyWage')}
               name="daily_wage"
+              localDigits
               type="number"
               value={formData.daily_wage}
               onChange={handleChange}
@@ -610,6 +618,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="ot_rate"
               label={t('hrmEmployeeForm.otRate')}
               name="ot_rate"
+              localDigits
               type="number"
               value={formData.ot_rate}
               onChange={handleChange}
@@ -619,6 +628,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="loan_deduction"
               label={t('hrmEmployeeForm.loanDeduction')}
               name="loan_deduction"
+              localDigits
               value={formData.loan_deduction}
               onChange={handleChange}
             />
@@ -627,6 +637,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="others_deduction"
               label={t('hrmEmployeeForm.othersDeduction')}
               name="others_deduction"
+              localDigits
               value={formData.others_deduction}
               onChange={handleChange}
             />
@@ -634,6 +645,7 @@ const EmployeeEdit = ({ user }: any) => {
               id="employee_serial"
               label={t('hrmEmployeeForm.serial')}
               name="employee_serial"
+              localDigits
               value={formData.employee_serial}
               onChange={handleChange}
             />

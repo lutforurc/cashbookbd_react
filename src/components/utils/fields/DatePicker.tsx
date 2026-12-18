@@ -1,10 +1,11 @@
 import React from 'react';
 import ReactDatePicker, { registerLocale } from 'react-datepicker';
 import { bn as banglaLocale } from 'date-fns/locale';
+import { isValid as isValidDate, parse as parseDate } from 'date-fns';
 import 'react-datepicker/dist/react-datepicker.css';
 import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
 import { useLanguage } from '../../../i18n/useLanguage';
-import { toLocalDigits } from '../../../i18n/mapper';
+import { toLatinDigits, toLocalDigits } from '../../../i18n/mapper';
 import { datePickerFormat } from '../utils-functions/appDate';
 import { useTranslation } from 'react-i18next';
 import DatePresets from './DatePresets';
@@ -21,35 +22,52 @@ const DatePicker: typeof ReactDatePicker =
   ((ReactDatePicker as any).default ?? ReactDatePicker) as typeof ReactDatePicker;
 
 /**
- * The date field's own input, so a chosen date reads in Bangla digits
- * ("২৪/১১/২০২৬") while the screen is in a local language.
+ * The date field's own input: a date reads in Bangla digits ("২৪/১১/২০২৬") while the
+ * screen is in a local language -- at rest AND while it is clicked into and typed in.
  *
- * The digits are only changed while the field is idle. On focus it shows the
- * Latin value it parses against dd/MM/yyyy, so typing, backspacing and the
- * picker's own parsing are untouched; on blur it goes back to Bangla. The date
- * handed to the caller is still the Date object, never a formatted string.
+ * ⚠️ The picker parses whatever its input holds, and it parses Latin digits only. So on a
+ * plain date field (`typeFormat`) this input keeps what is typed itself: it shows it in
+ * Bangla digits, reads it as Latin, and hands the picker a finished Date (`onTyped`) --
+ * the picker's own text handling is not used. Every other field (month, year, time, an
+ * English screen) is left to the picker. The date handed to the caller is a Date object,
+ * never a formatted string.
  */
 const BanglaDateInput = React.forwardRef<HTMLInputElement, any>((props, ref) => {
   const { code } = useLanguage();
-  const [focused, setFocused] = React.useState(false);
-
-  // `keepLocalDigits`: a month picker is clicked, not typed into, so its year stays in Bangla digits
-  // while the field is focused too (a typed date is what needs the Latin ones to parse).
-  const { onFocus, onBlur, value, keepLocalDigits, ...rest } = props;
+  const local = Boolean(code && code !== 'en');
+  // What is being typed, or null while the picker's own value is shown.
+  const [text, setText] = React.useState<string | null>(null);
+  const { onBlur, onChange, value, keepLocalDigits, typeFormat, onTyped, ...rest } = props;
   const raw = value == null ? '' : String(value);
-  const display = (!focused || keepLocalDigits) && code && code !== 'en' ? toLocalDigits(raw, code) : raw;
+  const own = local && Boolean(typeFormat);
+
+  // A date chosen in the calendar (or committed from the typing) replaces the typed text.
+  React.useEffect(() => setText(null), [raw]);
+
+  const shown = text ?? (local ? toLocalDigits(raw, code) : raw);
 
   return (
     <input
       {...rest}
       ref={ref}
-      value={display}
-      onFocus={(event: React.FocusEvent<HTMLInputElement>) => {
-        setFocused(true);
-        onFocus?.(event);
+      value={shown}
+      {...(own ? { 'data-local-digits': '' } : {})}
+      onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+        if (!own) {
+          onChange?.(event);
+          return;
+        }
+        const latin = toLatinDigits(event.target.value);
+        setText(toLocalDigits(latin, code));
+        if (latin.trim() === '') {
+          onTyped(null);
+          return;
+        }
+        const date = parseDate(latin, typeFormat, new Date());
+        if (isValidDate(date)) onTyped(date);
       }}
       onBlur={(event: React.FocusEvent<HTMLInputElement>) => {
-        setFocused(false);
+        setText(null);
         onBlur?.(event);
       }}
     />
@@ -184,7 +202,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         disabled={disabled}
         isClearable={isClearable}
         minDate={minDate ?? undefined}
-        customInput={<BanglaDateInput keepLocalDigits={month && fullMonth} />}
+        customInput={<BanglaDateInput keepLocalDigits={month && fullMonth} typeFormat={!month && !year && !showTime ? datePickerFormat() : undefined} onTyped={handleDateChange} />}
         className={`${FIELD_BASE} pl-3 ${className ?? ''}`}
         showMonthYearPicker={month}
         showFullMonthYearPicker={month && fullMonth}

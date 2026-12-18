@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -154,13 +155,15 @@ const AddGrade = () => {
             <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('grade.applyHint')}</p>
             <div className="flex flex-wrap items-end gap-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-600 dark:text-slate-300">{t('grade.applyFrom')}</label>
-                <input
-                  type="month"
-                  value={applyMonth}
-                  onChange={(e) => setApplyMonth(e.target.value)}
-                  className={fieldClass(undefined, 'text-sm')}
-                />
+                <InputDatePicker
+              id="grade_apply_month"
+              label={t('grade.applyFrom')}
+              month
+              fullMonth
+              selectedDate={new Date(Number(applyMonth.slice(0, 4)), Number(applyMonth.slice(5, 7)) - 1, 1)}
+              setSelectedDate={(date) => date && setApplyMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)}
+              setCurrentDate={() => undefined}
+            />
               </div>
               <ButtonLoading
                 onClick={async (e: React.MouseEvent<HTMLButtonElement>) => {
