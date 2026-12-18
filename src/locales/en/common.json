@@ -10968,6 +10968,7 @@
       "payment": "Payment",
       "bookBalanceAsOnHint": "Cash book balance as on {{date}} — everything through the cash head since the branch opened",
       "netOverRange": "Net {{amount}} over the range",
+      "receivedFoot": "{{count}} vouchers · {{pending}} to receive",
       "reorderNow": "Reorder Now",
       "lowestStock": "Lowest Stock",
       "nothingBelowReorder": "Nothing below its reorder level",

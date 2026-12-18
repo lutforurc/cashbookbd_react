@@ -1026,6 +1026,8 @@ export const API_SALARY_SHEET_YEARLY_URL = `${API_BASE_URL}/hrms/salary-sheet-ye
 export const API_SALARY_SHEET_PRINT_URL = `${API_BASE_URL}/hrms/salary-sheet-print`;
 export const API_SALARY_DEPARTMENT_COST_URL = `${API_BASE_URL}/hrms/salary-department-cost`;
 export const API_SALARY_WAGE_SHEET_URL = `${API_BASE_URL}/hrms/salary-wage-sheet`;
+export const API_SALARY_WAGE_SHEET_LOCK_URL = `${API_BASE_URL}/hrms/salary-wage-sheet/lock`;
+export const API_SALARY_WAGE_SHEET_UNLOCK_URL = `${API_BASE_URL}/hrms/salary-wage-sheet/unlock`;
 export const API_SALARY_SHEET_UPDATE_URL = `${API_BASE_URL}/hrms/salary-sheet-update`;
 export const API_SALARY_SHEET_ROW_DELETE_URL = `${API_BASE_URL}/hrms/salary-sheet-row-delete`;
 

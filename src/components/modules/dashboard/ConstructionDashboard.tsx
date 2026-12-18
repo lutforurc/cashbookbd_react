@@ -57,7 +57,7 @@ import BranchRollCallCard from './BranchRollCallCard';
 import InterBranchTransfersCard from './InterBranchTransfersCard';
 import routes from '../../services/appRoutes';
 import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
-import { CardTitle, DASHBOARD_FADE } from './dashboardKit';
+import { CARD_FOOT, CardTitle, DASHBOARD_FADE } from './dashboardKit';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -613,7 +613,8 @@ const ConstructionDashboard = () => {
                   {totalDebit ? t('stockUi.constructionDash.tk', { amount: thousandSeparator(totalDebit) }) : '-'}
                 </span>
               </div>
-              <div className="hover-scrollbar min-h-0 flex-1 overflow-y-auto">
+              {/* No reserved strip for the scrollbar: it showed as an empty band down the right edge. */}
+              <div className="hover-scrollbar min-h-0 flex-1 overflow-y-auto" style={{ scrollbarGutter: 'auto' }}>
                 {Object.entries(groupedReceiveDetails).map(([branchKey, items]) => {
                   if (!Array.isArray(items) || items.length === 0) {
                     return null;
@@ -648,14 +649,21 @@ const ConstructionDashboard = () => {
                           <span className="font-bold text-slate-800 whitespace-nowrap dark:text-[rgb(var(--c-text))]">
                             {thousandSeparator(branchTotal)}
                           </span>
-                          <span className="w-5 text-right text-sky-600">
+                          {/* Same column as the tick on each voucher below, so the total lines up with
+                              the amounts. A head office toggles the branch open; anywhere else the
+                              mark says whether every voucher of the branch has been received. */}
+                          <span className="w-7 shrink-0 text-right text-sky-600">
                             {isHeadOfficeBranch ? (
                               isExpanded ? (
                                 <FaMinus className="inline-block text-xs" />
                               ) : (
                                 <FaPlus className="inline-block text-xs" />
                               )
-                            ) : null}
+                            ) : items.every((item: any) => isRemittanceProcessed(item) || successItems[getReceiveDetailStatusKey(item)]) ? (
+                              <FaCheckCircle className="inline-block text-sm text-green-500" />
+                            ) : (
+                              <FaRightToBracket className="inline-block text-sm text-red-500" />
+                            )}
                           </span>
                         </div>
                       </Button>
@@ -724,6 +732,18 @@ const ConstructionDashboard = () => {
                     </div>
                   );
                 })}
+              </div>
+
+              {/* The foot every other card has: how many vouchers, how many still to be received. */}
+              <div className={`${CARD_FOOT} gap-1.5 border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] text-slate-400 dark:text-slate-400`}>
+                <FaRegClock className="shrink-0 text-[11px]" />
+                <span className="min-w-0 truncate">
+                  {(() => {
+                    const all = Object.values(groupedReceiveDetails).flat() as any[];
+                    const pending = all.filter((item) => !(isRemittanceProcessed(item) || successItems[getReceiveDetailStatusKey(item)])).length;
+                    return t('stockUi.dash.receivedFoot', { count: all.length, pending });
+                  })()}
+                </span>
               </div>
             </div>
           </div>
