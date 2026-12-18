@@ -1,8 +1,7 @@
 import { toast } from 'react-toastify';
 import {
-  FiActivity, FiAlertTriangle, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
+  FiActivity, FiAlertTriangle, FiGlobe, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
 } from 'react-icons/fi';
-import { FaAndroid } from 'react-icons/fa';
 
 import { rowActionClass } from '../../../theme/buttonStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -17,9 +16,9 @@ import {
 const client: Column = ['Client', (r) => <Badge text={r.client} />, (r) => r.client];
 
 const FROM: Record<string, [string, string, typeof FiMonitor]> = {
-  app: ['Mobile app', TONE.good, FaAndroid],
+  app: ['Mobile app', TONE.good, FiSmartphone],
   web: ['Web', TONE.info, FiMonitor],
-  'web-phone': ['Web (phone)', TONE.warn, FiSmartphone],
+  'web-phone': ['Web (phone)', TONE.warn, FiGlobe],
 };
 
 const Device = ({ way }: { way: string }) => {
