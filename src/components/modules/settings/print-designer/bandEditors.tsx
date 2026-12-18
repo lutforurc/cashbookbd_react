@@ -1138,21 +1138,33 @@ export const TableBandEditor: React.FC<{
                 {t('uiLabel.Under it')}
               </span>
 
-              <Select
-                value={column.subField ?? ''}
-                draggable={false}
-                onChange={(event) => update(index, { subField: event.target.value || undefined })}
-                className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
-              >
-                <option value="">{t('uiLabel.Nothing')}</option>
-                {lineFieldsFor(docType)
-                  .filter((entry) => entry.key !== column.field)
-                  .map((entry) => (
-                    <option key={entry.key} value={entry.key}>
-                      {entry.name}
-                    </option>
-                  ))}
-              </Select>
+              {/* One line per chosen field, in order; the last box adds another. Saved as
+                  "card_no,designation" -- a column saved with one field reads as before. */}
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                {[...(column.subField ? column.subField.split(',') : []), ''].map((key, lineIndex, all) => (
+                  <Select
+                    key={lineIndex}
+                    value={key}
+                    draggable={false}
+                    onChange={(event) => {
+                      const keys = all.slice(0, -1);
+                      if (event.target.value) keys[lineIndex] = event.target.value;
+                      else keys.splice(lineIndex, 1);
+                      update(index, { subField: keys.filter(Boolean).join(',') || undefined });
+                    }}
+                    className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
+                  >
+                    <option value="">{lineIndex === all.length - 1 ? t('uiLabel.Add a line') : t('uiLabel.Nothing')}</option>
+                    {lineFieldsFor(docType)
+                      .filter((entry) => entry.key !== column.field)
+                      .map((entry) => (
+                        <option key={entry.key} value={entry.key}>
+                          {entry.name}
+                        </option>
+                      ))}
+                  </Select>
+                ))}
+              </div>
 
               {column.subField ? (
                 <CheckRow

@@ -1,8 +1,9 @@
 import store from "../../../store";
 
-const thousandSeparator = (value: number) => {
+/** `places` overrides the branch's decimal places for one figure (e.g. 2 for hours and rates). */
+const thousandSeparator = (value: number, places?: number) => {
   const settings = store.getState()?.settings;
-  const rawDecimalPlaces = Number(settings?.data?.branch?.decimal_places ?? 0);
+  const rawDecimalPlaces = Number(places ?? settings?.data?.branch?.decimal_places ?? 0);
   // Guard against NaN / out-of-range config values: toLocaleString only
   // accepts minimum/maximumFractionDigits in the 0–20 range.
   const decimalPlaces = Number.isFinite(rawDecimalPlaces)

@@ -49,6 +49,7 @@ import {
   FESTIVAL_BONUS_SAMPLE,
   LOAN_LEDGER_SAMPLE,
 } from '../../../utils/print-designer/papers/hrmsPapers';
+import { WAGE_SHEET_SAMPLE, WAGE_SUMMARY_SAMPLE } from '../../../utils/print-designer/papers/wageSheetPapers';
 import {
   BUYER_DUES_SAMPLE,
   INSTALLMENT_STATEMENT_SAMPLE,
@@ -1523,6 +1524,8 @@ export const sampleFor = (docType: string): DocumentData => {
   if (docType === 'material_issue_product_wise') return MATERIAL_ISSUE_PRODUCT_WISE_SAMPLE;
   if (docType === 'material_issue') return MATERIAL_ISSUE_SAMPLE;
   if (docType === 'dept_salary_cost') return DEPT_SALARY_SAMPLE;
+  if (docType === 'salary_wage_sheet') return WAGE_SHEET_SAMPLE;
+  if (docType === 'salary_wage_summary') return WAGE_SUMMARY_SAMPLE;
   if (docType === 'loan_ledger') return LOAN_LEDGER_SAMPLE;
   if (docType === 'festival_bonus') return FESTIVAL_BONUS_SAMPLE;
   if (docType === 'attendance_summary') return ATTENDANCE_SAMPLE;

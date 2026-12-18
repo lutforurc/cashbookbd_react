@@ -241,6 +241,15 @@ import {
   loanLedgerPaper,
 } from './papers/hrmsPapers';
 import {
+  WAGE_SHEET_INFO_FIELDS,
+  WAGE_SHEET_LINE_FIELDS,
+  WAGE_SHEET_PRESETS,
+  WAGE_SUMMARY_LINE_FIELDS,
+  WAGE_SUMMARY_PRESETS,
+  wageSheetPaper,
+  wageSummaryPaper,
+} from './papers/wageSheetPapers';
+import {
   BUYER_DUES_INFO_FIELDS,
   BUYER_DUES_LINE_FIELDS,
   BUYER_DUES_PRESETS,
@@ -412,6 +421,8 @@ export type DocType =
   | 'product_stock'
   | 'stock_details'
   | 'salary_sheet'
+  | 'salary_wage_sheet'
+  | 'salary_wage_summary'
   | 'salary_year_employee'
   | 'salary_year_month'
   | 'salary_statement'
@@ -579,6 +590,16 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'salary_sheet',
     name: 'Salary Sheet',
     hint: 'One month of salary for a branch, a row per employee.',
+  },
+  {
+    id: 'salary_wage_summary',
+    name: 'Monthly Wage Summary',
+    hint: 'The last page of a department-wise wage sheet: a line for each department and the grand total.',
+  },
+  {
+    id: 'salary_wage_sheet',
+    name: 'Monthly Wage Sheet',
+    hint: 'The A4 landscape wage sheet (six workers a page): pay heads, attendance, overtime, deductions and signatures.',
   },
   {
     id: 'salary_year_employee',
@@ -1162,7 +1183,17 @@ export const composeProduct = (
 
   const out: string[] = [];
 
-  for (const line of composedPattern(column).split('\n')) {
+  // An optional stretch that runs over several lines -- "[{name}\n{designation}]" -- reads
+  // as each of its lines being optional on its own: a line shows when it has a value, and
+  // the bracket never prints. (A stretch is only ever resolved within one line.)
+  const pattern = composedPattern(column).replace(/\[([^\[\]]*\n[^\[\]]*)\]/g, (_all, inner: string) =>
+    inner
+      .split('\n')
+      .map((line) => (line.trim() ? `[${line}]` : line))
+      .join('\n'),
+  );
+
+  for (const line of pattern.split('\n')) {
     // A line that is ONE token holding a LIST -- the ledger's `{products}` --
     // stands for that list, one entry to a line, exactly as the adapter's own
     // `product_details_lines` would print it. Any other token is a single value.
@@ -3221,6 +3252,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_INFO_FIELDS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_INFO_FIELDS;
   if (docType === 'salary_sheet') return SALARY_SHEET_INFO_FIELDS;
+  if (docType === 'salary_wage_sheet' || docType === 'salary_wage_summary') return WAGE_SHEET_INFO_FIELDS;
   if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_INFO_FIELDS;
   if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_INFO_FIELDS;
   if (docType === 'salary_statement') return SALARY_STATEMENT_INFO_FIELDS;
@@ -3345,6 +3377,8 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_LINE_FIELDS;
   if (docType === 'salary_sheet') return SALARY_SHEET_LINE_FIELDS;
+  if (docType === 'salary_wage_sheet') return WAGE_SHEET_LINE_FIELDS;
+  if (docType === 'salary_wage_summary') return WAGE_SUMMARY_LINE_FIELDS;
   if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_LINE_FIELDS;
   if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_LINE_FIELDS;
   if (docType === 'salary_statement') return SALARY_STATEMENT_LINE_FIELDS;
@@ -3588,6 +3622,7 @@ const ALL_INFO_BY_KEY = byKey([
   ...MATERIAL_ISSUE_PRODUCT_WISE_INFO_FIELDS,
   ...MATERIAL_ISSUE_INFO_FIELDS,
   ...DEPT_SALARY_INFO_FIELDS,
+  ...WAGE_SHEET_INFO_FIELDS,
   ...LOAN_LEDGER_INFO_FIELDS,
   ...FESTIVAL_BONUS_INFO_FIELDS,
   ...ATTENDANCE_INFO_FIELDS,
@@ -3655,7 +3690,7 @@ const ALL_LINE_BY_KEY = byKey([
   // invoice catalogues, and add only opening / stock_in / stock_out / purchase_pct.
   ...PRODUCT_STOCK_LINE_FIELDS,
   ...STOCK_DETAILS_LINE_FIELDS,
-  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...SALARY_YEAR_EMPLOYEE_LINE_FIELDS, ...SALARY_YEAR_MONTH_LINE_FIELDS, ...SALARY_YEAR_DEPARTMENT_LINE_FIELDS, ...SALARY_YEAR_ACCOUNT_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS, ...MATERIAL_ISSUE_SUMMARY_LINE_FIELDS, ...MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS, ...MATERIAL_ISSUE_LINE_FIELDS, ...DEPT_SALARY_LINE_FIELDS, ...LOAN_LEDGER_LINE_FIELDS, ...FESTIVAL_BONUS_LINE_FIELDS, ...ATTENDANCE_LINE_FIELDS, ...ATT_MONTHLY_LINE_FIELDS, ...EMPLOYEE_LIST_LINE_FIELDS, ...BUYER_DUES_LINE_FIELDS, ...SOLD_UNIT_LINE_FIELDS, ...UNIT_FITTINGS_LINE_FIELDS, ...UNIT_HANDOVER_LINE_FIELDS, ...INSTALLMENT_STATEMENT_LINE_FIELDS, ...LOW_STOCK_LINE_FIELDS, ...STOCK_ALERT_LINE_FIELDS, ...PRODUCT_LIST_LINE_FIELDS, ...PRODUCT_TRACKING_LINE_FIELDS, ...DUE_INSTALLMENT_LINE_FIELDS, ...BANK_RECON_LINE_FIELDS, ...APPROVAL_AUDIT_LINE_FIELDS, ...PL_DATE_WISE_LINE_FIELDS, ...COLLECTION_SHEET_LINE_FIELDS, ...EMPLOYEE_COLLECTION_LINE_FIELDS, ...BRANCH_CHALLAN_LINE_FIELDS]);
+  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...WAGE_SHEET_LINE_FIELDS, ...WAGE_SUMMARY_LINE_FIELDS, ...SALARY_YEAR_EMPLOYEE_LINE_FIELDS, ...SALARY_YEAR_MONTH_LINE_FIELDS, ...SALARY_YEAR_DEPARTMENT_LINE_FIELDS, ...SALARY_YEAR_ACCOUNT_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS, ...MATERIAL_ISSUE_SUMMARY_LINE_FIELDS, ...MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS, ...MATERIAL_ISSUE_LINE_FIELDS, ...DEPT_SALARY_LINE_FIELDS, ...LOAN_LEDGER_LINE_FIELDS, ...FESTIVAL_BONUS_LINE_FIELDS, ...ATTENDANCE_LINE_FIELDS, ...ATT_MONTHLY_LINE_FIELDS, ...EMPLOYEE_LIST_LINE_FIELDS, ...BUYER_DUES_LINE_FIELDS, ...SOLD_UNIT_LINE_FIELDS, ...UNIT_FITTINGS_LINE_FIELDS, ...UNIT_HANDOVER_LINE_FIELDS, ...INSTALLMENT_STATEMENT_LINE_FIELDS, ...LOW_STOCK_LINE_FIELDS, ...STOCK_ALERT_LINE_FIELDS, ...PRODUCT_LIST_LINE_FIELDS, ...PRODUCT_TRACKING_LINE_FIELDS, ...DUE_INSTALLMENT_LINE_FIELDS, ...BANK_RECON_LINE_FIELDS, ...APPROVAL_AUDIT_LINE_FIELDS, ...PL_DATE_WISE_LINE_FIELDS, ...COLLECTION_SHEET_LINE_FIELDS, ...EMPLOYEE_COLLECTION_LINE_FIELDS, ...BRANCH_CHALLAN_LINE_FIELDS]);
 
 /** The catalogue's own name for a field, or the key itself if it is unknown. */
 export const fieldName = (key: string) =>
@@ -6259,6 +6294,8 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_PRESETS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_PRESETS;
   if (docType === 'salary_sheet') return SALARY_SHEET_PRESETS;
+  if (docType === 'salary_wage_sheet') return WAGE_SHEET_PRESETS;
+  if (docType === 'salary_wage_summary') return WAGE_SUMMARY_PRESETS;
   if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_PRESETS;
   if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_PRESETS;
   if (docType === 'salary_statement') return SALARY_STATEMENT_PRESETS;
@@ -6352,6 +6389,8 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'company_scheme_receivable') return companySchemeReceivablePaper();
   if (docType === 'company_scheme_receipts') return companySchemeReceiptsPaper();
   if (docType === 'salary_sheet') return salarySheetPaper();
+  if (docType === 'salary_wage_sheet') return wageSheetPaper();
+  if (docType === 'salary_wage_summary') return wageSummaryPaper();
   if (docType === 'salary_year_employee') return salaryYearEmployeePaper();
   if (docType === 'salary_year_month') return salaryYearMonthPaper();
   if (docType === 'salary_statement') return salaryStatementPaper();
