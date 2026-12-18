@@ -465,7 +465,7 @@ const DateWiseInOut = ({ user }: any) => {
  className="w-full text-sm font-medium"
           />
 
-          <div className="flex flex-wrap items-end gap-2 max-sm:[&>button]:flex-1">
+          <div className="col-span-full flex flex-wrap items-end gap-2 max-sm:[&>button]:flex-1 min-[1881px]:col-span-1">
             <ButtonLoading
               onClick={runReport}
               buttonLoading={buttonLoading}
