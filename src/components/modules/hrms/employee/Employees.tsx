@@ -27,6 +27,7 @@ import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 const ROW_CHECKBOX_STYLE = { width: '1.3rem', height: '1.3rem' };
 import i18n from '../../../../i18n';
 import { useTranslation } from 'react-i18next';
+import { toLocalDigits } from '../../../../i18n/mapper';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ASSIGN_DEPARTMENT_URL } from '../../../services/apiRoutes';
 
@@ -173,6 +174,11 @@ const Employees = ({ user }: any) => {
   };
 
 
+  // A number box cannot hold Bangla digits, so these two are text boxes that SHOW local digits and
+  // hand the table (and the server) Latin ones: whatever is typed, Bangla or not, is saved as 0-9.
+  const showDigits = (value: unknown) => toLocalDigits(String(value ?? ''), i18n.language);
+  const latinDigits = (value: string) => value.replace(/[\u09e6-\u09ef]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6));
+
   const handleInputChange = (id: number, field: string, value: string) => {
     setTableData(prev => prev.map(row => row.id === id ? { ...row, [field]: value } : row)
     );
@@ -261,14 +267,15 @@ const Employees = ({ user }: any) => {
       cellClass: 'text-center',
       render: (row: any) => (
         <InputElement
-          type="number"
-          value={row.employee_serial ?? ""}
+          type="text"
+          inputMode="numeric"
+          value={showDigits(row.employee_serial)}
           className="text-center w-16"
           onChange={(e) =>
             handleInputChange(
               row.id,
               "employee_serial",
-              e.target.value
+              latinDigits(e.target.value).replace(/\D/g, '')
             )
           }
           onBlur={() =>
@@ -292,7 +299,8 @@ const Employees = ({ user }: any) => {
       header: t('employeeList.employeeName'),
       render: (row: any) => (
         <>
-          <p className="">{row.name}</p>
+          {/* In Bangla the employee's own Bangla name, where one is saved; the English name otherwise. */}
+          <p className="">{(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}</p>
         </>
       ),
     },
@@ -348,14 +356,15 @@ const Employees = ({ user }: any) => {
       render: (row: any) => (
         <>
           <InputElement
-            type="number"
-            value={row.mobile ?? ""}
+            type="text"
+            inputMode="numeric"
+            value={showDigits(row.mobile)}
             className="text-center w-30"
             onChange={(e) =>
               handleInputChange(
                 row.id,
                 "mobile",
-                e.target.value
+                latinDigits(e.target.value).replace(/[^\d+]/g, '')
               )
             }
             onBlur={() =>

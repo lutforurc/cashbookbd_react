@@ -7,7 +7,7 @@ import { FiPrinter, FiX } from 'react-icons/fi';
 
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { TAB_ACTIVE, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
-import { FIELD_BASE, FIELD_PADDING } from '../../../../theme/fieldStyles';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ID_CARD_SETTINGS_URL, API_EMPLOYEE_LIST_URL } from '../../../services/apiRoutes';
 import { resolveAssetUrl } from '../../../services/resolveAssetUrl';
@@ -41,6 +41,13 @@ type Props = {
   /** The list's current filters, for "everyone matching". */
   filters: Filters;
 };
+
+const isoToDate = (iso: string): Date => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+};
+const dateToIso = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const todayIso = () => {
   const d = new Date();
@@ -193,14 +200,17 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
           </div>
 
           <div>
-            <label className="mb-1 block font-medium" htmlFor="id_card_issue_date">{t('idCard.issueDate')}</label>
-            <input
-              id="id_card_issue_date"
-              type="date"
-              className={`${FIELD_BASE} ${FIELD_PADDING} w-48`}
-              value={issueDate}
-              onChange={(e) => setIssueDate(e.target.value || todayIso())}
-            />
+            {/* The app's own date field: Bangla digits, month names and calendar while the screen is Bangla
+                (the browser's date box always shows the computer's language). The card still gets 'yyyy-mm-dd'. */}
+            <div className="w-48">
+              <InputDatePicker
+                id="id_card_issue_date"
+                label={t('idCard.issueDate')}
+                selectedDate={isoToDate(issueDate)}
+                setSelectedDate={(date) => setIssueDate(date ? dateToIso(date) : todayIso())}
+                setCurrentDate={() => undefined}
+              />
+            </div>
           </div>
 
           {missingSetup ? <p className="text-xs text-amber-600">{t('hrmIdCardDlg.setupHint')}</p> : null}
