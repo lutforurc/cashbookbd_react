@@ -25,6 +25,8 @@ export const useLatinDigitsInput = () => {
       const field = event.target;
       if (!isTextField(field)) return;
       if (field.isContentEditable || field.closest('[contenteditable]')) return;
+      // A field that shows Bangla digits and reads them itself (data-local-digits) is left as typed.
+      if (field.hasAttribute('data-local-digits')) return;
 
       const value = field.value;
       if (!value) return;

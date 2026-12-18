@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
@@ -166,12 +167,14 @@ const TilesPurchaseReport = () => {
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Month')}</label>
-            <input
-              type="month"
-              className={`${FIELD_SELECT} w-full px-2 text-sm font-medium`}
-              value={month}
-              onChange={(event) => setMonth(event.target.value)}
+            <InputDatePicker
+              id="tiles_purchase_month"
+              label={t('uiLabel.Month')}
+              month
+              fullMonth
+              selectedDate={new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1)}
+              setSelectedDate={(date) => date && setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)}
+              setCurrentDate={() => undefined}
             />
           </div>
         </div>

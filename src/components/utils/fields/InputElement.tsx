@@ -9,6 +9,8 @@ import {
   FieldSize,
   fieldClass,
 } from '../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
+import { toLatinDigits, toLocalDigits } from '../../../i18n/mapper';
 import { Input } from './FormControls';
 import { NEGATIVE_VALUE_MESSAGE, isNegativeNumeric } from '../utils-functions/nonNegative';
 
@@ -63,6 +65,12 @@ interface InputElementProps {
   allowNegative?: boolean;
   /** Read-only text drawn at the right end inside the box; not part of the value. */
   suffix?: React.ReactNode;
+  /**
+   * Shows the digits as Bangla digits while the screen is Bangla. The box then
+   * is a text box (a number box cannot show them), and what is typed, Bangla or
+   * Latin, reaches onChange as Latin digits, so nothing that parses it changes.
+   */
+  localDigits?: boolean;
 }
 
 const InputElement: React.FC<InputElementProps> = ({
@@ -94,7 +102,22 @@ const InputElement: React.FC<InputElementProps> = ({
   size,
   allowNegative = false,
   suffix,
+  localDigits = false,
 }) => {
+  const { i18n } = useTranslation();
+  const bangla = localDigits && (i18n.language || 'en') !== 'en';
+  if (bangla) {
+    const latinChange = onChange;
+    onChange = (event) => {
+      event.target.value = toLatinDigits(event.target.value);
+      latinChange(event);
+    };
+    value = toLocalDigits(String(value ?? ''), 'local');
+    if (type === 'number') {
+      type = 'text';
+      inputMode = inputMode ?? 'decimal';
+    }
+  }
   const hasSuffix = suffix !== undefined && suffix !== null && suffix !== '';
   const nativeDateTimeClass = ['date', 'time', 'datetime-local', 'month'].includes(type)
     ? 'native-date-time-input'
@@ -189,6 +212,7 @@ const InputElement: React.FC<InputElementProps> = ({
           onBlur={onBlur}
           onFocus={onFocus}
           type={type}
+          {...(bangla ? { 'data-local-digits': '' } : {})}
           placeholder={placeholder}
           disabled={disabled}
           inputMode={inputMode}

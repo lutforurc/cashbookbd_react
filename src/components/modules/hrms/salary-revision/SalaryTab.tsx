@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { FiPlus, FiSave } from 'react-icons/fi';
 
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import InputElement from '../../../utils/fields/InputElement';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
@@ -445,20 +446,24 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
           name="salary_structure_id"
           label={t('hrmSalaryStruct.structure')}
           value={structureId}
-          data={[{ id: '', name: t('hrmUi.rev_selectStructure') }, ...(structureState?.ddl || []).map((s: any) => ({ id: s.id, name: s.name }))]}
+          data={[{ id: '', name: t('hrmUi.rev_selectStructure') }, ...(structureState?.ddl || []).map((s: any) => ({ id: s.id, name: (i18n.language !== 'en' && s.name_local) || s.name }))]}
           onChange={(event) => void loadStructure(event.target.value)}
           className="bg-transparent"
         />
 
-        <InputElement
-          id="salary_effective_from"
-          name="salary_effective_from"
-          label={t('uiLabel.Effective From')}
-          type="month"
-          value={effectiveFrom.slice(0, 7)}
-          description={t('hrmUi.rev_effectiveHint')}
-          onChange={(event) => setEffectiveFrom(`${event.target.value}-01`)}
-        />
+        {/* The app's month picker: Bangla month names and digits on a Bangla screen (a browser's month box writes the computer's language). */}
+        <div>
+          <InputDatePicker
+            id="salary_effective_from"
+            label={t('uiLabel.Effective From')}
+            month
+            fullMonth
+            selectedDate={new Date(Number(effectiveFrom.slice(0, 4)), Number(effectiveFrom.slice(5, 7)) - 1, 1)}
+            setSelectedDate={(date) => date && setEffectiveFrom(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`)}
+            setCurrentDate={() => undefined}
+          />
+          <p className="mt-1 text-xs text-[rgb(var(--c-text-muted))]">{t('hrmUi.rev_effectiveHint')}</p>
+        </div>
 
         <InputElement
           id="salary_revision_note"
