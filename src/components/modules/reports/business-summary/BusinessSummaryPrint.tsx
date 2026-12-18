@@ -200,7 +200,7 @@ const BusinessSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
                       {rl("Description")}
                     </th>
                     {months.map((month, mi) => (
-                      <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} style={{ fontSize: fs }} className={`${cell} text-right align-middle`}>
+                      <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} style={{ fontSize: fs }} className={`${cell} ${mi === 0 ? "text-center" : "text-right"} align-middle`}>
                         {i18n.language !== 'en' ? toLocalMonth(month.month, i18n.language) : month.label}
                         {mi > 0 && <div>{rl("Closing")}</div>}
                       </th>

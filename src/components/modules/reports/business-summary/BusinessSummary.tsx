@@ -53,7 +53,7 @@ const BusinessSummaryTable = ({
   onGroupClick: (row: BusinessGroupRow) => void;
 }) => (
   <div className="mb-6 overflow-x-auto">
-    <table className="min-w-[1400px] table-fixed text-left text-sm text-[rgb(var(--c-text))]">
+    <table className="w-full min-w-[1400px] table-fixed text-left text-sm text-[rgb(var(--c-text))]">
       <thead>
         <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">
@@ -64,7 +64,7 @@ const BusinessSummaryTable = ({
           {months.map((month, mi) => (
             // A later month is one column: its name and "Closing" share one
             // cell over both header rows, with no rule between them.
-            <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} className="px-3 py-3 text-right align-middle font-semibold">
+            <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} className={`px-3 py-3 ${mi === 0 ? "text-center" : "text-right"} align-middle font-semibold`}>
               {i18n.language !== 'en' ? toLocalMonth(month.month, i18n.language) : month.label}
               {mi > 0 && <div>{rl("Closing")}</div>}
             </th>
@@ -153,7 +153,13 @@ const BusinessSummary = () => {
   useLocalDigits(digitsRef, languageCode !== 'en');
   // Head names in Bangla when the screen is in Bangla.
   const data = useMemo(() => localizeReport(rawData, languageCode), [rawData, languageCode]);
-  const [period, setPeriod] = useState('');
+  // The two months, not the finished text: the words follow the language on screen, so a switch re-words it.
+  const [periodRange, setPeriodRange] = useState<{ from: dayjs.Dayjs; to: dayjs.Dayjs } | null>(null);
+  const period = !periodRange
+    ? ''
+    : i18n.language !== 'en'
+      ? `${toLocalMonth(periodRange.from.format('YYYY-MM'), i18n.language)} ${t('reportLabel.to')} ${toLocalMonth(periodRange.to.format('YYYY-MM'), i18n.language)}`
+      : `${periodRange.from.format('MMM-YY')} to ${periodRange.to.format('MMM-YY')}`;
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(0);
   const [fontSize, setFontSize] = useState(9);
@@ -211,11 +217,7 @@ const BusinessSummary = () => {
         throw new Error(payload?.message || t('reportUiA.businessSummary.loadFailed'));
       }
       setData(payload?.data?.data ?? payload?.data ?? null);
-      setPeriod(
-        languageCode !== 'en'
-          ? `${toLocalMonth(from.format('YYYY-MM'), languageCode)} থেকে ${toLocalMonth(to.format('YYYY-MM'), languageCode)}`
-          : `${from.format('MMM-YY')} to ${to.format('MMM-YY')}`,
-      );
+      setPeriodRange({ from, to });
     } catch (error: any) {
       toast.error(error?.response?.data?.message || error?.message || t('reportUiA.businessSummary.loadFailed'));
       setData(null);

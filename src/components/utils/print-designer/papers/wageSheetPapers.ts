@@ -102,10 +102,10 @@ export const wageSheetColumns = (): TableColumn[] => [
   narrow('date_of_birth', 'জন্ম তারিখ', 2, G_INFO),
 
   narrow('basic', 'মূল মজুরী', 2.6, G_PAY, 'right'),
-  narrow('house_rent', 'বাড়ি ভাড়া', 2.6, G_PAY, 'right'),
+  narrow('house_rent', 'বাড়ি ভাড়া', 2.6, G_PAY, 'right'),
   narrow('food', 'খাদ্য ভাতা', 2.6, G_PAY, 'right'),
   narrow('medical', 'চিকিৎসা ভাতা', 2.6, G_PAY, 'right'),
-  narrow('transport', 'যাতায়াত ভাতা', 2.6, G_PAY, 'right'),
+  narrow('transport', 'যাতায়াত ভাতা', 2.6, G_PAY, 'right'),
   narrow('total_salary', 'মোট বেতন', 2.8, G_PAY, 'right'),
 
   narrow('month_days', 'মাসের দিন', 2, G_MONTH),
@@ -130,11 +130,11 @@ export const wageSheetColumns = (): TableColumn[] => [
 
   { field: 'total_earning', label: 'সর্বমোট উপার্জন', width: 5, align: 'right' },
   { field: 'absence_deduction', label: 'অনুপস্থিতি কর্তন', width: 4, align: 'right' },
-  { field: 'arrear', label: 'এরিয়ার পরিমান', width: 3.4, align: 'right' },
+  { field: 'arrear', label: 'এরিয়ার পরিমান', width: 3.4, align: 'right' },
   { field: 'other_amount', label: 'অন্যান্য পরিমান', width: 3.4, align: 'right' },
   { field: 'advance', label: 'অগ্রিম', width: 4, align: 'right', group: G_CUT },
   { field: 'revenue_stamp', label: 'রেভিনিউ স্ট্যাম্প', width: 4, align: 'right', group: G_CUT },
-  { field: 'payable', label: 'মোট প্রদেয় মজুরী', width: 5.4, align: 'right' },
+  { field: 'payable', label: 'মোট প্রদেয় মজুরী', width: 5.4, align: 'right' },
   { field: 'signature', label: 'স্বাক্ষর', width: 11, align: 'center' },
 ];
 
@@ -212,7 +212,7 @@ const SAMPLE_MONEY = ['basic', 'house_rent', 'food', 'medical', 'transport', 'to
 
 const SAMPLE_ROWS: Record<string, any>[] = [
     {
-      sl: 1, name: 'আব্দুল করিম', card_no: '2037', designation: 'জুনিঃ আয়রনম্যান', grade: 'গ্রেড-03',
+      sl: 1, name: 'আব্দুল করিম', card_no: '2037', designation: 'জুনিঃ আয়রনম্যান', grade: 'গ্রেড-03',
       joining_date: '08/10/2026', date_of_birth: '12/03/1986',
       basic: 8900, house_rent: 4450, food: 1250, medical: 450, transport: 750, total_salary: 15800,
       month_days: '31', working_days: '27', weekly_holiday: '4', festival_holiday: '0',
@@ -287,7 +287,7 @@ export const wageSummaryPaper = (): PrintTemplate => {
         { field: 'absence_deduction', label: 'অনুপস্থিতি কর্তন', width: 10, align: 'right' },
         { field: 'advance', label: 'অগ্রিম', width: 8, align: 'right' },
         { field: 'revenue_stamp', label: 'রেভিনিউ স্ট্যাম্প', width: 8, align: 'right' },
-        { field: 'payable', label: 'মোট প্রদেয় মজুরী', width: 11, align: 'right' },
+        { field: 'payable', label: 'মোট প্রদেয় মজুরী', width: 11, align: 'right' },
       ],
     },
     {

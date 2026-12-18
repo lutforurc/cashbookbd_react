@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../features/authReducer';
 import DarkModeSwitcher from './DarkModeSwitcher';
 import { useTranslation } from 'react-i18next';
+import { toLocalDigits } from '../../i18n/mapper';
 import routes from '../services/appRoutes';
 import { API_ALL_DDL_BRANCH_URL } from '../services/apiRoutes';
 import httpService from '../services/httpService';
@@ -30,7 +31,7 @@ const DropdownUser = () => {
   const settings = useSelector((s: any) => s.settings);
   const [trxDate, setTrxDate] = useState<string>('');
   const dayclose = useSelector((s: any) => s.dayclose);
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const permissions = settings?.data?.permissions ?? [];
   const { pathname } = useLocation();
   /**
@@ -121,7 +122,7 @@ const DropdownUser = () => {
           <span className="block text-sm font-medium text-[rgb(var(--c-text))]">
             {me.name}
           </span>
-          <span className="block text-xs text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}</span>
+          <span className="block text-xs text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {toLocalDigits(String(formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt || ''), i18n.language)}</span>
         </span>
         {/* The count rides on the avatar, not only on the menu row inside.
             My Tasks now lives behind a closed dropdown, and a badge nobody can

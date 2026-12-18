@@ -3,17 +3,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { FiPrinter, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
+import InputDatePicker from '../../../utils/fields/DatePicker';
 import Loader from '../../../../common/Loader';
 import httpService from '../../../services/httpService';
 import {
   API_HRMS_DEPARTMENT_DDL_URL,
   API_PRINT_TEMPLATE_URL,
   API_SALARY_WAGE_SHEET_LOCK_URL,
+  API_SALARY_WAGE_SHEET_POST_URL,
   API_SALARY_WAGE_SHEET_UNLOCK_URL,
   API_SALARY_WAGE_SHEET_URL,
 } from '../../../services/apiRoutes';
@@ -25,6 +28,16 @@ import type { PrintTemplate } from '../../../utils/print-designer/printTemplate'
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { BANGLA_MONTHS } from '../../../../i18n/mapper';
 import { wageMoney } from '../../../utils/print-designer/papers/wageSheetPapers';
+
+/**
+ * Bangla ড় ঢ় য় as the single letter (U+09DC, U+09DD, U+09DF), not letter + nukta. They print alike, but
+ * a layout saved earlier holds the two-part form, and a label typed on a Bangla keyboard the one-part
+ * one -- the same word then differs between a sheet and its neighbours. Applied to every text of a layout.
+ */
+const oneLetter = <T,>(value: T): T =>
+  JSON.parse(JSON.stringify(value), (_key, text) =>
+    typeof text === 'string' ? text.replace(/\u09a1\u09bc/g, '\u09dc').replace(/\u09a2\u09bc/g, '\u09dd').replace(/\u09af\u09bc/g, '\u09df') : text,
+  );
 
 const bn = (text: string | number) => String(text).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
 const taka = (value: number) => bn(wageMoney(value) === '-' ? '0' : wageMoney(value));
@@ -97,7 +110,7 @@ const toWageDocument = (rows: any[], monthLabel: string, branch: any, department
 });
 
 /** The three things worth knowing before a sheet is printed or paid from. */
-const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows: any[]; onLock: (lock: boolean) => void; monthLoaded: boolean }) => {
+const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMeta; rows: any[]; onLock: (lock: boolean) => void; onPost: () => void; monthLoaded: boolean }) => {
   const { attendance, lock, voucher } = meta;
   const gaps = rows.filter((row) => Number(row.missing_days) > 0);
   const gapDays = gaps.reduce((sum, row) => sum + Number(row.missing_days), 0);
@@ -113,7 +126,7 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
           {lock.note ? ` (${lock.note})` : ''}
           {lock.changed ? (
             <div className="mt-1">
-              ⚠ লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় {taka(lock.payable_total)}, এখনকার হিসাবে {taka(lock.live_payable_total)}।
+              ⚠ লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় {taka(lock.payable_total)}, এখনকার হিসাবে {taka(lock.live_payable_total)}।
               নতুন হিসাব চাইলে লক খুলে আবার লক করতে হবে।
             </div>
           ) : null}
@@ -122,6 +135,18 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
               লক খুলুন
             </button>
           ) : null}
+          {lock.posted ? (
+            <div className="mt-1 text-green-800">
+              ✔ এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে{lock.posted.vr_no ? ` (ভাউচার ${bn(lock.posted.vr_no)})` : ''}
+              {lock.posted.active ? '' : ' — ভাউচারটি বাতিল'}।
+            </div>
+          ) : (
+            <div className="mt-1">
+              <button type="button" className="rounded border border-sky-600 bg-sky-50 px-2 py-0.5 text-xs text-sky-900" onClick={onPost}>
+                এই শিট থেকে বেতনের ভাউচার তৈরি করুন
+              </button>
+            </div>
+          )}
         </div>
       ) : monthLoaded && rows.length ? (
         <div className="mb-2 text-right">
@@ -133,17 +158,19 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
 
       {/* 1. Attendance that has not been entered. */}
       {attendance?.not_started ? (
-        <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>⚠ এই মাসের কোনো হাজিরা তোলা হয়নি।</div>
+        <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
+          ⚠ এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি। হাজিরা দেয়ার পর আবার দেখুন।
+        </div>
       ) : null}
       {attendance?.incomplete ? (
         <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
-          ⚠ হাজিরা {dmy(attendance.window_end)} পর্যন্ত তোলা, মাস {dmy(attendance.month_end)} পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।
+          ⚠ হাজিরা {dmy(attendance.window_end)} পর্যন্ত তোলা, মাস {dmy(attendance.month_end)} পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।
         </div>
       ) : null}
       {gaps.length ? (
         <details className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
           <summary className="cursor-pointer">
-            ⚠ {bn(gaps.length)} জনের মোট {bn(gapDays)} দিনের হাজিরা নেই, সেগুলো absent ধরে কাটা হয়েছে (দেখুন)
+            ⚠ {bn(gaps.length)} জনের মোট {bn(gapDays)} দিনের হাজিরা নেই, সেগুলো অনুপস্থিত ধরে কাটা হয়েছে (দেখুন)
           </summary>
           <ul className="mt-1 list-disc pl-5">
             {gaps.map((row) => (
@@ -157,18 +184,18 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
         </details>
       ) : null}
 
-      {/* 2. The sheet against the salary vouchers. */}
-      {voucher && !voucher.posted ? (
+      {/* 2. The sheet against the salary vouchers (nothing to compare on an empty sheet). */}
+      {voucher && !voucher.posted && rows.length ? (
         <div className={`${box} border-sky-300 bg-sky-50 text-sky-900`}>
-          ℹ এই মাসের বেতন এখনো ভাউচারে (Salary Generate) তোলা হয়নি। শিটের মোট প্রদেয় {taka(voucher.sheet_total)}।
+          ℹ এই মাসের বেতন এখনো ভাউচারে (Salary Generate) তোলা হয়নি। শিটের মোট প্রদেয় {taka(voucher.sheet_total)}।
         </div>
       ) : null}
-      {voucher?.posted && !voucher.mismatches.length && !voucher.unposted ? (
+      {rows.length > 0 && voucher?.posted && !voucher.mismatches.length && !voucher.unposted ? (
         <div className={`${box} border-green-400 bg-green-50 text-green-900`}>
-          ✔ শিটের মোট প্রদেয় {taka(voucher.sheet_total)}, ভাউচারে তোলা {taka(voucher.posted_total)}: মিলেছে।
+          ✔ শিটের মোট প্রদেয় {taka(voucher.sheet_total)}, ভাউচারে তোলা {taka(voucher.posted_total)}: মিলেছে।
         </div>
       ) : null}
-      {voucher?.posted && (voucher.mismatches.length || voucher.unposted) ? (
+      {rows.length > 0 && voucher?.posted && (voucher.mismatches.length || voucher.unposted) ? (
         <details className={`${box} border-red-400 bg-red-50 text-red-900`} open={voucher.mismatches.length > 0 && voucher.mismatches.length <= 5}>
           <summary className="cursor-pointer">
             ⚠ শিট ও ভাউচার মেলেনি: শিট {taka(voucher.sheet_total)}, ভাউচারে {taka(voucher.posted_total)}, পার্থক্য {taka(voucher.difference)}
@@ -204,6 +231,7 @@ const SheetNotes = ({ meta, rows, onLock, monthLoaded }: { meta: SheetMeta; rows
 };
 
 const WageSheet = ({ user }: any) => {
+  const { t } = useTranslation('common');
   const dispatch: any = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -316,9 +344,9 @@ const WageSheet = ({ user }: any) => {
       setLoadedBranch(branchId);
       setLoadedMonth(month);
       setLoadedMode(deptMode);
-      setTemplate(layout ? normalizeTemplate(layout, 'salary_wage_sheet') : defaultTemplate('salary_wage_sheet'));
+      setTemplate(oneLetter(layout ? normalizeTemplate(layout, 'salary_wage_sheet') : defaultTemplate('salary_wage_sheet')));
       setSummaryTemplate(
-        summaryLayout ? normalizeTemplate(summaryLayout, 'salary_wage_summary') : defaultTemplate('salary_wage_summary'),
+        oneLetter(summaryLayout ? normalizeTemplate(summaryLayout, 'salary_wage_summary') : defaultTemplate('salary_wage_summary')),
       );
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'Could not load the wage sheet.');
@@ -346,6 +374,24 @@ const WageSheet = ({ user }: any) => {
       await show();
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'Could not change the lock.');
+    }
+  };
+
+  const postVoucher = async () => {
+    const [year, mon] = loadedMonth.split('-');
+    const ok = await confirmDialog(
+      `${bn(`${BANGLA_MONTHS[Number(mon) - 1]}-${year}`)} মাসের লক করা শিট থেকে বেতনের ভাউচার তৈরি হবে।` +
+        (meta?.lock?.changed ? ' লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে, তবু লক করা সংখ্যাই তোলা হবে।' : '') +
+        ' একবার তৈরি হলে এই মাসের লক আর খোলা যাবে না, ভাউচার আগে বাতিল করতে হবে। এগোবেন?',
+      { confirmLabel: 'ভাউচার তৈরি করুন' },
+    );
+    if (!ok) return;
+    try {
+      const response = await httpService.post(API_SALARY_WAGE_SHEET_POST_URL, { branch_id: loadedBranch, month_id: `${mon}-${year}` });
+      toast.success(response?.data?.message || 'Salary voucher made.');
+      await show();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not make the salary voucher.');
     }
   };
 
@@ -393,7 +439,7 @@ const WageSheet = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Monthly Wage Sheet" />
+      <HelmetTitle title={t('tabLabel.Monthly Wage Sheet', { defaultValue: 'Monthly Wage Sheet' })} />
 
       <div className="mb-2 flex flex-wrap items-end gap-2">
         <div className="min-w-[min(200px,100%)] flex-[2]">
@@ -420,15 +466,20 @@ const WageSheet = ({ user }: any) => {
             ))}
           </select>
         </label>
-        <label className="flex flex-col text-xs">
-          Month
-          <input
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="rounded border border-gray-300 bg-transparent p-1.5 text-sm"
+        {/* The app's month picker: Bangla month names and digits while the screen is Bangla (a browser's
+            month box always writes the computer's language). The month is kept as 'yyyy-mm'. */}
+        <div className="w-44">
+          <InputDatePicker
+            id="wage_sheet_month"
+            label="Month"
+            month
+            fullMonth
+            className="text-sm"
+            selectedDate={new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1)}
+            setSelectedDate={(date) => date && setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)}
+            setCurrentDate={() => undefined}
           />
-        </label>
+        </div>
         <ButtonLoading
           onClick={show}
           buttonLoading={loading}
@@ -468,7 +519,7 @@ const WageSheet = ({ user }: any) => {
 
       <div className="relative overflow-x-auto">
         {loading ? <Loader /> : null}
-        {meta && rows ? <SheetNotes meta={meta} rows={rows} onLock={lockMonth} monthLoaded={!!loadedMonth} /> : null}
+        {meta && rows ? <SheetNotes meta={meta} rows={rows} onLock={lockMonth} onPost={postVoucher} monthLoaded={!!loadedMonth} /> : null}
         {groups.length ? (
           <>
             {groups.map((group) => (
@@ -502,7 +553,7 @@ const WageSheet = ({ user }: any) => {
               </div>
             </div>
           </>
-        ) : rows ? (
+        ) : rows && !meta?.attendance?.not_started ? (
           <p className="p-4 text-sm">No worker found for this branch and month.</p>
         ) : null}
       </div>

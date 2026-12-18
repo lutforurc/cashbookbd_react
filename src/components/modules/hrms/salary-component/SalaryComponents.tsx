@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSearch } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
+import { payHeadName } from '../payHeadName';
 
 import Loader from '../../../../common/Loader';
 import ActionButtons from '../../../utils/fields/ActionButton';
@@ -42,7 +43,7 @@ const calculationLabel = (t: any, row: any) => {
 
 const SalaryComponents = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch<any>();
   const componentState = useSelector((state: any) => state.salaryComponent);
 
@@ -124,7 +125,7 @@ const SalaryComponents = () => {
       header: t('hrmSalaryComp.payHead'),
       render: (row: any) => (
         <>
-          <div className="font-semibold">{row.name}</div>
+          <div className="font-semibold">{payHeadName(row, i18n.language)}</div>
           <div className="text-xs text-gray-600 dark:text-gray-400">
             {row.short_name || row.code}
           </div>

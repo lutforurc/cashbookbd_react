@@ -549,7 +549,7 @@ const BalanceSheet = (user: any) => {
               isOpen={filterOpen}
               onToggle={() => setFilterOpen((prev) => !prev)}
               menuWidthClassName="w-[min(92vw,340px)]"
-              inlineClassName="grid w-full grid-cols-1 items-end gap-3 @xl:grid-cols-2 @3xl:grid-cols-3 @7xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
+              inlineClassName="grid w-full grid-cols-1 items-end gap-3 @xl:grid-cols-2 @3xl:grid-cols-4"
             >
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
