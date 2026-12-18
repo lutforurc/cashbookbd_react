@@ -268,7 +268,8 @@ const ServerHealthTab = () => {
                 <table className="w-full min-w-[1000px] border-collapse text-sm">
                   <thead className={`${TABLE_HEAD} sticky top-0 z-20 text-xs font-bold uppercase`}>
                     <tr>
-                      <th className={`${TABLE_HEAD} sticky left-0 z-30 px-3 py-3 text-left`}>{t('serverHealth.dbName')}</th>
+                      <th className={`${TABLE_HEAD} sticky left-0 z-30 w-12 px-3 py-3 text-center`}>#</th>
+                      <th className={`${TABLE_HEAD} sticky left-12 z-30 px-3 py-3 text-left`}>{t('serverHealth.dbName')}</th>
                       {th('size_mb', t('serverHealth.sizeMb'))}
                       {th('table_count', t('serverHealth.tables'))}
                       <th className="px-3 py-3 text-right">{t('serverHealth.views')}</th>
@@ -280,11 +281,12 @@ const ServerHealthTab = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-strokedark">
-                    {dbs.map((row: any) => {
+                    {dbs.map((row: any, index: number) => {
                       const share = totalMb ? (row.size_mb / totalMb) * 100 : 0;
                       return (
                         <tr key={row.name} className="align-top">
-                          <td className="sticky left-0 z-10 bg-[rgb(var(--c-surface))] px-3 py-3 font-medium">
+                          <td className="sticky left-0 z-10 w-12 bg-[rgb(var(--c-surface))] px-3 py-3 text-center text-slate-500">{index + 1}</td>
+                          <td className="sticky left-12 z-10 bg-[rgb(var(--c-surface))] px-3 py-3 font-medium">
                             {row.name}
                             {row.current ? (
                               <span className="ml-2 rounded bg-sky-100 px-1.5 py-0.5 text-xs font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
