@@ -166,7 +166,7 @@ export const wageSheetPaper = (): PrintTemplate => {
       repeatHeader: true,
       fillerRows: 0,
       totalRow: true,
-      totalRowLabel: 'সর্বমোট',
+      totalRowLabel: 'মোট {employee_count} জন',
       columns: wageSheetColumns(),
     },
     {

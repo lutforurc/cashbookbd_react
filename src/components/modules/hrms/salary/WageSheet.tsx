@@ -39,6 +39,20 @@ const oneLetter = <T,>(value: T): T =>
     typeof text === 'string' ? text.replace(/\u09a1\u09bc/g, '\u09dc').replace(/\u09a2\u09bc/g, '\u09dd').replace(/\u09af\u09bc/g, '\u09df') : text,
   );
 
+/**
+ * The Total row names the head count ("মোট ২৫ জন") where its label is still the paper's old plain
+ * "সর্বমোট" -- a layout saved before the count was added keeps that word. A label somebody typed
+ * for themselves is left as it is.
+ */
+const withHeadCount = (template: PrintTemplate): PrintTemplate => ({
+  ...template,
+  bands: template.bands.map((band: any) =>
+    band.type === 'table' && String(band.totalRowLabel ?? '').trim() === '\u09b8\u09b0\u09cd\u09ac\u09ae\u09cb\u099f'
+      ? { ...band, totalRowLabel: '\u09ae\u09cb\u099f {employee_count} \u099c\u09a8' }
+      : band,
+  ),
+});
+
 const bn = (text: string | number) => String(text).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
 const taka = (value: number) => bn(wageMoney(value) === '-' ? '0' : wageMoney(value));
 
@@ -344,7 +358,7 @@ const WageSheet = ({ user }: any) => {
       setLoadedBranch(branchId);
       setLoadedMonth(month);
       setLoadedMode(deptMode);
-      setTemplate(oneLetter(layout ? normalizeTemplate(layout, 'salary_wage_sheet') : defaultTemplate('salary_wage_sheet')));
+      setTemplate(withHeadCount(oneLetter(layout ? normalizeTemplate(layout, 'salary_wage_sheet') : defaultTemplate('salary_wage_sheet'))));
       setSummaryTemplate(
         oneLetter(summaryLayout ? normalizeTemplate(summaryLayout, 'salary_wage_summary') : defaultTemplate('salary_wage_summary')),
       );
