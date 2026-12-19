@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
-import { FiPrinter, FiSearch } from 'react-icons/fi';
+import { FiDownload, FiFileText, FiPrinter, FiSearch } from 'react-icons/fi';
+import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -122,6 +123,87 @@ const toWageDocument = (rows: any[], monthLabel: string, branch: any, department
   })),
   branch,
 });
+
+/** The Excel file's columns: the paper's figures, in the paper's order, as plain numbers. */
+const EXCEL_COLUMNS: [string, string][] = [
+  ['name', 'নাম'], ['card_no', 'কার্ড নং'], ['designation', 'পদবী'], ['department_name', 'বিভাগ'],
+  ['basic', 'মূল বেতন'], ['house_rent', 'বাড়ি ভাড়া'], ['food', 'খাদ্য ভাতা'], ['medical', 'চিকিৎসা ভাতা'], ['transport', 'যাতায়াত ভাতা'], ['total_salary', 'মোট বেতন'],
+  ['working_days', 'কর্মদিবস'], ['weekly_holiday', 'সাপ্তাহিক ছুটি'], ['festival_holiday', 'উৎসব ছুটি'], ['present_days', 'উপস্থিতি'],
+  ['casual_leave', 'নৈমিত্তিক ছুটি'], ['sick_leave', 'অসুস্থতা ছুটি'], ['earned_leave', 'অর্জিত ছুটি'], ['absent_days', 'অনুপস্থিত'], ['late_days', 'বিলম্ব'],
+  ['ot_hours', 'ওটি ঘণ্টা'], ['ot_rate', 'ওটি হার'], ['ot_amount', 'ওটি টাকা'],
+  ['attendance_bonus', 'হাজিরা বোনাস'], ['present_pay', 'উপস্থিতি মজুরী'], ['leave_pay', 'ছুটি মজুরী'],
+  ['total_earning', 'সর্বমোট উপার্জন'], ['absence_deduction', 'অনুপস্থিতি কর্তন'], ['arrear', 'এরিয়ার'], ['other_amount', 'অন্যান্য'],
+  ['advance', 'অগ্রিম'], ['revenue_stamp', 'রেভিনিউ স্ট্যাম্প'], ['payable', 'মোট প্রদেয় মজুরী'],
+];
+
+/** One department's rows (or everyone's) as an Excel sheet: serial first, a Total row last. */
+const excelSheet = (rows: any[], title: string[], sheetName: string) => {
+  const foot: any = wageFoot(rows);
+  return {
+    titleLines: title,
+    headers: ['ক্রমিক', ...EXCEL_COLUMNS.map(([, label]) => label)],
+    rows: rows.map((row, index) => [
+      index + 1,
+      ...EXCEL_COLUMNS.map(([key]) => (key === 'name' ? row.name_local || row.name : key === 'card_no' ? (Number(row.card_no) ? Number(row.card_no) : '') : row[key] ?? '')),
+    ]),
+    footer: ['', `মোট ${rows.length} জন`, ...EXCEL_COLUMNS.slice(1).map(([key]) => (key in foot && key !== 'card_no' ? foot[key] : ''))],
+    sheetName,
+  };
+};
+
+/** An employee whose payable moved by this share of last month's, or more, is listed in the comparison. */
+const JUMP = 0.2;
+
+/** This month's payable against last month's, for each worker: the totals, and who jumped, joined or left. */
+const MonthCompare = ({ rows, prevRows, monthLabel, prevLabel }: { rows: any[]; prevRows: any[]; monthLabel: string; prevLabel: string }) => {
+  const before = new Map(prevRows.map((row) => [row.employee_id, Number(row.payable) || 0]));
+  const now = new Map(rows.map((row) => [row.employee_id, Number(row.payable) || 0]));
+  const total = (map: Map<any, number>) => [...map.values()].reduce((a, b) => a + b, 0);
+  const sign = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + taka(Math.abs(n));
+
+  const jumps = rows
+    .filter((row) => before.has(row.employee_id))
+    .map((row) => ({ row, was: before.get(row.employee_id) as number, is: now.get(row.employee_id) as number }))
+    .filter(({ was, is }) => (was === 0 ? is !== 0 : Math.abs(is - was) / was >= JUMP))
+    .sort((a, b) => Math.abs(b.is - b.was) - Math.abs(a.is - a.was));
+  const joined = rows.filter((row) => !before.has(row.employee_id));
+  const left = prevRows.filter((row) => !now.has(row.employee_id));
+  const diff = total(now) - total(before);
+  const quiet = !jumps.length && !joined.length && !left.length;
+
+  return (
+    <details className="mb-2 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm" open={!quiet}>
+      <summary className="cursor-pointer">
+        📊 {bn(prevLabel)} মাসের তুলনা: মোট প্রদেয় {taka(total(before))} → {taka(total(now))} ({sign(diff)})
+        {quiet ? ' — কোনো অস্বাভাবিক পরিবর্তন নেই' : ` · ${bn(jumps.length + joined.length + left.length)}টি বিষয় দেখার মতো`}
+      </summary>
+      {jumps.length ? (
+        <table className="mt-1 w-full border-collapse text-xs">
+          <thead>
+            <tr>
+              <th className="border px-1 text-left">কর্মী (২০% বা বেশি পরিবর্তন)</th>
+              <th className="border px-1 text-right">{bn(prevLabel)}</th>
+              <th className="border px-1 text-right">{bn(monthLabel)}</th>
+              <th className="border px-1 text-right">পার্থক্য</th>
+            </tr>
+          </thead>
+          <tbody>
+            {jumps.map(({ row, was, is }) => (
+              <tr key={row.employee_id}>
+                <td className="border px-1">{row.name_local || row.name}</td>
+                <td className="border px-1 text-right">{taka(was)}</td>
+                <td className="border px-1 text-right">{taka(is)}</td>
+                <td className={`border px-1 text-right ${is < was ? 'text-red-700' : 'text-green-800'}`}>{sign(is - was)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      {joined.length ? <div className="mt-1">নতুন এসেছে (গত মাসে শিটে ছিল না): {joined.map((row) => row.name_local || row.name).join(', ')}</div> : null}
+      {left.length ? <div className="mt-1">এ মাসে শিটে নেই (গত মাসে ছিল): {left.map((row) => row.name_local || row.name).join(', ')}</div> : null}
+    </details>
+  );
+};
 
 /** The three things worth knowing before a sheet is printed or paid from. */
 const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMeta; rows: any[]; onLock: (lock: boolean) => void; onPost: () => void; monthLoaded: boolean }) => {
@@ -261,6 +343,7 @@ const WageSheet = ({ user }: any) => {
   const [deptMode, setDeptMode] = useState<string>('');
   const [departments, setDepartments] = useState<{ id: number; name: string; name_local?: string }[]>([]);
   const [rows, setRows] = useState<any[] | null>(null);
+  const [prevRows, setPrevRows] = useState<any[] | null>(null);
   const [loadedMonth, setLoadedMonth] = useState<string>('');
   const [loadedMode, setLoadedMode] = useState<string>('');
   const [meta, setMeta] = useState<SheetMeta | null>(null);
@@ -338,7 +421,8 @@ const WageSheet = ({ user }: any) => {
     setLoading(true);
     try {
       const [year, mon] = month.split('-');
-      const [sheet, layout, summaryLayout] = await Promise.all([
+      const prevDate = new Date(Number(year), Number(mon) - 2, 1);
+      const [sheet, layout, summaryLayout, previous] = await Promise.all([
         httpService.post(API_SALARY_WAGE_SHEET_URL, {
           branch_id: branchId,
           month_id: `${mon}-${year}`,
@@ -352,7 +436,17 @@ const WageSheet = ({ user }: any) => {
           .get(`${API_PRINT_TEMPLATE_URL}/salary_wage_summary`, { params: { branch_id: branchId } })
           .then((response) => response?.data?.data?.data?.layout ?? null)
           .catch(() => null),
+        // The month before, for the comparison panel; the sheet itself does not wait on it failing.
+        httpService
+          .post(API_SALARY_WAGE_SHEET_URL, {
+            branch_id: branchId,
+            month_id: `${String(prevDate.getMonth() + 1).padStart(2, '0')}-${prevDate.getFullYear()}`,
+            ...(Number(deptMode) > 0 ? { department_id: Number(deptMode) } : {}),
+          })
+          .then((response) => response?.data?.data?.rows ?? null)
+          .catch(() => null),
       ]);
+      setPrevRows(previous?.length ? previous : null);
       setRows(sheet?.data?.data?.rows ?? []);
       setMeta({ attendance: sheet?.data?.data?.attendance ?? null, lock: sheet?.data?.data?.lock ?? null, voucher: sheet?.data?.data?.voucher ?? null });
       setLoadedBranch(branchId);
@@ -410,6 +504,12 @@ const WageSheet = ({ user }: any) => {
   };
 
   const monthLabel = loadedMonth ? `${BANGLA_MONTHS[Number(loadedMonth.split('-')[1]) - 1]}-${loadedMonth.split('-')[0]}` : '';
+  const prevLabel = loadedMonth
+    ? (() => {
+        const d = new Date(Number(loadedMonth.slice(0, 4)), Number(loadedMonth.slice(5, 7)) - 2, 1);
+        return `${BANGLA_MONTHS[d.getMonth()]}-${d.getFullYear()}`;
+      })()
+    : '';
   // One group per department when "department-wise"; otherwise everyone in a single group.
   const groups = useMemo(() => {
     if (!rows?.length) return [];
@@ -450,6 +550,75 @@ const WageSheet = ({ user }: any) => {
       branch,
     };
   }, [groups, loadedMode, monthLabel, branch]);
+
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  // The printed copy (every department, the summary last) as a PDF file, with no print dialog: each
+  // page of the hidden print copy is drawn off-screen at the paper's width and set on a PDF page.
+  // The libraries load only when the button is pressed. A page is a picture, so text in it cannot
+  // be selected -- the Print button remains for that.
+  const downloadPdf = async () => {
+    if (!sheetRef.current) return;
+    setPdfBusy(true);
+    const stage = document.createElement('div');
+    try {
+      const [{ toCanvas }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')]);
+      const land = printTemplate.orientation === 'landscape';
+      const wide = 297;
+      const high = printTemplate.pageSize === 'half' ? 148.5 : 210;
+      // Portrait: 210 x 297 (or 210 x 148.5); landscape: 297 x 210.
+      const [w, h] = land ? [wide, 210] : [210, printTemplate.pageSize === 'half' ? high : 297];
+      stage.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}mm;background:#fff`;
+      stage.appendChild(sheetRef.current.cloneNode(true));
+      document.body.appendChild(stage);
+      const pages = Array.from(stage.querySelectorAll<HTMLElement>('.print-page'));
+      const pdf = new jsPDF({ orientation: land ? 'l' : 'p', unit: 'mm', format: [Math.min(w, h), Math.max(w, h)] });
+      for (let i = 0; i < pages.length; i++) {
+        const page = pages[i];
+        page.style.width = `${w}mm`;
+        page.style.minHeight = `${h}mm`;
+        page.style.boxSizing = 'border-box';
+        page.style.background = '#fff';
+        page.style.paddingLeft = `${printTemplate.marginLeft}mm`;
+        page.style.paddingRight = `${printTemplate.marginRight}mm`;
+        // The browser's own renderer (not a re-drawing one), so rotated headings and Bangla conjuncts come out as on screen.
+        const canvas = await toCanvas(page, { pixelRatio: 2, backgroundColor: '#fff', cacheBust: true });
+        const drawH = Math.min(h, (canvas.height / canvas.width) * w);
+        if (i) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, (drawH / ((canvas.height / canvas.width) * w)) * w, drawH);
+      }
+      pdf.save(`wage-sheet-${loadedMonth}.pdf`);
+    } catch (error) {
+      console.error('Wage sheet PDF failed', error);
+      toast.error('Could not make the PDF.');
+    } finally {
+      stage.remove();
+      setPdfBusy(false);
+    }
+  };
+
+  // One sheet for everyone, or a sheet for each department (plus the department summary), as on screen.
+  const downloadExcel = () => {
+    const title = [`মাসিক বেতন শীট — ${monthLabel}`, branch?.name ?? ''];
+    const sheets = groups.map((group: any) =>
+      excelSheet(group.rows, [...title, group.name ? `বিভাগ: ${group.name}` : ''], group.name || 'Wage Sheet'),
+    );
+    if (summaryDoc) {
+      const SUMMARY = SUMMARY_MONEY.map((key) => EXCEL_COLUMNS.find(([k]) => k === key)!);
+      const foot: any = wageFoot(rows ?? []);
+      sheets.push({
+        titleLines: title,
+        headers: ['ক্রমিক', 'বিভাগ', 'জন', ...SUMMARY.map(([, label]) => label)],
+        rows: groups.map((group: any, index: number) => {
+          const f: any = wageFoot(group.rows);
+          return [index + 1, group.name, group.rows.length, ...SUMMARY.map(([key]) => f[key])];
+        }),
+        footer: ['', 'সর্বমোট', rows?.length ?? 0, ...SUMMARY.map(([key]) => foot[key])],
+        sheetName: 'সারাংশ',
+      });
+    }
+    exportExcel(`wage-sheet-${loadedMonth}`, sheets[0], sheets.slice(1));
+  };
 
   return (
     <div>
@@ -529,10 +698,26 @@ const WageSheet = ({ user }: any) => {
           icon={<FiPrinter size={15} />}
           className="whitespace-nowrap"
         />
+        <ButtonLoading
+          onClick={downloadPdf}
+          buttonLoading={pdfBusy}
+          disabled={!rows?.length || pdfBusy}
+          label="PDF"
+          icon={<FiFileText size={15} />}
+          className="whitespace-nowrap"
+        />
+        <ButtonLoading
+          onClick={downloadExcel}
+          disabled={!rows?.length}
+          label="Excel"
+          icon={<FiDownload size={15} />}
+          className="whitespace-nowrap"
+        />
       </div>
 
       <div className="relative overflow-x-auto">
         {loading ? <Loader /> : null}
+        {rows?.length && prevRows ? <MonthCompare rows={rows} prevRows={prevRows} monthLabel={monthLabel} prevLabel={prevLabel} /> : null}
         {meta && rows ? <SheetNotes meta={meta} rows={rows} onLock={lockMonth} onPost={postVoucher} monthLoaded={!!loadedMonth} /> : null}
         {groups.length ? (
           <>
