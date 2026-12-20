@@ -1746,3 +1746,6 @@ export const API_ADMIN_SUPPORT_REPORTS_URL = `${API_BASE_URL}/admin/support/repo
 export const API_ADMIN_SUPPORT_REFUSAL_STATS_URL = `${API_BASE_URL}/admin/support/refusal-stats`;
 export const API_ADMIN_SUPPORT_SERVER_HEALTH_URL = `${API_BASE_URL}/admin/support/server-health`;
 export const API_ADMIN_SUPPORT_TENANT_TABLES_URL = `${API_BASE_URL}/admin/support/server-health/tenant-tables`;
+export const API_ADMIN_SUPPORT_TENANT_SCHEMA_PLAN_URL = `${API_BASE_URL}/admin/support/server-health/tenant-schema-plan`;
+export const API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL = `${API_BASE_URL}/admin/support/server-health/tenant-schema-reference`;
+export const API_ADMIN_SUPPORT_TENANT_SCHEMA_APPLY_URL = `${API_BASE_URL}/admin/support/server-health/tenant-schema-apply`;

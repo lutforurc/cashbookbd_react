@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import httpService from '../../services/httpService';
-import { API_ADMIN_SUPPORT_SERVER_HEALTH_URL, API_ADMIN_SUPPORT_TENANT_TABLES_URL } from '../../services/apiRoutes';
+import {
+  API_ADMIN_SUPPORT_SERVER_HEALTH_URL,
+  API_ADMIN_SUPPORT_TENANT_TABLES_URL,
+  API_ADMIN_SUPPORT_TENANT_SCHEMA_PLAN_URL,
+  API_ADMIN_SUPPORT_TENANT_SCHEMA_APPLY_URL,
+  API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL,
+} from '../../services/apiRoutes';
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -12,6 +18,7 @@ import { FIELD_OPTION, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { Select } from '../../utils/fields/FormControls';
 import HistoryCharts from './HistoryCharts';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
+import ConfirmModal from '../../utils/components/ConfirmModalProps';
 
 const DAY_CHOICES = [1, 3, 7, 14];
 
@@ -54,6 +61,57 @@ const ServerHealthTab = () => {
   // Tenant databases compared table by table; read only when asked.
   const [tenantTables, setTenantTables] = useState<any>(null);
   const [comparing, setComparing] = useState(false);
+  // Make one tenant database like a chosen one. The plan is read first; Apply runs
+  // only its safe part (never a DROP) after a confirmation.
+  const [schemaRef, setSchemaRef] = useState('tenant_ppd');
+  const [savedRef, setSavedRef] = useState('');
+  const saveReference = async () => {
+    try {
+      const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL, { reference: schemaRef });
+      if (response?.data?.success === false) throw new Error('refused');
+      setSavedRef(schemaRef);
+      toast.success(`${schemaRef} is now the reference database.`);
+    } catch {
+      toast.error('Could not save the reference database.');
+    }
+  };
+  const [plan, setPlan] = useState<any>(null);
+  const [planLoading, setPlanLoading] = useState('');
+  const [confirmApply, setConfirmApply] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const loadPlan = async (db: string) => {
+    setPlanLoading(db);
+    try {
+      const response = await httpService.get(
+        `${API_ADMIN_SUPPORT_TENANT_SCHEMA_PLAN_URL}?db=${encodeURIComponent(db)}&reference=${encodeURIComponent(schemaRef)}`,
+      );
+      const body = response?.data?.data?.data;
+      if (response?.data?.success === false || !body) throw new Error('empty');
+      setPlan(body);
+    } catch {
+      toast.error('Could not read the change plan.');
+    } finally {
+      setPlanLoading('');
+    }
+  };
+  const applyPlan = async () => {
+    if (!plan) return;
+    setApplying(true);
+    try {
+      const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_SCHEMA_APPLY_URL, { db: plan.db, reference: plan.reference });
+      const body = response?.data?.data?.data;
+      if (response?.data?.success === false || !body) throw new Error('empty');
+      if (body.error) toast.error(`Stopped after ${body.ran} of ${body.total}: ${body.error}`);
+      else toast.success(`Done: ${body.ran} change(s) applied to ${plan.db}.`);
+      await loadPlan(plan.db);
+      await compareTenantTables();
+    } catch {
+      toast.error('The changes could not be applied.');
+    } finally {
+      setApplying(false);
+      setConfirmApply(false);
+    }
+  };
   const compareTenantTables = async () => {
     setComparing(true);
     try {
@@ -61,6 +119,8 @@ const ServerHealthTab = () => {
       const body = response?.data?.data?.data;
       if (response?.data?.success === false || !body) throw new Error('empty');
       setTenantTables(body);
+      if (body.reference) setSchemaRef(body.reference);
+      setSavedRef(body.reference || '');
     } catch {
       toast.error('Could not compare the tenant databases.');
     } finally {
@@ -352,6 +412,28 @@ const ServerHealthTab = () => {
                 <div className="mt-2 text-sm text-slate-500">{tenantTables.note}</div>
               ) : null}
               {tenantTables?.available ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <span>Make the other databases like:</span>
+                  <Select
+                    value={schemaRef}
+                    onChange={(e) => {
+                      setSchemaRef(e.target.value);
+                      setPlan(null);
+                    }}
+                    className={`${FIELD_SELECT} h-9 rounded-sm px-2 text-sm`}
+                  >
+                    {tenantTables.items.filter((one: any) => one.readable).map((one: any) => (
+                      <option key={one.name} value={one.name} className={FIELD_OPTION}>
+                        {one.name} ({one.table_count} tables)
+                      </option>
+                    ))}
+                  </Select>
+                  <Button type="button" onClick={saveReference} disabled={schemaRef === savedRef} className={buttonClass}>
+                    {schemaRef === savedRef ? 'Saved as reference' : 'Set as reference'}
+                  </Button>
+                </div>
+              ) : null}
+              {tenantTables?.available ? (
                 <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                   Reference: {tenantTables.reference_tables} tables (every table found in any tenant database). A column's type is
                   compared with the most common one across the databases.
@@ -365,6 +447,7 @@ const ServerHealthTab = () => {
                           <th className="px-3 py-2 text-left">Missing tables</th>
                           <th className="px-3 py-2 text-left">Missing columns</th>
                           <th className="px-3 py-2 text-left">Column type differences</th>
+                          <th className="px-3 py-2 text-left">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-strokedark">
@@ -392,11 +475,52 @@ const ServerHealthTab = () => {
                                   : 'Same'
                                 : '—'}
                             </td>
+                            <td className="px-3 py-2">
+                              {one.readable && one.name !== schemaRef ? (
+                                <Button type="button" onClick={() => loadPlan(one.name)} disabled={planLoading === one.name} className={buttonClass}>
+                                  {planLoading === one.name ? '…' : 'Plan'}
+                                </Button>
+                              ) : null}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
+                  {plan ? (
+                    <div className="mt-3 rounded-sm border border-[rgb(var(--c-border))] p-3 text-slate-900 dark:text-[rgb(var(--c-text))]">
+                      <div className="text-sm font-bold">
+                        {plan.db} → like {plan.reference}
+                      </div>
+                      <div className="mt-2 text-xs font-bold">Will be applied ({plan.safe.length}) — only adds, never drops</div>
+                      <div className="max-h-48 overflow-auto text-xs">
+                        {plan.safe.length ? plan.safe.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'Nothing to apply.'}
+                      </div>
+                      <div className="mt-2 text-xs font-bold">Needs a person to look at ({plan.review.length}) — not applied</div>
+                      <div className="max-h-32 overflow-auto text-xs">
+                        {plan.review.length ? plan.review.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'None.'}
+                      </div>
+                      <div className="mt-2 text-xs font-bold">Only in {plan.db} ({plan.extra.length}) — left alone</div>
+                      <div className="max-h-32 overflow-auto text-xs">
+                        {plan.extra.length ? plan.extra.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'None.'}
+                      </div>
+                      <div className="mt-3">
+                        <Button type="button" onClick={() => setConfirmApply(true)} disabled={!plan.safe.length || applying} className={buttonClass}>
+                          Apply {plan.safe.length} change(s)
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+                  <ConfirmModal
+                    show={confirmApply}
+                    title="Apply schema changes"
+                    message={`Add the ${plan?.safe?.length ?? 0} missing table(s), column(s) and safe type changes to ${plan?.db}? Nothing is dropped. This cannot be undone from here: take a backup of ${plan?.db} first.`}
+                    confirmLabel="Apply"
+                    loading={applying}
+                    className="bg-success hover:opacity-90"
+                    onCancel={() => setConfirmApply(false)}
+                    onConfirm={applyPlan}
+                  />
                 </div>
               ) : null}
             </div>
