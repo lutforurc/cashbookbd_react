@@ -14,6 +14,7 @@ export type ProductLedgerPrintRow = {
   invoice?: string;
   vr_no?: string;
   invoice_ref?: string | null;
+  reason?: string | null;
   vr_date?: string;
   date?: string;
   trx_date?: string;
@@ -144,6 +145,7 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
         sl: row.sl,
         invoice_no: getValue(row, ['invoice_no', 'invoice', 'vr_no', 'label'], '-'),
         invoice_ref: row.invoice_ref ?? null,
+        reason: row.reason ?? '',
         vr_date: getValue(row, ['vr_date', 'date', 'trx_date'], '-'),
         opening: '-',
         purchase: getValue(row, ['purchase', 'purchase_qty'], '-'),
@@ -196,6 +198,9 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-left">
                     {t('uiLabel.Invoice No.').toUpperCase()}
                   </th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-left">
+                    {t('uiLabel.Reason').toUpperCase()}
+                  </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-center">
                     {t('uiLabel.VR. DATE')}
                   </th>
@@ -239,6 +244,9 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
                           <div style={{ fontSize: '0.85em' }} className="text-gray-600">{t('deliveryInvoiceRef', { no: row.invoice_ref })}</div>
                         ) : null}
                       </td>
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1">
+                        {row?.reason || ''}
+                      </td>
                       <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center">
                         {row?.vr_date || ''}
                       </td>
@@ -270,7 +278,7 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={11} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
+                    <td colSpan={12} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
                       {t('uiLabel.No data found')}
                     </td>
                   </tr>
@@ -281,7 +289,7 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
                 <tfoot>
                   <tr>
                     <td
-                      colSpan={3}
+                      colSpan={4}
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-2 text-right font-bold"
                     >
