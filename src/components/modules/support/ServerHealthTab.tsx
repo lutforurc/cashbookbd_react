@@ -11,6 +11,7 @@ import { Button } from '../../../pages/UiElements/CustomButtons';
 import { FIELD_OPTION, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { Select } from '../../utils/fields/FormControls';
 import HistoryCharts from './HistoryCharts';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 
 const DAY_CHOICES = [1, 3, 7, 14];
 
@@ -171,7 +172,7 @@ const ServerHealthTab = () => {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-slate-500 dark:text-slate-400">
-          {data?.generated_at ? t('serverHealth.readAt', { time: data.generated_at }) : ''}
+          {data?.generated_at ? t('serverHealth.readAt', { time: formatAppDate(data.generated_at, { time: true }) || data.generated_at }) : ''}
         </span>
         <Button
           type="button"
