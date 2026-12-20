@@ -132,7 +132,7 @@ const ServerHealthTab = () => {
   const compareTenantTables = async () => {
     setComparing(true);
     try {
-      const response = await httpService.get(API_ADMIN_SUPPORT_TENANT_TABLES_URL);
+      const response = await httpService.get(`${API_ADMIN_SUPPORT_TENANT_TABLES_URL}?reference=${encodeURIComponent(schemaRef)}`);
       const body = response?.data?.data?.data;
       if (response?.data?.success === false || !body) throw new Error('empty');
       setTenantTables(body);
@@ -450,8 +450,8 @@ const ServerHealthTab = () => {
               ) : null}
               {tenantTables?.available ? (
                 <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  Reference: {tenantTables.reference_tables} tables (every table found in any tenant database). A column's type is
-                  compared with the most common one across the databases.
+                  Reference: {tenantTables.reference_tables} tables (the tables of {tenantTables.reference}). Everything is compared with that
+                  database; what a database has beyond it is not listed here.
                   <div className="mt-2 max-h-80 overflow-auto">
                     <table className="w-full border-collapse text-sm text-slate-900 dark:text-[rgb(var(--c-text))]">
                       <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
