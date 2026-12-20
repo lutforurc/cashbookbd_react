@@ -65,6 +65,23 @@ const ServerHealthTab = () => {
   // only its safe part (never a DROP) after a confirmation.
   const [schemaRef, setSchemaRef] = useState('tenant_ppd');
   const [savedRef, setSavedRef] = useState('');
+  const [refList, setRefList] = useState<any[]>([]);
+  // The tenant databases and the saved reference, read as soon as the tab opens so
+  // the reference can be changed without running a comparison first.
+  useEffect(() => {
+    (async () => {
+      try {
+        const response = await httpService.get(API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL);
+        const body = response?.data?.data?.data;
+        if (!body?.available) return;
+        setRefList(body.items || []);
+        setSchemaRef(body.reference);
+        setSavedRef(body.reference);
+      } catch {
+        /* the selector simply stays empty */
+      }
+    })();
+  }, []);
   const saveReference = async () => {
     try {
       const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL, { reference: schemaRef });
@@ -119,8 +136,6 @@ const ServerHealthTab = () => {
       const body = response?.data?.data?.data;
       if (response?.data?.success === false || !body) throw new Error('empty');
       setTenantTables(body);
-      if (body.reference) setSchemaRef(body.reference);
-      setSavedRef(body.reference || '');
     } catch {
       toast.error('Could not compare the tenant databases.');
     } finally {
@@ -411,9 +426,9 @@ const ServerHealthTab = () => {
               {tenantTables && !tenantTables.available ? (
                 <div className="mt-2 text-sm text-slate-500">{tenantTables.note}</div>
               ) : null}
-              {tenantTables?.available ? (
+              {refList.length ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                  <span>Make the other databases like:</span>
+                  <span>Reference database (the others are made like it):</span>
                   <Select
                     value={schemaRef}
                     onChange={(e) => {
@@ -422,9 +437,9 @@ const ServerHealthTab = () => {
                     }}
                     className={`${FIELD_SELECT} h-9 rounded-sm px-2 text-sm`}
                   >
-                    {tenantTables.items.filter((one: any) => one.readable).map((one: any) => (
+                    {refList.map((one: any) => (
                       <option key={one.name} value={one.name} className={FIELD_OPTION}>
-                        {one.name} ({one.table_count} tables)
+                        {one.name} ({one.table_count ?? '?'} tables)
                       </option>
                     ))}
                   </Select>
