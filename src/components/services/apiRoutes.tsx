@@ -1745,3 +1745,4 @@ export const API_SUPPORT_MY_REPORTS_URL = `${API_BASE_URL}/support/my-reports`;
 export const API_ADMIN_SUPPORT_REPORTS_URL = `${API_BASE_URL}/admin/support/reports`;
 export const API_ADMIN_SUPPORT_REFUSAL_STATS_URL = `${API_BASE_URL}/admin/support/refusal-stats`;
 export const API_ADMIN_SUPPORT_SERVER_HEALTH_URL = `${API_BASE_URL}/admin/support/server-health`;
+export const API_ADMIN_SUPPORT_TENANT_TABLES_URL = `${API_BASE_URL}/admin/support/server-health/tenant-tables`;

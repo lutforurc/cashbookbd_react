@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import httpService from '../../services/httpService';
-import { API_ADMIN_SUPPORT_SERVER_HEALTH_URL } from '../../services/apiRoutes';
+import { API_ADMIN_SUPPORT_SERVER_HEALTH_URL, API_ADMIN_SUPPORT_TENANT_TABLES_URL } from '../../services/apiRoutes';
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -51,6 +51,22 @@ const ServerHealthTab = () => {
   const [loading, setLoading] = useState(false);
   const [days, setDays] = useState(7);
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: 'size_mb', dir: -1 });
+  // Tenant databases compared table by table; read only when asked.
+  const [tenantTables, setTenantTables] = useState<any>(null);
+  const [comparing, setComparing] = useState(false);
+  const compareTenantTables = async () => {
+    setComparing(true);
+    try {
+      const response = await httpService.get(API_ADMIN_SUPPORT_TENANT_TABLES_URL);
+      const body = response?.data?.data?.data;
+      if (response?.data?.success === false || !body) throw new Error('empty');
+      setTenantTables(body);
+    } catch {
+      toast.error('Could not compare the tenant databases.');
+    } finally {
+      setComparing(false);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -324,6 +340,66 @@ const ServerHealthTab = () => {
             {data.databases?.available && note ? (
               <div className="border-t border-[rgb(var(--c-border))] px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{note}</div>
             ) : null}
+
+            <div className="border-t border-[rgb(var(--c-border))] px-3 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold">Tenant tables check</span>
+                <Button type="button" onClick={compareTenantTables} disabled={comparing} className={buttonClass}>
+                  {comparing ? 'Comparing…' : 'Compare tenant tables & columns'}
+                </Button>
+              </div>
+              {tenantTables && !tenantTables.available ? (
+                <div className="mt-2 text-sm text-slate-500">{tenantTables.note}</div>
+              ) : null}
+              {tenantTables?.available ? (
+                <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  Reference: {tenantTables.reference_tables} tables (every table found in any tenant database). A column's type is
+                  compared with the most common one across the databases.
+                  <div className="mt-2 max-h-80 overflow-auto">
+                    <table className="w-full border-collapse text-sm text-slate-900 dark:text-[rgb(var(--c-text))]">
+                      <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
+                        <tr>
+                          <th className="px-3 py-2 text-left">Database</th>
+                          <th className="px-3 py-2 text-right">Tables</th>
+                          <th className="px-3 py-2 text-right">Missing</th>
+                          <th className="px-3 py-2 text-left">Missing tables</th>
+                          <th className="px-3 py-2 text-left">Missing columns</th>
+                          <th className="px-3 py-2 text-left">Column type differences</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-strokedark">
+                        {tenantTables.items.map((one: any) => (
+                          <tr key={one.name} className="align-top">
+                            <td className="px-3 py-2 font-medium">{one.name}</td>
+                            <td className="px-3 py-2 text-right tabular-nums">{dash(one.table_count)}</td>
+                            <td className={`px-3 py-2 text-right tabular-nums ${one.missing.length ? 'font-bold text-rose-600' : ''}`}>
+                              {one.readable ? one.missing.length : '—'}
+                            </td>
+                            <td className="px-3 py-2 text-xs">
+                              {!one.readable ? 'Not readable from this server' : one.missing.length ? one.missing.join(', ') : 'Complete'}
+                            </td>
+                            <td className="px-3 py-2 text-xs">
+                              {one.readable ? (one.missing_columns?.length ? one.missing_columns.join(', ') : 'Complete') : '—'}
+                            </td>
+                            <td className="px-3 py-2 text-xs">
+                              {one.readable
+                                ? one.type_differences?.length
+                                  ? one.type_differences.map((d: any) => (
+                                      <div key={d.column} className="whitespace-nowrap">
+                                        {d.column}: {d.has} <span className="text-slate-500">(expected {d.expected})</span>
+                                      </div>
+                                    ))
+                                  : 'Same'
+                                : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
+            </div>
           </div>
 
           <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
