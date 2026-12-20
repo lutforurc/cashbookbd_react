@@ -372,6 +372,11 @@ const ProductLedgerData = (user: any) => {
       ),
     },
     {
+      key: 'reason',
+      header: t('uiLabel.Reason'),
+      render: (row: any) => <div>{row?.reason || ''}</div>,
+    },
+    {
       key: 'vr_date',
       header: t('uiLabel.VR Date'),
       headerClass: 'text-center',
