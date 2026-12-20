@@ -456,7 +456,7 @@ const ProductLedgerData = (user: any) => {
         [
           {
             label: t('uiLabel.Total'),
-            colSpan: 3,
+            colSpan: 4,
             className: 'text-right',
           },
           {
