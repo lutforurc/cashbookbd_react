@@ -48,6 +48,7 @@ import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import { render } from 'react-dom';
 import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
 import ActionButtons from '../../utils/fields/ActionButton';
+import ConfirmModal from '../../utils/components/ConfirmModalProps';
 
 const ORDERS_LIST_STATE_KEY = 'orders-list-state';
 
@@ -511,6 +512,7 @@ const Orders = () => {
   const [selectedLinkedOrder, setSelectedLinkedOrder] = useState<any | null>(null);
   const [printRows, setPrintRows] = useState<any[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [orderToToggle, setOrderToToggle] = useState<any>(null);
   const printRef = useRef<HTMLDivElement>(null);
   const transactionPrintRef = useRef<HTMLDivElement>(null);
   const listPrintTimeoutRef = useRef<number | null>(null);
@@ -1479,7 +1481,7 @@ const Orders = () => {
             handleEdit={handleOrderEdit}
             showDelete={false}
             showToggle={true}
-            handleToggle={() => handleOrderToggle(data)}
+            handleToggle={() => setOrderToToggle(data)}
           />
         </div>
       ),
@@ -1947,6 +1949,20 @@ const Orders = () => {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        show={orderToToggle !== null}
+        title="Confirm Action"
+        message={`Are you sure you want to ${Number(orderToToggle?.status) === 1 ? 'close' : 'reopen'} the order ${orderToToggle?.order_number ?? ''}?`}
+        confirmLabel={Number(orderToToggle?.status) === 1 ? 'Close' : 'Reopen'}
+        className={Number(orderToToggle?.status) === 1 ? '' : 'bg-success hover:opacity-90'}
+        onCancel={() => setOrderToToggle(null)}
+        onConfirm={() => {
+          const row = orderToToggle;
+          setOrderToToggle(null);
+          handleOrderToggle(row);
+        }}
+      />
     </div>
   );
 };
