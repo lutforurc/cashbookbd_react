@@ -938,7 +938,11 @@ const ProductStockNormal = ({ user }: any) => {
 
       <div className="overflow-y-auto">
         {stock.isLoading && <Loader />}
-        <Table columns={columns} data={tableData || []} />
+        <Table
+              columns={columns}
+              data={tableData || []}
+              rowClassName={(row: any) => (isGroupRow(row) || isGrandTotalRow(row) ? '' : Math.floor(Number(row.balance) || 0) < 0 ? 'bg-red-50 dark:bg-red-500/30' : '')}
+            />
 
         {/* === Hidden Print Component === */}
         <div className="hidden">

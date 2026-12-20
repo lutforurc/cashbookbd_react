@@ -1083,7 +1083,11 @@ const ProductStock = ({ user }: any) => {
           </div>
         ) : (
           <>
-            <Table columns={columns} data={tableData || []} />
+            <Table
+              columns={columns}
+              data={tableData || []}
+              rowClassName={(row: any) => (isHeadingRow(row) || isGrandTotalRow(row) ? '' : Math.floor(Number(row.balance) || 0) < 0 ? 'bg-red-50 dark:bg-red-500/30' : '')}
+            />
           </>
         )}
 
