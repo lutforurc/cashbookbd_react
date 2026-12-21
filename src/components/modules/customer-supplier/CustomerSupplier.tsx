@@ -1648,6 +1648,13 @@ const CustomerSupplier = () => {
         }
         cancelLabel={t('uiLabel.Cancel')}
         confirmLabel={t('uiLabel.Confirm')}
+        // Making a customer Active is the good news: Success green, not the
+        // modal's default danger red. Going Inactive keeps the red.
+        className={
+          activeConfirmRow && !isRowActive(activeConfirmRow)
+            ? 'bg-success hover:bg-success/90 min-w-[128px]'
+            : 'bg-danger hover:bg-danger/90 min-w-[128px]'
+        }
         loading={activeSaving}
         onCancel={() => setActiveConfirmRow(null)}
         onConfirm={handleActiveConfirmed}
