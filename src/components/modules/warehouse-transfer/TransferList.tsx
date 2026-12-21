@@ -65,10 +65,10 @@ const asDate = (value: any) =>
 // transfer_status: 1 = issued (still in transit), 2 = partially received,
 // 3 = fully received. Shows at a glance which stock hasn't arrived yet.
 const TRANSFER_STATUS: Record<number, { label: string; className: string }> = {
-  1: { label: 'stockUi.transferList.inTransit', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  1: { label: '🚚 In Transit', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
   // Partial means issued and received do not agree: red and blinking so it is not missed.
-  2: { label: 'uiLabel.Partial', className: 'animate-pulse bg-red-100 text-red-700 ring-1 ring-red-400 dark:bg-red-900/40 dark:text-red-300' },
-  3: { label: 'uiLabel.Received', className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  2: { label: '⚠ Mismatch Found', className: 'animate-pulse bg-red-100 text-red-700 ring-1 ring-red-400 dark:bg-red-900/40 dark:text-red-300' },
+  3: { label: '✔ Fully Received', className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
 };
 
 const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
@@ -302,14 +302,14 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     {
       key: 'status',
       header: t('uiLabel.Status'),
-      headerClass: 'text-center w-28',
-      cellClass: 'text-center w-28',
+      headerClass: 'text-center w-40',
+      cellClass: 'text-center w-40',
       render: (row: any) => {
         const s = Number(pickFirst(row, ['transfer_status', 'status']) || 0);
         const meta = TRANSFER_STATUS[s];
         return meta ? (
           <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.className}`}>
-            {s === 2 ? '⚠ ' : ''}{t(meta.label)}
+            {meta.label}
           </span>
         ) : (
           <span>-</span>
@@ -450,7 +450,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
               data={[
                 { id: '', name: 'All Status' },
                 { id: '1', name: '🚚 In Transit' },
-                { id: '2', name: '⚠ Partial / Mismatch' },
+                { id: '2', name: '⚠ Mismatch Found' },
                 { id: '3', name: '✔ Fully Received' },
               ]}
               value={statusFilter}

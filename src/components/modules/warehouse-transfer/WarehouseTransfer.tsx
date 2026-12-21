@@ -47,7 +47,7 @@ type TransferItem = {
   rate: string;
 };
 
-const BranchTransfer = () => {
+const BranchTransfer = ({ user }: any) => {
   const { t } = useTranslation();
   const mobileFormat = useMobileFormat();
   const dispatch = useDispatch<any>();
@@ -147,14 +147,17 @@ const BranchTransfer = () => {
   useEffect(() => {
     if (!fromBranchOptions.length) return;
 
-    const firstBranchId = String(fromBranchOptions[0]?.id || '');
+    // The issuing branch defaults to the branch the user is logged in to, if
+    // it is on offer; otherwise the first one, as before.
+    const mine = fromBranchOptions.find((b: any) => String(b?.id) === String(user?.branch_id));
+    const firstBranchId = String(mine?.id || fromBranchOptions[0]?.id || '');
     if (!firstBranchId) return;
 
     setFormData((prev) => ({
       ...prev,
       fromBranch: prev.fromBranch || firstBranchId,
     }));
-  }, [fromBranchOptions]);
+  }, [fromBranchOptions, user?.branch_id]);
 
   useEffect(() => {
     if (!toBranchOptions.length || !formData.fromBranch) return;
@@ -337,7 +340,12 @@ const BranchTransfer = () => {
   const resetForm = () => {
     setFormData({
       transferDate: defaultTransferIso,
-      fromBranch: '',
+      // Back to the user's own branch, not blank.
+      fromBranch: String(
+        fromBranchOptions.find((b: any) => String(b?.id) === String(user?.branch_id))?.id ||
+          fromBranchOptions[0]?.id ||
+          '',
+      ),
       toBranch: '',
       challanNumber: '',
       receiverName: '',

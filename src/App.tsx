@@ -1354,7 +1354,7 @@ function App() {
             {/* Branch Transfer as four tab groups. */}
             <Route element={<RouteTabs tabs={BT_TRANSFER_TABS} />}>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['branch.issue.create']} loading={permissionsLoading} />}>
-                <Route path={routes.branch_transfer} element={<BranchTransfer />} />
+                <Route path={routes.branch_transfer} element={<BranchTransfer user={me} />} />
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['branch.received.create']} loading={permissionsLoading} />}>
                 <Route path={routes.branch_received} element={<WarehouseReceived />} />
