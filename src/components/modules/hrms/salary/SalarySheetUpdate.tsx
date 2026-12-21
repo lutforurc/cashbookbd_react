@@ -19,6 +19,7 @@ import httpService from "../../../services/httpService";
 import { API_ATTENDANCE_MONTHLY_SUMMARY_URL } from "../../../services/apiRoutes";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useTranslation } from 'react-i18next';
+import ProjectTagPicker, { NO_PROJECT_TAG } from "./ProjectTagPicker";
 
 type SalaryHistory = {
   id?: number | string;
@@ -255,6 +256,8 @@ const SalarySheetUpdate = (user: any) => {
   const salary = useSelector((state: any) => state.salary);
 
   const sourceRow = location.state?.row;
+  // Charge this sheet to a project / building. Left empty, the sheet keeps the tag it has.
+  const [projectTag, setProjectTag] = useState(NO_PROJECT_TAG);
   const returnYearId = location.state?.yearId ? String(location.state.yearId) : "";
   const [rows, setRows] = useState<UpdateRow[]>([]);
   const [saveLoading, setSaveLoading] = useState(false);
@@ -657,6 +660,11 @@ const SalarySheetUpdate = (user: any) => {
         })),
       };
 
+      if (projectTag.projectId) {
+        (payload as any).project_id = Number(projectTag.projectId);
+        (payload as any).building_id = projectTag.buildingId ? Number(projectTag.buildingId) : null;
+      }
+
       const response = await dispatch(salarySheetUpdate(payload)).unwrap();
       toast.success(response?.message || t('hrmSalaryForm.sheetUpdated'));
       navigate(routes.hrms_salary_sheet_list, {
@@ -958,6 +966,9 @@ const SalarySheetUpdate = (user: any) => {
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
+          <div className="min-w-56 flex gap-2">
+            <ProjectTagPicker value={projectTag} onChange={setProjectTag} emptyLabel="Project: keep as it is" />
+          </div>
           <div className="min-w-64">
             <DropdownCommon
               id="add_employee_id"

@@ -25,6 +25,7 @@ import {
 } from "../../../services/apiRoutes";
 import { fetchPayrollEngine } from '../payroll/payrollSlice';
 import ComponentSalaryGenerate from '../payroll/ComponentSalaryGenerate';
+import ProjectTagPicker, { NO_PROJECT_TAG } from './ProjectTagPicker';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useTranslation } from 'react-i18next';
 
@@ -327,6 +328,8 @@ const SalarySheetGenerate = ({ user }: any) => {
 
   const [employees, setEmployees] = useState<SalaryRow[]>([]);
   const [branchId, setBranchId] = useState<string | number>(user?.branch_id ?? "");
+  // Optional: the real-estate project / building this sheet is charged to.
+  const [projectTag, setProjectTag] = useState(NO_PROJECT_TAG);
   const [salarySheetType, setSalarySheetType] = useState<string>("monthly");
   const [designationLevel, setDesignationLevel] = useState<any[]>([]);
   const [monthId, setMonthId] = useState<string>("");
@@ -944,6 +947,8 @@ const SalarySheetGenerate = ({ user }: any) => {
           level_ids: designationLevels.map((l: any) => Number(l.value)),
           month_id: monthId,
           salary_sheet_type: salarySheetType,
+          project_id: projectTag.projectId ? Number(projectTag.projectId) : undefined,
+          building_id: projectTag.buildingId ? Number(projectTag.buildingId) : undefined,
           employees: payloadEmployees,
         })
       ).unwrap();
@@ -1134,6 +1139,8 @@ const SalarySheetGenerate = ({ user }: any) => {
               onChange={handleOnMonthChange}
             />
           </div>
+
+          <ProjectTagPicker value={projectTag} onChange={setProjectTag} />
 
         </div>
 

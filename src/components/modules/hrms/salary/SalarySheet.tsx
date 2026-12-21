@@ -19,6 +19,7 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import SalarySheetPrint from "./SalarySheetPrint";
 import OvertimeSalarySheetPrint from "./OvertimeSalarySheetPrint";
 import SalaryPaymentSelectionModal from "./SalaryPaymentSelectionModal";
+import SalarySheetProjectModal from "./SalarySheetProjectModal";
 import { salarySheetPrint } from "./salarySlice";
 import routes from "../../../services/appRoutes";
 import { FiSearch } from "react-icons/fi";
@@ -67,6 +68,9 @@ const SalarySheet = ({ user }: any) => {
   const salary = useSelector((state: any) => state.salary);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
+  // Charging a sheet to a project is for Real Estate only.
+  const isRealEstate = Number(settings?.data?.branch?.business_type_id) === 9;
+  const [projectRow, setProjectRow] = useState<any | null>(null);
 
   const dispatch: any = useDispatch();
   const location = useLocation();
@@ -241,6 +245,11 @@ const SalarySheet = ({ user }: any) => {
 
     if (action === "excel") {
       await handleExcelExport(row);
+      return;
+    }
+
+    if (action === "project") {
+      setProjectRow(row);
       return;
     }
 
@@ -421,7 +430,18 @@ const SalarySheet = ({ user }: any) => {
         return (
           <>
             {dueAmount === 0 ? (
-              <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{rl("Paid")}</span>
+              <span className="inline-flex items-center gap-2">
+                <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{rl("Paid")}</span>
+                {isRealEstate ? (
+                  <button
+                    type="button"
+                    onClick={() => setProjectRow(row)}
+                    className="rounded border border-slate-300 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                  >
+                    Project
+                  </button>
+                ) : null}
+              </span>
             ) : (
               <Select
                 defaultValue=""
@@ -436,6 +456,7 @@ const SalarySheet = ({ user }: any) => {
                 <option value="update">{rl("Update")}</option>
                 <option value="excel">{rl("Excel")}</option>
                 <option value="payment">{rl("Payment")}</option>
+                {isRealEstate ? <option value="project">Project</option> : null}
               </Select>
             )}
           </>
@@ -661,6 +682,8 @@ const SalarySheet = ({ user }: any) => {
           onPrint={() => setShouldPrint(true)}
           onSubmit={handleSelectedSalaryPayment}
         />
+
+        <SalarySheetProjectModal row={projectRow} onClose={() => setProjectRow(null)} />
       </div>
     </div>
   );

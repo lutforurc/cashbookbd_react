@@ -65,6 +65,8 @@ interface SalaryGenerateRequest {
   employees: SalaryRow[]; // ✅ অবশ্যই এখানে
   group?: any;
   salary_sheet_type?: string;
+  project_id?: number;
+  building_id?: number;
 }
 
 /* ================= INITIAL STATE ================= */
