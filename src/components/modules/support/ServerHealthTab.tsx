@@ -111,11 +111,12 @@ const ServerHealthTab = () => {
       setPlanLoading('');
     }
   };
-  const applyPlan = async () => {
+  const [fillTarget, setFillTarget] = useState<any>(null);
+  const applyPlan = async (fill: string[] = []) => {
     if (!plan) return;
     setApplying(true);
     try {
-      const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_SCHEMA_APPLY_URL, { db: plan.db, reference: plan.reference });
+      const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_SCHEMA_APPLY_URL, { db: plan.db, reference: plan.reference, fill });
       const body = response?.data?.data?.data;
       if (response?.data?.success === false || !body) throw new Error('empty');
       if (body.error) toast.error(`Stopped after ${body.ran} of ${body.total}: ${body.error}`);
@@ -127,6 +128,7 @@ const ServerHealthTab = () => {
     } finally {
       setApplying(false);
       setConfirmApply(false);
+      setFillTarget(null);
     }
   };
   const compareTenantTables = async () => {
@@ -513,7 +515,18 @@ const ServerHealthTab = () => {
                       </div>
                       <div className="mt-2 text-xs font-bold">Needs a person to look at ({plan.review.length}) — not applied (the reason is on each line)</div>
                       <div className="max-h-32 overflow-auto text-xs">
-                        {plan.review.length ? plan.review.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'None.'}
+                        {plan.review.length
+                          ? plan.review.map((i: any, n: number) => (
+                              <div key={n}>
+                                {i.note}
+                                {i.fill ? (
+                                  <Button type="button" onClick={() => setFillTarget(i)} disabled={applying} className={`${buttonClass} ml-2`}>
+                                    Set {i.fill.nulls} NULL to 0 and apply
+                                  </Button>
+                                ) : null}
+                              </div>
+                            ))
+                          : 'None.'}
                       </div>
                       <div className="mt-2 text-xs font-bold">Only in {plan.db} ({plan.extra.length}) — left alone</div>
                       <div className="max-h-32 overflow-auto text-xs">
@@ -534,7 +547,16 @@ const ServerHealthTab = () => {
                     loading={applying}
                     className="bg-success hover:opacity-90"
                     onCancel={() => setConfirmApply(false)}
-                    onConfirm={applyPlan}
+                    onConfirm={() => applyPlan()}
+                  />
+                  <ConfirmModal
+                    show={fillTarget !== null}
+                    title="Fill empty values"
+                    message={`This changes DATA in ${plan?.db}: the ${fillTarget?.fill?.nulls ?? 0} empty (NULL) value(s) in ${fillTarget?.key} become 0, then the column is made NOT NULL. Take a backup first.`}
+                    confirmLabel="Set to 0 and apply"
+                    loading={applying}
+                    onCancel={() => setFillTarget(null)}
+                    onConfirm={() => applyPlan([fillTarget.key])}
                   />
                 </div>
               ) : null}
