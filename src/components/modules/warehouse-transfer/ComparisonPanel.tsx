@@ -3,6 +3,8 @@ import React from 'react';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { useSelector } from 'react-redux';
 import { hasPermission } from '../../utils/permissionChecker';
+import InputElement from '../../utils/fields/InputElement';
+import { confirmDialog } from '../../utils/components/confirmDialog';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -51,6 +53,9 @@ const ComparisonPanel = ({
   // receive's received/damaged/short, saved in one go by the server.
   const [edits, setEdits] = React.useState<Record<number, any> | null>(null);
   const [saving, setSaving] = React.useState(false);
+  // The reason is typed in the panel itself, not in a browser prompt.
+  const [asking, setAsking] = React.useState(false);
+  const [reasonText, setReasonText] = React.useState('');
   const permissions = useSelector((state: any) => state.settings?.data?.permissions ?? []);
   const canEdit =
     Boolean(comparison?.is_received) &&
@@ -74,7 +79,7 @@ const ComparisonPanel = ({
 
   const save = async (allowNegative = false, prevReason?: string) => {
     if (!edits) return;
-    const reason = prevReason ?? (window.prompt('Reason for this correction (required):') || '').trim();
+    const reason = (prevReason ?? reasonText).trim();
     if (reason.length < 5) {
       toast.error('A reason of at least 5 characters is required.');
       return;
@@ -108,12 +113,14 @@ const ComparisonPanel = ({
       );
       const d = res.data;
       if (d?.stock_shortage) {
-        if (window.confirm(`${d.message}`)) await save(true, reason);
+        if (await confirmDialog(`${d.message}`, { confirmLabel: 'Transfer anyway' })) await save(true, reason);
         return;
       }
       if (d?.success) {
         toast.success(d?.message || 'Updated');
         setEdits(null);
+        setAsking(false);
+        setReasonText('');
         onSaved?.();
       } else {
         toast.error(d?.error?.message || d?.message || 'Update failed');
@@ -178,10 +185,10 @@ const ComparisonPanel = ({
           <span className="ml-auto mr-3 flex gap-3 text-xs">
             {edits ? (
               <>
-                <Button type="button" onClick={() => save()} className="text-blue-500 underline-offset-2 hover:underline">
-                  {saving ? '...' : t('uiLabel.Save')}
+                <Button type="button" onClick={() => setAsking(true)} className="text-blue-500 underline-offset-2 hover:underline">
+                  {t('uiLabel.Save')}
                 </Button>
-                <Button type="button" onClick={() => setEdits(null)} className="underline-offset-2 hover:underline">
+                <Button type="button" onClick={() => { setEdits(null); setAsking(false); }} className="underline-offset-2 hover:underline">
                   {t('uiLabel.Cancel')}
                 </Button>
               </>
@@ -200,6 +207,27 @@ const ComparisonPanel = ({
           {t('uiLabel.Close')}
         </Button>
       </div>
+
+      {edits && asking && (
+        <div className="mb-2 flex flex-wrap items-end gap-2 rounded border border-blue-400 bg-blue-50 px-3 py-2 text-sm dark:bg-blue-900/20">
+          <InputElement
+            id="correction_reason"
+            name="correction_reason"
+            label="Reason for this correction (required)"
+            placeholder="Why is this being corrected?"
+            value={reasonText}
+            onChange={(e) => setReasonText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && !saving && save()}
+            wrapperClassName="min-w-[260px] flex-1"
+          />
+          <Button type="button" onClick={() => save()} className="font-semibold text-blue-600 underline-offset-2 hover:underline">
+            {saving ? '...' : 'Confirm & Save'}
+          </Button>
+          <Button type="button" onClick={() => setAsking(false)} className="underline-offset-2 hover:underline">
+            {t('uiLabel.Cancel')}
+          </Button>
+        </div>
+      )}
 
       {comparison?.is_received && Number(totals.difference || 0) !== 0 && (
         <div className="mb-2 rounded border border-red-400 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-300">
