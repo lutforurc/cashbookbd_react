@@ -21,7 +21,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ConfirmModal from "../../utils/components/ConfirmModalProps";
 import { hasPermission } from "../../utils/permissionChecker";
 import httpService from "../../services/httpService";
-import { API_CONTACT_DETAILS_LIST_URL, API_CUSTOMER_HISTORY_URL, API_CUSTOMER_PROFILE_PDF_URL, API_PRINT_TEMPLATE_URL } from "../../services/apiRoutes";
+import { API_CONTACT_DETAILS_LIST_URL, API_CUSTOMER_ACTIVE_URL, API_CUSTOMER_HISTORY_URL, API_CUSTOMER_PROFILE_PDF_URL, API_PRINT_TEMPLATE_URL } from "../../services/apiRoutes";
 import routes from "../../services/appRoutes";
 import { useReactToPrint } from "react-to-print";
 import PrintFontInput from "../../utils/fields/PrintFontInput";
@@ -37,6 +37,7 @@ import ReceiveDueModal from "./ReceiveDueModal";
 import BalanceRangeMenu, { balanceRangeExpression, useBalanceRanges } from "./BalanceRangeMenu";
 import { formatMobile, useMobileFormat } from "../../utils/utils-functions/mobileFormat";
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import ToggleSwitch from "../../utils/fields/ToggleSwitch";
 import { isBranchSettingOn } from "../../utils/userFeatureSettings";
 import { useLanguage } from "../../../i18n/useLanguage";
 import { displayName } from "../../../i18n/displayName";
@@ -192,6 +193,11 @@ const CustomerSupplier = () => {
   const [selectedNominees, setSelectedNominees] = useState<any[]>([]);
   const [deletingCustomerId, setDeletingCustomerId] = useState<number | null>(null);
   const [deleteConfirmRow, setDeleteConfirmRow] = useState<any | null>(null);
+  // The row whose Active/Inactive switch was just flipped, waiting on the alert.
+  const [activeConfirmRow, setActiveConfirmRow] = useState<any | null>(null);
+  const [activeSaving, setActiveSaving] = useState(false);
+  // The print's own Status choice: '' is both. Not the list's filter.
+  const [printActiveStatus, setPrintActiveStatus] = useState<'' | 'active' | 'inactive'>('');
   const [openingDeleteRow, setOpeningDeleteRow] = useState<any | null>(null);
   const [deletingOpeningId, setDeletingOpeningId] = useState<number | null>(null);
   const [printingCustomerId, setPrintingCustomerId] = useState<number | null>(null);
@@ -866,6 +872,7 @@ const CustomerSupplier = () => {
 
       if (partyTypeId) body.party_type_id = partyTypeId;
       if (employeeId) body.handle_by_employee_id = employeeId;
+      if (printActiveStatus) body.active_status = printActiveStatus;
 
       const { data } = await httpService.post(API_CONTACT_DETAILS_LIST_URL, body);
       const rows = data?.data?.data?.data;
@@ -904,6 +911,9 @@ const CustomerSupplier = () => {
       const filterLine = [
         `${t('uiLabel.Client Type')}: ${typeName}`,
         employeeName ? `${t('uiLabel.Employee')}: ${employeeName}` : null,
+        printActiveStatus
+          ? `${t('uiLabel.Status')}: ${printActiveStatus === 'active' ? t('uiLabel.Active') : t('uiLabel.Inactive')}`
+          : null,
         search.trim()
           ? (() => {
               // A search that is exactly one of the ▾ ranges prints by its name.
@@ -960,6 +970,28 @@ const CustomerSupplier = () => {
     setPrintPending(false);
     handlePrint();
   }, [printPending, handlePrint]);
+
+  // A customer with no is_active (a database not patched yet) reads as Active.
+  const isRowActive = (row: any) => Number(row?.is_active ?? 1) === 1;
+
+  const handleActiveConfirmed = async () => {
+    if (!activeConfirmRow || activeSaving) return;
+
+    setActiveSaving(true);
+    try {
+      const { data } = await httpService.post(`${API_CUSTOMER_ACTIVE_URL}${activeConfirmRow.id}`, {
+        is_active: isRowActive(activeConfirmRow) ? 0 : 1,
+      });
+      toast.success(data?.message || t('stockUi.customer.statusChanged'));
+      setActiveConfirmRow(null);
+      dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message || t('stockUi.customer.statusChangeFailed'));
+      setActiveConfirmRow(null);
+    } finally {
+      setActiveSaving(false);
+    }
+  };
 
   const handleDeleteConfirmed = () => {
     if (!deleteConfirmRow) return;
@@ -1221,6 +1253,23 @@ const CustomerSupplier = () => {
       ),
     },
     {
+      // Standing left of Action. Flipping it asks first (ConfirmModal below);
+      // nothing is saved until Confirm.
+      key: "active_status",
+      header: t('uiLabel.Status'),
+      headerClass: 'text-center',
+      cellClass: 'text-center w-24',
+      render: (row: any) => (
+        <ToggleSwitch
+          id={`customer-active-${row.id}`}
+          name={`customer-active-${row.id}`}
+          checked={isRowActive(row)}
+          onChange={() => setActiveConfirmRow(row)}
+          disabled={activeSaving}
+        />
+      ),
+    },
+    {
       key: "action",
       header: t('uiLabel.Action'),
       headerClass: 'text-center',
@@ -1267,7 +1316,7 @@ const CustomerSupplier = () => {
         // where the form never asks for it, every row here would be blank.
         if (column.key === 'national_id') return needNationalId && !openingOn;
 
-        return !(openingOn && ['ledger_page', 'action'].includes(column.key));
+        return !(openingOn && ['ledger_page', 'action', 'active_status'].includes(column.key));
       },
     );
 
@@ -1374,6 +1423,20 @@ const CustomerSupplier = () => {
               Cash Book draws the same pair); Print stands last. Both belong to
               the paper alone -- see the note over printRowsPerPage. */}
           <div className="ml-auto flex items-end gap-2">
+          <div>
+            <select
+              id="printActiveStatus"
+              aria-label={t('uiLabel.Status')}
+              value={printActiveStatus}
+              onChange={(e) => setPrintActiveStatus(e.target.value as '' | 'active' | 'inactive')}
+              className="rounded border border-stroke bg-transparent px-2 py-2 text-sm font-medium dark:border-strokedark"
+            >
+              <option value="">{t('stockUi.customer.printAllStatus')}</option>
+              <option value="active">{t('uiLabel.Active')}</option>
+              <option value="inactive">{t('uiLabel.Inactive')}</option>
+            </select>
+          </div>
+
           <div>
             <PrintRowsInput
               id="printRowsPerPage"
@@ -1567,6 +1630,28 @@ const CustomerSupplier = () => {
           )}
         </div>
       ) : null}
+
+      <ConfirmModal
+        show={Boolean(activeConfirmRow)}
+        title={t('stockUi.customer.confirmStatusTitle')}
+        message={
+          <div className="text-base leading-7 text-slate-700 dark:text-slate-200">
+            <div>
+              {activeConfirmRow && isRowActive(activeConfirmRow)
+                ? t('stockUi.customer.confirmMakeInactive')
+                : t('stockUi.customer.confirmMakeActive')}
+            </div>
+            <div className="font-bold text-slate-800 dark:text-[rgb(var(--c-text))]">
+              {activeConfirmRow?.name || t('stockUi.customer.thisCustomer')} ?
+            </div>
+          </div>
+        }
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Confirm')}
+        loading={activeSaving}
+        onCancel={() => setActiveConfirmRow(null)}
+        onConfirm={handleActiveConfirmed}
+      />
 
       <ConfirmModal
         show={Boolean(deleteConfirmRow)}
