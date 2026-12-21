@@ -454,7 +454,7 @@ const ServerHealthTab = () => {
             <div className="border-t border-[rgb(var(--c-border))] px-3 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-bold">Tenant tables check</span>
-                <Button type="button" onClick={compareTenantTables} disabled={comparing} className={buttonClass}>
+                <Button type="button" onClick={compareTenantTables} disabled={comparing} className={buttonClass('default', 'h-8 px-3 text-xs')}>
                   {comparing ? 'Comparing…' : 'Compare tenant tables & columns'}
                 </Button>
               </div>
@@ -517,7 +517,7 @@ const ServerHealthTab = () => {
                       type="button"
                       onClick={() => setConfirmCreate(true)}
                       disabled={!nt.name || !nt.domain || creating}
-                      className={buttonClass}
+                      className={buttonClass('default', 'h-8 px-3 text-xs')}
                     >
                       Create database
                     </Button>
@@ -554,7 +554,7 @@ const ServerHealthTab = () => {
                       </option>
                     ))}
                   </Select>
-                  <Button type="button" onClick={saveReference} disabled={schemaRef === savedRef} className={buttonClass}>
+                  <Button type="button" onClick={saveReference} disabled={schemaRef === savedRef} className={buttonClass('default', 'h-8 px-3 text-xs')}>
                     {schemaRef === savedRef ? 'Saved as reference' : 'Set as reference'}
                   </Button>
                 </div>
@@ -603,7 +603,7 @@ const ServerHealthTab = () => {
                             </td>
                             <td className="px-3 py-2">
                               {one.readable && one.name !== schemaRef ? (
-                                <Button type="button" onClick={() => loadPlan(one.name)} disabled={planLoading === one.name} className={buttonClass}>
+                                <Button type="button" onClick={() => loadPlan(one.name)} disabled={planLoading === one.name} className={buttonClass('default', 'h-8 px-3 text-xs')}>
                                   {planLoading === one.name ? '…' : 'Plan'}
                                 </Button>
                               ) : null}
@@ -629,7 +629,7 @@ const ServerHealthTab = () => {
                               <div key={n}>
                                 {i.note}
                                 {i.fill ? (
-                                  <Button type="button" onClick={() => setFillTarget(i)} disabled={applying} className={`${buttonClass} ml-2`}>
+                                  <Button type="button" onClick={() => setFillTarget(i)} disabled={applying} className={buttonClass('default', 'ml-2 h-7 px-2 text-xs')}>
                                     Set {i.fill.nulls} NULL to 0 and apply
                                   </Button>
                                 ) : null}
@@ -642,7 +642,7 @@ const ServerHealthTab = () => {
                         {plan.extra.length ? plan.extra.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'None.'}
                       </div>
                       <div className="mt-3">
-                        <Button type="button" onClick={() => setConfirmApply(true)} disabled={!plan.safe.length || applying} className={buttonClass}>
+                        <Button type="button" onClick={() => setConfirmApply(true)} disabled={!plan.safe.length || applying} className={buttonClass('default', 'h-8 px-3 text-xs')}>
                           Apply {plan.safe.length} change(s)
                         </Button>
                       </div>
