@@ -65,7 +65,8 @@ const asDate = (value: any) =>
 // 3 = fully received. Shows at a glance which stock hasn't arrived yet.
 const TRANSFER_STATUS: Record<number, { label: string; className: string }> = {
   1: { label: 'stockUi.transferList.inTransit', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
-  2: { label: 'uiLabel.Partial', className: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
+  // Partial means issued and received do not agree: red and blinking so it is not missed.
+  2: { label: 'uiLabel.Partial', className: 'animate-pulse bg-red-100 text-red-700 ring-1 ring-red-400 dark:bg-red-900/40 dark:text-red-300' },
   3: { label: 'uiLabel.Received', className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
 };
 
@@ -306,7 +307,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         const meta = TRANSFER_STATUS[s];
         return meta ? (
           <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.className}`}>
-            {t(meta.label)}
+            {s === 2 ? '⚠ ' : ''}{t(meta.label)}
           </span>
         ) : (
           <span>-</span>
@@ -437,7 +438,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
           <SelectOption onChange={handleSelectChange} className="shrink-0" />
           <div className="min-w-0 flex-1">
-            <SearchInput search={search} setSearchValue={setSearchValue} className="w-full text-nowrap" />
+            <SearchInput search={search} setSearchValue={setSearchValue} onEnter={handleSearch} className="w-full text-nowrap" />
           </div>
           <ButtonLoading
             onClick={handleSearch}
@@ -485,6 +486,10 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
               <ComparisonPanel
                 comparison={comparison}
                 onClose={() => toggleComparison(Number(row?.id))}
+                onSaved={() => {
+                  setComparedTransferId(null);
+                  toggleComparison(Number(row?.id));
+                }}
               />
             ) : null
           }

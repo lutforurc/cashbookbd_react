@@ -196,7 +196,17 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
       headerClass: 'w-40',
       cellClass: 'w-40',
       render: (row: any) => (
-        <span>{pickFirst(row, ['vr_no', 'receive_no', 'transfer_no', 'voucher_no']) || '-'}</span>
+        <span>
+          {pickFirst(row, ['vr_no', 'receive_no', 'transfer_no', 'voucher_no']) || '-'}
+          {row?.issue_vr_no ? (
+            <span className="block text-xs text-[rgb(var(--c-text-muted))]">against {row.issue_vr_no}</span>
+          ) : null}
+          {row?.is_mismatch ? (
+            <span className="mt-0.5 inline-block animate-pulse rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700 ring-1 ring-red-400 dark:bg-red-900/40 dark:text-red-300">
+              ⚠ Mismatch
+            </span>
+          ) : null}
+        </span>
       ),
     },
     {
@@ -289,7 +299,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
         <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
           <SelectOption onChange={handleSelectChange} className="shrink-0" />
           <div className="min-w-0 flex-1">
-            <SearchInput search={search} setSearchValue={setSearchValue} className="w-full text-nowrap" />
+            <SearchInput search={search} setSearchValue={setSearchValue} onEnter={handleSearch} className="w-full text-nowrap" />
           </div>
           <ButtonLoading
             onClick={handleSearch}
