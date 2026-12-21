@@ -28,6 +28,8 @@ type CustomerRequestPayload = {
    * '' / null / undefined is every party, the ones nobody holds included.
    */
   employeeId?: string | number | null;
+  /** 'active' or 'inactive'; '' / undefined lists both. */
+  activeStatus?: '' | 'active' | 'inactive';
 };
 
 type StoreCustomerPayload = {
@@ -136,10 +138,21 @@ export const getCustomer = createAsyncThunk<PaginatedCustomerResponse, CustomerR
       body.handle_by_employee_id = payload.employeeId;
     }
 
+    if (payload.activeStatus) {
+      body.active_status = payload.activeStatus;
+    }
+
     const { data } = await httpService.post(API_CONTACT_DETAILS_LIST_URL, body);
 
     return data.data; // Laravel wraps actual data under `.data`
-  } catch (error) {
+  } catch (error: any) {
+    // An Active / Inactive list with nobody in it answers 404 "No data". The
+    // list must then go empty -- a rejection leaves the last rows on screen,
+    // which are the other status's customers.
+    if (payload.activeStatus && error?.response?.status === 404) {
+      return { data: [], current_page: 1, total: 0 } as any;
+    }
+
     return rejectWithValue({
       message: i18n.t('stockUi.installment.fetchFailed'),
     });

@@ -10901,6 +10901,8 @@
       "confirmMakeActive": "Make this customer Active?",
       "statusChanged": "Customer status updated",
       "statusChangeFailed": "Could not change the customer's status",
+      "noInactive": "No Inactive customers found. Every customer is Active right now.",
+      "noActive": "No Active customers found. Every customer is Inactive right now.",
       "printAllStatus": "All Status",
       "deleteOpeningLead": "Delete the opening balance of",
       "openingDeleteNote": "The voucher goes to the trash, not away for good. The customer is not deleted.",

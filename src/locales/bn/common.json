@@ -10913,6 +10913,8 @@
       "confirmMakeActive": "এই গ্রাহককে সক্রিয় (Active) করবেন?",
       "statusChanged": "গ্রাহকের স্ট্যাটাস বদলানো হয়েছে",
       "statusChangeFailed": "গ্রাহকের স্ট্যাটাস বদলানো যায়নি",
+      "noInactive": "কোনো Inactive গ্রাহক পাওয়া যায়নি। এখন সব গ্রাহকই Active আছেন।",
+      "noActive": "কোনো Active গ্রাহক পাওয়া যায়নি। এখন সব গ্রাহকই Inactive আছেন।",
       "printAllStatus": "সব স্ট্যাটাস",
       "deleteOpeningLead": "যার প্রারম্ভিক ব্যালেন্স মুছে ফেলা হবে",
       "openingDeleteNote": "ভাউচারটি ট্র্যাশে যাবে, স্থায়ীভাবে মুছে যাবে না। গ্রাহক মুছে ফেলা হবে না।",

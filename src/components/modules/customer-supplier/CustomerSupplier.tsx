@@ -406,8 +406,8 @@ const CustomerSupplier = () => {
 
   // 🔥 First API Call and on pagination change
   useEffect(() => {
-    dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
-  }, [dispatch, page, perPage, search, partyTypeId, employeeId, searchRun]);
+    dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId, activeStatus: printActiveStatus }));
+  }, [dispatch, page, perPage, search, partyTypeId, employeeId, printActiveStatus, searchRun]);
 
   /**
    * The staff to filter by, fetched once for the branch.
@@ -588,7 +588,7 @@ const CustomerSupplier = () => {
             delete copy[row.id];
             return copy;
           });
-          dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
+          dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId, activeStatus: printActiveStatus }));
           toast.success(res.message);
         } else {
           toast.info(res.message);
@@ -630,7 +630,7 @@ const CustomerSupplier = () => {
             }
             return copy;
           });
-          dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
+          dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId, activeStatus: printActiveStatus }));
           toast.success(res.message);
         } else {
           toast.info(res?.message || t('stockUi.customer.noChanges'));
@@ -658,7 +658,7 @@ const CustomerSupplier = () => {
         // The typed-but-unsaved figure would otherwise sit in the box looking
         // like the balance survived.
         handleCancelRow(openingDeleteRow);
-        dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
+        dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId, activeStatus: printActiveStatus }));
       })
       .catch((err) => {
         toast.error(err || t('stockUi.customer.openingDeleteFailed'));
@@ -878,7 +878,13 @@ const CustomerSupplier = () => {
       const rows = data?.data?.data?.data;
 
       if (!Array.isArray(rows) || !rows.length) {
-        toast.info(t('stockUi.customer.nothingToPrint'));
+        toast.info(
+          printActiveStatus === 'inactive'
+            ? t('stockUi.customer.noInactive')
+            : printActiveStatus === 'active'
+              ? t('stockUi.customer.noActive')
+              : t('stockUi.customer.nothingToPrint'),
+        );
         return;
       }
 
@@ -984,7 +990,7 @@ const CustomerSupplier = () => {
       });
       toast.success(data?.message || t('stockUi.customer.statusChanged'));
       setActiveConfirmRow(null);
-      dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
+      dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId, activeStatus: printActiveStatus }));
     } catch (error: any) {
       toast.error(error?.response?.data?.message || error?.message || t('stockUi.customer.statusChangeFailed'));
       setActiveConfirmRow(null);
@@ -1002,7 +1008,7 @@ const CustomerSupplier = () => {
       .then((res) => {
         toast.success(res?.message || t('stockUi.customer.deletedOk'));
         setDeleteConfirmRow(null);
-        dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
+        dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId, activeStatus: printActiveStatus }));
       })
       .catch((err) => {
         toast.error(err || t('stockUi.customer.deleteFailed'));
@@ -1424,17 +1430,20 @@ const CustomerSupplier = () => {
               the paper alone -- see the note over printRowsPerPage. */}
           <div className="ml-auto flex items-end gap-2">
           <div>
-            <select
+            <DropdownCommon
               id="printActiveStatus"
-              aria-label={t('uiLabel.Status')}
+              name="printActiveStatus"
               value={printActiveStatus}
-              onChange={(e) => setPrintActiveStatus(e.target.value as '' | 'active' | 'inactive')}
-              className="rounded border border-stroke bg-transparent px-2 py-2 text-sm font-medium dark:border-strokedark"
-            >
-              <option value="">{t('stockUi.customer.printAllStatus')}</option>
-              <option value="active">{t('uiLabel.Active')}</option>
-              <option value="inactive">{t('uiLabel.Inactive')}</option>
-            </select>
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                setPrintActiveStatus(e.target.value as '' | 'active' | 'inactive')
+              }
+              className="font-medium text-sm"
+              data={[
+                { id: '', name: t('stockUi.customer.printAllStatus') },
+                { id: 'active', name: t('uiLabel.Active') },
+                { id: 'inactive', name: t('uiLabel.Inactive') },
+              ]}
+            />
           </div>
 
           <div>
@@ -1475,7 +1484,7 @@ const CustomerSupplier = () => {
           buttonLoading={false}
           label={t('uiLabel.Add Customer')}
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiPlus className="text-lg mr-2" />}
+          icon={<FiPlus className="text-lg" />}
         />
       </div>
 
