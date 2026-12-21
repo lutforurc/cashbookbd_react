@@ -11828,7 +11828,7 @@
     "challan": {
       "noData": "No challan data.",
       "receivedChallan": "Received Challan",
-      "atRate": "at {{rate}}",
+      "atRate": "@ {{rate}}",
       "noProduct": "No product on this challan.",
       "deliveredBy": "Delivered By",
       "continued": "continued"

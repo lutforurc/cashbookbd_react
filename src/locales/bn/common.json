@@ -11840,7 +11840,7 @@
     "challan": {
       "noData": "চালানের কোনো তথ্য নেই।",
       "receivedChallan": "প্রাপ্তি চালান",
-      "atRate": "{{rate}} দরে",
+      "atRate": "@ {{rate}}",
       "noProduct": "এই চালানে কোনো পণ্য নেই।",
       "deliveredBy": "প্রদানকারী",
       "continued": "চলমান"
