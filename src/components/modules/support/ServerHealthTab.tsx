@@ -507,11 +507,11 @@ const ServerHealthTab = () => {
                       <div className="text-sm font-bold">
                         {plan.db} → like {plan.reference}
                       </div>
-                      <div className="mt-2 text-xs font-bold">Will be applied ({plan.safe.length}) — only adds, never drops</div>
+                      <div className="mt-2 text-xs font-bold">Will be applied ({plan.safe.length}) — adds and data-checked type changes, never drops</div>
                       <div className="max-h-48 overflow-auto text-xs">
                         {plan.safe.length ? plan.safe.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'Nothing to apply.'}
                       </div>
-                      <div className="mt-2 text-xs font-bold">Needs a person to look at ({plan.review.length}) — not applied</div>
+                      <div className="mt-2 text-xs font-bold">Needs a person to look at ({plan.review.length}) — not applied (the reason is on each line)</div>
                       <div className="max-h-32 overflow-auto text-xs">
                         {plan.review.length ? plan.review.map((i: any, n: number) => <div key={n}>{i.note}</div>) : 'None.'}
                       </div>
