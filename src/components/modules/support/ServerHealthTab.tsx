@@ -10,6 +10,7 @@ import {
   API_ADMIN_SUPPORT_TENANT_SCHEMA_PLAN_URL,
   API_ADMIN_SUPPORT_TENANT_SCHEMA_APPLY_URL,
   API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL,
+  API_ADMIN_SUPPORT_TENANT_CREATE_URL,
 } from '../../services/apiRoutes';
 import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
@@ -68,20 +69,52 @@ const ServerHealthTab = () => {
   const [refList, setRefList] = useState<any[]>([]);
   // The tenant databases and the saved reference, read as soon as the tab opens so
   // the reference can be changed without running a comparison first.
+  const loadRefs = async () => {
+    try {
+      const response = await httpService.get(API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL);
+      const body = response?.data?.data?.data;
+      if (!body?.available) return;
+      setRefList(body.items || []);
+      setSchemaRef(body.reference);
+      setSavedRef(body.reference);
+    } catch {
+      /* the selector simply stays empty */
+    }
+  };
   useEffect(() => {
-    (async () => {
-      try {
-        const response = await httpService.get(API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL);
-        const body = response?.data?.data?.data;
-        if (!body?.available) return;
-        setRefList(body.items || []);
-        setSchemaRef(body.reference);
-        setSavedRef(body.reference);
-      } catch {
-        /* the selector simply stays empty */
-      }
-    })();
+    loadRefs();
   }, []);
+
+  // A NEW tenant database, built like a chosen one (structure always; data only
+  // for the tables named). Registered in the tenants list at the end.
+  const [nt, setNt] = useState({ name: '', domain: '', note: '', copyFrom: '', copyTables: '' });
+  const [confirmCreate, setConfirmCreate] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const createTenant = async () => {
+    setCreating(true);
+    try {
+      const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_CREATE_URL, {
+        name: nt.name,
+        domain: nt.domain,
+        note: nt.note,
+        reference: nt.copyFrom || schemaRef,
+        copy_tables: nt.copyTables.split(/[\s,]+/).filter(Boolean),
+      });
+      const body = response?.data?.data?.data;
+      if (response?.data?.success === false || !body) {
+        throw new Error(response?.data?.message || response?.data?.error?.message || 'failed');
+      }
+      const rows = Object.entries(body.copied || {}).map(([t, n]) => `${t}: ${n}`).join(', ');
+      toast.success(`${body.name} is ready (${body.tables} tables${rows ? '; data copied — ' + rows : ''}) at ${body.domain}.`);
+      setNt({ name: '', domain: '', note: '', copyFrom: '', copyTables: '' });
+      await loadRefs();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.response?.data?.error?.message || e?.message || 'The database could not be created.');
+    } finally {
+      setCreating(false);
+      setConfirmCreate(false);
+    }
+  };
   const saveReference = async () => {
     try {
       const response = await httpService.post(API_ADMIN_SUPPORT_TENANT_SCHEMA_REFERENCE_URL, { reference: schemaRef });
@@ -425,6 +458,82 @@ const ServerHealthTab = () => {
                   {comparing ? 'Comparing…' : 'Compare tenant tables & columns'}
                 </Button>
               </div>
+              {refList.length ? (
+                <details className="mt-3 rounded-sm border border-[rgb(var(--c-border))] p-3 text-sm">
+                  <summary className="cursor-pointer font-bold">Create a new tenant database from a reference</summary>
+                  <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <label className="block text-xs">
+                      Database name
+                      <input
+                        className={`${FIELD_SELECT} mt-1 h-9 w-full rounded-sm px-2 text-sm`}
+                        value={nt.name}
+                        onChange={(e) => setNt({ ...nt, name: e.target.value.trim() })}
+                        placeholder="tenant_abc"
+                      />
+                    </label>
+                    <label className="block text-xs">
+                      Domain
+                      <input
+                        className={`${FIELD_SELECT} mt-1 h-9 w-full rounded-sm px-2 text-sm`}
+                        value={nt.domain}
+                        onChange={(e) => setNt({ ...nt, domain: e.target.value.trim().toLowerCase() })}
+                        placeholder="accounts-abc.cashbookbd.com"
+                      />
+                    </label>
+                    <label className="block text-xs">
+                      Make it like
+                      <Select
+                        value={nt.copyFrom || schemaRef}
+                        onChange={(e) => setNt({ ...nt, copyFrom: e.target.value })}
+                        className={`${FIELD_SELECT} mt-1 h-9 w-full rounded-sm px-2 text-sm`}
+                      >
+                        {refList.map((one: any) => (
+                          <option key={one.name} value={one.name} className={FIELD_OPTION}>
+                            {one.name} ({one.table_count ?? '?'} tables)
+                          </option>
+                        ))}
+                      </Select>
+                    </label>
+                    <label className="block text-xs">
+                      Note (optional)
+                      <input
+                        className={`${FIELD_SELECT} mt-1 h-9 w-full rounded-sm px-2 text-sm`}
+                        value={nt.note}
+                        onChange={(e) => setNt({ ...nt, note: e.target.value })}
+                      />
+                    </label>
+                    <label className="block text-xs md:col-span-2">
+                      Tables whose DATA is copied too (names, separated by commas — leave empty to copy structure only)
+                      <input
+                        className={`${FIELD_SELECT} mt-1 h-9 w-full rounded-sm px-2 text-sm`}
+                        value={nt.copyTables}
+                        onChange={(e) => setNt({ ...nt, copyTables: e.target.value })}
+                        placeholder="acc_vr_type, product_reasons"
+                      />
+                    </label>
+                  </div>
+                  <div className="mt-3">
+                    <Button
+                      type="button"
+                      onClick={() => setConfirmCreate(true)}
+                      disabled={!nt.name || !nt.domain || creating}
+                      className={buttonClass}
+                    >
+                      Create database
+                    </Button>
+                  </div>
+                  <ConfirmModal
+                    show={confirmCreate}
+                    title="Create tenant database"
+                    message={`Create database ${nt.name} for ${nt.domain}, built like ${nt.copyFrom || schemaRef}${nt.copyTables ? ', with the data of: ' + nt.copyTables : ' (structure only)'}? It is added to the tenants list when it is ready.`}
+                    confirmLabel="Create"
+                    loading={creating}
+                    className="bg-success hover:opacity-90"
+                    onCancel={() => setConfirmCreate(false)}
+                    onConfirm={createTenant}
+                  />
+                </details>
+              ) : null}
               {tenantTables && !tenantTables.available ? (
                 <div className="mt-2 text-sm text-slate-500">{tenantTables.note}</div>
               ) : null}
