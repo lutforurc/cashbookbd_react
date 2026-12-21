@@ -19,6 +19,7 @@ import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
 import PrintFontInput from '../../utils/fields/PrintFontInput';
 import Table from '../../utils/others/Table';
+import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import SelectOption from '../../utils/utils-functions/SelectOption';
 import Pagination from '../../utils/utils-functions/Pagination';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -78,6 +79,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
   const myBranchId = useSelector((s: any) => s.settings?.data?.branch?.id);
 
   const [search, setSearchValue] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<number | string>(10);
@@ -127,7 +129,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         setComparedTransferId(null);
         setComparison(null);
         dispatch(
-          getBranchTransfers({ page, perPage, search, transfer_type: TRANSFER_TYPE_ISSUE }),
+          getBranchTransfers({ page, perPage, search, transfer_type: TRANSFER_TYPE_ISSUE, transfer_status: statusFilter }),
         );
         return;
       }
@@ -192,16 +194,16 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
 
   useEffect(() => {
     dispatch(
-      getBranchTransfers({ page, perPage, search, transfer_type: TRANSFER_TYPE_ISSUE }),
+      getBranchTransfers({ page, perPage, search, transfer_type: TRANSFER_TYPE_ISSUE, transfer_status: statusFilter }),
     );
-  }, [dispatch, page, perPage, refreshKey]);
+  }, [dispatch, page, perPage, refreshKey, statusFilter]);
 
   const handleSearch = () => {
     setSearchLoading(true);
     setCurrentPage(1);
     setPage(1);
     dispatch(
-      getBranchTransfers({ page: 1, perPage, search, transfer_type: TRANSFER_TYPE_ISSUE }),
+      getBranchTransfers({ page: 1, perPage, search, transfer_type: TRANSFER_TYPE_ISSUE, transfer_status: statusFilter }),
     );
     setTimeout(() => setSearchLoading(false), 150);
   };
@@ -439,6 +441,25 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
           <SelectOption onChange={handleSelectChange} className="shrink-0" />
           <div className="min-w-0 flex-1">
             <SearchInput search={search} setSearchValue={setSearchValue} onEnter={handleSearch} className="w-full text-nowrap" />
+          </div>
+          <div className="w-44 shrink-0">
+            <DropdownCommon
+              id="transfer_status_filter"
+              name="transfer_status"
+              label=""
+              data={[
+                { id: '', name: 'All Status' },
+                { id: '1', name: '🚚 In Transit' },
+                { id: '2', name: '⚠ Partial / Mismatch' },
+                { id: '3', name: '✔ Fully Received' },
+              ]}
+              value={statusFilter}
+              onChange={(e: any) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+                setPage(1);
+              }}
+            />
           </div>
           <ButtonLoading
             onClick={handleSearch}

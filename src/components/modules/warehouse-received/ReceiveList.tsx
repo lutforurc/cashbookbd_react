@@ -12,6 +12,7 @@ import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
 import PrintFontInput from '../../utils/fields/PrintFontInput';
 import Table from '../../utils/others/Table';
+import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import SelectOption from '../../utils/utils-functions/SelectOption';
 import Pagination from '../../utils/utils-functions/Pagination';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -54,6 +55,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
   const transferDetails = useSelector((s: any) => s.branchTransfer?.details);
 
   const [search, setSearchValue] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<number | string>(10);
@@ -126,14 +128,14 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
   };
 
   useEffect(() => {
-    dispatch(getBranchReceived({ page, perPage, search }));
-  }, [dispatch, page, perPage, refreshKey]);
+    dispatch(getBranchReceived({ page, perPage, search, status_filter: statusFilter }));
+  }, [dispatch, page, perPage, refreshKey, statusFilter]);
 
   const handleSearch = () => {
     setSearchLoading(true);
     setCurrentPage(1);
     setPage(1);
-    dispatch(getBranchReceived({ page: 1, perPage, search }));
+    dispatch(getBranchReceived({ page: 1, perPage, search, status_filter: statusFilter }));
     setTimeout(() => setSearchLoading(false), 150);
   };
 
@@ -201,13 +203,24 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
           {row?.issue_vr_no ? (
             <span className="block text-xs text-[rgb(var(--c-text-muted))]">against {row.issue_vr_no}</span>
           ) : null}
-          {row?.is_mismatch ? (
-            <span className="mt-0.5 inline-block animate-pulse rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700 ring-1 ring-red-400 dark:bg-red-900/40 dark:text-red-300">
-              ⚠ Mismatch
-            </span>
-          ) : null}
         </span>
       ),
+    },
+    {
+      key: 'status',
+      header: t('uiLabel.Status'),
+      headerClass: 'text-center w-40',
+      cellClass: 'text-center w-40',
+      render: (row: any) =>
+        row?.is_mismatch ? (
+          <span className="inline-block animate-pulse rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700 ring-1 ring-red-400 dark:bg-red-900/40 dark:text-red-300">
+            ⚠ Mismatch Found
+          </span>
+        ) : (
+          <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+            ✔ Fully Received
+          </span>
+        ),
     },
     {
       key: 'transfer_date',
@@ -300,6 +313,24 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
           <SelectOption onChange={handleSelectChange} className="shrink-0" />
           <div className="min-w-0 flex-1">
             <SearchInput search={search} setSearchValue={setSearchValue} onEnter={handleSearch} className="w-full text-nowrap" />
+          </div>
+          <div className="w-40 shrink-0">
+            <DropdownCommon
+              id="receive_status_filter"
+              name="status_filter"
+              label=""
+              data={[
+                { id: '', name: 'All Status' },
+                { id: 'received', name: '✔ Fully Received' },
+                { id: 'mismatch', name: '⚠ Mismatch Found' },
+              ]}
+              value={statusFilter}
+              onChange={(e: any) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+                setPage(1);
+              }}
+            />
           </div>
           <ButtonLoading
             onClick={handleSearch}
