@@ -568,24 +568,27 @@ const ProjectCostReport = ({ user }: any) => {
         <p className="px-1 text-sm text-[rgb(var(--c-text-muted))]">{active.blurb}</p>
 
         {integrity.length > 0 ? (
-          <div className="mx-1 rounded-sm border border-amber-400 bg-amber-50 p-4 dark:border-amber-600 dark:bg-amber-950">
-            <div className="flex items-center gap-2 font-semibold text-amber-800 dark:text-amber-200">
+          // A summary line only; the list opens on click.
+          <details className="group mx-1 rounded-sm border border-amber-400 bg-amber-50 px-4 py-3 dark:border-amber-600 dark:bg-amber-950">
+            <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-amber-800 dark:text-amber-200">
               <FiAlertTriangle />
               {integrity.length} recorded cost{integrity.length > 1 ? 's' : ''} the reports above cannot
               show
-            </div>
-            <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
+              <span className="ml-auto text-xs font-normal underline group-open:hidden">Show details</span>
+              <span className="ml-auto hidden text-xs font-normal underline group-open:inline">Hide details</span>
+            </summary>
+            <p className="mt-2 text-sm text-amber-800 dark:text-amber-200">
               This money was tagged to a project, then the project or building it named was deleted or
               moved. It is missing from every figure on this page.
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-amber-900 dark:text-amber-100">
+            <ul className="mt-2 max-h-72 space-y-1 overflow-auto text-sm text-amber-900 dark:text-amber-100">
               {integrity.map((p: any) => (
                 <li key={p.detail_id}>
                   {p.vr_no} · {p.head} · {amount(p.amount)} — {p.problem}
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         ) : null}
 
         {loading ? (
