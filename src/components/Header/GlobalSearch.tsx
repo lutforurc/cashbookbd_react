@@ -368,7 +368,7 @@ const GlobalSearch = () => {
       </form>
 
       {open ? (
-        <div className="zone-reset absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
+        <div className="zone-reset absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded-[2px] border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
           {voucherTarget || isCustomerMobileSearch || results.length > 0 ? (
             <ul className="max-h-[min(38rem,80vh)] overflow-y-auto p-2">
               {!query.trim() && results.length > 0 ? (
@@ -427,11 +427,11 @@ const GlobalSearch = () => {
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => goToItem(item)}
                     >
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] ${tone}`}>
                         <Icon size={17} />
                       </span>
                       <span
-                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-1.5 transition-colors duration-150 ${
+                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-[2px] px-3 py-1.5 transition-colors duration-150 ${
                           active ? tone : ''
                         }`}
                       >
@@ -442,7 +442,7 @@ const GlobalSearch = () => {
                         <span className="block truncate text-xs text-[rgb(var(--c-text-muted))]">{ml(item.group)}</span>
                       </span>
                       <span
-                        className={`hidden max-w-[45%] shrink-0 truncate rounded-md px-2 py-0.5 font-mono text-[11px] text-[rgb(var(--c-text-muted))] dark:bg-white/10 sm:inline ${
+                        className={`hidden max-w-[45%] shrink-0 truncate rounded-[2px] px-2 py-0.5 font-mono text-[11px] text-[rgb(var(--c-text-muted))] dark:bg-white/10 sm:inline ${
                           active ? 'bg-white' : 'bg-gray-100'
                         }`}
                       >
