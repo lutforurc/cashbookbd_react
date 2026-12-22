@@ -2,7 +2,8 @@ import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from '
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { matchSorter } from 'match-sorter';
-import { FiSearch, FiX } from 'react-icons/fi';
+import { FiSearch, FiX, FiFileText, FiShoppingCart, FiArrowDownLeft, FiArrowUpRight, FiUserPlus, FiPackage, FiBookOpen, FiBook, FiBox, FiCornerDownLeft, FiBarChart2, FiSettings, FiUsers, FiHome, FiTruck, FiDollarSign, FiRepeat, FiClipboard, FiLayers, FiGrid, FiBriefcase, FiShield, FiTag, FiCoffee, FiDroplet } from 'react-icons/fi';
+import type { IconType } from 'react-icons';
 import { hasAnyPermission, Permission } from '../Sidebar/permissionUtils';
 import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedEntryShown } from '../utils/userFeatureSettings';
 import { getVoucherEditTarget } from '../utils/utils-functions/voucherEditNavigation';
@@ -37,6 +38,51 @@ const QUICK_ACTION_LABELS: Record<string, string> = {
   'Add Customer & Supplier': 'New Customer',
   'Add Product': 'New Product',
 };
+
+const QUICK_ACTION_ICONS: Record<string, { icon: IconType; tone: string }> = {
+  'Sales Invoice': { icon: FiFileText, tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' },
+  'Purchase Invoice': { icon: FiShoppingCart, tone: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300' },
+  'Cash Received': { icon: FiArrowDownLeft, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  'Cash Payment': { icon: FiArrowUpRight, tone: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300' },
+  'Add Customer & Supplier': { icon: FiUserPlus, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+  'Add Product': { icon: FiPackage, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' },
+  Ledger: { icon: FiBookOpen, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300' },
+  Cashbook: { icon: FiBook, tone: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300' },
+  'Product Stock': { icon: FiBox, tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300' },
+};
+const GROUP_ICONS: Record<string, { icon: IconType; tone: string }> = {
+  'Admin': { icon: FiSettings, tone: 'bg-slate-50 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300' },
+  'Reports': { icon: FiBarChart2, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300' },
+  'Report': { icon: FiBarChart2, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300' },
+  'Financial Report': { icon: FiBarChart2, tone: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300' },
+  'Analytics': { icon: FiBarChart2, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300' },
+  'HRM': { icon: FiUsers, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+  'Real Estate': { icon: FiHome, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' },
+  'LPG Business': { icon: FiDroplet, tone: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300' },
+  'Transaction': { icon: FiDollarSign, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  'Account': { icon: FiDollarSign, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  'Products': { icon: FiPackage, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' },
+  'Product Tracking': { icon: FiPackage, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' },
+  'Branch Transfer': { icon: FiTruck, tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  'Hotel': { icon: FiCoffee, tone: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300' },
+  'Invoice': { icon: FiFileText, tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' },
+  'Quotation': { icon: FiClipboard, tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' },
+  'Customer & Supplier': { icon: FiUsers, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+  'Customer': { icon: FiUsers, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+  'Reseller': { icon: FiUsers, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+  'Chart of Accounts': { icon: FiLayers, tone: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300' },
+  'VR Settings': { icon: FiSettings, tone: 'bg-slate-50 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300' },
+  'Orders': { icon: FiShoppingCart, tone: 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300' },
+  'Labour Items': { icon: FiBriefcase, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' },
+  'Requisition': { icon: FiClipboard, tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  'Old Software': { icon: FiRepeat, tone: 'bg-slate-50 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300' },
+  'Dashboard': { icon: FiGrid, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300' },
+  'Inventory': { icon: FiBox, tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  'Company Scheme': { icon: FiTag, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+  'User Management': { icon: FiShield, tone: 'bg-slate-50 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300' },
+  'Assets': { icon: FiBriefcase, tone: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300' },
+};
+const DEFAULT_ICON = { icon: FiSearch, tone: 'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-300' };
 
 const canShowItem = (
   permissions: Permission[] | undefined,
@@ -322,11 +368,11 @@ const GlobalSearch = () => {
       </form>
 
       {open ? (
-        <div className="zone-reset absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-5">
+        <div className="zone-reset absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
           {voucherTarget || isCustomerMobileSearch || results.length > 0 ? (
-            <ul className="max-h-96 overflow-y-auto py-2">
+            <ul className="max-h-96 overflow-y-auto p-2">
               {!query.trim() && results.length > 0 ? (
-                <li className="px-4 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
+                <li className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
                   {t('uiLabel.Quick Actions')}
                 </li>
               ) : null}
@@ -364,27 +410,47 @@ const GlobalSearch = () => {
                   </Button>
                 </li>
               ) : null}
-              {results.map((item, index) => (
-                <li key={`${item.path}-${item.title}`}>
-                  <Button
-                    type="button"
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-gray-2 dark:hover:bg-meta-4 ${
-                      activeIndex === index ? 'bg-gray-2 dark:bg-meta-4' : ''
-                    }`}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => goToItem(item)}
+              {results.map((item, index) => {
+                const { icon: Icon, tone } = QUICK_ACTION_ICONS[item.title] ?? GROUP_ICONS[item.group] ?? DEFAULT_ICON;
+                const active = activeIndex === index;
+                return (
+                  <li
+                    key={`${item.path}-${item.title}`}
+                    className="py-0.5"
                   >
-                      <span className="min-w-0">
-                      <span className="block truncate font-medium text-[rgb(var(--c-text))]">
-                        {!query.trim() ? ml(QUICK_ACTION_LABELS[item.title] ?? item.title) : ml(item.title)}
+                    <Button
+                      type="button"
+                      className={`flex w-full items-center gap-2 !rounded-lg !px-1 !py-0 text-left text-sm !bg-transparent hover:!bg-transparent`}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => goToItem(item)}
+                    >
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+                        <Icon size={17} />
                       </span>
-                      <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{ml(item.group)}</span>
-                    </span>
-                    <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{item.path}</span>
-                  </Button>
-                </li>
-              ))}
+                      <span
+                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
+                          active ? 'bg-primary/10 dark:bg-primary/20' : ''
+                        }`}
+                      >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium leading-tight text-[rgb(var(--c-text))]">
+                          {!query.trim() ? ml(QUICK_ACTION_LABELS[item.title] ?? item.title) : ml(item.title)}
+                        </span>
+                        <span className="block truncate text-xs text-[rgb(var(--c-text-muted))]">{ml(item.group)}</span>
+                      </span>
+                      <span className="hidden max-w-[45%] shrink-0 truncate rounded-md bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-[rgb(var(--c-text-muted))] dark:bg-white/10 sm:inline">
+                        {item.path}
+                      </span>
+                      {active ? <FiCornerDownLeft size={14} className="shrink-0 text-primary" /> : null}
+                      </span>
+                    </Button>
+                    {index < results.length - 1 ? (
+                      <div className="ml-[3.5rem] mr-1 mt-1 border-b border-[rgb(var(--c-border))]/60" />
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <div className="px-4 py-3 text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{t('shellUi.noMatchingPages')}</div>
