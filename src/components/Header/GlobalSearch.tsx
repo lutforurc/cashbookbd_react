@@ -370,7 +370,7 @@ const GlobalSearch = () => {
       {open ? (
         <div className="zone-reset absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
           {voucherTarget || isCustomerMobileSearch || results.length > 0 ? (
-            <ul className="max-h-96 overflow-y-auto p-2">
+            <ul className="max-h-[min(38rem,80vh)] overflow-y-auto p-2">
               {!query.trim() && results.length > 0 ? (
                 <li className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
                   {t('uiLabel.Quick Actions')}
@@ -420,17 +420,19 @@ const GlobalSearch = () => {
                   >
                     <Button
                       type="button"
-                      className={`flex w-full items-center gap-2 !rounded-lg !px-1 !py-0 text-left text-sm !bg-transparent hover:!bg-transparent`}
+                      // !h-auto: Button's fixed height is shorter than a two-line row, so the
+                      // highlight spilled over the dividers.
+                      className="flex !h-auto w-full items-center gap-2 !bg-transparent !px-1 !py-0 text-left text-sm"
                       onMouseEnter={() => setActiveIndex(index)}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => goToItem(item)}
                     >
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}>
                         <Icon size={17} />
                       </span>
                       <span
-                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
-                          active ? 'bg-primary/10 dark:bg-primary/20' : ''
+                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-1.5 transition-colors duration-150 ${
+                          active ? tone : ''
                         }`}
                       >
                       <span className="min-w-0 flex-1">
@@ -439,14 +441,23 @@ const GlobalSearch = () => {
                         </span>
                         <span className="block truncate text-xs text-[rgb(var(--c-text-muted))]">{ml(item.group)}</span>
                       </span>
-                      <span className="hidden max-w-[45%] shrink-0 truncate rounded-md bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-[rgb(var(--c-text-muted))] dark:bg-white/10 sm:inline">
+                      <span
+                        className={`hidden max-w-[45%] shrink-0 truncate rounded-md px-2 py-0.5 font-mono text-[11px] text-[rgb(var(--c-text-muted))] dark:bg-white/10 sm:inline ${
+                          active ? 'bg-white' : 'bg-gray-100'
+                        }`}
+                      >
                         {item.path}
                       </span>
-                      {active ? <FiCornerDownLeft size={14} className="shrink-0 text-primary" /> : null}
+                      {active ? <FiCornerDownLeft size={14} className="shrink-0" /> : null}
                       </span>
                     </Button>
                     {index < results.length - 1 ? (
-                      <div className="ml-[3.5rem] mr-1 mt-1 border-b border-[rgb(var(--c-border))]/60" />
+                      <div
+                        // The lines above and below the highlighted row step aside for it.
+                        className={`ml-14 mr-4 mt-1 border-b ${
+                          active || activeIndex === index + 1 ? 'border-transparent' : 'border-[rgb(var(--c-border))]/60'
+                        }`}
+                      />
                     ) : null}
                   </li>
                 );
