@@ -9,6 +9,7 @@ import ROUTES from '../components/services/appRoutes';
 import Cookies from 'js-cookie';
 import customerHttpService from '../components/services/customerHttpService';
 import { Dispatch, AnyAction } from 'redux';
+import i18n from '../i18n';
 
 export const getCustomerToken = () => {
   return Cookies.get('_trio_lead_customer_token');
@@ -37,7 +38,9 @@ export const customerLogin =
     (dispatch: any) => {
       dispatch({ type: 'AUTH/CUSTOMER/login/pending' });
 
-      customerHttpService.get(API_CSRF_COOKIES).then((res) => {
+      // Returned, so a first request that fails reaches the catch below too:
+      // without it the button said "Logging in..." for ever.
+      customerHttpService.get(API_CSRF_COOKIES).then(() =>
         customerHttpService
           .post(
             API_CUSTOMER_LOGIN_URL,
@@ -66,18 +69,19 @@ export const customerLogin =
               });
               if ('function' == typeof onError) onError(message);
             }
-          })
-          .catch((error) => {
-            const message =
-              error?.response?.data?.message || 'Invalid mobile number or password.';
-            dispatch({
-              type: 'AUTH/CUSTOMER/login/error',
-              payload: { message },
-            });
-            removeData();
-            if ('function' == typeof onError) onError(message);
+          }),
+      )
+        .catch((error) => {
+          const message = error?.response
+            ? error.response.data?.message || 'Invalid mobile number or password.'
+            : i18n.t('shellUi.networkError');
+          dispatch({
+            type: 'AUTH/CUSTOMER/login/error',
+            payload: { message },
           });
-      });
+          removeData();
+          if ('function' == typeof onError) onError(message);
+        });
     };
 
 export const customerCheck = (): any => (dispatch: Dispatch<AnyAction>) => {

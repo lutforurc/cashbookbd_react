@@ -9657,6 +9657,7 @@
   "shellUi": {
     "negativeField": "“{{field}}” is {{value}}. A negative number cannot be saved — enter 0 or more.",
     "negativeValue": "One of the numbers is negative. A negative number cannot be saved — enter 0 or more.",
+    "customerPasswordHint": "Use the password your branch office gave you. If you were not given one, it is your mobile number.",
     "networkError": "Network error — please check your connection and try again.",
     "sessionExpired": "Your session has expired. Please log in again.",
     "subscriptionExpired": "Your subscription has expired. Renew to restore access.",
@@ -10786,6 +10787,9 @@
       "selectAll": "Select All"
     },
     "customerDash": {
+      "paidShare": "{{pct}}% paid",
+      "emptyHint": "Choose an earlier From date to see older transactions.",
+      "nothingYet": "Nothing here yet.",
       "loadDuesFailed": "Failed to load dues",
       "outstandingDues": "Outstanding Dues",
       "totalDue": "Total Due",

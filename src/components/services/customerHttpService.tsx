@@ -36,11 +36,15 @@ let sessionExpiredHandled = false;
 customerHttpService.interceptors.response.use(
     (response) => response,
     (error) => {
+        const onLoginPage =
+            typeof window !== 'undefined' && window.location.pathname === '/customer/login';
+
         if (!error?.response) {
             const isCancelled =
                 (typeof axios.isCancel === 'function' && axios.isCancel(error)) ||
                 error?.code === 'ERR_CANCELED';
-            if (!isCancelled) {
+            // The login form says it inside its own card.
+            if (!isCancelled && !onLoginPage) {
                 toast.error('Network error — please check your connection and try again.', {
                     toastId: 'customer-network-error',
                 });
@@ -49,8 +53,6 @@ customerHttpService.interceptors.response.use(
         }
 
         const status = error.response.status;
-        const onLoginPage =
-            typeof window !== 'undefined' && window.location.pathname === '/customer/login';
 
         // Expired/invalid customer token → back to the customer login page.
         if (status === 401 && getCustomerToken() && !onLoginPage) {

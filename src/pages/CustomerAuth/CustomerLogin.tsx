@@ -4,10 +4,24 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { FiAlertCircle, FiEye, FiEyeOff, FiLock, FiLogIn, FiSmartphone } from "react-icons/fi";
 import { customerLogin } from "../../features/customerAuthReducer";
 import ROUTES from "../../components/services/appRoutes";
 import { Button } from '../UiElements/CustomButtons';
+import { toLatinDigits } from "../../i18n/mapper";
+
+/**
+ * The number as the server stores it, 01XXXXXXXXX, from the ways a phone writes
+ * it: Bangla digits, +880 from the browser's own autofill, spaces and dashes.
+ */
+const toLocalMobile = (typed: string) =>
+  toLatinDigits(typed)
+    .replace(/\D/g, "")
+    .replace(/^(?:00)?880*(?=0|1)/, "0")
+    .replace(/^0+(?=0)/, "")
+    .replace(/^(?=1[3-9]\d{8}$)/, "0")
+    .slice(0, 11);
 
 /**
  * Dressed to match the staff sign-in rather than the plain form it replaced:
@@ -18,6 +32,7 @@ import { Button } from '../UiElements/CustomButtons';
 const CustomerLogin = () => {
   const { isLoading, isLoggedIn } = useSelector((state: any) => state.customerAuth);
 
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -106,7 +121,7 @@ const CustomerLogin = () => {
               validationSchema={validationSchema}
               onSubmit={handleSubmit}
             >
-              {({ isSubmitting }) => {
+              {({ isSubmitting, setFieldValue }) => {
                 const busy = isSubmitting || isLoading;
 
                 return (
@@ -124,10 +139,12 @@ const CustomerLogin = () => {
                           id="mobile"
                           name="mobile"
                           type="tel"
-                          // A number pad on a phone, and the field stops at the
-                          // eleven digits the validator will accept anyway.
+                          // A number pad on a phone. No maxLength: it would cut
+                          // an autofilled +880 number short before it is read.
                           inputMode="numeric"
-                          maxLength={11}
+                          onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                            setFieldValue("mobile", toLocalMobile(event.target.value))
+                          }
                           autoComplete="tel"
                           placeholder="01XXXXXXXXX"
                           className={`${fieldClass} pr-4`}
@@ -180,7 +197,7 @@ const CustomerLogin = () => {
                         className="mt-1.5 text-sm text-danger"
                       />
                       <p className="mt-2 text-xs text-[rgb(var(--c-text-muted))] dark:text-bodydark2">
-                        First time? Your default password is your mobile number.
+                        {t('shellUi.customerPasswordHint')}
                       </p>
                     </div>
 
