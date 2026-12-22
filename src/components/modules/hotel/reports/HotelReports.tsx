@@ -31,6 +31,10 @@ import {
   vatSummaryRead,
 } from './reportSlice';
 import RegisterPrint from './RegisterPrint';
+import useHotelPaper from '../booking/useHotelPaper';
+import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import { hasPermission } from '../../../utils/permissionChecker';
+import { API_HOTEL_FOLIO_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 
 /**
@@ -161,6 +165,29 @@ const Figure = ({
     ) : null}
   </div>
 );
+
+/** A number that opens its paper in the browser's print preview; plain text when it cannot. */
+const PrintLink = ({
+  title,
+  onClick,
+  children,
+}: {
+  title: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) =>
+  onClick ? (
+    <button
+      type="button"
+      title={title}
+      onClick={onClick}
+      className="cursor-pointer text-left font-medium text-primary hover:underline dark:text-[rgb(var(--c-text))]"
+    >
+      {children}
+    </button>
+  ) : (
+    <span className="text-black dark:text-white">{children}</span>
+  );
 
 const HotelReports = () => {
   const dispatch = useDispatch<any>();
@@ -354,10 +381,35 @@ const HotelReports = () => {
     [t],
   );
 
+  const { printPaper, hiddenPaper } = useHotelPaper();
+  const voucherPrintRef = useRef<any>(null);
+  // The bill and the receipt are the folio's papers, on the folio's permission.
+  const canPrintPaper = hasPermission(settings?.permissions, 'hotel.folio.view');
+
   const collectionColumns = useMemo(
     () => [
       { key: 'serial_no', header: '#', headerClass: 'w-12 text-center', cellClass: 'text-center' },
-      { key: 'payment_no', header: t('hotelUi.reports.colReceipt') },
+      {
+        key: 'payment_no',
+        header: t('hotelUi.reports.colReceipt'),
+        render: (row: any) => (
+          <PrintLink
+            title={t('hotelUi.folio.printReceipt', { no: row.payment_no })}
+            onClick={
+              canPrintPaper && row.booking_id
+                ? () =>
+                    printPaper(
+                      `${API_HOTEL_FOLIO_URL}/${row.booking_id}/receipt/${row.id}`,
+                      'hotel_money_receipt',
+                      t('hotelUi.folio.moneyReceiptTitle', { no: row.payment_no }),
+                    )
+                : undefined
+            }
+          >
+            {row.payment_no}
+          </PrintLink>
+        ),
+      },
       {
         key: 'payment_date',
         header: t('uiLabel.Date'),
@@ -368,7 +420,22 @@ const HotelReports = () => {
         header: t('uiLabel.Booking'),
         render: (row: any) => (
           <div>
-            <div className="text-black dark:text-white">{row.booking_no}</div>
+            <PrintLink
+              title={t('uiLabel.Print Bill')}
+              onClick={
+                canPrintPaper && row.booking_id
+                  ? () =>
+                      printPaper(
+                        `${API_HOTEL_FOLIO_URL}/${row.booking_id}/bill-paper`,
+                        'hotel_bill',
+                        t('hotelUi.folio.billTitle', { no: row.booking_no }),
+                        row.booking_type === 'walk_in',
+                      )
+                  : undefined
+              }
+            >
+              {row.booking_no}
+            </PrintLink>
             <div className="text-xs text-gray-500 dark:text-gray-400">{row.booker_name}</div>
           </div>
         ),
@@ -402,7 +469,12 @@ const HotelReports = () => {
         cellClass: 'text-center',
         render: (row: any) =>
           row.vr_no ? (
-            <span className="whitespace-nowrap font-mono text-xs">{row.vr_no}</span>
+            <PrintLink
+              title={t('reportUiA.dailyAccountBook.printVoucher', { no: row.vr_no })}
+              onClick={() => voucherPrintRef.current?.printVoucher({ vr_no: row.vr_no })}
+            >
+              <span className="whitespace-nowrap font-mono text-xs">{row.vr_no}</span>
+            </PrintLink>
           ) : (
             <span className="whitespace-nowrap rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[0.65rem] font-semibold text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/20 dark:text-amber-50">
               {t('hotelUi.reports.notPosted')}
@@ -410,7 +482,8 @@ const HotelReports = () => {
           ),
       },
     ],
-    [t],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, canPrintPaper],
   );
 
   /**
@@ -1193,6 +1266,10 @@ const HotelReports = () => {
           />
         </>
       )}
+      {hiddenPaper}
+      <div className="hidden">
+        <VoucherPrintRegistry ref={voucherPrintRef} rowsPerPage={20} fontSize={11} />
+      </div>
     </div>
   );
 };
