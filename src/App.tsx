@@ -494,7 +494,9 @@ function App() {
               <Route path={routes.profile} element={<Profile />} />
               {/* One's own working branch, like the password below it:
                   personal, so it carries no permission. */}
-              <Route path={routes.switch_branch} element={<SwitchBranch />} />
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['switch.branch']} loading={permissionsLoading} />}>
+                <Route path={routes.switch_branch} element={<SwitchBranch />} />
+              </Route>
               <Route path={routes.my_devices} element={<MyDevices />} />
               {/* The manual. Its own key, help.view (2026-11-11), seeded onto
                   every role by the patch. */}

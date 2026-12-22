@@ -254,7 +254,7 @@ const DropdownUser = () => {
                 My Profile
               </Link>
             </li>
-            {branchCount !== null && branchCount > 1 && (
+            {hasPermission(permissions, 'switch.branch') && branchCount !== null && branchCount > 1 && (
               <li>
                 <Link
                   to={routes.switch_branch}
