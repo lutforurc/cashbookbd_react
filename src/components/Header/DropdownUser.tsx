@@ -9,8 +9,8 @@ import DarkModeSwitcher from './DarkModeSwitcher';
 import { useTranslation } from 'react-i18next';
 import { toLocalDigits } from '../../i18n/mapper';
 import routes from '../services/appRoutes';
-import { API_ALL_DDL_BRANCH_URL } from '../services/apiRoutes';
 import httpService from '../services/httpService';
+import useBranchCount from './useBranchCount';
 import { hasPermission } from '../utils/permissionChecker';
 import { FiGrid, FiGitBranch, FiClock } from 'react-icons/fi';
 import {
@@ -63,36 +63,8 @@ const DropdownUser = () => {
   }, [pathname]);
 
 
-  /**
-   * How many branches this login may work in. `null` until it is known, so the
-   * menu row does not appear for a user whose reach is one branch -- a page
-   * whose only answer would be "this is already your branch".
-   *
-   * Asked for when the menu opens, not on mount: this header is on every screen
-   * and the row is only wanted on the one screen the menu is open on.
-   */
-  const [branchCount, setBranchCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!dropdownOpen || branchCount !== null) return;
-
-    let cancelled = false;
-
-    httpService
-      .get(`${API_ALL_DDL_BRANCH_URL}?own_company=1`)
-      .then((res) => {
-        if (cancelled) return;
-        const list = res.data?.success ? res.data?.data?.data : null;
-        setBranchCount(Array.isArray(list) ? list.length : 0);
-      })
-      .catch(() => {
-        if (!cancelled) setBranchCount(0);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dropdownOpen, branchCount]);
+  // Asked when the menu opens: the row is wanted nowhere else.
+  const branchCount = useBranchCount(dropdownOpen);
 
   useEffect(() => {
     const handleStorageChange = (event: any) => {

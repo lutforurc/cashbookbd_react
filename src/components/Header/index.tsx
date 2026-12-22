@@ -8,6 +8,7 @@ import DropdownUser from './DropdownUser';
 import LogoIcon from '../../images/logo/logo-icon.svg';
 import GlobalSearch from './GlobalSearch';
 import LanguageSwitcher from './LanguageSwitcher';
+import useBranchCount from './useBranchCount';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { useVarIsDark } from '../../theme/design';
 
@@ -21,6 +22,7 @@ const Header = (props: {
   const headerIsDark = useVarIsDark('--c-header');
   const { t } = useTranslation();
   const me = useSelector((state: any) => state.auth?.me);
+  const branchCount = useBranchCount(Boolean(me?.branch));
 
   return (
     <header className="sticky top-0 z-999 flex w-full bg-[rgb(var(--c-header))] drop-shadow-1 dark:drop-shadow-none">
@@ -79,7 +81,8 @@ const Header = (props: {
         {/* Wide gaps only from sm: on a phone they pushed the language switch
             into too little room and the search icon against the logo. */}
         <div className="flex items-center gap-3 sm:gap-7">
-          {me?.branch && (
+          {/* One branch: nothing to switch to, so no switch button. */}
+          {me?.branch && (me.away_from || (branchCount ?? 0) > 1) && (
             <Link
               to="/switch-branch"
               title={me.branch}

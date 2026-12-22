@@ -78,6 +78,8 @@ const SwitchBranch: React.FC = () => {
   }, [currentBranchId]);
 
   const alreadyHere = selected !== '' && selected === currentBranchId;
+  // Not when the list failed to load: that is an error, not a single branch.
+  const nothingToSwitch = !loading && !formError && branches.length <= 1;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,54 +150,55 @@ const SwitchBranch: React.FC = () => {
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="branch_id"
-                className={`${FIELD_LABEL} mb-1.5 block text-sm font-medium`}
-              >
-                Branch
-              </label>
-
-              {loading ? (
-                <Loader />
-              ) : (
-                <BranchDropdown
-                  id="branch_id"
-                  name="branch_id"
-                  value={selected}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                    setFormError('');
-                    setSelected(e.target.value);
-                  }}
-                  branchDdl={branches}
-                  className="w-full"
-                />
-              )}
-            </div>
-
-            {/* Nothing to save when the box already shows the branch the books
-                are in, so the button says so rather than posting a no-op. The
-                API refuses to write the same branch twice as well. */}
-            {alreadyHere && (
-              <p className="text-sm text-[rgb(var(--c-text-muted))]">
-                This is already your working branch.
-              </p>
-            )}
-
-            {!loading && branches.length <= 1 && (
+            {nothingToSwitch ? (
               <p className="text-sm text-[rgb(var(--c-text-muted))]">
                 You have access to one branch, so there is nothing to switch to.
               </p>
-            )}
+            ) : (
+              <>
+                <div>
+                  <label
+                    htmlFor="branch_id"
+                    className={`${FIELD_LABEL} mb-1.5 block text-sm font-medium`}
+                  >
+                    Branch
+                  </label>
 
-            <ButtonLoading
-              type="submit"
-              buttonLoading={saving}
-              disabled={loading || saving || alreadyHere || !selected}
-              label="Switch Branch"
-              className="w-full justify-center"
-              icon={<FiGitBranch className="text-lg mr-2" />}
-            />
+                  {loading ? (
+                    <Loader />
+                  ) : (
+                    <BranchDropdown
+                      id="branch_id"
+                      name="branch_id"
+                      value={selected}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                        setFormError('');
+                        setSelected(e.target.value);
+                      }}
+                      branchDdl={branches}
+                      className="w-full"
+                    />
+                  )}
+                </div>
+
+                {/* Nothing to save when the box already shows the branch the books
+                    are in, so the button says so rather than posting a no-op. The
+                    API refuses to write the same branch twice as well. */}
+                {alreadyHere && (
+                  <p className="text-sm text-[rgb(var(--c-text-muted))]">
+                    This is already your working branch.
+                  </p>
+                )}
+                <ButtonLoading
+                  type="submit"
+                  buttonLoading={saving}
+                  disabled={loading || saving || alreadyHere || !selected}
+                  label="Switch Branch"
+                  className="w-full justify-center"
+                  icon={<FiGitBranch className="text-lg mr-2" />}
+                />
+              </>
+            )}
           </div>
         </form>
       </div>
