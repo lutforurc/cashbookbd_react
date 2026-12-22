@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_DUES_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { EmptyNote, InstallmentCounts, PhoneRow } from './customerKit';
 
 type DueRow = {
   sl_number: number;
@@ -59,7 +60,15 @@ const CustomerDue: React.FC = () => {
   }, []);
 
   const totalDue = dues.reduce((sum, d) => sum + Number(d.due_amount || 0), 0);
-  const money = (n: number) => thousandSeparator(Number(n || 0).toFixed(2));
+  const money = (n: number) => thousandSeparator(Number(n || 0));
+
+  const status = (d: DueRow) => (
+    <span className={`inline-block px-2 py-0.5 rounded text-xs capitalize ${statusClasses[d.status] || 'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text-muted))]'}`}>
+      {t(`stockUi.customerDash.status.${d.status}`, { defaultValue: d.status })}
+    </span>
+  );
+
+  const empty = <EmptyNote text={loading ? t('uiLabel.Loading...') : error ? '—' : t('stockUi.customerDash.noDues')} />;
 
   return (
     <div>
@@ -67,7 +76,7 @@ const CustomerDue: React.FC = () => {
         <h2 className="text-lg font-semibold text-[rgb(var(--c-text))] sm:text-xl">{t('stockUi.customerDash.outstandingDues')}</h2>
         <div className="text-left sm:text-right">
           <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.totalDue')}</p>
-          <p className="text-lg font-bold text-danger dark:text-rose-400">Tk. {money(totalDue)}</p>
+          <p className="text-lg font-bold text-danger dark:text-rose-400">Tk. {totalDue ? money(totalDue) : 0}</p>
         </div>
       </div>
 
@@ -79,32 +88,34 @@ const CustomerDue: React.FC = () => {
 
       {/* Summary counts */}
       {summary && (
-        <div className="grid grid-cols-2 gap-2 mb-4 text-center sm:gap-3 md:grid-cols-4">
-          <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
-            <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Total')}</p>
-            <p className="text-lg font-bold text-[rgb(var(--c-text))]">{summary.total_installments}</p>
-          </div>
-          <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
-            <p className="text-xs text-success dark:text-emerald-400">{t('uiLabel.Paid')}</p>
-            <p className="text-lg font-bold text-success dark:text-emerald-400">{summary.paid_installments}</p>
-          </div>
-          <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
-            <p className="text-xs text-primary dark:text-blue-400">{t('uiLabel.Due')}</p>
-            <p className="text-lg font-bold text-primary dark:text-blue-400">{summary.due_installments}</p>
-          </div>
-          <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
-            <p className="text-xs text-danger dark:text-rose-400">{t('uiLabel.Overdue')}</p>
-            <p className="text-lg font-bold text-danger dark:text-rose-400">{summary.overdue_installments}</p>
-          </div>
+        <div className="mb-4">
+          <InstallmentCounts
+            total={summary.total_installments}
+            paid={summary.paid_installments}
+            due={summary.due_installments}
+            overdue={summary.overdue_installments}
+          />
         </div>
       )}
 
       {error && <div className="text-danger dark:text-rose-400 text-sm mb-3">{error}</div>}
 
-      {/* Due table. Edge-to-edge and sideways-scrolling on a phone, with a min
-          width so the seven columns stay legible. */}
-      <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-        <table className="w-full min-w-[760px] text-sm border-collapse">
+      {/* A phone reads the dues as a list, not as a table to push sideways. */}
+      <ul className="sm:hidden">
+        {dues.map((d, i) => (
+          <PhoneRow
+            key={i}
+            title={d.invoice_no}
+            detail={`${t('uiLabel.Inst. No')} ${d.installment_no}, ${t('uiLabel.Due Date')} ${formatAppDate(d.due_date) || d.due_date}`}
+            amount={money(d.due_amount)}
+            note={status(d)}
+          />
+        ))}
+        {dues.length === 0 && <li>{empty}</li>}
+      </ul>
+
+      <div className="max-sm:hidden">
+        <table className="w-full text-sm border-collapse">
           <thead>
             <tr className={TABLE_HEAD}>
               <th className="p-2 text-left">{t('uiLabel.Invoice')}</th>
@@ -118,7 +129,7 @@ const CustomerDue: React.FC = () => {
           </thead>
           <tbody>
             {dues.map((d, i) => (
-              <tr key={i} className="border-b border-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
+              <tr key={i} className="border-b border-[rgb(var(--c-border))] text-[rgb(var(--c-text))] transition-colors hover:bg-primary/5">
                 <td className="p-2">{d.invoice_no}</td>
                 <td className="p-2 text-center">{d.installment_no}</td>
                 <td className="p-2">{formatAppDate(d.due_date) || d.due_date}</td>
@@ -126,16 +137,14 @@ const CustomerDue: React.FC = () => {
                 <td className="p-2 text-right">{money(d.paid_amount)}</td>
                 <td className="p-2 text-right font-medium">{money(d.due_amount)}</td>
                 <td className="p-2 text-center">
-                  <span className={`inline-block px-2 py-0.5 rounded text-xs capitalize ${statusClasses[d.status] || 'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text-muted))]'}`}>
-                    {t(`stockUi.customerDash.status.${d.status}`, { defaultValue: d.status })}
-                  </span>
+                  {status(d)}
                 </td>
               </tr>
             ))}
-            {!loading && dues.length === 0 && (
+            {dues.length === 0 && (
               <tr>
-                <td className="p-4 text-center text-[rgb(var(--c-text-muted))]" colSpan={7}>
-                  {error ? '—' : t('stockUi.customerDash.noDues')}
+                <td colSpan={7}>
+                  {empty}
                 </td>
               </tr>
             )}
