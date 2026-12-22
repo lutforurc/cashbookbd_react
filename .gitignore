@@ -42,3 +42,6 @@ graphify-out/
 markitdown/
 ponytail/
 dist-check
+
+# Local helper script
+run-tenants.bat
