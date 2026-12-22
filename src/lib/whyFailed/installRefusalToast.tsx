@@ -37,6 +37,27 @@ const RefusalToast = ({ text, entry }: { text: string; entry: RefusalEntry }) =>
   );
 };
 
+/**
+ * One sentence, one toast. A refusal is often said twice -- by the interceptor
+ * in httpService and again by the screen that made the call -- so a sentence
+ * still on screen is not shown a second time, whatever kind of toast it is.
+ */
+const shown = new Map<string, any>();
+
+const once = (content: any, options: any, show: () => any) => {
+  if (typeof content !== 'string') return show();
+
+  const text = content.trim();
+  const last = shown.get(text);
+  if (last !== undefined && toast.isActive(last)) return last;
+
+  // A toast held back by its own toastId was never read, so it does not count.
+  const heldBack = options?.toastId !== undefined && toast.isActive(options.toastId);
+  const id = show();
+  if (!heldBack) shown.set(text, id);
+  return id;
+};
+
 let installed = false;
 
 export const installRefusalToast = (): void => {
@@ -45,7 +66,7 @@ export const installRefusalToast = (): void => {
 
   const original = toast.error.bind(toast);
 
-  (toast as any).error = (content: any, options?: any) => {
+  const showError = (content: any, options?: any) => {
     if (typeof content === 'string') {
       const entry = findRefusal(content);
 
@@ -58,13 +79,21 @@ export const installRefusalToast = (): void => {
     return original(typeof content === 'string' ? translateMessage(content) : content, options);
   };
 
+  (toast as any).error = (content: any, options?: any) =>
+    once(content, options, () => showError(content, options));
+
   // Every other kind of toast says its sentence in the screen's language too (the refusal toast above
   // looks its sentence up as the server wrote it, then shows it translated).
   for (const kind of ['success', 'info', 'warning', 'warn'] as const) {
     const wrapped = (toast as any)[kind]?.bind(toast);
     if (!wrapped) continue;
-    (toast as any)[kind] = (content: any, options?: any) =>
+    const show = (content: any, options?: any) =>
       wrapped(typeof content === 'string' ? translateMessage(content) : content, options);
+    // Two saves in a row are two successes, and each is worth saying.
+    (toast as any)[kind] =
+      kind === 'success'
+        ? show
+        : (content: any, options?: any) => once(content, options, () => show(content, options));
   }
 };
 

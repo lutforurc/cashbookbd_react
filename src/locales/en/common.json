@@ -9655,6 +9655,8 @@
     "unitCount": "{{count}} Units"
   },
   "shellUi": {
+    "negativeField": "“{{field}}” is {{value}}. A negative number cannot be saved — enter 0 or more.",
+    "negativeValue": "One of the numbers is negative. A negative number cannot be saved — enter 0 or more.",
     "networkError": "Network error — please check your connection and try again.",
     "sessionExpired": "Your session has expired. Please log in again.",
     "subscriptionExpired": "Your subscription has expired. Renew to restore access.",

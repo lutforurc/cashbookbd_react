@@ -10,7 +10,7 @@ import {
 } from '../../i18n/currentLanguage';
 import i18n from '../../i18n';
 import { noteRefusal } from '../../lib/whyFailed/refusalContext';
-import { NEGATIVE_VALUE_MESSAGE, findNegativePath } from '../utils/utils-functions/nonNegative';
+import { findNegativePath, isNegativeNumeric } from '../utils/utils-functions/nonNegative';
 
 const AUTH_TOKEN_COOKIE = '_trio_lead_token';
 
@@ -22,6 +22,18 @@ axios.defaults.withCredentials = true;
 const httpService = axios.create({
     baseURL: API_BASE_URL
 });
+
+/** The refusal of a negative number, naming the box on screen that holds it. */
+const negativeMessage = (): string => {
+    const box = Array.from(
+        document.querySelectorAll<HTMLInputElement>('input[aria-invalid="true"]'),
+    ).find((input) => isNegativeNumeric(input.value));
+    const field = box?.labels?.[0]?.textContent?.trim();
+
+    return field
+        ? i18n.t('shellUi.negativeField', { field, value: box?.value })
+        : i18n.t('shellUi.negativeValue');
+};
 
 httpService.interceptors.request.use(function (config) {
     const token = getStoredToken();
@@ -58,11 +70,12 @@ httpService.interceptors.request.use(function (config) {
         const negativeField = findNegativePath(config.data);
 
         if (negativeField) {
-            const refusal = new axios.CanceledError(NEGATIVE_VALUE_MESSAGE);
+            const message = negativeMessage();
+            const refusal = new axios.CanceledError(message);
             (refusal as any).toastReported = true;
             (refusal as any).negativeField = negativeField;
 
-            toast.error(NEGATIVE_VALUE_MESSAGE, { toastId: 'negative-value' });
+            toast.info(message, { toastId: 'negative-value', autoClose: 6000 });
 
             return Promise.reject(refusal);
         }
@@ -222,12 +235,15 @@ httpService.interceptors.response.use(
 
         // Authenticated but not allowed — components rarely handle 403 distinctly.
         if (status === 403 && !isDeviceLimit) {
-            const message = error.response?.data?.message || i18n.t('shellUi.noPermission');
+            const message =
+                error.response?.data?.message ||
+                error.response?.data?.error?.message ||
+                i18n.t('shellUi.noPermission');
             // Some refusals are not faults — the server simply says no, and the
             // user is being told who to ask. Those come marked as a notice, and
             // red would overstate them.
             if (error.response?.data?.severity === 'info') {
-                toast.info(message, { toastId: 'forbidden' });
+                toast.info(message, { toastId: 'forbidden', autoClose: 6000 });
             } else {
                 toast.error(message, { toastId: 'forbidden' });
             }
