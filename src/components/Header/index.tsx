@@ -83,11 +83,14 @@ const Header = (props: {
             <Link
               to="/switch-branch"
               title={me.branch}
-              className={`hidden max-w-[14rem] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold text-white shadow-md ring-2 ring-white/40 transition hover:brightness-110 sm:flex ${
-                me.away_from ? 'bg-amber-500' : 'bg-emerald-600'
+              className={`hidden max-w-[14rem] items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-inset transition hover:bg-white/20 sm:flex ${
+                me.away_from ? 'ring-amber-300/60' : 'ring-white/25'
               }`}
             >
-              <FiGitBranch className="h-4 w-4 shrink-0" />
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${me.away_from ? 'bg-amber-300' : 'bg-emerald-400'}`}
+              />
+              <FiGitBranch className="h-4 w-4 shrink-0 opacity-80" />
               <span className="truncate">{me.branch}</span>
             </Link>
           )}
