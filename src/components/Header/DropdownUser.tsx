@@ -123,7 +123,7 @@ const DropdownUser = () => {
             {me.name}
           </span>
           {hasPermission(permissions, 'switch.branch') && settings?.data?.branch?.name && (
-            <span className="block text-xs font-semibold leading-tight text-primary">{settings.data.branch.name}</span>
+            <span className="block text-xs font-semibold leading-tight text-primary dark:text-sky-300">{settings.data.branch.name}</span>
           )}
           <span className="mt-0.5 block text-xs leading-tight text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {toLocalDigits(String(formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt || ''), i18n.language)}</span>
         </span>
