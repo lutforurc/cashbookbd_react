@@ -373,6 +373,7 @@ const DropdownUser = () => {
                 public; opening it from here is the signed-in entry point, and it
                 prefills from the session and offers company-wide deletion only
                 to the owner the backend recognises. */}
+            {hasPermission(permissions, 'account.deletion.request') && (
             <li>
               <Link
                 to={routes.account_deletion_request}
@@ -393,6 +394,7 @@ const DropdownUser = () => {
                 Request Account Deletion
               </Link>
             </li>
+            )}
             {hasPermission(permissions, 'account.deletion.manage') && (
               <li>
                 <Link
