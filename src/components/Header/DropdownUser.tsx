@@ -118,14 +118,14 @@ const DropdownUser = () => {
         className="flex items-center gap-4"
         to="#"
       >
-        <span className="hidden text-right lg:block">
-          <span className="block text-sm font-medium text-[rgb(var(--c-text))]">
+        <span className="hidden text-right leading-tight lg:block">
+          <span className="block text-sm font-medium leading-tight text-[rgb(var(--c-text))]">
             {me.name}
           </span>
           {hasPermission(permissions, 'switch.branch') && settings?.data?.branch?.name && (
-            <span className="block text-xs font-semibold text-primary">{settings.data.branch.name}</span>
+            <span className="block text-xs font-semibold leading-tight text-primary">{settings.data.branch.name}</span>
           )}
-          <span className="block text-xs text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {toLocalDigits(String(formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt || ''), i18n.language)}</span>
+          <span className="mt-0.5 block text-xs leading-tight text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {toLocalDigits(String(formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt || ''), i18n.language)}</span>
         </span>
         {/* The count rides on the avatar, not only on the menu row inside.
             My Tasks now lives behind a closed dropdown, and a badge nobody can
