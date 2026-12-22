@@ -95,13 +95,13 @@ const ProductionSalesReturn = () => {
   // "Cash Payment" is the cash actually handed back, and it is what the server
   // reads as netpayment -- as on the ordinary Sales Return. The cash customer
   // (account 17) is paid the whole refund and the box is locked; any other
-  // customer starts at 0 (the return only reduces what they owe) and may be
+  // customer starts empty, meaning 0 (the return only reduces what they owe) and may be
   // paid part or all of it in cash.
   const isCashCustomer = Number(form.account) === 17;
-  const cashPayment = isCashCustomer ? refundTotal.toFixed(2) : form.receivedAmt;
+  const cashPayment = isCashCustomer ? (refundTotal > 0 ? refundTotal.toFixed(2) : '') : form.receivedAmt;
 
   const handleCustomer = (option: any) =>
-    setForm((p) => ({ ...p, account: option?.value || '', accountName: option?.label || '', receivedAmt: '0' }));
+    setForm((p) => ({ ...p, account: option?.value || '', accountName: option?.label || '', receivedAmt: '' }));
 
   const handleLineProduct = (option: Option | null) =>
     setLine((p) => ({ ...p, code: option?.value || '', name: option?.label || '', unit: option?.label_5 || '' }));
@@ -201,7 +201,7 @@ const ProductionSalesReturn = () => {
           discountAmt: Number(found.discount) > 0 ? String(Number(found.discount)) : '',
           // The real cash paid, not the refund total. A reloaded credit return
           // with a part refund must show that part.
-          receivedAmt: String(Number(found.cash_payment ?? found.netpayment ?? 0)),
+          receivedAmt: String(Number(found.cash_payment ?? found.netpayment) || ''),
           notes: found.notes || '',
           products,
         });
@@ -222,7 +222,7 @@ const ProductionSalesReturn = () => {
     if (!form.account) return toast.error(t('production.salesReturn.selectCustomer'));
     if (!form.invoiceNo) return toast.error(t('production.salesReturn.originalInvoiceRequired'));
     if (!form.products.length) return toast.error(t('production.salesReturn.addAtLeastOneItem'));
-    if (cashPayment === '' || Number(cashPayment) < 0) return toast.error(t('production.salesReturn.enterCashPayment'));
+    if (Number(cashPayment) < 0) return toast.error(t('production.salesReturn.enterCashPayment'));
     if (Number(cashPayment) > refundTotal) return toast.error(t('production.salesReturn.cashPaymentOverRefund'));
 
     setSaving(true);

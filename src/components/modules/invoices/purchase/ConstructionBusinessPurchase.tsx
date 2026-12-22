@@ -123,7 +123,7 @@ const ConstructionBusinessPurchase = () => {
     invoice_no: string;
     invoice_date: string;
     paymentAmt: string;
-    discountAmt: number;
+    discountAmt: string | number;
     vehicleNumber: string;
     notes: string;
     currentProduct: { index?: number } | null; // Initialize `currentProduct` with optional index
@@ -138,7 +138,7 @@ const ConstructionBusinessPurchase = () => {
     invoice_no: '',
     invoice_date: '',
     paymentAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     vehicleNumber: '',
     notes: '',
     currentProduct: null, // Initialize `currentProduct` as null
@@ -200,7 +200,7 @@ const ConstructionBusinessPurchase = () => {
       ...formData,
       [key]: option.value,
       [accountName]: option.label,
-      paymentAmt: isCashSupplier ? formData.paymentAmt : '0',
+      paymentAmt: isCashSupplier ? formData.paymentAmt : '',
     });
   };
 
@@ -342,7 +342,7 @@ const ConstructionBusinessPurchase = () => {
         paymentAmt:
           purchase.data.transaction.purchase_master.netpayment.toString() || '',
         discountAmt:
-          parseFloat(purchase.data.transaction.purchase_master.discount) || 0,
+          parseFloat(purchase.data.transaction.purchase_master.discount) || '',
         notes: purchase.data.transaction.purchase_master.notes || '',
         products: products || [],
       };
@@ -476,12 +476,7 @@ const ConstructionBusinessPurchase = () => {
     }
     setFormData((prevState) => ({
       ...prevState,
-      [name]:
-        name === 'discountAmt'
-          ? isNaN(parseFloat(value))
-            ? 0
-            : parseFloat(value)
-          : value,
+      [name]: value,
     }));
   };
 
@@ -530,6 +525,12 @@ const ConstructionBusinessPurchase = () => {
     }));
   }, [purchase.isUpdated]);
 
+  /** An untouched amount box is empty on screen; the server is sent a nought. */
+  const amountPayload = () => ({
+    paymentAmt: formData.paymentAmt || '0',
+    discountAmt: formData.discountAmt || 0,
+  });
+
   const handlePurchaseInvoiceSave = async () => {
     // Enter and Ctrl+S reach this too, so a save in flight is refused here.
     if (saveButtonLoading) return;
@@ -546,14 +547,9 @@ const ConstructionBusinessPurchase = () => {
       setSaveButtonLoading(false);
       return;
     }
-    if (formData.paymentAmt == '') {
-      toast.error(t('invoiceUi.addPaymentAmount'));
-      setSaveButtonLoading(false);
-      return;
-    }
 
     dispatch(
-      constructionPurchaseStore(formData, function (message, success) {
+      constructionPurchaseStore({ ...formData, ...amountPayload() }, function (message, success) {
         // A saved invoice announces itself through the voucher number effect
         // below, so only a real failure is worth a toast here.
         if (!success) {
@@ -568,7 +564,7 @@ const ConstructionBusinessPurchase = () => {
           setFormData((prevFormData) => ({
             ...prevFormData,
             paymentAmt: '',
-            discountAmt: 0,
+            discountAmt: '',
             notes: '',
             invoice_no: '',
             invoice_date: '',
@@ -614,7 +610,7 @@ const ConstructionBusinessPurchase = () => {
     // Save Invoice
     setButtonLoading(true);
     dispatch(
-      constructionPurchaseUpdate(formData, function (message, saved) {
+      constructionPurchaseUpdate({ ...formData, ...amountPayload() }, function (message, saved) {
         setButtonLoading(false);
         if (message) {
           toast.info(message);
@@ -709,11 +705,11 @@ const ConstructionBusinessPurchase = () => {
 
     const isCashSupplier = Number(formData.account) === 17;
     const netTotal = total > 0 ? Math.round((total - discount) * 100) / 100 : 0;
-    const existingNetPayment =
-      purchase.data.transaction?.purchase_master?.netpayment?.toString() || '0';
+    // Nothing paid leaves the box empty, its placeholder showing the 0.
+    const existingNetPayment = Number(purchase.data.transaction?.purchase_master?.netpayment) ? String(purchase.data.transaction?.purchase_master?.netpayment) : '';
 
     if (isCashSupplier) {
-      const cashPaymentAmt = Math.max(0, netTotal).toString();
+      const cashPaymentAmt = netTotal > 0 ? netTotal.toString() : '';
       if (formData.paymentAmt !== cashPaymentAmt) {
         setFormData((prev) => ({
           ...prev,
@@ -724,7 +720,7 @@ const ConstructionBusinessPurchase = () => {
         setIsPaymentAmtManuallyEdited(false);
       }
     } else if (!isPaymentAmtManuallyEdited) {
-      const nextPaymentAmt = formData.mtmId ? existingNetPayment : '0';
+      const nextPaymentAmt = formData.mtmId ? existingNetPayment : '';
       if (formData.paymentAmt !== nextPaymentAmt) {
         setFormData((prev) => ({
           ...prev,
@@ -860,9 +856,9 @@ const ConstructionBusinessPurchase = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <InputElement
                 id="discountAmt"
-                value={formData.discountAmt.toString()}
+                value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -872,7 +868,7 @@ const ConstructionBusinessPurchase = () => {
                 id="paymentAmt"
                 value={formData.paymentAmt}
                 name="paymentAmt"
-                placeholder={t('uiLabel.Payment Amount')}
+                placeholder="0"
                 disabled={Number(formData.account) === 17}
                 label={t('uiLabel.Payment Amount')}
                 className={'py-1 text-right'}
@@ -1218,7 +1214,7 @@ const ConstructionBusinessPurchase = () => {
             ...prev,
             account: id,
             accountName: name,
-            paymentAmt: isCashSupplier ? prev.paymentAmt : '0',
+            paymentAmt: isCashSupplier ? prev.paymentAmt : '',
           }));
         }}
       />

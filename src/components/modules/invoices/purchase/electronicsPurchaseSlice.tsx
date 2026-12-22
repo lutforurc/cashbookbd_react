@@ -19,7 +19,7 @@ interface formData {
   invoice_no: string;
   invoice_date: string;
   paymentAmt: string;
-  discountAmt: number;
+  discountAmt: string | number;
   vehicleNumber: string;
   notes: string;
   products: Product[];

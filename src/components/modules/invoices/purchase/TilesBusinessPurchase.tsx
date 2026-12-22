@@ -593,7 +593,7 @@ const TilesBusinessPurchase = () => {
           invoice_no: purchase.data.transaction.purchase_master?.invoice_no || '',
           invoice_date: purchase.data.transaction.purchase_master?.invoice_date || '',
           paymentAmt: purchase.data.transaction.purchase_master.netpayment.toString() || '',
-          discountAmt: parseFloat(purchase.data.transaction.purchase_master.discount) || 0,
+          discountAmt: parseFloat(purchase.data.transaction.purchase_master.discount) || '',
           // Read back off the voucher's own ledger line, so an invoice saved
           // before this box existed opens showing nought rather than guessing.
           carryingInwardAmt: findCoaAmount(trxDetails, 197, 198) || '',
@@ -1092,12 +1092,10 @@ const TilesBusinessPurchase = () => {
     const isCashSupplier = Number(formData.account) === 17;
     // The counter pays the whole bill, every charge included -- they are part of
     // what the supplier is owed, not a separate settlement.
-    const cashPaymentAmt = Math.max(
-      0,
-      total + carryingInward + tds + serviceCharge - discount,
-    ).toFixed(0);
-    const existingNetPayment =
-      purchase.data.transaction?.purchase_master?.netpayment?.toString() || '0';
+    const cashTotal = total + carryingInward + tds + serviceCharge - discount;
+    const cashPaymentAmt = cashTotal > 0 ? cashTotal.toFixed(0) : '';
+    // Nothing paid leaves the box empty, its placeholder showing the 0.
+    const existingNetPayment = Number(purchase.data.transaction?.purchase_master?.netpayment) ? String(purchase.data.transaction?.purchase_master?.netpayment) : '';
 
     if (isCashSupplier) {
       if (formData.paymentAmt !== cashPaymentAmt) {
@@ -1269,7 +1267,7 @@ const TilesBusinessPurchase = () => {
                 value={formData.carryingInwardAmt ?? ''}
                 name="carryingInwardAmt"
                 type="number"
-                placeholder={serviceList(197, settings?.serviceList) || 'Carrying Inward'}
+                placeholder="0"
                 label={serviceList(197, settings?.serviceList) || 'Carrying Inward'}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -1282,7 +1280,7 @@ const TilesBusinessPurchase = () => {
                 value={formData.tdsAmount ?? ''}
                 name="tdsAmount"
                 type="number"
-                placeholder={serviceList(41, settings?.serviceList) || 'TDS / VAT'}
+                placeholder="0"
                 label={serviceList(41, settings?.serviceList) || 'TDS / VAT'}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -1293,7 +1291,7 @@ const TilesBusinessPurchase = () => {
                 value={formData.serviceCharge ?? ''}
                 name="serviceCharge"
                 type="number"
-                placeholder={serviceList(42, settings?.serviceList) || 'Service Charge'}
+                placeholder="0"
                 label={serviceList(42, settings?.serviceList) || 'Service Charge'}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -1304,7 +1302,7 @@ const TilesBusinessPurchase = () => {
                 value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
                 type="number"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -1315,7 +1313,7 @@ const TilesBusinessPurchase = () => {
                 value={formData.paymentAmt}
                 name="paymentAmt"
                 type="number"
-                placeholder={t('uiLabel.Payment Amount')}
+                placeholder="0"
                 label={t('uiLabel.Payment Amount')}
                 disabled={Number(formData.account) === 17}
                 className={'py-1 text-right'}

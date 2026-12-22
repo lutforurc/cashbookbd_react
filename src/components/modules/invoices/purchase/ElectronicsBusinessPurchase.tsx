@@ -117,7 +117,7 @@ const ElectronicsBusinessPurchase = () => {
     invoice_no: string;
     invoice_date: string;
     paymentAmt: string;
-    discountAmt: number;
+    discountAmt: string | number;
     vehicleNumber: string;
     notes: string;
     currentProduct: { index?: number } | null; // Initialize `currentProduct` with optional index
@@ -132,7 +132,7 @@ const ElectronicsBusinessPurchase = () => {
     invoice_no: '',
     invoice_date: '',
     paymentAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     vehicleNumber: '',
     notes: '',
     currentProduct: null, // Initialize `currentProduct` as null
@@ -147,7 +147,7 @@ const ElectronicsBusinessPurchase = () => {
     invoice_no: '',
     invoice_date: '',
     paymentAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     vehicleNumber: '',
     notes: '',
     currentProduct: null, // Initialize `currentProduct` as null
@@ -207,7 +207,7 @@ const ElectronicsBusinessPurchase = () => {
       ...formData,
       [key]: option.value,
       [accountName]: option.label,
-      paymentAmt: isCashSupplier ? formData.paymentAmt : '0',
+      paymentAmt: isCashSupplier ? formData.paymentAmt : '',
     });
   };
 
@@ -360,7 +360,7 @@ const ElectronicsBusinessPurchase = () => {
       invoice_no: trx.purchase_master?.invoice_no || '',
       invoice_date: trx.purchase_master?.invoice_date || '',
       paymentAmt: trx.purchase_master?.netpayment?.toString() || '',
-      discountAmt: Number(trx.purchase_master?.discount || 0),
+      discountAmt: Number(trx.purchase_master?.discount) || '',
       notes: trx.purchase_master?.notes || '',
       products: products,
     }));
@@ -437,9 +437,9 @@ const ElectronicsBusinessPurchase = () => {
   useEffect(() => {
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
     const isCashSupplier = Number(formData.account) === 17;
-    const cashPaymentAmt = Math.max(0, totalAmount - discount).toFixed(2);
-    const existingNetPayment =
-      purchase?.data?.transaction?.purchase_master?.netpayment?.toString() || '0';
+    const cashPaymentAmt = totalAmount > discount ? (totalAmount - discount).toFixed(2) : '';
+    // Nothing paid leaves the box empty, its placeholder showing the 0.
+    const existingNetPayment = Number(purchase?.data?.transaction?.purchase_master?.netpayment) ? String(purchase?.data?.transaction?.purchase_master?.netpayment) : '';
 
     if (isCashSupplier) {
       if (formData.paymentAmt !== cashPaymentAmt) {
@@ -452,7 +452,7 @@ const ElectronicsBusinessPurchase = () => {
         setIsPaymentAmtManuallyEdited(false);
       }
     } else if (!isPaymentAmtManuallyEdited) {
-      const nextPaymentAmt = formData.mtmId ? existingNetPayment : '0';
+      const nextPaymentAmt = formData.mtmId ? existingNetPayment : '';
       if (formData.paymentAmt !== nextPaymentAmt) {
         setFormData((prevState) => ({
           ...prevState,
@@ -547,6 +547,12 @@ const ElectronicsBusinessPurchase = () => {
   //   }));
   // }, [purchase.isUpdated]);
 
+  /** An untouched amount box is empty on screen; the server is sent a nought. */
+  const amountPayload = () => ({
+    paymentAmt: formData.paymentAmt || '0',
+    discountAmt: formData.discountAmt || 0,
+  });
+
   const handlePurchaseInvoiceSave = async () => {
     // Enter and Ctrl+S reach this too, so a save in flight is refused here.
     if (saveButtonLoading) return;
@@ -566,7 +572,7 @@ const ElectronicsBusinessPurchase = () => {
     }
 
     dispatch(
-      electronicsPurchaseStore(formData, function (message, success) {
+      electronicsPurchaseStore({ ...formData, ...amountPayload() }, function (message, success) {
         // A refusal keeps the whole invoice on screen; only the toast differs.
         if (message) {
           if (success) toast.success(message);
@@ -594,7 +600,7 @@ const ElectronicsBusinessPurchase = () => {
     // Save Invoice
     setButtonLoading(true);
     dispatch(
-      electronicsPurchaseUpdate(formData, function (message, saved) {
+      electronicsPurchaseUpdate({ ...formData, ...amountPayload() }, function (message, saved) {
         setButtonLoading(false);
         if (message) {
           toast.info(message);
@@ -777,9 +783,9 @@ const ElectronicsBusinessPurchase = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <InputElement
                 id="discountAmt"
-                value={formData.discountAmt.toString()}
+                value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -789,7 +795,7 @@ const ElectronicsBusinessPurchase = () => {
                 id="paymentAmt"
                 value={formData.paymentAmt}
                 name="paymentAmt"
-                placeholder={t('uiLabel.Payment Amount')}
+                placeholder="0"
                 disabled={Number(formData.account) === 17}
                 label={t('uiLabel.Payment Amount')}
                 className={'py-1 text-right'}
@@ -1087,7 +1093,7 @@ const ElectronicsBusinessPurchase = () => {
             ...prev,
             account: id,
             accountName: name,
-            paymentAmt: isCashSupplier ? prev.paymentAmt : '0',
+            paymentAmt: isCashSupplier ? prev.paymentAmt : '',
           }));
         }}
       />

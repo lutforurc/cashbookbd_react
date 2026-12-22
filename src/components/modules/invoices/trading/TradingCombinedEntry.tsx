@@ -265,10 +265,10 @@ const TradingCombinedEntry = () => {
           salesOrderText: editData.salesOrderText || '',
           invoice_no: editData.invoice_no || '',
           invoice_date: editData.invoice_date || '',
-          amount: String(editAmount),
+          amount: hasPositiveAmount(editAmount) ? String(editAmount) : '',
           onlySalesPosting: hasPositiveAmount(editAmount) && toBooleanFlag(editData.onlySalesPosting),
           purchaseDiscountAmt: String(editData.purchaseDiscountAmt ?? ''),
-          salesDiscountAmt: String(editData.salesDiscountAmt ?? ''),
+          salesDiscountAmt: hasPositiveAmount(editData.salesDiscountAmt) ? String(editData.salesDiscountAmt) : '',
           vehicleNumber: editData.vehicleNumber || '',
           notes: editData.notes || '',
           purchaseNotes: editData.purchaseNotes || '',
@@ -1416,9 +1416,9 @@ const TradingCombinedEntry = () => {
                   value={String(formData.amount ?? '')}
                   name="amount"
                   type="number"
-                  placeholder={t('uiLabel.Transaction Amount')}
+                  placeholder="0"
                   label=""
-                  className="py-1"
+                  className="py-1 text-right"
                   onChange={handleFormChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'salesDiscountAmt')}
                 />
@@ -1428,9 +1428,9 @@ const TradingCombinedEntry = () => {
                 value={String(formData.salesDiscountAmt ?? '')}
                 name="salesDiscountAmt"
                 type="number"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
-                className="py-1"
+                className="py-1 text-right"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
               />

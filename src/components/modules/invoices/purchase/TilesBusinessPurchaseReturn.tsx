@@ -168,7 +168,7 @@ const TilesBusinessPurchaseReturn = () => {
     account: string;
     accountName: string;
     paymentAmt: string;
-    discountAmt: number;
+    discountAmt: string | number;
     invoice_no: string;
     invoice_date: string;
     notes: string;
@@ -186,7 +186,7 @@ const TilesBusinessPurchaseReturn = () => {
     account: '',
     accountName: '',
     paymentAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     invoice_no: '',
     invoice_date: '',
     notes: '',
@@ -436,8 +436,8 @@ const TilesBusinessPurchaseReturn = () => {
           mtmId: payload.mtmId,
           account: String(payload.account ?? ''),
           accountName: payload.accountName || '',
-          paymentAmt: String(payload.netpayment ?? ''),
-          discountAmt: Number(payload.discount) || 0,
+          paymentAmt: Number(payload.netpayment) ? String(payload.netpayment) : '',
+          discountAmt: Number(payload.discount) || '',
           invoice_no: payload.invoice_no || '',
           invoice_date: payload.invoice_date ? String(payload.invoice_date).slice(0, 10) : '',
           notes: payload.notes || '',
@@ -507,7 +507,7 @@ const TilesBusinessPurchaseReturn = () => {
 
     const isCashSupplier = Number(formData.account) === 17;
     // A cash return takes the whole worth of the goods back over the counter.
-    const cashReceipt = Math.max(0, totalAmount - discountAmount).toFixed(2);
+    const cashReceipt = totalAmount > discountAmount ? (totalAmount - discountAmount).toFixed(2) : '';
 
     if (isCashSupplier) {
       if (formData.paymentAmt !== cashReceipt) {
@@ -540,7 +540,7 @@ const TilesBusinessPurchaseReturn = () => {
     purchase_invoice_number: formData.invoice_no,
     purchase_invoice_date: formData.invoice_date,
     total: totalAmount,
-    discount: formData.discountAmt,
+    discount: formData.discountAmt || 0,
     // A whole return on credit is normal in this trade, so an untouched box
     // saves as 0, not ''.
     netpayment: formData.paymentAmt === '' ? '0' : formData.paymentAmt,
@@ -687,7 +687,7 @@ const TilesBusinessPurchaseReturn = () => {
                 id="paymentAmt"
                 value={formData.paymentAmt ?? ''}
                 name="paymentAmt"
-                placeholder={t('uiLabel.Received Amount')}
+                placeholder="0"
                 label={t('uiLabel.Received Amount')}
                 // 17 is the Cash head. A cash return is settled in full by
                 // definition, so the box is shut and the effect above keeps it
@@ -704,7 +704,7 @@ const TilesBusinessPurchaseReturn = () => {
                 id="discountAmt"
                 value={formData.discountAmt ?? ''}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}

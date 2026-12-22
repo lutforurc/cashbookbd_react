@@ -139,7 +139,7 @@ const getCashReceivedDebit = (transaction: any): string => {
     );
   }, 0);
 
-  return String(totalDebit);
+  return totalDebit ? String(totalDebit) : '';
 };
 
 const TradingBusinessSales = () => {
@@ -710,7 +710,7 @@ const TradingBusinessSales = () => {
         accountName,
         receivedAmt: getCashReceivedDebit(sales.data.transaction),
         discountAmt:
-          parseFloat(sales.data.transaction.sales_master.discount) || 0,
+          parseFloat(sales.data.transaction.sales_master.discount) || '',
         notes: sales.data.transaction.sales_master.notes || '',
         // Sibling key on the edit envelope, not part of `transaction` -- the
         // API reads it back from the product map, so an untracked invoice
@@ -1241,7 +1241,7 @@ const TradingBusinessSales = () => {
         purchaseOrderText: sales.data.transaction.sales_master?.purchase_order?.order_number,
         receivedAmt: getCashReceivedDebit(sales.data.transaction),
         discountAmt:
-          parseFloat(sales.data.transaction.sales_master.discount) || 0,
+          parseFloat(sales.data.transaction.sales_master.discount) || '',
         notes: sales.data.transaction.sales_master.notes || '',
         // This effect is the twin of the one further up and runs after it, so
         // it is the one that decides what the form ends up holding. Missing it
@@ -1564,7 +1564,9 @@ const TradingBusinessSales = () => {
     }, 0));
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
     const isCashCustomer = Number(formData.account) === 17;
-    const cashReceivedAmt = Math.max(0, total - discount).toFixed(0);
+    const payable = Math.max(0, total - discount).toFixed(0);
+    // Nothing to pay yet: the box stays empty and shows its placeholder.
+    const cashReceivedAmt = payable === '0' ? '' : payable;
 
     if (isCashCustomer) {
       if (formData.receivedAmt !== cashReceivedAmt) {
@@ -1754,10 +1756,10 @@ const TradingBusinessSales = () => {
                 value={formData.receivedAmt}
                 name="receivedAmt"
                 type="number"
-                placeholder={t('uiLabel.Received Amount')}
+                placeholder="0"
                 label={t('uiLabel.Received Amount')}
                 disabled={Number(formData.account) === 17}
-                className={'py-1'}
+                className={'py-1 text-right'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')} // Pass the next field's ID
               />
@@ -1766,9 +1768,9 @@ const TradingBusinessSales = () => {
                 value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
                 type="number"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
-                className={'py-1'}
+                className={'py-1 text-right'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')} // Pass the next field's ID
               />

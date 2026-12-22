@@ -58,7 +58,7 @@ interface FormState {
   bill_no: string;
   bill_date: string;
   paymentAmt: string;
-  discountAmt: number;
+  discountAmt: string | number;
   notes: string;
   currentProduct: { index?: number } | null;
   searchInvoice: string;
@@ -75,12 +75,18 @@ const initialFormState: FormState = {
   bill_no: "",
   bill_date: "",
   paymentAmt: "",
-  discountAmt: 0,
+  discountAmt: "",
   notes: "",
   currentProduct: null,
   searchInvoice: "",
   products: [],
 };
+
+/** An untouched amount box is empty on screen; the server is sent a nought. */
+const amountPayload = (state: FormState) => ({
+  paymentAmt: state.paymentAmt || "0",
+  discountAmt: state.discountAmt || 0,
+});
 
 type Action =
   | { type: "SET_FIELD"; key: keyof FormState; value: any }
@@ -295,8 +301,8 @@ function ConstructionLabourInvoice(): JSX.Element {
       accountName,
       bill_no: payload.transaction?.inventory_labour_master?.bill_no || "",
       bill_date: payload.transaction?.inventory_labour_master?.bill_date || "",
-      paymentAmt: (payload.transaction?.inventory_labour_master?.netpayment || "").toString(),
-      discountAmt: parseFloat(payload.transaction?.inventory_labour_master?.discount || 0) || 0,
+      paymentAmt: Number(payload.transaction?.inventory_labour_master?.netpayment) ? String(payload.transaction.inventory_labour_master.netpayment) : "",
+      discountAmt: parseFloat(payload.transaction?.inventory_labour_master?.discount || 0) || "",
       notes: payload.transaction?.inventory_labour_master?.notes || "",
       products: productsFromServer,
     };
@@ -328,9 +334,9 @@ function ConstructionLabourInvoice(): JSX.Element {
   // Auto-calc paymentAmt only in create/new mode
   useEffect(() => {
     if (isInvoiceUpdate) return; // do not override when editing existing invoice
-    const net = totalAmount - (state.discountAmt || 0);
-    // Keep two decimals
-    localDispatch({ type: "SET_FIELD", key: "paymentAmt", value: net.toFixed(2) });
+    const net = totalAmount - (Number(state.discountAmt) || 0);
+    // Two decimals; empty while there is nothing to pay, so the placeholder shows.
+    localDispatch({ type: "SET_FIELD", key: "paymentAmt", value: net ? net.toFixed(2) : "" });
   }, [totalAmount, state.discountAmt, isInvoiceUpdate]);
 
   /* -------------------------
@@ -343,10 +349,6 @@ function ConstructionLabourInvoice(): JSX.Element {
       toast.info(validationMessages);
       return;
     }
-    if (!state.paymentAmt || state.paymentAmt === "") {
-      toast.info(t("invoiceUi.enterPaymentAmount"));
-      return;
-    }
     if (!state.account || state.products.length === 0) {
       toast.error(t("invoiceUi.addProductsInfo"));
       return;
@@ -354,7 +356,7 @@ function ConstructionLabourInvoice(): JSX.Element {
 
     try {
       setSaveButtonLoading(true);
-      const res = await dispatch(labourInvoiceStore(state as any)).unwrap();
+      const res = await dispatch(labourInvoiceStore({ ...state, ...amountPayload(state) } as any)).unwrap();
       // A refusal arrives as a fulfilled `success: false`: keep the form.
       if (!res?.success) {
         toast.error(res?.message || t("invoiceUi.saveFailed"));
@@ -388,7 +390,7 @@ function ConstructionLabourInvoice(): JSX.Element {
 
     setUpdateButtonLoading(true);
     try {
-      const res = await dispatch(labourInvoiceUpdate(state as any)).unwrap();
+      const res = await dispatch(labourInvoiceUpdate({ ...state, ...amountPayload(state) } as any)).unwrap();
       if (res?.success) {
         toast.success(res.message || t("invoiceUi.labourUpdated"), {
           style: { width: "450px", maxWidth: "calc(100vw - 2rem)", fontSize: "16px" },
@@ -435,12 +437,6 @@ function ConstructionLabourInvoice(): JSX.Element {
 
   const handleOnChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    // If discountAmt or numeric fields, convert to number when appropriate
-    if (name === "discountAmt") {
-      const n = parseFloat(value) || 0;
-      localDispatch({ type: "SET_FIELD", key: "discountAmt", value: n });
-      return;
-    }
     localDispatch({ type: "SET_FIELD", key: name as keyof FormState, value });
   }, []);
 
@@ -562,7 +558,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                 name="paymentAmt"
                 type="number"
                 disabled={Number(state.account) === 17}
-                placeholder={t("uiLabel.Payment Amount")}
+                placeholder="0"
                 label={t("uiLabel.Payment Amount")}
                 className={"py-1 text-right"}
                 onChange={handleOnChange}
@@ -573,8 +569,8 @@ function ConstructionLabourInvoice(): JSX.Element {
                 id="discountAmt"
                 name="discountAmt"
                 type="number"
-                value={state.discountAmt?.toString() ?? "0"}
-                placeholder={t("uiLabel.Discount Amount")}
+                value={state.discountAmt?.toString() ?? ""}
+                placeholder="0"
                 label={t("uiLabel.Discount Amount")}
                 className={"py-1 text-right"}
                 onChange={handleOnChange}

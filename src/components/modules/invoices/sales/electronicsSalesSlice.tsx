@@ -19,7 +19,7 @@ interface formData {
   account: string;
   accountName: string;
   receivedAmt: string;
-  discountAmt: number;   
+  discountAmt: string | number;   
   notes: string;
   currentProduct: { index?: number } | null; // Initialize `currentProduct` with optional index
   searchInvoice: string;

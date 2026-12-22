@@ -150,7 +150,7 @@ const getCashReceivedDebit = (transaction: any): string => {
     );
   }, 0);
 
-  return String(totalDebit);
+  return totalDebit ? String(totalDebit) : '';
 };
 
 /**
@@ -268,11 +268,11 @@ const CompanySchemeSales = () => {
     account: string;
     accountName: string;
     receivedAmt: string;
-    discountAmt: number;
+    discountAmt: string | number;
     notes: string;
-    serviceCharge: number;
-    tdsAmount: number;
-    transportationAmt: number;
+    serviceCharge: string | number;
+    tdsAmount: string | number;
+    transportationAmt: string | number;
     currentProduct: { index?: number } | null;
     searchInvoice: string;
     products: Product[];
@@ -288,11 +288,11 @@ const CompanySchemeSales = () => {
     account: '',
     accountName: '',
     receivedAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     notes: '',
-    serviceCharge: 0,
-    tdsAmount: 0,
-    transportationAmt: 0,
+    serviceCharge: '',
+    tdsAmount: '',
+    transportationAmt: '',
     currentProduct: null,
     searchInvoice: '',
     products: [],
@@ -311,7 +311,7 @@ const CompanySchemeSales = () => {
       return acc + qty * price;
     }, 0));
 
-    return Math.max(
+    const payable = Math.max(
       0,
       productsTotal +
       (Number(data.serviceCharge) || 0) +
@@ -319,6 +319,8 @@ const CompanySchemeSales = () => {
       (Number(data.transportationAmt) || 0) -
       (Number(data.discountAmt) || 0),
     ).toFixed(0);
+    // Nothing to pay yet: the box stays empty and shows its placeholder.
+    return payable === '0' ? '' : payable;
   };
 
   useEffect(() => {
@@ -372,9 +374,9 @@ const CompanySchemeSales = () => {
       }
       receivedAmt = getInvoicePayableAmount();
     } else if (previousAccount === 17) {
-      receivedAmt = previousReceivedBeforeCashRef.current || formData.receivedAmt;
+      receivedAmt = previousReceivedBeforeCashRef.current;
     } else if (Number(formData.receivedAmt || 0) <= 0) {
-      receivedAmt = '0';
+      receivedAmt = '';
     }
 
     setIsReceivedAmtManuallyEdited(false);
@@ -528,11 +530,11 @@ const CompanySchemeSales = () => {
         account: sales?.data?.transaction?.sales_master?.customer_id.toString() ?? '',
         accountName,
         receivedAmt: getCashReceivedDebit(sales.data.transaction),
-        discountAmt: parseFloat(sales.data.transaction.sales_master.discount) || 0,
+        discountAmt: parseFloat(sales.data.transaction.sales_master.discount) || '',
         notes: sales.data.transaction.sales_master.notes || '',
-        tdsAmount: findCoaCredit(details, 41),
-        serviceCharge: findCoaCredit(details, 42),
-        transportationAmt: findCoaCredit(details, 198),
+        tdsAmount: findCoaCredit(details, 41) || '',
+        serviceCharge: findCoaCredit(details, 42) || '',
+        transportationAmt: findCoaCredit(details, 198) || '',
         products: products || [],
         name: sales.data.transaction.sales_master.name || '',
         mobile: sales.data.transaction.sales_master.mobile || '',
@@ -766,6 +768,15 @@ const CompanySchemeSales = () => {
       .finally(() => setSaveButtonLoading(false));
   };
 
+  /** An untouched amount box is empty on screen; the server is sent a nought. */
+  const chargePayload = () => ({
+    receivedAmt: formData.receivedAmt || '0',
+    discountAmt: formData.discountAmt || 0,
+    serviceCharge: formData.serviceCharge || 0,
+    tdsAmount: formData.tdsAmount || 0,
+    transportationAmt: formData.transportationAmt || 0,
+  });
+
   const handleInvoiceSave = async () => {
     // Enter can reach this while a save is still on its way.
     if (saveButtonLoading) return;
@@ -773,11 +784,6 @@ const CompanySchemeSales = () => {
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
       toast.info(validationMessages);
-      setSaveButtonLoading(false);
-      return;
-    }
-    if (formData.receivedAmt === '') {
-      toast.info(t('invoiceUi.enterReceivedAmount'));
       setSaveButtonLoading(false);
       return;
     }
@@ -821,6 +827,7 @@ const CompanySchemeSales = () => {
 
     const payload = {
       ...formData,
+      ...chargePayload(),
       isInstallment,
       installmentData: formattedInstallmentData,
       ...companySchemePayload(),
@@ -913,12 +920,13 @@ const CompanySchemeSales = () => {
     }
 
     if (isCompanyScheme) {
-      sendSchemeInvoice({ ...formData, ...companySchemePayload() });
+      sendSchemeInvoice({ ...formData, ...chargePayload(), ...companySchemePayload() });
       return;
     }
 
     const payload = {
       ...formData,
+      ...chargePayload(),
       isInstallment,
       installments: editedInstallments,
       installmentData: isInstallment ? installmentData : null,
@@ -1431,9 +1439,9 @@ const CompanySchemeSales = () => {
                   id="receivedAmt"
                   value={formData.receivedAmt ?? ""}
                   name="receivedAmt"
-                  placeholder={t('uiLabel.Received Amount')}
+                  placeholder="0"
                   label={t('uiLabel.Received / Total Amount')}
-                  className="py-1 w-full"
+                  className="py-1 text-right w-full"
                   onChange={handleOnChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
                   suffix={thousandSeparator(invoiceTotal)}
@@ -1443,7 +1451,7 @@ const CompanySchemeSales = () => {
                 id="discountAmt"
                 value={formData.discountAmt ?? ""}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1486,7 +1494,7 @@ const CompanySchemeSales = () => {
                 value={formData.serviceCharge ?? ""}
                 
                 name="serviceCharge"
-                placeholder={serviceList(42, settings?.serviceList)}
+                placeholder="0"
                 label={serviceList(42, settings?.serviceList)}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1496,7 +1504,7 @@ const CompanySchemeSales = () => {
                 id="tdsAmount"
                 value={formData.tdsAmount ?? ""}
                 name="tdsAmount"
-                placeholder={serviceList(41, settings?.serviceList)}
+                placeholder="0"
                 label={serviceList(41, settings?.serviceList)}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1506,7 +1514,7 @@ const CompanySchemeSales = () => {
                 id="transportationAmt"
                 value={formData.transportationAmt ?? ""}
                 name="transportationAmt"
-                placeholder={serviceList(198, settings?.serviceList)}
+                placeholder="0"
                 label={serviceList(198, settings?.serviceList)}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1944,9 +1952,9 @@ const CompanySchemeSales = () => {
               }
               receivedAmt = getInvoicePayableAmount();
             } else if (previousAccount === 17) {
-              receivedAmt = previousReceivedBeforeCashRef.current || formData.receivedAmt;
+              receivedAmt = previousReceivedBeforeCashRef.current;
             } else if (Number(formData.receivedAmt || 0) <= 0) {
-              receivedAmt = '0';
+              receivedAmt = '';
             }
 
             setIsReceivedAmtManuallyEdited(false);

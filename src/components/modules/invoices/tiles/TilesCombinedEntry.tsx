@@ -334,10 +334,10 @@ const TilesCombinedEntry = () => {
           customerName: editData.customerName || '',
           invoice_no: editData.invoice_no || '',
           invoice_date: editData.invoice_date || '',
-          paymentAmount: String(editData.payment_amount ?? ''),
-          receivedAmount: String(editData.received_amount ?? ''),
-          purchaseDiscountAmt: String(editData.purchaseDiscountAmt ?? ''),
-          salesDiscountAmt: String(editData.salesDiscountAmt ?? ''),
+          paymentAmount: Number(editData.payment_amount) ? String(editData.payment_amount) : '',
+          receivedAmount: Number(editData.received_amount) ? String(editData.received_amount) : '',
+          purchaseDiscountAmt: Number(editData.purchaseDiscountAmt) ? String(editData.purchaseDiscountAmt) : '',
+          salesDiscountAmt: Number(editData.salesDiscountAmt) ? String(editData.salesDiscountAmt) : '',
           notes: editData.notes || '',
           purchaseNotes: editData.purchaseNotes || '',
           salesNotes: editData.salesNotes || '',
@@ -876,10 +876,10 @@ const TilesCombinedEntry = () => {
                 value={formData.paymentAmount ?? ''}
                 name="paymentAmount"
                 type="number"
-                placeholder={t('uiLabel.Payment Amount')}
+                placeholder="0"
                 label={t('uiLabel.Payment Tk.')}
                 disabled={Number(formData.supplierAccount) === 17}
-                className="py-1"
+                className="py-1 text-right"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'receivedAmount')}
               />
@@ -888,10 +888,10 @@ const TilesCombinedEntry = () => {
                 value={formData.receivedAmount ?? ''}
                 name="receivedAmount"
                 type="number"
-                placeholder={t('uiLabel.Received Amount')}
+                placeholder="0"
                 label={t('uiLabel.Received Tk.')}
                 disabled={Number(formData.customerAccount) === 17}
-                className="py-1"
+                className="py-1 text-right"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'invoice_date')}
               />
@@ -921,9 +921,9 @@ const TilesCombinedEntry = () => {
                 value={String(formData.purchaseDiscountAmt ?? '')}
                 name="purchaseDiscountAmt"
                 type="number"
-                placeholder={t('uiLabel.Purchase Discount')}
+                placeholder="0"
                 label={t('uiLabel.Purchase Discount')}
-                className="py-1"
+                className="py-1 text-right"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'salesDiscountAmt')}
               />
@@ -932,9 +932,9 @@ const TilesCombinedEntry = () => {
                 value={String(formData.salesDiscountAmt ?? '')}
                 name="salesDiscountAmt"
                 type="number"
-                placeholder={t('uiLabel.Sales Discount')}
+                placeholder="0"
                 label={t('uiLabel.Sales Discount')}
-                className="py-1"
+                className="py-1 text-right"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
               />

@@ -52,7 +52,7 @@ interface FormData {
   account: string;
   accountName: string;
   receivedAmt: string;
-  discountAmt: number;
+  discountAmt: string | number;
   invoice_no: string;
   invoice_date: string;
   vehicleNumber: string;
@@ -71,7 +71,7 @@ const initialFormData: FormData = {
   account: '',
   accountName: '',
   receivedAmt: '',
-  discountAmt: 0,
+  discountAmt: '',
   invoice_no: '',
   invoice_date: '',
   vehicleNumber: '',
@@ -156,7 +156,7 @@ const GeneralBusinessSalesReturn = () => {
   useEffect(() => {
     const total = formData.products.reduce((sum, row) => sum + Number(row.qty) * Number(row.price), 0);
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
-    const nextReceivedAmt = Math.max(0, total - discount).toFixed(2);
+    const nextReceivedAmt = total > discount ? (total - discount).toFixed(2) : '';
     const isCashCustomer = Number(formData.account) === 17;
 
     if (isCashCustomer || !isReceivedAmtManuallyEdited) {
@@ -173,7 +173,7 @@ const GeneralBusinessSalesReturn = () => {
       ...prev,
       account: option?.value || '',
       accountName: option?.label || '',
-      receivedAmt: isCashCustomer ? prev.receivedAmt : '0',
+      receivedAmt: isCashCustomer ? prev.receivedAmt : '',
     }));
   };
 
@@ -209,7 +209,7 @@ const GeneralBusinessSalesReturn = () => {
     }
     setFormData((prev) => ({
       ...prev,
-      [name]: name === 'discountAmt' ? (isNaN(parseFloat(value)) ? 0 : parseFloat(value)) : value,
+      [name]: value,
     }));
   };
 
@@ -304,10 +304,6 @@ const GeneralBusinessSalesReturn = () => {
       toast.info(validationMessages);
       return;
     }
-    if (!formData.receivedAmt) {
-      toast.info(t('invoiceUi.enterReceivedAmount'));
-      return;
-    }
     if (formData.products.length === 0) {
       toast.info(t('invoiceUi.addSomeProducts'));
       return;
@@ -318,8 +314,9 @@ const GeneralBusinessSalesReturn = () => {
       sales_invoice_number: formData.invoice_no,
       sales_invoice_date: formData.invoice_date,
       total: formData.products.reduce((sum, row) => sum + Number(row.qty) * Number(row.price), 0),
-      discount: formData.discountAmt,
-      netpayment: formData.receivedAmt,
+      discount: formData.discountAmt || 0,
+      // An untouched box is empty on screen, its placeholder showing the 0.
+      netpayment: formData.receivedAmt || '0',
       notes: formData.notes,
       vehicle_no: formData.vehicleNumber,
       table_data: formData.products.map((row) => ({
@@ -449,10 +446,10 @@ const GeneralBusinessSalesReturn = () => {
                 id="receivedAmt"
                 value={formData.receivedAmt}
                 name="receivedAmt"
-                placeholder={t('uiLabel.Cash Payment')}
+                placeholder="0"
                 disabled={Number(formData.account) === 17}
                 label={t('uiLabel.Cash Payment')}
-                className={'py-1'}
+                className={'py-1 text-right'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
               />
@@ -460,11 +457,11 @@ const GeneralBusinessSalesReturn = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <InputElement
                 id="discountAmt"
-                value={formData.discountAmt.toString()}
+                value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
-                className={'py-1'}
+                className={'py-1 text-right'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
               />
@@ -691,7 +688,7 @@ const GeneralBusinessSalesReturn = () => {
             ...prev,
             account: id,
             accountName: name,
-            receivedAmt: isCashCustomer ? prev.receivedAmt : '0',
+            receivedAmt: isCashCustomer ? prev.receivedAmt : '',
           }));
         }}
       />

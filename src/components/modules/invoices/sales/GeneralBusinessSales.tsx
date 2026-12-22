@@ -134,7 +134,7 @@ const GeneralBusinessSales = () => {
     account: string;
     accountName: string;
     receivedAmt: string;
-    discountAmt: number;
+    discountAmt: string | number;
     vehicleNumber: string;
     notes: string;
     currentProduct: { index?: number } | null; // Initialize `currentProduct` with optional index
@@ -147,7 +147,7 @@ const GeneralBusinessSales = () => {
     account: '',
     accountName: '',
     receivedAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     vehicleNumber: '',
     notes: '',
     currentProduct: null, // Initialize `currentProduct` as null
@@ -209,7 +209,7 @@ const GeneralBusinessSales = () => {
       ...formData,
       [key]: option.value,
       [accountName]: option.label,
-      receivedAmt: isCashCustomer ? formData.receivedAmt : '0',
+      receivedAmt: isCashCustomer ? formData.receivedAmt : '',
     });
   };
 
@@ -355,8 +355,8 @@ const GeneralBusinessSales = () => {
       mtmId: sales.data.mtmId || '',
       account: salesMaster?.customer_id?.toString() || '',
       accountName,
-      receivedAmt: salesMaster?.netpayment?.toString() || '',
-      discountAmt: parseFloat(salesMaster?.discount || '0') || 0,
+      receivedAmt: Number(salesMaster?.netpayment) ? String(salesMaster.netpayment) : '',
+      discountAmt: parseFloat(salesMaster?.discount || '0') || '',
       vehicleNumber: salesMaster?.vehicle_no || '',
       notes: salesMaster?.notes || '',
       products,
@@ -479,6 +479,12 @@ const GeneralBusinessSales = () => {
     }));
   }, [sales.isUpdated]);
 
+  /** An untouched amount box is empty on screen; the server is sent a nought. */
+  const amountPayload = () => ({
+    receivedAmt: formData.receivedAmt || '0',
+    discountAmt: formData.discountAmt || 0,
+  });
+
   const handleSalesInvoiceSave = async () => {
     if (saving) return;
     const validationMessages = validateForm(formData, invoiceMessage);
@@ -486,16 +492,12 @@ const GeneralBusinessSales = () => {
       toast.info(validationMessages);
       return;
     }
-    if (formData.receivedAmt == '') {
-      toast.info(t('invoiceUi.enterReceivedAmount'));
-      return;
-    }
     if (formData.products.length == 0) {
       toast.info(t('invoiceUi.addSomeProducts'));
       return;
     }
 
-    sendInvoice(formData);
+    sendInvoice({ ...formData, ...amountPayload() });
   };
 
   /**
@@ -570,7 +572,7 @@ const GeneralBusinessSales = () => {
     // Save Invoice Update
     setSaving(true);
     dispatch(
-      generalSalesUpdate(formData, function (message, ok) {
+      generalSalesUpdate({ ...formData, ...amountPayload() }, function (message, ok) {
         setSaving(false);
         // A refused update keeps the edit, and the Update button, on screen.
         if (!ok) {
@@ -647,7 +649,8 @@ const GeneralBusinessSales = () => {
 
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
     const isCashCustomer = Number(formData.account) === 17;
-    const cashReceivedAmt = Math.max(0, total - discount).toFixed(2);
+    // Nothing to pay yet: the box stays empty and shows its placeholder.
+    const cashReceivedAmt = total > discount ? (total - discount).toFixed(2) : '';
 
     if (isCashCustomer) {
       if (formData.receivedAmt !== cashReceivedAmt) {
@@ -739,10 +742,10 @@ const GeneralBusinessSales = () => {
                 id="receivedAmt"
                 value={formData.receivedAmt}
                 name="receivedAmt"
-                placeholder={t('uiLabel.Received Amount')}
+                placeholder="0"
                 disabled={Number(formData.account) === 17}
                 label={t('uiLabel.Received Amount')}
-                className={'py-1'}
+                className={'py-1 text-right'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')} // Pass the next field's ID
               />
@@ -750,9 +753,9 @@ const GeneralBusinessSales = () => {
                 id="discountAmt"
                 value={formData.discountAmt.toString()}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
-                className={'py-1'}
+                className={'py-1 text-right'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')} // Pass the next field's ID
               />
@@ -1079,7 +1082,7 @@ const GeneralBusinessSales = () => {
             ...prev,
             account: id,
             accountName: name,
-            receivedAmt: isCashCustomer ? prev.receivedAmt : '0',
+            receivedAmt: isCashCustomer ? prev.receivedAmt : '',
           }));
         }}
       />

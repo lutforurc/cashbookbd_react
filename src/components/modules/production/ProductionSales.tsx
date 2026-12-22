@@ -104,10 +104,10 @@ const ProductionSales = () => {
   // A cash customer pays the whole bill and the box is locked; anyone else
   // starts at 0 and may pay part -- the ordinary sale's rule.
   const isCashCustomer = Number(form.account) === 17;
-  const received = isCashCustomer ? net.toFixed(2) : form.receivedAmt;
+  const received = isCashCustomer ? (net > 0 ? net.toFixed(2) : '') : form.receivedAmt;
 
   const handleCustomer = (option: any) =>
-    setForm((p) => ({ ...p, account: option?.value || '', accountName: option?.label || '', receivedAmt: '0' }));
+    setForm((p) => ({ ...p, account: option?.value || '', accountName: option?.label || '', receivedAmt: '' }));
 
   const handleLineProduct = (option: Option | null) =>
     setLine((p) => ({
@@ -267,7 +267,7 @@ const ProductionSales = () => {
           accountName: found.accountName || '',
           invoiceDate: found.invoice_date ? String(found.invoice_date).slice(0, 10) : today(),
           discountAmt: Number(found.discount) > 0 ? String(Number(found.discount)) : '',
-          receivedAmt: String(Number(found.netpayment ?? 0)),
+          receivedAmt: String(Number(found.netpayment) || ''),
           notes: found.notes || '',
           lines,
         });
@@ -287,7 +287,7 @@ const ProductionSales = () => {
     if (!form.account) return toast.error(t('production.sales.selectCustomer'));
     if (!form.lines.length) return toast.error(t('production.sales.addAtLeastOneItem'));
     if (!form.lines.some((r) => !r.free)) return toast.error(t('production.sales.freeNeedsPaid'));
-    if (received === '' || Number(received) < 0) return toast.error(t('production.sales.enterReceived'));
+    if (Number(received) < 0) return toast.error(t('production.sales.enterReceived'));
     if (Number(received) > net) return toast.error(t('production.sales.receivedOverNet'));
 
     setSaving(true);

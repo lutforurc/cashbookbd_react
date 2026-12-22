@@ -121,7 +121,7 @@ const getCashReceivedDebit = (transaction: any): string => {
     );
   }, 0);
 
-  return String(totalDebit);
+  return totalDebit ? String(totalDebit) : '';
 };
 
 const TilesBusinessSales = () => {
@@ -309,7 +309,7 @@ const TilesBusinessSales = () => {
       return acc + qty * price;
     }, 0);
 
-    return Math.max(
+    const payable = Math.max(
       0,
       productsTotal +
       (Number(data.serviceCharge) || 0) +
@@ -317,6 +317,8 @@ const TilesBusinessSales = () => {
       (Number(data.transportationAmt) || 0) -
       (Number(data.discountAmt) || 0),
     ).toFixed(0);
+    // Nothing to pay yet: the box stays empty and shows its placeholder.
+    return payable === '0' ? '' : payable;
   };
 
   /**
@@ -1335,7 +1337,7 @@ const TilesBusinessSales = () => {
                 value={formData.serviceCharge ?? ""}
 
                 name="serviceCharge"
-                placeholder={serviceList(42, settings?.serviceList)}
+                placeholder="0"
                 label={serviceList(42, settings?.serviceList)}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1345,7 +1347,7 @@ const TilesBusinessSales = () => {
                 id="tdsAmount"
                 value={formData.tdsAmount ?? ""}
                 name="tdsAmount"
-                placeholder={serviceList(41, settings?.serviceList)}
+                placeholder="0"
                 label={serviceList(41, settings?.serviceList)}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1355,7 +1357,7 @@ const TilesBusinessSales = () => {
                 id="transportationAmt"
                 value={formData.transportationAmt ?? ""}
                 name="transportationAmt"
-                placeholder={serviceList(198, settings?.serviceList)}
+                placeholder="0"
                 label={serviceList(198, settings?.serviceList)}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1369,7 +1371,7 @@ const TilesBusinessSales = () => {
                 id="discountAmt"
                 value={formData.discountAmt ?? ""}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
@@ -1379,7 +1381,7 @@ const TilesBusinessSales = () => {
                 id="receivedAmt"
                 value={formData.receivedAmt ?? ""}
                 name="receivedAmt"
-                placeholder={t('uiLabel.Received Amount')}
+                placeholder="0"
                 label={t('uiLabel.Received Amount')}
                 // 17 is the Cash head. A cash sale is settled in full by
                 // definition, so the box is shut and the effect above keeps it

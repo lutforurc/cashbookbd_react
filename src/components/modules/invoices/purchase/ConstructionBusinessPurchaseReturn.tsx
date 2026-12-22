@@ -54,7 +54,7 @@ interface FormData {
   invoice_no: string;
   invoice_date: string;
   paymentAmt: string;
-  discountAmt: number;
+  discountAmt: string | number;
   vehicleNumber: string;
   notes: string;
   products: Product[];
@@ -73,7 +73,7 @@ const initialFormData: FormData = {
   invoice_no: '',
   invoice_date: '',
   paymentAmt: '',
-  discountAmt: 0,
+  discountAmt: '',
   vehicleNumber: '',
   notes: '',
   products: [],
@@ -162,7 +162,7 @@ const ConstructionBusinessPurchaseReturn = () => {
     }, 0);
 
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
-    const nextPaymentAmt = Math.max(0, total - discount).toString();
+    const nextPaymentAmt = total > discount ? (total - discount).toString() : '';
     const isCashSupplier = Number(formData.account) === 17;
 
     if (isCashSupplier || !isPaymentAmtManuallyEdited) {
@@ -179,7 +179,7 @@ const ConstructionBusinessPurchaseReturn = () => {
       ...prev,
       account: option?.value || '',
       accountName: option?.label || '',
-      paymentAmt: isCashSupplier ? prev.paymentAmt : '0',
+      paymentAmt: isCashSupplier ? prev.paymentAmt : '',
     }));
   };
 
@@ -215,7 +215,7 @@ const ConstructionBusinessPurchaseReturn = () => {
     }
     setFormData((prev) => ({
       ...prev,
-      [name]: name === 'discountAmt' ? (isNaN(parseFloat(value)) ? 0 : parseFloat(value)) : value,
+      [name]: value,
     }));
   };
 
@@ -317,10 +317,6 @@ const ConstructionBusinessPurchaseReturn = () => {
       toast.info(validationMessages);
       return;
     }
-    if (!formData.paymentAmt) {
-      toast.info(t('invoiceUi.enterPaymentAmount'));
-      return;
-    }
     if (formData.products.length === 0) {
       toast.info(t('invoiceUi.addSomeProducts'));
       return;
@@ -331,8 +327,9 @@ const ConstructionBusinessPurchaseReturn = () => {
       purchase_invoice_number: formData.invoice_no,
       purchase_invoice_date: formData.invoice_date,
       total: formData.products.reduce((sum, row) => sum + Number(row.qty) * Number(row.price), 0),
-      discount: formData.discountAmt,
-      netpayment: formData.paymentAmt,
+      discount: formData.discountAmt || 0,
+      // An untouched box is empty on screen, its placeholder showing the 0.
+      netpayment: formData.paymentAmt || '0',
       notes: formData.notes,
       vehicle_no: formData.vehicleNumber,
       table_data: formData.products.map((row) => ({
@@ -483,9 +480,9 @@ const ConstructionBusinessPurchaseReturn = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <InputElement
                 id="discountAmt"
-                value={formData.discountAmt.toString()}
+                value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
-                placeholder={t('uiLabel.Discount Amount')}
+                placeholder="0"
                 label={t('uiLabel.Discount Amount')}
                 className={'py-1 text-right'}
                 onChange={handleOnChange}
@@ -495,7 +492,7 @@ const ConstructionBusinessPurchaseReturn = () => {
                 id="paymentAmt"
                 value={formData.paymentAmt}
                 name="paymentAmt"
-                placeholder={t('uiLabel.Cash Received')}
+                placeholder="0"
                 disabled={Number(formData.account) === 17}
                 label={t('uiLabel.Cash Received')}
                 className={'py-1 text-right'}
@@ -716,7 +713,7 @@ const ConstructionBusinessPurchaseReturn = () => {
             ...prev,
             account: id,
             accountName: name,
-            paymentAmt: isCashSupplier ? prev.paymentAmt : '0',
+            paymentAmt: isCashSupplier ? prev.paymentAmt : '',
           }));
         }}
       />
