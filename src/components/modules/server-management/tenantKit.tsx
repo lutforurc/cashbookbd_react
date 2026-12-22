@@ -191,26 +191,28 @@ export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) =>
 
       <div className="overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <div className="flex flex-wrap gap-1">
+          {/* Narrow: the tabs stretch to fill each line, never a scrollbar. */}
+          <div className="flex w-full flex-wrap gap-1 xl:w-auto">
             {tabs.map(({ name: one, icon: Icon }) => (
               <Button
                 key={one}
                 type="button"
                 onClick={() => setName(one)}
-                className={buttonClass(tab.name === one ? 'default' : 'outline', 'gap-1.5 px-3 text-sm')}
+                aria-pressed={tab.name === one}
+                className={buttonClass(tab.name === one ? 'default' : 'outline', 'grow gap-1.5 whitespace-nowrap px-3 text-sm xl:grow-0')}
               >
                 <Icon /> {one}
               </Button>
             ))}
           </div>
-          <div className="flex gap-2">
-            <div className="relative">
+          <div className="flex w-full gap-2 xl:w-auto">
+            <div className="relative min-w-0 flex-1 xl:flex-none">
               <FiSearch className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate-400" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search"
-                className={fieldClass(undefined, 'w-52 pl-8! text-sm')}
+                className={fieldClass(undefined, 'w-full pl-8! text-sm xl:w-52')}
               />
             </div>
             <Button
