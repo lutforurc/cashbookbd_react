@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
-import { FiPlus } from 'react-icons/fi';
+import { FiCheckCircle, FiPlus, FiPlusCircle, FiXCircle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -29,21 +29,35 @@ import { API_ASSET_SETUP_URL } from '../../services/apiRoutes';
  * AssetSetupController. Nothing here decides what a head should be.
  */
 
+const BADGE = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold';
+
 const ready = (t: TFunction, row: any) => {
   if (row.status === 'ok') {
-    return <span className="text-green-700 dark:text-green-400">{t('stockUi.assetChart.ready')}</span>;
+    return (
+      <span
+        className={`${BADGE} border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300`}
+      >
+        <FiCheckCircle size={14} className="shrink-0" />
+        {t('stockUi.assetChart.ready')}
+      </span>
+    );
   }
 
   if (row.status === 'missing') {
     return (
-      <span className="text-amber-700 dark:text-amber-300" title={row.detail}>
+      <span
+        className={`${BADGE} border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300`}
+        title={row.detail}
+      >
+        <FiPlusCircle size={14} className="shrink-0" />
         {row.detail || t('stockUi.assetChart.willBeCreated')}
       </span>
     );
   }
 
   return (
-    <span className="text-red-700 dark:text-red-300">
+    <span className={`${BADGE} border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300`}>
+      <FiXCircle size={14} className="shrink-0" />
       {row.detail || t('stockUi.assetChart.cannotBeCreated')}
     </span>
   );

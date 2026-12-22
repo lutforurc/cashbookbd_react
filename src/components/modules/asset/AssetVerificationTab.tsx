@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
-import { FiPrinter } from 'react-icons/fi';
+import { FiAlertTriangle, FiCheck, FiPrinter, FiX } from 'react-icons/fi';
+import type { IconType } from 'react-icons';
 import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 
@@ -58,10 +59,29 @@ const onTheDay = (value?: string | null): string => {
   return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : '';
 };
 
-const CHOICES: { id: string; label: string; on: string }[] = [
-  { id: 'found', label: 'stockUi.assetVerify.there', on: 'bg-success text-white border-success' },
-  { id: 'damaged', label: 'uiLabel.Damaged', on: 'bg-amber-500 text-white border-amber-500' },
-  { id: 'missing', label: 'stockUi.assetVerify.notThere', on: 'bg-danger text-white border-danger' },
+// Pale until picked, solid once picked, so the finding stands out from the offer.
+const CHOICES: { id: string; label: string; icon: IconType; off: string; on: string }[] = [
+  {
+    id: 'found',
+    label: 'stockUi.assetVerify.there',
+    icon: FiCheck,
+    off: 'border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/30',
+    on: 'border-success bg-success text-white',
+  },
+  {
+    id: 'damaged',
+    label: 'uiLabel.Damaged',
+    icon: FiAlertTriangle,
+    off: 'border-amber-500 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/30',
+    on: 'border-amber-700 bg-amber-700 text-white',
+  },
+  {
+    id: 'missing',
+    label: 'stockUi.assetVerify.notThere',
+    icon: FiX,
+    off: 'border-rose-500 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/30',
+    on: 'border-danger bg-danger text-white',
+  },
 ];
 
 const AssetVerificationTab = ({
@@ -264,12 +284,11 @@ const AssetVerificationTab = ({
                             onClick={() => tick(row, picked ? null : choice.id)}
                             title={picked ? t('stockUi.assetVerify.clickToUndo') : undefined}
                             aria-pressed={picked}
-                            className={`rounded border px-2 py-1 text-xs transition ${
-                              picked
-                                ? choice.on
-                                : 'border-[rgb(var(--c-border))] text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
+                            className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-2.5 py-1 text-xs font-semibold transition ${
+                              picked ? choice.on : choice.off
                             }`}
                           >
+                            <choice.icon size={13} />
                             {t(choice.label)}
                           </button>
                         );

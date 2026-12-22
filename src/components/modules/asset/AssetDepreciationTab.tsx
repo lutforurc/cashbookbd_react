@@ -69,6 +69,9 @@ const dayMonth = (t: TFunction, value?: string | null): string => {
   return `${Number(parts[3])} ${t(`uiLabel.${MONTHS[Number(parts[2]) - 1]}`)}`;
 };
 
+/** Tells one category's line from the next. */
+const CATEGORY_DOTS = ['bg-sky-500', 'bg-amber-500', 'bg-emerald-500', 'bg-rose-500', 'bg-violet-500'];
+
 const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
@@ -348,31 +351,34 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
       ) : null}
 
       {plan?.totals?.length ? (
-        <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="mb-2 text-sm font-medium text-[rgb(var(--c-text))]">
+        <div className="mb-3 overflow-hidden rounded border border-sky-300 bg-[rgb(var(--c-surface))] dark:border-sky-700">
+          <div className="bg-sky-100 px-3 py-2 text-sm font-semibold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200">
             {t('stockUi.assetDep.voucherWillSay')}
           </div>
 
           {/* One line per category, which is one pair of legs on the voucher. */}
-          {plan.totals.map((one: any) => (
+          {plan.totals.map((one: any, index: number) => (
             <div
               key={one.category_name}
-              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-sm last:border-0"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-3 py-1.5 text-sm"
             >
-              <span className="text-gray-600 dark:text-gray-300">
-                {one.category_name}{' '}
-                <span className="text-xs text-gray-400">{t('stockUi.assetDep.assetCount', { n: one.assets })}</span>
+              <span className="flex items-center gap-2 font-medium text-[rgb(var(--c-text))]">
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_DOTS[index % CATEGORY_DOTS.length]}`} />
+                {one.category_name}
+                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800 dark:bg-violet-500/20 dark:text-violet-200">
+                  {t('stockUi.assetDep.assetCount', { n: one.assets })}
+                </span>
               </span>
-              <span className="font-medium text-[rgb(var(--c-text))]">{money(one.amount)}</span>
+              <span className="font-semibold text-sky-800 dark:text-sky-300">{money(one.amount)}</span>
             </div>
           ))}
 
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-sm">
-            <span className="font-semibold text-[rgb(var(--c-text))]">{t('uiLabel.Total')}</span>
-            <span className="font-semibold text-[rgb(var(--c-text))]">{money(total)}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-emerald-100 px-3 py-2 text-base font-bold text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
+            <span>{t('uiLabel.Total')}</span>
+            <span>{money(total)}</span>
           </div>
 
-          <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+          <p className="px-3 py-2 text-xs leading-snug text-gray-700 dark:text-gray-300">
             {t('stockUi.assetDep.journalNote', { date: onTheDay(plan.year_ending) })}
           </p>
         </div>
