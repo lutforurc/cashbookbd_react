@@ -119,6 +119,11 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
                 <WhyFailedDialog />
                 <SubscriptionStatusBanner subscription={subscription.current} />
                 <DayCloseReminder />
+                {user?.away_from && location.pathname.startsWith('/accounts') && (
+                  <div role="alert" className="mb-3 rounded border border-warning/40 bg-warning/10 px-4 py-2 text-sm font-medium text-warning">
+                    You are working in {user.branch}, not your usual branch ({user.away_from}). Vouchers saved here belong to {user.branch}.
+                  </div>
+                )}
                 {moduleOff ? (
                   <ModuleOffPanel title={moduleOff.title} />
                 ) : (

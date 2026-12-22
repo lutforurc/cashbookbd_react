@@ -12,7 +12,7 @@ import routes from '../services/appRoutes';
 import { API_ALL_DDL_BRANCH_URL } from '../services/apiRoutes';
 import httpService from '../services/httpService';
 import { hasPermission } from '../utils/permissionChecker';
-import { FiGrid, FiGitBranch } from 'react-icons/fi';
+import { FiGrid, FiGitBranch, FiClock } from 'react-icons/fi';
 import {
   MdLock,
   MdHistory,
@@ -122,6 +122,9 @@ const DropdownUser = () => {
           <span className="block text-sm font-medium text-[rgb(var(--c-text))]">
             {me.name}
           </span>
+          {hasPermission(permissions, 'switch.branch') && settings?.data?.branch?.name && (
+            <span className="block text-xs font-semibold text-primary">{settings.data.branch.name}</span>
+          )}
           <span className="block text-xs text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {toLocalDigits(String(formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt || ''), i18n.language)}</span>
         </span>
         {/* The count rides on the avatar, not only on the menu row inside.
@@ -263,6 +266,18 @@ const DropdownUser = () => {
                 >
                   <FiGitBranch size={22} />
                   Switch Branch
+                </Link>
+              </li>
+            )}
+            {hasPermission(permissions, 'user.edit') && (
+              <li>
+                <Link
+                  to={routes.office_hours}
+                  onClick={() => setDropdownOpen(false)}
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
+                >
+                  <FiClock size={22} />
+                  Office Hours
                 </Link>
               </li>
             )}

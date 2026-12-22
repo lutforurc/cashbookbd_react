@@ -120,6 +120,7 @@ import CustomerLayout from './layout/CustomerLayout';
 import AddCustomerSupplier from './components/modules/customer-supplier/AddCustomerSupplier';
 import ChangeDate from './components/modules/change_date/ChangeDate';
 import SwitchBranch from './components/modules/branch/SwitchBranch';
+import OfficeHours from './components/modules/settings/OfficeHours';
 import ReportComponent from './components/modules/reports/test/ReportComponent';
 import StaffWiseDueInstallment from './components/modules/installment/StaffWiseDueInstallment';
 import LabourLedger from './components/modules/reports/ledger-labour/LabourLedger';
@@ -496,6 +497,7 @@ function App() {
                   personal, so it carries no permission. */}
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['switch.branch']} loading={permissionsLoading} />}>
                 <Route path={routes.switch_branch} element={<SwitchBranch />} />
+                <Route path={routes.office_hours} element={<OfficeHours />} />
               </Route>
               <Route path={routes.my_devices} element={<MyDevices />} />
               {/* The manual. Its own key, help.view (2026-11-11), seeded onto

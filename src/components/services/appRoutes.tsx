@@ -73,6 +73,7 @@ const ROUTES = {
   calendar: '/calendar',
   profile: '/profile',
   switch_branch: '/switch-branch',
+  office_hours: '/office-hours',
   menu_arrangement: '/settings/menu-arrangement',
   // One route per paper the designer edits. Two entries rather than one
   // generic screen, because somebody looking for the order's layout looks for

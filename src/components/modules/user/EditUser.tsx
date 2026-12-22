@@ -212,7 +212,18 @@ const EditUser = (user: any) => {
         }));
     }, [selectedRoles]);
 
-    const handleRolesChange = (items: MultiOption[]) => {
+    // Per-user branch list; ids come from the API, labels from the branch list.
+    const [allowedBranches, setAllowedBranches] = useState<MultiOption[]>([]);
+    useEffect(() => {
+        const ids = (showUser?.editData?.allowed_branch_ids || []).map(String);
+        setAllowedBranches(
+            dropdownData
+                .filter((b: any) => ids.includes(String(b.id)))
+                .map((b: any) => ({ value: String(b.id), label: b.name })),
+        );
+    }, [showUser?.editData, dropdownData]);
+
+    const handleRolesChange =(items: MultiOption[]) => {
         setSelectedRoles(items);
     };
 
@@ -283,6 +294,7 @@ const EditUser = (user: any) => {
             ...formData,
             role_id: Number(selectedRoles[0].value),
             role_ids: roleIds,
+            allowed_branch_ids: allowedBranches.map((b) => Number(b.value)),
             // Under the name Laravel's `confirmed` rule looks for. It was going
             // up as confirmPassword, which the API never read -- so a password
             // typed here was silently dropped.
@@ -377,6 +389,20 @@ const EditUser = (user: any) => {
                             defaultValue={formData?.branch_id || ""}
                         />
                     </div>
+                </div>
+                <div>
+                    <div>
+                        <label htmlFor="">Allowed Branches (switch)</label>
+                        <span className="ml-2 text-xs text-gray-500">Empty = all branches of the company</span>
+                    </div>
+                    <MultiSelectDropdown
+                        options={dropdownData.map((b: any) => ({ value: String(b.id), label: b.name }))}
+                        value={allowedBranches}
+                        onChange={setAllowedBranches}
+                        placeholder="All branches"
+                        selectionLabel="branch"
+                        className="w-full"
+                    />
                 </div>
                 <InputElement
                     id="lang"

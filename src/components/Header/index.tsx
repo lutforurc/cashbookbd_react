@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { FiGitBranch } from 'react-icons/fi';
 import DropdownMessage from './DropdownMessage';
 import DropdownNotification from './DropdownNotification';
 import DropdownUser from './DropdownUser';
@@ -18,6 +20,7 @@ const Header = (props: {
   // written on it follows the colour actually in force.
   const headerIsDark = useVarIsDark('--c-header');
   const { t } = useTranslation();
+  const me = useSelector((state: any) => state.auth?.me);
 
   return (
     <header className="sticky top-0 z-999 flex w-full bg-[rgb(var(--c-header))] drop-shadow-1 dark:drop-shadow-none">
@@ -76,6 +79,18 @@ const Header = (props: {
         {/* Wide gaps only from sm: on a phone they pushed the language switch
             into too little room and the search icon against the logo. */}
         <div className="flex items-center gap-3 sm:gap-7">
+          {me?.branch && (
+            <Link
+              to="/switch-branch"
+              title={me.branch}
+              className={`hidden max-w-[14rem] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold text-white shadow-md ring-2 ring-white/40 transition hover:brightness-110 sm:flex ${
+                me.away_from ? 'bg-amber-500' : 'bg-emerald-600'
+              }`}
+            >
+              <FiGitBranch className="h-4 w-4 shrink-0" />
+              <span className="truncate">{me.branch}</span>
+            </Link>
+          )}
           <ul className="flex items-center gap-2 sm:gap-4">
             {/* <!-- Language (only when the company has turned its local language on) --> */}
             <li>
