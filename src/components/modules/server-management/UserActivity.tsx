@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import {
   FiActivity, FiAlertTriangle, FiGlobe, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
@@ -57,6 +58,7 @@ const companyColumns: Column[] = [
 
 /** Every client's users in one place, for the owner. The server decides who may see it. */
 const UserActivity = () => {
+  const { t } = useTranslation();
   const { data, loading, load } = useTenantActivity();
 
   const signOut = async (r: Row) => {
@@ -94,7 +96,8 @@ const UserActivity = () => {
   const suspicious: Row[] = data?.suspicious ?? [];
   const idle = companies.filter((c) => c.idle);
   const todayIs = new Date().toLocaleDateString('en-CA');
-  const today = (...ways: string[]) => users.filter((u) => ways.includes(u.from) && String(u.last_seen_at).startsWith(todayIs));
+  const activeToday = users.filter((u) => String(u.last_seen_at).startsWith(todayIs));
+  const today = (...ways: string[]) => activeToday.filter((u) => ways.includes(u.from));
   const falling = companies.filter((c) => c.falling);
 
   const tabs: Tab[] = [
@@ -102,6 +105,7 @@ const UserActivity = () => {
       name: 'Live', icon: FiActivity, rows: users.filter((u) => u.live), columns: userColumns,
       note: `Active in the last ${data?.live_minutes} minutes.`,
     },
+    { name: t('uiLabel.Active today'), icon: FiSun, rows: activeToday, columns: userColumns },
     { name: 'Users', icon: FiUsers, rows: users, columns: userColumns },
     { name: 'Mobile app today', icon: FiSmartphone, rows: today('app'), columns: userColumns },
     { name: 'Web today', icon: FiMonitor, rows: today('web', 'web-phone'), columns: userColumns },
@@ -156,7 +160,7 @@ const UserActivity = () => {
   const sum = (key: string) => clients.reduce((n, c) => n + Number(c[key] || 0), 0);
   const cards: Card[] = [
     ['Live now', sum('live'), FiActivity, 'from-emerald-500 to-teal-600', 'Live'],
-    ['Active today', sum('today'), FiSun, 'from-amber-500 to-orange-600', 'Users'],
+    [t('uiLabel.Active today'), activeToday.length, FiSun, 'from-amber-500 to-orange-600', t('uiLabel.Active today')],
     ['Total users', sum('users'), FiUsers, 'from-blue-500 to-indigo-600', 'Users'],
     ['Clients', clients.length, FiBriefcase, 'from-violet-500 to-fuchsia-600', 'Clients'],
     ['Companies', companies.length, FiHome, 'from-cyan-500 to-sky-600', 'Companies'],

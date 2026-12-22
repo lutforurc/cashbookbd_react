@@ -1431,6 +1431,7 @@
   },
   "uiLabel": {
     "(Cancelled)": "(Cancelled)",
+    "Active today": "Active today",
     "Account Code": "Account Code",
     "Account Group": "Account Group",
     "Account Sub-type": "Account Sub-type",
