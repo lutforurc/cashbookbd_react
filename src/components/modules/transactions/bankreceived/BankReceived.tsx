@@ -6,16 +6,13 @@ import {
   FiHome,
   FiPlus,
   FiSave,
-  FiSearch,
   FiTrash2,
 } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
-import { hasPermission } from '../../../utils/permissionChecker';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import useOrderFieldEnabled from '../../../utils/hooks/useOrderFieldEnabled';
 import useRemarkSuggestions from '../../../utils/hooks/useRemarkSuggestions';
 import { useDispatch, useSelector } from 'react-redux';
-import InputOnly from '../../../utils/fields/InputOnly';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import OrderDropdown from '../../../utils/utils-functions/OrderDropdown';
 import resolveOrderParty from '../../../utils/utils-functions/resolveOrderParty';
@@ -81,9 +78,7 @@ const BankReceived = () => {
   const { t } = useTranslation('common');
   const prevDataRef = useRef(null);
   const dispatch = useDispatch();
-  const settings = useSelector((s: any) => s.settings);
   const coal3 = useSelector((s: any) => s.coal3);
-  const [search, setSearch] = useState('');
   const [buttonLoading, setButtonLoading] = useState(false);
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   const [updatingLoading, setUpdatingLoading] = useState(false);
@@ -160,7 +155,6 @@ const BankReceived = () => {
    * never on the list, because until now nothing sent a voucher here.
    */
   useVoucherAutoEditSearch({
-    setSearch,
     triggerSearch: (value: string) => {
       void searchTransaction(value);
     },
@@ -272,11 +266,11 @@ const BankReceived = () => {
   };
 
 
-  const searchTransaction = async (searchValue?: string) => {
+  const searchTransaction = async (invoiceNumber: string) => {
     // Typed into the box, or handed over by whoever sent us here -- the Bank
     // Book's edit link arrives with the voucher number in the navigation state
     // and the box has not been filled in yet when this runs.
-    const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
+    const invoiceNo = invoiceNumber.trim();
 
     if (invoiceNo === '') {
       toast.error(t('trxUi.enterSearchValue'));
@@ -678,38 +672,8 @@ const BankReceived = () => {
                 fields below them, which the grid spaces. They used to carry
                 their own mb-4 / mt-6 and drifted out of step with the form. */}
             <div className="w-full space-y-2">
-              <div className="flex w-full items-end">
-                {hasPermission(
-                  settings.data.permissions,
-                  'cash.received.edit',
-                ) && (
-                    <>
-                      <div className="min-w-0 flex-1">
-                        <label htmlFor="search">
-                          {t('trxUi.searchBankReceivedVoucher')}
-                        </label>
-                        <InputOnly
-                          id="search"
-                          value={search}
-                          name="search"
-                          placeholder={t('trxUi.searchBankReceivedVoucher')}
-                          label=""
-                          className="py-1 w-full"
-                          onChange={(e) => setSearch(e.target.value)}
-                        />
-                      </div>
-                      {/* No gap, and -ml-px so the two borders sit on one line
-                          -- the box and its button read as one control. */}
-                      <ButtonLoading
-                        onClick={searchTransaction}
-                        buttonLoading={buttonLoading}
-                        label=" "
-                        className="-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20"
-                        icon={<FiSearch className="text-lg" />}
-                      />
-                    </>
-                  )}
-              </div>
+              {/* No search box, on the owner's word (2026-12-22): a report's Edit
+                  opens the voucher through useVoucherAutoEditSearch(). */}
               {/* ⚠️ The order names the party, so choosing one fills the
                   account below in and locks it. Saved on the VOUCHER
                   (acc_transaction_master.order_no), not on a row -- one bank

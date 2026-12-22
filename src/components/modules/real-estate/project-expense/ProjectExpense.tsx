@@ -11,6 +11,7 @@ import { FiEdit2, FiHome, FiPlus, FiSave, FiSearch, FiTrash2, FiX } from 'react-
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
 import InputOnly from '../../../utils/fields/InputOnly';
+import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import RemarkAutocomplete from '../../../utils/fields/RemarkAutocomplete';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import OrderDropdown from '../../../utils/utils-functions/OrderDropdown';
@@ -119,6 +120,7 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
   const [searchParams] = useSearchParams();
 
   const [projects, setProjects] = useState<Option[]>([]);
+  const [projectsAsked, setProjectsAsked] = useState(false);
   const [buildings, setBuildings] = useState<Option[]>([]);
 
   const [form, setForm] = useState(emptyRow());
@@ -160,9 +162,13 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
       setProjects(payloadOf(projectRes) || []);
     };
 
-    load().catch(() => {
-      // The interceptor has already said what went wrong.
-    });
+    load()
+      .catch(() => {
+        // The interceptor has already said what went wrong.
+      })
+      .finally(() => {
+        if (!cancelled) setProjectsAsked(true);
+      });
 
     return () => {
       cancelled = true;
@@ -539,6 +545,13 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
     }
   };
 
+  // Opened by a report's Edit. Waits for the projects, as above, for their names.
+  useVoucherAutoEditSearch({
+    setSearch,
+    triggerSearch: handleSearch,
+    enabled: projectsAsked,
+  });
+
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
@@ -558,37 +571,40 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-2">
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-1">
-            <div className="w-full">
-              <div className="flex w-full items-end">
-                <div className="min-w-0 flex-1">
-                  <label htmlFor="search">{t('moduleUi2.reAVoucher.searchVoucher')}</label>
-                  <InputOnly
-                    id="search"
-                    name="search"
-                    value={search}
-                    placeholder={t('uiLabel.Voucher number')}
-                    label=""
-                  className={`w-full py-1`}
-                  onChange={(e: any) => setSearch(e.target.value)}
-                  onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      search.trim() ? handleSearch() : focusField('purchaseOrderNumber');
-                    }
-                  }}
+            {/* Bank Expense only. On Cash Payment a report's Edit opens the voucher. */}
+            {bank && (
+              <div className="w-full">
+                <div className="flex w-full items-end">
+                  <div className="min-w-0 flex-1">
+                    <label htmlFor="search">{t('moduleUi2.reAVoucher.searchVoucher')}</label>
+                    <InputOnly
+                      id="search"
+                      name="search"
+                      value={search}
+                      placeholder={t('uiLabel.Voucher number')}
+                      label=""
+                    className={`w-full py-1`}
+                    onChange={(e: any) => setSearch(e.target.value)}
+                    onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        search.trim() ? handleSearch() : focusField('purchaseOrderNumber');
+                      }
+                    }}
+                    />
+                  </div>
+                  {/* No gap, and -ml-px so the two borders sit on one line --
+                      the box and the button it belongs to read as one control. */}
+                  <ButtonLoading
+                    onClick={() => handleSearch()}
+                    buttonLoading={searching}
+                    label=" "
+                    className={`-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20`}
+                    icon={<FiSearch className="text-lg" />}
                   />
                 </div>
-                {/* No gap, and -ml-px so the two borders sit on one line --
-                    the box and the button it belongs to read as one control. */}
-                <ButtonLoading
-                  onClick={() => handleSearch()}
-                  buttonLoading={searching}
-                  label=" "
-                  className={`-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20`}
-                  icon={<FiSearch className="text-lg" />}
-                />
               </div>
-            </div>
+            )}
 
             {bank && (<div>
               <label htmlFor="paid_from">{t('projectExpense.paidFrom')}</label>
