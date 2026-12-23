@@ -5,7 +5,7 @@ import type { PrintBranch } from '../../../utils/utils-functions/printBranch';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
-import { purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
+import { purchaseExtraCharges, purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
 
 /**
  * A Purchase Ledger report, in the shape the print designer draws.
@@ -163,12 +163,16 @@ export const toPurchaseLedgerDocumentData = ({
 
       qty: details.reduce((sum, detail) => sum + num(detail?.quantity), 0),
       amount,
+      // Bill charges, read back from the ledger by the API (0 where none).
+      service_charge: num(row?.service_charge),
+      transportation: num(row?.transportation),
+      tds_vat: num(row?.tds_vat),
       discount,
       received: paid,
       // ⚠️ The column the purchase paper has never had. Its foot printed the
       // report's balance as one figure with no column above it that added up to
       // it; here the column exists and the foot sums it, to the same number.
-      balance: amount - discount - paid,
+      balance: amount + purchaseExtraCharges(row) - discount - paid,
       notes: row?.purchase_master?.notes ?? '',
     };
   });

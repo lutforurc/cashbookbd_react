@@ -197,6 +197,7 @@ interface branchItem {
   payment_sms: boolean;
   booking_sms: boolean;
   day_close_reminder: boolean;
+  cash_payment_discount: boolean;
   import_module: boolean;
   branch_transfer_module: boolean;
   labour_module: boolean;
@@ -860,6 +861,7 @@ const AddBranch = () => {
     payment_sms: false,
     booking_sms: false,
     day_close_reminder: false,
+    cash_payment_discount: false,
     import_module: false,
     branch_transfer_module: true,
     labour_module: true,
@@ -1317,6 +1319,7 @@ const AddBranch = () => {
         payment_sms: toBooleanFlag(b.payment_sms),
         booking_sms: toBooleanFlag(b.booking_sms),
         day_close_reminder: toBooleanFlag(b.day_close_reminder),
+        cash_payment_discount: toBooleanFlag(b.cash_payment_discount),
         import_module: toBooleanFlag(b.import_module),
         // Unset reads as on: these menus predate their switch.
         branch_transfer_module: b.branch_transfer_module === undefined || b.branch_transfer_module === null ? true : toBooleanFlag(b.branch_transfer_module),
@@ -4058,6 +4061,12 @@ const AddBranch = () => {
                         description={t('uiLabel.After midnight, a strip at the top says the day has not been closed yet.')}
                         checked={Boolean(formData.day_close_reminder)}
                         onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
+                      />
+                      <FormToggleField
+                        label="Cash Payment Discount?"
+                        description="Real-estate Cash Payment shows the party's Previous Balance and a Discount field. Off, the screen keeps its Voucher Note."
+                        checked={Boolean(formData.cash_payment_discount)}
+                        onChange={(checked) => handleToggleFieldChange('cash_payment_discount', checked)}
                       />
                       <FormToggleField
                         label={t('uiLabel.Show Closing Bank Balance?')}

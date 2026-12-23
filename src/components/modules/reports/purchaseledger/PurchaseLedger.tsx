@@ -24,7 +24,8 @@ import ImagePopup from '../../../utils/others/ImagePopup';
 import PurchaseLedgerCalculator from '../../../utils/calculators/PurchaseLedgerCalculator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
-import { purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
+import { purchaseExtraCharges, purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
+import { applyPaperColumns, useLedgerPaperColumns } from '../utils/ledgerPaperColumns';
 import PurchaseLedgerPrint from './PurchaseLedgerPrint';
 import { useReactToPrint } from 'react-to-print';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -157,6 +158,8 @@ const PurchaseLedger = (user: any) => {
   const [tableData, setTableData] = useState<any[]>([]); // Initialize as an empty array
 
   const [branchId, setBranchId] = useState<number | null>(null);
+  // The paper's columns (Print Designer), which the screen follows.
+  const paperColumns = useLedgerPaperColumns('purchase_ledger', branchId ?? settings?.data?.branch?.id);
   const [ledgerId, setLedgerAccount] = useState<number | null>(null);
   const [productId, setProductId] = useState<number | null>(null);
   const [selectedLedgerOption, setSelectedLedgerOption] = useState<any>(null);
@@ -510,6 +513,30 @@ const PurchaseLedger = (user: any) => {
   const detailLineClassName = (row: any, index: number, length: number) =>
     index < length - 1 || rowNoteText(row) ? detailLineClass : 'leading-normal';
 
+  // Bill charges (Real Estate Project Purchase). A real-estate branch always sees
+  // the three; any other branch only the ones some row carries, so no empty columns.
+  const allChargeColumns = [
+    { key: 'service_charge', header: 'Service Charge' },
+    { key: 'transportation', header: 'Transportation' },
+    { key: 'tds_vat', header: 'TDS / VAT' },
+  ].map((c) => ({
+    key: c.key,
+    header: c.header,
+    headerClass: 'text-right',
+    cellClass: 'text-right align-center',
+    width: '110px',
+    render: (row: any) => (
+      <div className="text-right">
+        {Number(row?.[c.key]) ? thousandSeparator(Number(row[c.key])) : ''}
+      </div>
+    ),
+  }));
+  const chargeColumns = allChargeColumns.filter(
+    (c) =>
+      Number(settings?.data?.branch?.business_type_id) === 9 || // Real Estate: always all three
+      (tableData || []).some((r: any) => Number(r?.[c.key]) > 0),
+  );
+
   const columns = [
     {
       key: 'sl_number',
@@ -600,7 +627,7 @@ const PurchaseLedger = (user: any) => {
       width: '120px',
       render: (row: any) => {
         return (
-          <div className="text-left">
+          <div className="text-left whitespace-normal wrap-break-word">
             <span className='block'>{ formatTransportationNumber(row?.purchase_master?.vehicle_no)}</span>
              <span className='text-green-500 block'>{ row?.purchase_master?.purchase_order?.order_number}</span>
              { row?.purchase_master?.purchase_order?.delivery_location && (
@@ -726,6 +753,7 @@ const PurchaseLedger = (user: any) => {
       },
       width: '130px',
     },
+    ...chargeColumns,
     {
       key: 'discount',
       header: t('uiLabel.Discount'),
@@ -813,7 +841,7 @@ const PurchaseLedger = (user: any) => {
           .filter((d: any) => d?.coa4_id === 40)
           .reduce((s: number, d: any) => s + parseNumber(d?.credit), 0);
 
-        const balance = total - payment - discount;
+        const balance = total + purchaseExtraCharges(row) - payment - discount;
         return <div className="text-right">{thousandSeparator(balance)}</div>;
       },
     },
@@ -991,11 +1019,17 @@ const PurchaseLedger = (user: any) => {
     setFontSize(safe);
   };
 
+  const shownColumns = applyPaperColumns(columns, [...columns, ...allChargeColumns], paperColumns);
+
   const purchaseCalc = new PurchaseLedgerCalculator(tableData || []);
   const totalQuantity = purchaseCalc.getTotalQuantity();
   const totalPayment = purchaseCalc.getTotalPayment();
   const grandTotal = purchaseCalc.getGrandTotal();
   const discountTotal = purchaseCalc.getDiscountTotal();
+  const extraChargeTotal = (tableData || []).reduce(
+    (sum: number, r: any) => sum + purchaseExtraCharges(r),
+    0,
+  );
 
   return (
     <div className="">
@@ -1342,14 +1376,14 @@ const PurchaseLedger = (user: any) => {
             default border colour with no sides, so it matched neither the
             columns nor the grid it sat under. */}
         <Table
-          columns={columns}
+          columns={shownColumns}
           data={tableData || []}
           footerRows={
             tableData.length > 0
               ? [
                   [
                     {
-                      colSpan: columns.length,
+                      colSpan: shownColumns.length,
                       label: (
                         <div className="flex items-center justify-end space-x-8 whitespace-nowrap font-bold">
                           <div>{t('uiLabel.Grand Total')}</div>
@@ -1365,7 +1399,7 @@ const PurchaseLedger = (user: any) => {
                             <div>
                               Balance:{" "}
                               {thousandSeparator(
-                                totalPayment - grandTotal - discountTotal
+                                totalPayment + extraChargeTotal - grandTotal - discountTotal
                               )}
                             </div>
                           </div>

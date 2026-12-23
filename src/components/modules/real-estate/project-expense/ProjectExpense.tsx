@@ -3,6 +3,7 @@ import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceSty
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_HEIGHT, FIELD_SELECT, FIELD_SIZE } from '../../../../theme/fieldStyles';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 import { toast } from 'react-toastify';
@@ -28,6 +29,7 @@ import {
   API_PROJECT_EXPENSE_STORE_URL,
   API_PROJECT_EXPENSE_UPDATE_URL,
   API_COAL3_ID_BY_L4_URL,
+  API_TILES_PREVIOUS_BALANCE_URL,
 } from '../../../services/apiRoutes';
 import { Select } from '../../../utils/fields/FormControls';
 
@@ -144,6 +146,12 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
   // from `editing` above, which is about the whole voucher.
   const [editingRowKey, setEditingRowKey] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  // Branch Setup -> "Cash Payment Discount?": shows the party's Previous Balance.
+  const showPartyBalance = Boolean(
+    useSelector((state: any) => state.settings?.data?.branch?.cash_payment_discount)
+  );
+  const [previousBalance, setPreviousBalance] = useState(0);
+  const [discount, setDiscount] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Option | null>(null);
 
   const total = useMemo(
@@ -297,6 +305,15 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
       // next expense line still has them; handleAdd drops them from the row.
     }));
 
+    setPreviousBalance(0);
+    if (selected && showPartyBalance) {
+      // Signed as the ledger signs it: a party we owe reads negative.
+      httpService
+        .get(API_TILES_PREVIOUS_BALANCE_URL, { params: { account: selected.value, allow_negative: 1 } })
+        .then((res) => setPreviousBalance(Number(res?.data?.data?.data?.balance ?? 0)))
+        .catch(() => setPreviousBalance(0));
+    }
+
     if (selected) {
       focusField(isExpense ? 'project_id' : 'remarks');
     }
@@ -402,6 +419,8 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
     setEditing(null);
     setEditingRowKey(null);
     setNote('');
+    setDiscount('');
+    setPreviousBalance(0);
     setSelectedOrder(null);
     // The bank tab keeps its bank for the next voucher, as it keeps the site.
     if (!bank) setPaidFrom({ id: null, name: '' });
@@ -421,6 +440,11 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
     purchaseOrderNumber: selectedOrder?.value || null,
     // Sent back exactly as it came, so a bank payment stays a bank payment.
     paid_from: paidFrom.id,
+    // Voucher-level; the server refuses it unless the branch has it switched on.
+    // Tagged to the site picked on the form so the project cost report nets it.
+    discount: showPartyBalance ? Number(discount) || 0 : 0,
+    discount_project_id: Number(form.projectId) || null,
+    discount_building_id: Number(form.buildingId) || null,
     rows: rows.map((row) => ({
       account: row.account,
       remarks: row.remarks,
@@ -525,6 +549,7 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
 
       setEditingRowKey(null);
       setNote(data?.note || '');
+      setDiscount(Number(data?.discount) > 0 ? String(data.discount) : '');
       setSelectedOrder(
         data?.purchase_order_number
           ? {
@@ -652,6 +677,12 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
                 }
                 onSelect={handleAccountSelect}
               />
+              {showPartyBalance && previousBalance !== 0 ? (
+                <div className="mt-1 flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-2 py-1 text-sm">
+                  <span>{t('uiLabel.Previous Balance')}</span>
+                  <span className="font-semibold">{thousandSeparator(previousBalance)}</span>
+                </div>
+              ) : null}
             </div>
 
             <div>
@@ -735,15 +766,39 @@ const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
               }}
             />
 
-            <InputElement
-              id="note"
-              name="note"
-              label={t('uiLabel.Voucher Note')}
-              placeholder={t('moduleUi2.reAVoucher.optionalVoucherNote')}
-              className={FIELD_HEIGHT}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
+            {showPartyBalance ? (
+              <>
+                <InputElement
+                  id="discount"
+                  name="discount"
+                  label={t('uiLabel.Discount (Tk.)')}
+                  placeholder={t('trxUi.enterDiscount')}
+                  className={FIELD_HEIGHT}
+                  value={discount}
+                  onChange={(e) => setDiscount(e.target.value)}
+                />
+                {previousBalance !== 0 ? (
+                  <div className="text-xs">
+                    {t('invoiceUi2.currentBalancePlus')}{' '}
+                    {thousandSeparator(previousBalance)} + {thousandSeparator(total)} +{' '}
+                    {thousandSeparator(Number(discount) || 0)} ={' '}
+                    <span className="font-semibold">
+                      {thousandSeparator(previousBalance + total + (Number(discount) || 0))}
+                    </span>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <InputElement
+                id="note"
+                name="note"
+                label={t('uiLabel.Voucher Note')}
+                placeholder={t('moduleUi2.reAVoucher.optionalVoucherNote')}
+                className={FIELD_HEIGHT}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
 
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
               {/* One button, two jobs — it has to say which it is about to do,

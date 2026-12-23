@@ -5,7 +5,7 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import PurchaseLedgerCalculator from "../../../utils/calculators/PurchaseLedgerCalculator";
 import { getRelevantCoaName } from "../utils/ledgerNameResolver";
 import { ledgerProductLabel } from "../utils/ledgerProductLabel";
-import { purchaseInvoiceTotal } from "../utils/purchaseInvoiceTotal";
+import { purchaseExtraCharges, purchaseInvoiceTotal } from "../utils/purchaseInvoiceTotal";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
@@ -72,6 +72,16 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
       String(settings?.data?.branch?.ledger_show_product_details ?? '1') !== '0';
     const rowsArr: any[] = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
+    // Bill charges: a column only when some row carries it.
+    const chargeCols = [
+      { key: 'service_charge', label: 'Service Charge' },
+      { key: 'transportation', label: 'Transportation' },
+      { key: 'tds_vat', label: 'TDS / VAT' },
+    ].filter(
+      (c) =>
+        Number(settings?.data?.branch?.business_type_id) === 9 ||
+        rowsArr.some((r: any) => Number(r?.[c.key]) > 0),
+    );
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 9;
 
     const startText = startDate;
@@ -84,6 +94,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
     const totalQuantity = purchaseCalc.getTotalQuantity();
     const totalPayment = purchaseCalc.getTotalPayment();
     const discountTotal = purchaseCalc.getDiscountTotal();
+    const extraChargeTotal = rowsArr.reduce((sum: number, r: any) => sum + purchaseExtraCharges(r), 0);
     const grandTotal = purchaseCalc.getGrandTotal();
 
 
@@ -158,6 +169,15 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                       >
                         {t('uiLabel.Total')}
                       </th>
+                      {chargeCols.map((c) => (
+                        <th
+                          key={c.key}
+                          style={{ fontSize: fs }}
+                          className="border border-gray-900 px-2 py-2 w-20 text-center"
+                        >
+                          {c.label}
+                        </th>
+                      ))}
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-16 text-center"
@@ -368,6 +388,15 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                               ) : (invoiceTotal ? thousandSeparator(invoiceTotal) : "-")}
                             </td>
 
+                            {chargeCols.map((c) => (
+                              <td
+                                key={c.key}
+                                style={{ fontSize: fs }}
+                                className="border border-gray-900 px-2 py-1 text-right"
+                              >
+                                {Number(row?.[c.key]) ? thousandSeparator(Number(row[c.key])) : "-"}
+                              </td>
+                            ))}
                             <td
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-1 text-right"
@@ -391,7 +420,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                     ) : (
                       <tr>
                         <td
-                          colSpan={8}
+                          colSpan={8 + chargeCols.length}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
                           {t('uiLabel.No data found')}
@@ -418,7 +447,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                     <tfoot>
                       <tr className="avoid-break">
                         <td
-                          colSpan={8}
+                          colSpan={8 + chargeCols.length}
                           className="border border-gray-900 px-2 py-1"
                         >
                           <div
@@ -438,7 +467,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                               <div>
                                 Balance:{" "}
                                 {thousandSeparator(
-                                  totalPayment - grandTotal - discountTotal
+                                  totalPayment + extraChargeTotal - grandTotal - discountTotal
                                 )}
                               </div>
                             </div>

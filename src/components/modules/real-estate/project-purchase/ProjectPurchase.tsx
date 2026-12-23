@@ -705,7 +705,7 @@ const ProjectPurchase = () => {
               name="service_charge"
               type="number"
               label={t('uiLabel.Service Charge')}
-              placeholder={t('uiLabel.Service Charge')}
+              placeholder="0"
               className="text-right"
               value={serviceCharge}
               onChange={(e) => setServiceCharge(e.target.value)}
@@ -718,7 +718,7 @@ const ProjectPurchase = () => {
               name="transportation"
               type="number"
               label={t('uiLabel.Transportation')}
-              placeholder={t('uiLabel.Transportation')}
+              placeholder="0"
               className="text-right"
               value={transportation}
               onChange={(e) => setTransportation(e.target.value)}
@@ -731,7 +731,7 @@ const ProjectPurchase = () => {
               name="tds"
               type="number"
               label={t('uiLabel.TDS / VAT')}
-              placeholder={t('uiLabel.TDS / VAT')}
+              placeholder="0"
               className="text-right"
               value={tds}
               onChange={(e) => setTds(e.target.value)}
@@ -744,7 +744,7 @@ const ProjectPurchase = () => {
               name="discount"
               type="number"
               label={t('uiLabel.Discount Amount')}
-              placeholder={t('uiLabel.Discount Amount')}
+              placeholder="0"
               className="text-right"
               value={discount}
               onChange={(e) => setDiscount(e.target.value)}
@@ -757,7 +757,7 @@ const ProjectPurchase = () => {
               name="paid"
               type="number"
               label={t('uiLabel.Payment Amount')}
-              placeholder={t('uiLabel.Payment Amount')}
+              placeholder="0"
               className="text-right"
               disabled={isCashSupplier}
               value={paid}

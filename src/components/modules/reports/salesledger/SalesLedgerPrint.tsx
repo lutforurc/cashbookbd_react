@@ -74,6 +74,16 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
 
     const rowsArr: any[] = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
+    // Bill charges: all three for a real-estate branch, else only those some row carries.
+    const chargeCols = [
+      { key: 'service_charge', label: 'Service Charge' },
+      { key: 'transportation', label: 'Transportation' },
+      { key: 'tds_vat', label: 'TDS / VAT' },
+    ].filter(
+      (c) =>
+        Number(settings?.data?.branch?.business_type_id) === 9 ||
+        rowsArr.some((r: any) => Number(r?.[c.key]) > 0),
+    );
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 9;
 
     const startText = startDate || "-";
@@ -248,6 +258,15 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                       >
                         {t('uiLabel.Total')}
                       </th>
+                      {chargeCols.map((c) => (
+                        <th
+                          key={c.key}
+                          style={{ fontSize: fs }}
+                          className="border border-gray-900 px-2 py-2 w-20 text-right"
+                        >
+                          {c.label}
+                        </th>
+                      ))}
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-10 text-right"
@@ -488,6 +507,15 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                               ) : (total ? thousandSeparator(total) : "-")}
                             </td>
 
+                            {chargeCols.map((c) => (
+                              <td
+                                key={c.key}
+                                style={{ fontSize: fs }}
+                                className="border border-gray-900 px-2 py-1 text-right align-top"
+                              >
+                                {Number(row?.[c.key]) ? thousandSeparator(Number(row[c.key])) : "-"}
+                              </td>
+                            ))}
                             <td
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-1 text-right align-top"
@@ -518,7 +546,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                     ) : (
                       <tr>
                         <td
-                          colSpan={9}
+                          colSpan={9 + chargeCols.length}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
                           {t('uiLabel.No data found')}
@@ -539,7 +567,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                     <tfoot>
                       <tr className="avoid-break">
                         <td
-                          colSpan={9}
+                          colSpan={9 + chargeCols.length}
                           className="border border-gray-900 px-2 py-1"
                         >
                           <div

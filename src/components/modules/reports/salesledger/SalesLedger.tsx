@@ -25,6 +25,7 @@ import ImagePopup from '../../../utils/others/ImagePopup';
 import SalesLedgerCalculator from '../../../utils/calculators/SalesLedgerCalculator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
+import { applyPaperColumns, useLedgerPaperColumns } from '../utils/ledgerPaperColumns';
 import { useReactToPrint } from 'react-to-print';
 import SalesLedgerPrint from './SalesLedgerPrint';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -171,6 +172,8 @@ const SalesLedger = (user: any) => {
   const [tableData, setTableData] = useState<any[]>([]);
 
   const [branchId, setBranchId] = useState<number | null>(null);
+  // The paper's columns (Print Designer), which the screen follows.
+  const paperColumns = useLedgerPaperColumns('sales_ledger', branchId ?? settings?.data?.branch?.id);
   const [ledgerId, setLedgerAccount] = useState<number | null>(null);
   const [productId, setProductId] = useState<number | null>(null);
   const [selectedLedgerOption, setSelectedLedgerOption] = useState<any>(null);
@@ -780,6 +783,30 @@ const SalesLedger = (user: any) => {
   const detailLineClassName = (row: any, index: number, length: number) =>
     index < length - 1 || rowNoteText(row) ? detailLineClass : 'leading-normal';
 
+  // Bill charges. A real-estate branch always sees the three; any other branch
+  // only the ones some row carries. Filled by the API once sales post them.
+  const allChargeColumns = [
+    { key: 'service_charge', header: 'Service Charge' },
+    { key: 'transportation', header: 'Transportation' },
+    { key: 'tds_vat', header: 'TDS / VAT' },
+  ].map((c) => ({
+    key: c.key,
+    header: c.header,
+    headerClass: 'text-right',
+    cellClass: 'text-right align-middle',
+    width: '110px',
+    render: (row: any) => (
+      <div className="text-right">
+        {Number(row?.[c.key]) ? thousandSeparator(Number(row[c.key])) : ''}
+      </div>
+    ),
+  }));
+  const chargeColumns = allChargeColumns.filter(
+    (c) =>
+      Number(settings?.data?.branch?.business_type_id) === 9 ||
+      (tableData || []).some((r: any) => Number(r?.[c.key]) > 0),
+  );
+
   const columns = [
     {
       key: 'sl_number',
@@ -977,6 +1004,7 @@ const SalesLedger = (user: any) => {
         );
       },
     },
+    ...chargeColumns,
     {
       key: 'discount',
       header: t('uiLabel.Discount'),
@@ -1176,6 +1204,8 @@ const SalesLedger = (user: any) => {
     const safe = v > 0 ? Math.min(100, v) : 0;
     setRowsPerPage(safe);
   };
+
+  const shownColumns = applyPaperColumns(columns, [...columns, ...allChargeColumns], paperColumns);
 
   const ledgerCalc = useMemo(() => new SalesLedgerCalculator(tableData || []), [tableData]);
   const totalQuantity = ledgerCalc.getTotalQuantity();
@@ -1530,14 +1560,14 @@ const SalesLedger = (user: any) => {
             the ones they were supposed to continue. Table's `footerRows` rule
             it with the same `cell` class every detail cell uses. */}
         <Table
-          columns={columns}
+          columns={shownColumns}
           data={tableData || []}
           footerRows={
             tableData.length > 0
               ? [
                 [
                   {
-                    colSpan: columns.length,
+                    colSpan: shownColumns.length,
                     label: (
                       <div className="flex items-center justify-end space-x-8 whitespace-nowrap font-bold">
                         <div>{t('uiLabel.Grand Total')}</div>

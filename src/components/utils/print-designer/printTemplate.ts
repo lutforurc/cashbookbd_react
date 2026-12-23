@@ -2483,6 +2483,24 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'balance', name: 'Balance', group: 'line', numeric: true },
 ];
 
+/** The sales ledger's own list: the shared ledger fields plus the bill charges. */
+export const SALES_LEDGER_LINE_FIELDS: FieldDef[] = [
+  ...LEDGER_LINE_FIELDS.filter((f) => f.key !== 'discount'),
+  { key: 'service_charge', name: 'Service Charge', group: 'line', numeric: true },
+  { key: 'transportation', name: 'Transportation', group: 'line', numeric: true },
+  { key: 'tds_vat', name: 'TDS / VAT', group: 'line', numeric: true },
+  { key: 'discount', name: 'Discount', group: 'line', numeric: true },
+];
+
+/** The purchase ledger's own list: the shared ledger fields plus the bill charges. */
+export const PURCHASE_LEDGER_LINE_FIELDS: FieldDef[] = [
+  ...LEDGER_LINE_FIELDS.filter((f) => f.key !== 'discount'),
+  { key: 'service_charge', name: 'Service Charge', group: 'line', numeric: true },
+  { key: 'transportation', name: 'Transportation', group: 'line', numeric: true },
+  { key: 'tds_vat', name: 'TDS / VAT', group: 'line', numeric: true },
+  { key: 'discount', name: 'Discount', group: 'line', numeric: true },
+];
+
 /**
  * Ledger Details -- the customer/supplier statement.
  *
@@ -3367,6 +3385,8 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   // what a stocktake shows and what it values are two different questions.
   if (docType === 'product_stock') return PRODUCT_STOCK_LINE_FIELDS;
   if (docType === 'stock_details') return STOCK_DETAILS_LINE_FIELDS;
+  if (docType === 'purchase_ledger') return PURCHASE_LEDGER_LINE_FIELDS;
+  if (docType === 'sales_ledger') return SALES_LEDGER_LINE_FIELDS;
   if (isLedger(docType)) return LEDGER_LINE_FIELDS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_LINE_FIELDS;
   if (isBranchSomityDocType(docType)) return branchSomityLineFields(docType);

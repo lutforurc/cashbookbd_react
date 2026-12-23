@@ -186,6 +186,10 @@ export const toSalesLedgerDocumentData = ({
 
       qty: details.reduce((sum, detail) => sum + num(detail?.quantity), 0),
       amount,
+      // Bill charges, read back by the API (0 until sales post them).
+      service_charge: num(row?.service_charge),
+      transportation: num(row?.transportation),
+      tds_vat: num(row?.tds_vat),
       discount,
       received,
       // Charged, less what came off it and what was taken: the screen's Due
