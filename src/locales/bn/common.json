@@ -12976,5 +12976,50 @@
     "load15": "১৫ মিনিট",
     "ariaSummary": "{{title}}: সর্বশেষ {{latest}}, সর্বনিম্ন {{min}}, সর্বোচ্চ {{max}}",
     "emptyBody": "সার্ভারের মনিটর প্রতি ২০ মিনিটে একটি করে তথ্য জমা রাখে, তাই আগামী কয়েক দিনে গ্রাফগুলো ভরে উঠবে।"
+  },
+  "userActivity": {
+    "customers": "কাস্টমার",
+    "customerLogins": "কাস্টমার লগইন",
+    "customersToday": "আজ কাস্টমার",
+    "customer": "কাস্টমার",
+    "client": "ক্লায়েন্ট",
+    "company": "কোম্পানি",
+    "from": "কোথা থেকে",
+    "lastLogin": "শেষ লগইন",
+    "lastActivity": "শেষ অ্যাক্টিভিটি",
+    "logins30": "লগইন (৩০ দিন)",
+    "signedIn": "লগইন অবস্থা",
+    "devices_one": "{{count}}টি ডিভাইস",
+    "devices_other": "{{count}}টি ডিভাইস",
+    "notSignedIn": "লগআউট",
+    "portalOff": "পোর্টাল বন্ধ",
+    "contact": "ফোন",
+    "action": "অ্যাকশন",
+    "logOut": "লগআউট",
+    "result": "ফলাফল",
+    "success": "সফল",
+    "failed": "ব্যর্থ",
+    "time": "সময়",
+    "left": "বের হয়েছে",
+    "stillIn": "এখনো লগইন আছে",
+    "ip": "IP",
+    "device": "ডিভাইস",
+    "login": "লগইন",
+    "staff": "স্টাফ",
+    "reason": {
+      "unknown customer": "এমন কাস্টমার নেই",
+      "wrong password": "ভুল পাসওয়ার্ড",
+      "portal off": "পোর্টাল বন্ধ"
+    },
+    "outReason": {
+      "logout": "নিজে লগআউট",
+      "forced": "মালিক লগআউট করেছেন",
+      "access removed": "অ্যাক্সেস বন্ধ"
+    },
+    "customersNote": "যেসব কাস্টমার কাস্টমার পোর্টালে লগইন করেছেন। সবুজ বিন্দু মানে গত {{minutes}} মিনিটে সক্রিয়।",
+    "customerLoginsNote": "কাস্টমার পোর্টালের প্রতিটা লগইন, আর প্রতিটা ব্যর্থ চেষ্টা।",
+    "logoutConfirm": "{{name}} ({{client}})-কে সব ডিভাইসে কাস্টমার পোর্টাল থেকে লগআউট করবেন?",
+    "signedOutDone": "লগআউট হয়েছে।",
+    "couldNotSignOut": "লগআউট করা যায়নি।"
   }
 }

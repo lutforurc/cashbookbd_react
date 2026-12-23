@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import {
-  FiActivity, FiAlertTriangle, FiGlobe, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUsers,
+  FiActivity, FiAlertTriangle, FiGlobe, FiKey, FiMonitor, FiSmartphone, FiBriefcase, FiHome, FiLogIn, FiLogOut, FiShield, FiSun, FiTrendingDown, FiUserCheck, FiUsers,
 } from 'react-icons/fi';
 
 import { rowActionClass } from '../../../theme/buttonStyles';
@@ -90,6 +90,80 @@ const UserActivity = () => {
     ],
   ];
 
+  const signOutCustomer = async (r: Row) => {
+    if (!(await confirmDialog(t('userActivity.logoutConfirm', { name: r.name, client: r.client })))) return;
+    try {
+      const response = await httpService.post(`${API_ADMIN_TENANT_ACTIVITY_URL}/${r.tenant_id}/customer-logout/${r.id}`, {});
+      toast.success(response?.data?.message || t('userActivity.signedOutDone'));
+      load();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || t('userActivity.couldNotSignOut'));
+    }
+  };
+
+  const ua = (key: string, options?: Record<string, unknown>) => t(`userActivity.${key}`, options);
+
+  /** Customer portal sign-ins: who, and whether they are signed in still. */
+  const customerColumns: Column[] = [
+    [ua('customer'), (r) => <Person name={r.name || '-'} sub={r.phone} live={r.live} />, (r) => r.name],
+    [ua('client'), (r) => <Badge text={r.client} />, (r) => r.client],
+    [ua('company'), (r) => r.company || '-', (r) => r.company],
+    [ua('from'), (r) => <Device way={r.from} />, (r) => FROM[r.from]?.[0]],
+    [
+      ua('signedIn'),
+      (r) => (!r.portal_on
+        ? <Pill text={ua('portalOff')} tone={TONE.bad} />
+        : r.signed_in
+          ? <Pill text={ua('devices', { count: r.signed_in })} tone={TONE.good} />
+          : <Pill text={ua('notSignedIn')} tone={TONE.warn} />),
+      (r) => (!r.portal_on ? ua('portalOff') : r.signed_in ? ua('devices', { count: r.signed_in }) : ua('notSignedIn')),
+    ],
+    [ua('lastLogin'), (r) => <Seen value={r.last_login_at} />, (r) => when(r.last_login_at)],
+    [ua('lastActivity'), (r) => <Seen value={r.last_seen_at} />, (r) => when(r.last_seen_at)],
+    [ua('logins30'), (r) => <Count value={r.recent_logins} tone={TONE.info} />, (r) => r.recent_logins],
+    [ua('contact'), (r) => <Contact phone={r.phone} />, (r) => r.phone],
+    [
+      ua('action'),
+      (r) => (r.signed_in ? (
+        <Button type="button" onClick={() => signOutCustomer(r)} className={rowActionClass('outline', 'gap-1.5 rounded-full px-3! whitespace-nowrap border-danger! text-danger! hover:bg-danger! hover:text-white!')}>
+          <FiLogOut /> {ua('logOut')}
+        </Button>
+      ) : <span className="text-slate-400">-</span>),
+    ],
+  ];
+
+  const customerLoginColumns: Column[] = [
+    [ua('customer'), (r) => <Person name={r.name || r.login_input || '-'} sub={r.login_input} />, (r) => r.name || r.login_input],
+    [ua('client'), (r) => <Badge text={r.client} />, (r) => r.client],
+    [ua('from'), (r) => <Device way={r.from} />, (r) => FROM[r.from]?.[0]],
+    [
+      ua('result'),
+      (r) => (
+        <div>
+          <Pill text={r.result === 'success' ? ua('success') : ua('failed')} tone={r.result === 'success' ? TONE.good : TONE.bad} />
+          {r.reason ? <span className="mt-0.5 block text-xs text-slate-500">{ua(`reason.${r.reason}`, { defaultValue: r.reason })}</span> : null}
+        </div>
+      ),
+      (r) => [r.result, r.reason].filter(Boolean).join(' - '),
+    ],
+    [ua('time'), (r) => <Seen value={r.in_time} />, (r) => when(r.in_time)],
+    [
+      ua('left'),
+      (r) => (r.result !== 'success' ? <span className="text-slate-400">-</span> : r.out_time ? (
+        <div>
+          <Seen value={r.out_time} />
+          {r.out_reason ? <span className="block text-xs text-slate-500">{ua(`outReason.${r.out_reason}`, { defaultValue: r.out_reason })}</span> : null}
+        </div>
+      ) : <span className="text-xs font-semibold text-emerald-600">{ua('stillIn')}</span>),
+      (r) => (r.out_time ? `${when(r.out_time)} ${r.out_reason ?? ''}`.trim() : ''),
+    ],
+    [ua('ip'), (r) => r.ip_address || '-', (r) => r.ip_address],
+    [ua('device'), (r) => <span className="line-clamp-1 max-w-60" title={r.computer_name}>{r.computer_name || '-'}</span>, (r) => r.computer_name],
+  ];
+
+  const customers: Row[] = data?.customers ?? [];
+  const customersToday = customers.filter((c) => String(c.last_seen_at).startsWith(new Date().toLocaleDateString('en-CA')));
+
   const users: Row[] = data?.users ?? [];
   const companies: Row[] = data?.companies ?? [];
   const clients: Row[] = data?.clients ?? [];
@@ -122,6 +196,14 @@ const UserActivity = () => {
       ],
     },
     {
+      name: ua('customers'), icon: FiUserCheck, rows: customers, columns: customerColumns,
+      note: ua('customersNote', { minutes: data?.live_minutes }),
+    },
+    {
+      name: ua('customerLogins'), icon: FiKey, rows: data?.customer_logins ?? [], columns: customerLoginColumns,
+      note: ua('customerLoginsNote'),
+    },
+    {
       name: 'Clients', icon: FiBriefcase, rows: clients,
       columns: [
         ['Client', (r) => <Person name={r.client} live={r.live > 0} />, (r) => r.client],
@@ -150,6 +232,11 @@ const UserActivity = () => {
       columns: [
         ['Name tried', (r) => <Person name={r.login_input || '-'} />, (r) => r.login_input],
         client,
+        [
+          ua('login'),
+          (r) => <Pill text={r.kind === 'customer' ? ua('customer') : ua('staff')} tone={r.kind === 'customer' ? TONE.warn : TONE.info} />,
+          (r) => (r.kind === 'customer' ? ua('customer') : ua('staff')),
+        ],
         ['IP', (r) => r.ip_address || '-', (r) => r.ip_address],
         ['Tries', (r) => <Count value={r.tries} tone={TONE.bad} />, (r) => r.tries],
         ['Last try', (r) => <Seen value={r.last_try} />, (r) => when(r.last_try)],
@@ -167,6 +254,7 @@ const UserActivity = () => {
     ['Idle companies', idle.length, FiAlertTriangle, 'from-rose-500 to-red-600', 'Idle'],
     ['On mobile app today', today('app').length, FiSmartphone, 'from-lime-500 to-green-600', 'Mobile app today'],
     ['On web today', today('web', 'web-phone').length, FiMonitor, 'from-sky-500 to-blue-700', 'Web today'],
+    [ua('customersToday'), customersToday.length, FiUserCheck, 'from-orange-500 to-amber-600', ua('customers')],
   ];
 
   return (

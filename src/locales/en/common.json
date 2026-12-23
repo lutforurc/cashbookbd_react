@@ -12964,5 +12964,50 @@
     "load15": "15 minutes",
     "ariaSummary": "{{title}}: latest {{latest}}, lowest {{min}}, highest {{max}}",
     "emptyBody": "The monitor on the server records one point every 20 minutes, so the graphs fill in over the next days."
+  },
+  "userActivity": {
+    "customers": "Customers",
+    "customerLogins": "Customer logins",
+    "customersToday": "Customers today",
+    "customer": "Customer",
+    "client": "Client",
+    "company": "Company",
+    "from": "From",
+    "lastLogin": "Last login",
+    "lastActivity": "Last activity",
+    "logins30": "Logins (30 days)",
+    "signedIn": "Signed in",
+    "devices_one": "{{count}} device",
+    "devices_other": "{{count}} devices",
+    "notSignedIn": "Signed out",
+    "portalOff": "Portal off",
+    "contact": "Phone",
+    "action": "Action",
+    "logOut": "Log out",
+    "result": "Result",
+    "success": "Success",
+    "failed": "Failed",
+    "time": "Time",
+    "left": "Left",
+    "stillIn": "Still signed in",
+    "ip": "IP",
+    "device": "Device",
+    "login": "Login",
+    "staff": "Staff",
+    "reason": {
+      "unknown customer": "No such customer",
+      "wrong password": "Wrong password",
+      "portal off": "Portal off"
+    },
+    "outReason": {
+      "logout": "Logged out",
+      "forced": "Signed out by owner",
+      "access removed": "Access removed"
+    },
+    "customersNote": "Customers who have signed in to the customer portal. A green dot means active in the last {{minutes}} minutes.",
+    "customerLoginsNote": "Every customer portal sign-in, and every refused one.",
+    "logoutConfirm": "Sign {{name}} ({{client}}) out of the customer portal on every device?",
+    "signedOutDone": "Signed out.",
+    "couldNotSignOut": "Could not sign out."
   }
 }
