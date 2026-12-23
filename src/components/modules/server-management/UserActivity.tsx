@@ -108,7 +108,16 @@ const UserActivity = () => {
     [ua('customer'), (r) => <Person name={r.name || '-'} sub={r.phone} live={r.live} />, (r) => r.name],
     [ua('client'), (r) => <Badge text={r.client} />, (r) => r.client],
     [ua('company'), (r) => r.company || '-', (r) => r.company],
-    [ua('from'), (r) => <Device way={r.from} />, (r) => FROM[r.from]?.[0]],
+    [
+      ua('from'),
+      (r) => (
+        <div title={r.device}>
+          <Device way={r.from} />
+          {r.device ? <span className="mt-0.5 block max-w-48 truncate text-xs text-slate-500">{r.device}</span> : null}
+        </div>
+      ),
+      (r) => [FROM[r.from]?.[0], r.device].filter(Boolean).join(' - '),
+    ],
     [
       ua('signedIn'),
       (r) => (!r.portal_on
