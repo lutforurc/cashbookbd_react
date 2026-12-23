@@ -253,6 +253,8 @@ interface branchItem {
    * existed before this switch -- see the hydration below.
    */
   block_below_cost_sale: boolean;
+  /** The tiles sales invoice's Reference switch; on for a branch never asked. */
+  show_sales_reference: boolean;
   need_demo_tutorial: boolean;
   need_customer_contact_person: boolean;
   due_list_with_address: boolean;
@@ -898,6 +900,7 @@ const AddBranch = () => {
     // On: the tiles sales screen keeps refusing a line under its cost, which
     // is what every branch did before this switch existed.
     block_below_cost_sale: true,
+    show_sales_reference: true,
     // Payroll: how a gross wage splits into pay heads. Off until set.
     wage_split_enabled: false,
     overtime_with_salary: false,
@@ -1221,6 +1224,10 @@ const AddBranch = () => {
         // ⚠️ READ ON WHEN THE SERVER HAS NOTHING. A branch that has never been
         // asked keeps refusing a line under its cost -- the behaviour before
         // this switch existed -- so an absent answer must not read as off.
+        show_sales_reference:
+          b.show_sales_reference == null
+            ? true
+            : toBooleanFlag(b.show_sales_reference),
         block_below_cost_sale:
           b.block_below_cost_sale == null || b.block_below_cost_sale === ''
             ? true
@@ -2601,6 +2608,14 @@ const AddBranch = () => {
                         checked={Boolean(formData.show_description_in_invoice)}
                         onChange={(checked) =>
                           handleToggleFieldChange('show_description_in_invoice', checked)
+                        }
+                      />
+                      <FormToggleField
+                        label={t('branch.showSalesReferenceLabel')}
+                        description={t('branch.showSalesReferenceHint')}
+                        checked={Boolean(formData.show_sales_reference)}
+                        onChange={(checked) =>
+                          handleToggleFieldChange('show_sales_reference', checked)
                         }
                       />
                     </div>

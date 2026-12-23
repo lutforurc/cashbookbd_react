@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -7,6 +8,7 @@ import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import { toast } from 'react-toastify';
+import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import { useDispatch, useSelector } from 'react-redux';
 import { userCurrentBranch } from '../../branch/branchSlice';
@@ -44,6 +46,7 @@ import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
 import FormToggleField from '../../../utils/utils-functions/FormToggleField';
 import httpService from '../../../services/httpService';
 import {
+  API_ORDERS_DDL_URL,
   API_TILES_PREVIOUS_BALANCE_URL,
   API_TRADING_SALES_SUGGESTIONS_URL,
 } from '../../../services/apiRoutes';
@@ -54,7 +57,7 @@ import StockShortageModal, {
 } from '../../../utils/components/StockShortageModal';
 import { INVOICE_WORKFLOW_TILES } from '../shared/invoiceWorkflow';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useQuotationPrefill from '../../quotation/useQuotationPrefill';
 import QuotationCustomerConfirm from '../../quotation/QuotationCustomerConfirm';
 
@@ -88,6 +91,16 @@ interface Product {
   package_unit?: string | null;
   measurement_qty?: string | number | null;
   packaging_text?: string | null;
+}
+
+/** One line of the sales order an invoice is raised from. */
+interface OrderItem {
+  product_id: number;
+  product_name: string;
+  product_code?: string;
+  unit?: string;
+  order_rate: number;
+  remaining_qty: number;
 }
 
 type SalesSuggestionField = 'notes';
@@ -140,6 +153,11 @@ const TilesBusinessSales = () => {
   const fieldLabel = (key: string, fallback: string) =>
     settings?.data?.branch?.[key] || fallback;
 
+  // Branch Setup -> Invoice Setup -> "Show Reference in Sales Invoice?". Hiding
+  // it touches nothing saved: an edited invoice still sends its reference back.
+  const showReference =
+    Boolean(settings?.data?.branch) && Number(settings.data.branch.show_sales_reference ?? 1) !== 0;
+
   const [buttonLoading, setButtonLoading] = useState(false);
   const [updateButtonLoading, setUpdateButtonLoading] = useState(false);
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
@@ -180,6 +198,20 @@ const TilesBusinessSales = () => {
   const [showQuotationCustomer, setShowQuotationCustomer] = useState(false);
   const [customerDraftContact, setCustomerDraftContact] = useState({ mobile: '', address: '' });
   const [savedQuotationId, setSavedQuotationId] = useState('');
+
+  // The sales order this invoice is raised from (?order=<id> from the Order
+  // List, or the one a saved invoice names). While set, only its products can
+  // be sold, at its rate, up to what is left on it; the server holds the same.
+  const [searchParams] = useSearchParams();
+  const orderParam = searchParams.get('order');
+  const orderNumberParam = searchParams.get('order_no') || '';
+  const [lockedOrder, setLockedOrder] = useState<{
+    id: string;
+    number: string;
+    items: OrderItem[];
+  } | null>(null);
+  // An order line's quantity as it stood when its cell was entered.
+  const qtyBeforeRef = useRef(0);
 
   useEffect(() => {
     dispatch(userCurrentBranch());
@@ -251,6 +283,8 @@ const TilesBusinessSales = () => {
     referrer_id: string;
     // The quotation this invoice converts, '' when none. Sent only when set.
     quotation_id: string;
+    // The sales order this invoice is raised from, '' when none.
+    salesOrderNumber: string;
   }
 
   const initialFormData = {
@@ -274,6 +308,7 @@ const TilesBusinessSales = () => {
     delivery_locked: false,
     referrer_id: '',
     quotation_id: '',
+    salesOrderNumber: '',
   };
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
@@ -413,7 +448,152 @@ const TilesBusinessSales = () => {
     );
   }, [showWarehouse, defaultWarehouseId, branchWarehouseIds]);
 
+  const orderItemFor = (productId: any) =>
+    lockedOrder?.items.find((item) => String(item.product_id) === String(productId)) ?? null;
+
+  /** Why this quantity cannot be sold on the order, or null when it can. */
+  const orderLineError = (productId: any, qty: number): string | null => {
+    if (!lockedOrder) return null;
+
+    const item = orderItemFor(productId);
+    if (!item) return t('invoiceUi.onlyOrderProducts');
+
+    return qty > Number(item.remaining_qty) + 0.000001
+      ? t('invoiceUi.onlyLeftOnOrder', { product: item.product_name, qty: item.remaining_qty })
+      : null;
+  };
+
+  /**
+   * The customer belongs to the order that brought them in. The dropdown shows
+   * a click at once, so a refusal has to re-render to put the true name back.
+   */
+  const refuseCustomerChange = (nextAccount?: unknown) => {
+    if (!lockedOrder || !formData.account) return false;
+    if (nextAccount !== undefined && String(nextAccount) === String(formData.account)) return false;
+
+    toast.info(t('invoiceUi.customerFromSalesOrder'));
+    setFormData((prev) => ({ ...prev }));
+    return true;
+  };
+
+  /** Pick one of the order's own products: its open quantity, at its rate. */
+  const orderProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const item = orderItemFor(e.target.value);
+
+    if (!item) {
+      clearProductEntry();
+      return;
+    }
+
+    setUnit(item.unit || null);
+    setLineTotal(Number(item.remaining_qty) * Number(item.order_rate));
+    setProductData((prev: any) => ({
+      warehouse: prev?.warehouse,
+      // Kept while a saved line is being edited, so it stays the same line.
+      line_uid: prev?.line_uid,
+      product: item.product_id,
+      product_name: item.product_name,
+      product_code: item.product_code || '',
+      unit: item.unit || '',
+      qty: String(item.remaining_qty),
+      price: String(item.order_rate),
+    }));
+  };
+
+  /** An order line's quantity, typed straight into the table. */
+  const setLineQty = (id: number, qty: any) =>
+    setFormData((prev) => ({
+      ...prev,
+      products: prev.products.map((line) => (line.id === id ? { ...line, qty } : line)),
+    }));
+
+  /** Leaving the cell: blank, nought or too much goes back to what it was. */
+  const commitLineQty = (line: Product) => {
+    const qty = Number(line.qty) || 0;
+    if (qty === qtyBeforeRef.current) return;
+
+    const error = orderLineError(line.product, qty);
+    if (error) toast.error(error);
+    setLineQty(line.id, error || qty <= 0 ? qtyBeforeRef.current : qty);
+  };
+
+  /**
+   * The order named by the Order List's button: its party becomes the customer
+   * and every line still open lands on the table at the ordered rate.
+   */
+  useEffect(() => {
+    if (!orderParam) return;
+    let cancelled = false;
+
+    httpService
+      .get(API_ORDERS_DDL_URL, { params: { q: orderNumberParam || orderParam, order_type: 2 } })
+      .then((response: any) => {
+        if (cancelled) return;
+        const rows = response?.data?.data?.data ?? response?.data?.data ?? [];
+        const order = (Array.isArray(rows) ? rows : []).find(
+          (row: any) => String(row.value) === String(orderParam),
+        );
+
+        if (!order) {
+          toast.error(t('invoiceUi.orderLoadFailed'));
+          return;
+        }
+
+        const items: OrderItem[] = Array.isArray(order.items) ? order.items : [];
+        const account = order.party_id ? String(order.party_id) : '';
+
+        // A new bill, whatever edit the store still holds from the last visit.
+        setIsUpdateButton(false);
+        setLockedOrder({ id: String(orderParam), number: order.label || orderNumberParam, items });
+        setFormData({
+          ...initialFormData,
+          account,
+          accountName: order.label_2 || '',
+          salesOrderNumber: String(orderParam),
+          products: items
+            .filter((item) => Number(item.remaining_qty) > 0)
+            .map((item, index) => ({
+              id: Date.now() + index,
+              product: Number(item.product_id),
+              product_name: item.product_name || '',
+              product_code: item.product_code || '',
+              serial_no: '',
+              unit: item.unit || '',
+              qty: Number(item.remaining_qty),
+              price: Number(item.order_rate),
+              warehouse: '',
+            })),
+        });
+        void loadPreviousBalance(account);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error(t('invoiceUi.orderLoadFailed'));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [orderParam, orderNumberParam]);
+
+  // The order's lines leave the branch's own godown, once it is known. A saved
+  // invoice keeps the stores it was written against.
+  useEffect(() => {
+    if (!lockedOrder || !defaultWarehouseId) return;
+    setFormData((prev) =>
+      prev.mtmId || prev.products.every((line) => line.warehouse)
+        ? prev
+        : {
+          ...prev,
+          products: prev.products.map((line) =>
+            line.warehouse ? line : { ...line, warehouse: defaultWarehouseId },
+          ),
+        },
+    );
+  }, [lockedOrder, defaultWarehouseId]);
+
   const customerAccountHandler = (option: any) => {
+    if (refuseCustomerChange(option?.value)) return;
+
     const key = 'account';
     const accountName = 'accountName';
     const isCashCustomer = Number(option?.value) === 17;
@@ -478,6 +658,8 @@ const TilesBusinessSales = () => {
     setIsReceivedAmtManuallyEdited(false);
     // initialFormData carries the four manual figures as '', so they clear too.
     setFormData(initialFormData);
+    // An ordinary invoice can follow on this screen: the order goes too.
+    setLockedOrder(null);
 
     // ⚠️ THE PREVIOUS BALANCE BELONGS TO THE CUSTOMER THIS RESET JUST DROPPED.
     // It is the last party's own ledger figure, and nothing on the empty form
@@ -493,6 +675,7 @@ const TilesBusinessSales = () => {
   };
 
   const openCustomerModal = (typedName = '') => {
+    if (refuseCustomerChange()) return;
     setCustomerDraftName(typedName);
     setCustomerDraftContact({ mobile: '', address: '' });
     setShowCustomerModal(true);
@@ -621,8 +804,14 @@ const TilesBusinessSales = () => {
         quotation_id: String(
           sales.data.quotation_id ?? sales.data.transaction?.sales_master?.quotation_id ?? '',
         ),
+        salesOrderNumber: sales.data.sales_order ? String(sales.data.sales_order.id) : '',
       };
       setFormData(updatedFormData);
+      setLockedOrder(
+        sales.data.sales_order
+          ? { ...sales.data.sales_order, id: String(sales.data.sales_order.id) }
+          : null,
+      );
       setIsReceivedAmtManuallyEdited(false);
       // The bill's own id rides along: it is already in the ledger, and what it
       // posted is not part of what the party owed before it.
@@ -799,6 +988,12 @@ const TilesBusinessSales = () => {
 
     if (refuseBelowPurchasePrice()) return;
 
+    const orderError = orderLineError(productData.product, Number(productData.qty) || 0);
+    if (orderError) {
+      toast.error(orderError);
+      return;
+    }
+
     const newProduct: Product = {
       ...productData,
       id: Date.now(),
@@ -830,6 +1025,12 @@ const TilesBusinessSales = () => {
     }
 
     if (refuseBelowPurchasePrice()) return;
+
+    const orderError = orderLineError(productData.product, Number(productData.qty) || 0);
+    if (orderError) {
+      toast.error(orderError);
+      return;
+    }
 
     const newItem: Product = {
       id: Date.now(),
@@ -1259,6 +1460,11 @@ const TilesBusinessSales = () => {
           )}
         </div>
       ) : null}
+      {lockedOrder ? (
+        <div className="mb-2 rounded-sm border border-success bg-[rgb(var(--c-success)/0.07)] px-3 py-2 text-base font-bold text-success dark:border-emerald-400 dark:text-emerald-400">
+          {t('invoiceUi.orderLockedNote', { order: lockedOrder.number })}
+        </div>
+      ) : null}
       {savedQuotationId ? (
         <div className="mb-2 flex flex-wrap items-center gap-3 rounded-sm border border-[rgb(var(--c-border))] px-3 py-2 text-sm">
           <span>{t('quotationConvert.saved')}</span>
@@ -1321,14 +1527,16 @@ const TilesBusinessSales = () => {
                   ⚠️ Boxed to the theme's control height so it centres on the
                   customer box beside it -- the height is a theme setting, so no
                   fixed padding would line the two up on every theme. */}
-              <div className="flex h-[var(--control-height)] items-center">
-                <ToggleSwitch
-                  label=""
-                  ariaLabel="Reference"
-                  checked={!!formData.referrer_id}
-                  onChange={() => setShowReferrerModal(true)}
-                />
-              </div>
+              {showReference ? (
+                <div className="flex h-[var(--control-height)] items-center">
+                  <ToggleSwitch
+                    label=""
+                    ariaLabel="Reference"
+                    checked={!!formData.referrer_id}
+                    onChange={() => setShowReferrerModal(true)}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -1522,6 +1730,28 @@ const TilesBusinessSales = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className={showWarehouse ? undefined : 'md:col-span-2'}>
                 <label htmlFor="">{t('uiLabel.Select Product')}</label>
+                {lockedOrder ? (
+                <DropdownCommon
+                  id="product"
+                  name="product"
+                  value={productData.product ? String(productData.product) : ''}
+                  onChange={orderProductChange}
+                  className="bg-transparent"
+                  data={[
+                    { id: '', name: t('invoiceUi.selectOrderProduct') },
+                    ...lockedOrder.items
+                      .filter(
+                        (item) =>
+                          Number(item.remaining_qty) > 0 ||
+                          String(item.product_id) === String(productData.product),
+                      )
+                      .map((item) => ({
+                        id: String(item.product_id),
+                        name: `${item.product_name} (${item.remaining_qty} ${item.unit || ''})`,
+                      })),
+                  ]}
+                />
+                ) : (
                 <ProductDropdown
                   id="product"
                   name="product"
@@ -1546,6 +1776,7 @@ const TilesBusinessSales = () => {
                   }
                   className=''
                 />
+                )}
               </div>
               {showWarehouse ? (
                 <div>
@@ -1583,6 +1814,8 @@ const TilesBusinessSales = () => {
                   name="price"
                   placeholder={t('uiLabel.Enter Price')}
                   label={t('uiLabel.Enter Price')}
+                  disabled={Boolean(lockedOrder)}
+                  description={lockedOrder ? t('invoiceUi.rateFixedByOrder') : undefined}
                   className="py-1 w-full"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
@@ -1776,7 +2009,28 @@ const TilesBusinessSales = () => {
                     <LineMeasurementCell {...row} />
                   </td>
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right">
-                    {row.qty} {row.unit}
+                    {lockedOrder && !formData.delivery_locked ? (
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={row.qty}
+                        onChange={(e) => setLineQty(row.id, e.target.value)}
+                        onFocus={(e) => {
+                          qtyBeforeRef.current = Number(row.qty) || 0;
+                          e.currentTarget.select();
+                        }}
+                        onBlur={() => commitLineQty(row)}
+                        aria-label={t('invoiceUi.quantityFor', { product: row.product_name })}
+                        title={t('invoiceUi.upToOnOrder', {
+                          qty: orderItemFor(row.product)?.remaining_qty ?? 0,
+                        })}
+                        className={fieldClass('sm', `w-20 px-1! text-right ${FIELD_TRANSPARENT}`)}
+                      />
+                    ) : (
+                      row.qty
+                    )}{' '}
+                    {row.unit}
                   </td>
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right">
                     {row.price}

@@ -765,6 +765,8 @@
   },
   "branch": {
     "pricingHeading": "Pricing",
+    "showSalesReferenceLabel": "Show Reference in Sales Invoice?",
+    "showSalesReferenceHint": "Shows the Reference switch beside the customer on the tiles sales invoice, where the person who brought the sale is chosen. Off, the switch is not drawn; references already saved stay on their invoices.",
     "blockBelowCostLabel": "Block Sales Below Purchase Price?",
     "blockBelowCostHint": "On, the tiles sales invoice refuses a line whose rate is below the purchase price listed in the product search. Off, a loss sale is written like any other line — for a clearance, or stock the market has moved under.",
     "reAccountingHeading": "Accounting",

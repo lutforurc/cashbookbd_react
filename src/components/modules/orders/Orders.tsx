@@ -18,7 +18,6 @@ import Pagination from '../../utils/utils-functions/Pagination';
 import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiPrinter, FiRefreshCw, FiX, FiPlus, FiShoppingBag } from 'react-icons/fi';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
-import { INVOICE_WORKFLOW_ORDER } from '../invoices/shared/invoiceWorkflow';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import OrdersPrint from './OrdersPrint';
@@ -1090,12 +1089,12 @@ const Orders = () => {
    * The order travels in the query, not router state: the sales screen reads
    * it on every load, so a refresh (or a link shared between the two screens)
    * still opens the same order. `order_no` is what the order DDL is searched
-   * by; `order` is the id it is matched on.
+   * by; `order` is the id it is matched on. No workflow is named: SalesIndex
+   * then opens the branch's own form, Tiles or Trading, and both read the order.
    */
   const handleCreateInvoice = (row: any) => {
     persistOrdersListState();
     const params = new URLSearchParams({
-      workflow: INVOICE_WORKFLOW_ORDER,
       order: String(row.id),
       order_no: String(row.order_number ?? ''),
     });
