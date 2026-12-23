@@ -13005,6 +13005,7 @@
       "access removed": "Access removed"
     },
     "customersNote": "Customers who have signed in to the customer portal. A green dot means active in the last {{minutes}} minutes.",
+    "customersTodayNote": "Customers active today. The {{live}} live now (active in the last {{minutes}} minutes) are at the top.",
     "customerLoginsNote": "Every customer portal sign-in, and every refused one.",
     "logoutConfirm": "Sign {{name}} ({{client}}) out of the customer portal on every device?",
     "signedOutDone": "Signed out.",

@@ -162,7 +162,11 @@ const UserActivity = () => {
   ];
 
   const customers: Row[] = data?.customers ?? [];
-  const customersToday = customers.filter((c) => String(c.last_seen_at).startsWith(new Date().toLocaleDateString('en-CA')));
+  // Today's, and anyone live even if their last stamp fell before midnight; live ones first.
+  const customersToday = customers
+    .filter((c) => c.live || String(c.last_seen_at).startsWith(new Date().toLocaleDateString('en-CA')))
+    .sort((a, b) => Number(Boolean(b.live)) - Number(Boolean(a.live)));
+  const customersLive = customersToday.filter((c) => c.live).length;
 
   const users: Row[] = data?.users ?? [];
   const companies: Row[] = data?.companies ?? [];
@@ -196,7 +200,11 @@ const UserActivity = () => {
       ],
     },
     {
-      name: ua('customers'), icon: FiUserCheck, rows: customers, columns: customerColumns,
+      name: ua('customersToday'), icon: FiUserCheck, rows: customersToday, columns: customerColumns,
+      note: ua('customersTodayNote', { minutes: data?.live_minutes, live: customersLive }),
+    },
+    {
+      name: ua('customers'), icon: FiUsers, rows: customers, columns: customerColumns,
       note: ua('customersNote', { minutes: data?.live_minutes }),
     },
     {
@@ -254,7 +262,7 @@ const UserActivity = () => {
     ['Idle companies', idle.length, FiAlertTriangle, 'from-rose-500 to-red-600', 'Idle'],
     ['On mobile app today', today('app').length, FiSmartphone, 'from-lime-500 to-green-600', 'Mobile app today'],
     ['On web today', today('web', 'web-phone').length, FiMonitor, 'from-sky-500 to-blue-700', 'Web today'],
-    [ua('customersToday'), customersToday.length, FiUserCheck, 'from-orange-500 to-amber-600', ua('customers')],
+    [ua('customersToday'), customersToday.length, FiUserCheck, 'from-orange-500 to-amber-600', ua('customersToday')],
   ];
 
   return (
