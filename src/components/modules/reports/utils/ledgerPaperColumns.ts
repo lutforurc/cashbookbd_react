@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import httpService from '../../services/httpService';
-import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
-import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
-import type { TableColumn } from '../../utils/print-designer/printTemplate';
+import httpService from '../../../services/httpService';
+import { API_PRINT_TEMPLATE_URL } from '../../../services/apiRoutes';
+import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
+import type { TableColumn } from '../../../utils/print-designer/printTemplate';
 
 /**
  * The screen's columns follow the paper.
