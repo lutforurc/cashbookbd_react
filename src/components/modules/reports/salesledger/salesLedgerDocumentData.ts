@@ -144,6 +144,7 @@ export const toSalesLedgerDocumentData = ({
       challan_no: row?.challan_no ?? '',
       challan_date: row?.challan_date ?? '',
       coa_name: coaName,
+      vehicle_no: row?.sales_master?.vehicle_no ?? '',
       // The products alone, for the composed column's {products} token.
       products: productLines,
 

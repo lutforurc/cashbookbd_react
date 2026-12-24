@@ -2469,6 +2469,8 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'challan_no', name: 'Challan / Invoice No', group: 'line' },
   { key: 'challan_date', name: 'Date', group: 'line' },
   { key: 'coa_name', name: 'Account', group: 'line' },
+  // The challan's own key, reused: DocumentPrint already writes it as a plate.
+  { key: 'vehicle_no', name: 'Vehicle No.', group: 'line' },
   { key: 'product_details_lines', name: 'Product & Details (multi line)', group: 'line' },
   { key: 'product_details_flat', name: 'Product & Details (one line)', group: 'line' },
   { key: 'product_details_format', name: 'Product & Details (own format)', group: 'line' },

@@ -591,6 +591,7 @@ export const LEDGER_SAMPLE: DocumentData = {
     {
       sl: 1,
       challan_no: 'CH-10041',
+      vehicle_no: 'DHAKA METRO-TA 11-2345',
       challan_date: '05/09/2026',
       coa_name: 'Sample Traders',
       products: ['Xiaomi Redmi Note 15 6/128GB Variant', 'Screen Guard (Pack of 10)'],
@@ -615,6 +616,7 @@ export const LEDGER_SAMPLE: DocumentData = {
     {
       sl: 2,
       challan_no: 'CH-10058',
+      vehicle_no: 'DHAKA METRO-HA 14-0987',
       challan_date: '12/09/2026',
       coa_name: 'Sample Traders',
       products: ['Samsung Galaxy A26 8/256GB'],
