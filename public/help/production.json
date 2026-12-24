@@ -144,7 +144,7 @@
           "প্রথম কার্ড Customer & Original Sale-এ Customer ও Original Sale Invoice No. দিন — খরচ ওই ইনভয়েস থেকেই পড়া হয়, তাই এটি বাধ্যতামূলক।",
           "Original Sale Date নিজে থেকে ব্রাঞ্চের লেনদেনের তারিখ নেয়; ফেরতের ভাউচার এই তারিখেই হয়।",
           "দ্বিতীয় কার্ড Returned items-এ Returned product, Quantity ও Refund price দিয়ে Add Item — সারিটি ঠিক নিচের তালিকায় বসে।",
-          "ডান পাশের Refund কার্ডে Discount ও Cash Payment দিন — ক্যাশ কাস্টমারে পুরো টাকা নিজে বসে; অন্যদের ০ থেকে শুরু, শুধু পাওনা কমে।",
+          "ডান পাশের Refund কার্ডে Discount ও Cash Payment দিন — ক্যাশ কাস্টমারে পুরো টাকা নিজে বসে; অন্যদের ঘর ফাঁকা থাকে (ফাঁকা মানে ০), তখন শুধু পাওনা কমে।",
           "তার নিচে Total ও Discount-এর পরে বড় অক্ষরে Refund total দেখায় — গ্রাহক মোট কত ফেরত পাচ্ছেন; Cash Payment কত, সেটিও সেখানে থাকে।",
           "ওই অঙ্কগুলোর ঠিক নিচে Save; পাশে Reset।"
         ]
