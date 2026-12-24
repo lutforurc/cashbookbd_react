@@ -14,7 +14,16 @@
  *   kind      sales | purchase | item_purchase | sales_return | purchase_return
  *             | cash_received | cash_payment | journal | product_in
  *             | product_out | delivery | credit_note
- *   data      the endpoint's payload, exactly as the registry receives it
+ *             | document | quotation | installment_statement
+ *   data      the endpoint's payload, exactly as the registry receives it.
+ *             document: {docType, layout?, basic, products, branch,
+ *               installments?, order_items?, variant?: walk_in | shift}
+ *               -- what the hotel paper endpoints answer, plus their docType.
+ *             quotation: {quotation: <quotation/show payload>, layout?}
+ *             installment_statement: {rows, customerName, customerId,
+ *               customerAddress, unitNo, parkingNo, saleDate, layout?,
+ *               fontSize?} -- buildStatementPlan's input.
+ *             A missing layout means the branch saved none: the default.
  *   settings  the get-settings payload (the store's settings.data): the
  *             letterhead, the reader's name in the footer, number formats
  *   language  'en' | 'bn' | ...
@@ -37,6 +46,21 @@ import ProductInSlipPrint from '../components/modules/product-in/ProductInSlipPr
 import ProductOutSlipPrint from '../components/modules/product-out/ProductOutSlipPrint';
 import DeliveryPrint from '../components/modules/delivery/DeliveryPrint';
 import CreditNotePrint from '../components/modules/delivery/CreditNotePrint';
+import DocumentPrint from '../components/utils/print-designer/DocumentPrint';
+import {
+  asShiftBill,
+  asWalkInBill,
+  defaultTemplate,
+  normalizeTemplate,
+} from '../components/utils/print-designer/printTemplate';
+import { toQuotationDocumentData } from '../components/modules/quotation/quotationDocument';
+import { buildStatementPlan } from '../components/modules/real-estate/installments/installmentStatement';
+import InstallmentStatementPrint from '../components/modules/real-estate/installments/InstallmentStatementPrint';
+import { toInstallmentStatementData } from '../components/utils/print-designer/papers/realEstatePapers';
+
+/** The saved layout for docType, else the default -- as every designed paper picks it. */
+const templateFor = (layout: any, docType: any) =>
+  layout ? normalizeTemplate(layout, docType) : defaultTemplate(docType);
 
 type RenderArgs = { kind: string; data: any; settings?: any; language?: string };
 
@@ -69,6 +93,49 @@ function Paper({ kind, data }: { kind: string; data: any }) {
       return <DeliveryPrint data={data} />;
     case 'credit_note':
       return <CreditNotePrint data={data} />;
+    case 'document': {
+      // useHotelPaper: walk-in and by-shift bills reshape the same layout.
+      const designed = templateFor(data?.layout, data?.docType);
+      const template =
+        data?.docType === 'hotel_bill' && data?.variant === 'walk_in'
+          ? asWalkInBill(designed)
+          : data?.docType === 'hotel_bill' && (data?.variant === 'shift' || data?.basic?.by_shift)
+            ? asShiftBill(designed)
+            : designed;
+      return (
+        <DocumentPrint
+          template={template}
+          data={{
+            basic: data?.basic ?? null,
+            products: data?.products ?? [],
+            installments: data?.installments ?? null,
+            order_items: data?.order_items ?? null,
+            branch: data?.branch ?? null,
+          }}
+        />
+      );
+    }
+    case 'quotation':
+      // QuotationPrintButton.
+      return (
+        <DocumentPrint
+          template={templateFor(data?.layout, 'quotation')}
+          data={toQuotationDocumentData(data?.quotation ?? data)}
+        />
+      );
+    case 'installment_statement': {
+      // RealEstateInstallmentCreate.startPrintStatement: the designed paper
+      // when the branch saved one, else the statement's own sheet.
+      const plan = buildStatementPlan(data ?? { rows: [] });
+      return data?.layout ? (
+        <DocumentPrint
+          template={normalizeTemplate(data.layout, 'installment_statement')}
+          data={toInstallmentStatementData({ plan, planIndex: 1, planCount: 1 })}
+        />
+      ) : (
+        <InstallmentStatementPrint plans={[plan]} fontSize={Number(data?.fontSize) || 8} />
+      );
+    }
     default:
       return <div>Unknown paper: {kind}</div>;
   }
