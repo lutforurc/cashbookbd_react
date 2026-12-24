@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import httpService from '../../../services/httpService';
 import { API_PRINT_TEMPLATE_URL } from '../../../services/apiRoutes';
-import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
+import { composedPattern, normalizeTemplate } from '../../../utils/print-designer/printTemplate';
 import type { TableColumn } from '../../../utils/print-designer/printTemplate';
 
 /**
@@ -63,7 +63,26 @@ const FIELD_TO_COLUMN: Record<string, string> = {
   discount: 'discount',
   received: 'received',
   balance: 'balance',
+  // The sales screen keys its vehicle column `vhicle`, the purchase one
+  // `vehicle_no`; applyPaperColumns falls back from one to the other.
+  vehicle_no: 'vhicle',
 };
+
+/**
+ * Whether the paper prints the vehicle number INSIDE its Product & Details
+ * cell, so the screen's own cell shows it there too.
+ *
+ * The adapter's ready-made block (multi line, one line, and the old
+ * `product_lines`) always carries it; the composed column only where its
+ * pattern -- its own, or the default -- names {vehicle_no}. No saved paper:
+ * false, and the screen keeps its separate Vehicle column.
+ */
+export const paperShowsVehicleInDetails = (paper: TableColumn[] | null): boolean =>
+  !!paper?.some((column) =>
+    column.field === 'product_details_format'
+      ? composedPattern(column).includes('{vehicle_no}')
+      : ['product_details_lines', 'product_details_flat', 'product_lines'].includes(column.field),
+  );
 
 /**
  * Order and name the screen's columns by the paper.
@@ -80,6 +99,9 @@ export const applyPaperColumns = (columns: any[], pool: any[], paper: TableColum
   // The purchase ledger keeps its payment column under another key.
   if (!byKey.has('received') && byKey.has('acc_transaction_master')) {
     byKey.set('received', byKey.get('acc_transaction_master'));
+  }
+  if (!byKey.has('vhicle') && byKey.has('vehicle_no')) {
+    byKey.set('vhicle', byKey.get('vehicle_no'));
   }
 
   const picked: any[] = [];

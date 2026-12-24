@@ -25,7 +25,11 @@ import ImagePopup from '../../../utils/others/ImagePopup';
 import SalesLedgerCalculator from '../../../utils/calculators/SalesLedgerCalculator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
-import { applyPaperColumns, useLedgerPaperColumns } from '../utils/ledgerPaperColumns';
+import {
+  applyPaperColumns,
+  paperShowsVehicleInDetails,
+  useLedgerPaperColumns,
+} from '../utils/ledgerPaperColumns';
 import { useReactToPrint } from 'react-to-print';
 import SalesLedgerPrint from './SalesLedgerPrint';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -174,6 +178,7 @@ const SalesLedger = (user: any) => {
   const [branchId, setBranchId] = useState<number | null>(null);
   // The paper's columns (Print Designer), which the screen follows.
   const paperColumns = useLedgerPaperColumns('sales_ledger', branchId ?? settings?.data?.branch?.id);
+  const vehicleInDetails = paperShowsVehicleInDetails(paperColumns);
   const [ledgerId, setLedgerAccount] = useState<number | null>(null);
   const [productId, setProductId] = useState<number | null>(null);
   const [selectedLedgerOption, setSelectedLedgerOption] = useState<any>(null);
@@ -872,6 +877,12 @@ const SalesLedger = (user: any) => {
                   {ledgerProductLabel(detail, String(stockReportType) === '1')}
                 </div>
               ))}
+            {/* The vehicle, where the saved paper prints it in this cell. */}
+            {vehicleInDetails && row?.sales_master?.vehicle_no ? (
+              <div>
+                {t('uiLabel.Vehicle No')}: {formatTransportationNumber(row.sales_master.vehicle_no)}
+              </div>
+            ) : null}
             {detailText ? (
               <div className="text-green-500">
                 <span
