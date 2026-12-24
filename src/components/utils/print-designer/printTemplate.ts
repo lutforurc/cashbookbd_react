@@ -1081,11 +1081,14 @@ export const DEFAULT_DESCRIPTION_PATTERN = '{name}\n{remarks}\n{branch_name}';
 export const LEDGER_PRODUCT_TOKENS: { key: string; name: string }[] = [
   { key: 'coa_name', name: 'Account' },
   { key: 'products', name: 'Products (one per line)' },
+  { key: 'vehicle_no', name: 'Vehicle No.' },
   { key: 'notes', name: 'Notes' },
 ];
 
 /** The ledger block, the adapter's own arrangement: account, products, note. */
-export const DEFAULT_LEDGER_PRODUCT_PATTERN = '{coa_name}\n{products}\n{notes}';
+// The vehicle line is optional: a voucher without one prints no empty line.
+export const DEFAULT_LEDGER_PRODUCT_PATTERN =
+  '{coa_name}\n{products}\n[Vehicle No: {vehicle_no}]\n{notes}';
 
 /**
  * What each composed column writes when the tenant has not written a pattern.
@@ -2462,7 +2465,7 @@ export const LEDGER_INFO_FIELDS: FieldDef[] = [
  * three here are the same three the plain Ledger offers its Description:
  * `product_details_lines` (the block, one entry per line), `product_details_flat`
  * (the same block closed onto one line) and `product_details_format` (the
- * tenant's own arrangement of {coa_name} / {products} / {notes}).
+ * tenant's own arrangement of {coa_name} / {products} / {vehicle_no} / {notes}).
  */
 export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'sl', name: 'Sl. No.', group: 'line' },

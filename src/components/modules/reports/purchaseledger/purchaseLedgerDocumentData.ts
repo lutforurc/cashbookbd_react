@@ -5,6 +5,7 @@ import type { PrintBranch } from '../../../utils/utils-functions/printBranch';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
+import { formatTransportationNumber } from '../../../utils/utils-functions/formatRoleName';
 import { purchaseExtraCharges, purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
 
 /**
@@ -109,9 +110,13 @@ export const toPurchaseLedgerDocumentData = ({
     // The cell's block, the bespoke print's own order: the account, then a
     // product per line, then the voucher's note. Blank parts dropped, so an
     // account-less or note-less voucher leaves no empty line box behind.
+    // The vehicle, written the way a plate is, under the products.
+    const vehicleNo = formatTransportationNumber(row?.purchase_master?.vehicle_no);
+
     const block = [
       coaName,
       ...productLines,
+      vehicleNo ? `Vehicle No: ${vehicleNo}` : '',
       String(row?.purchase_master?.notes ?? '').trim(),
     ].filter(Boolean);
 
@@ -121,7 +126,7 @@ export const toPurchaseLedgerDocumentData = ({
       challan_no: row?.challan_no ?? '',
       challan_date: row?.challan_date ?? '',
       coa_name: coaName,
-      vehicle_no: row?.purchase_master?.vehicle_no ?? '',
+      vehicle_no: vehicleNo,
       // The products alone, for the composed column's {products} token.
       products: productLines,
 

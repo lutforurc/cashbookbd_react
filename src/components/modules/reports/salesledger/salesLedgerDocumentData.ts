@@ -6,6 +6,7 @@ import SalesLedgerCalculator from '../../../utils/calculators/SalesLedgerCalcula
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
+import { formatTransportationNumber } from '../../../utils/utils-functions/formatRoleName';
 
 /**
  * A Sales Ledger report, in the shape the print designer draws.
@@ -132,9 +133,13 @@ export const toSalesLedgerDocumentData = ({
     // The cell's block, the bespoke print's own order: the account, then a
     // product per line, then the voucher's note. Blank parts dropped, so an
     // account-less or note-less voucher leaves no empty line box behind.
+    // The vehicle, written the way a plate is, under the products.
+    const vehicleNo = formatTransportationNumber(row?.sales_master?.vehicle_no);
+
     const block = [
       coaName,
       ...productLines,
+      vehicleNo ? `Vehicle No: ${vehicleNo}` : '',
       String(row?.sales_master?.notes ?? '').trim(),
     ].filter(Boolean);
 
@@ -144,7 +149,7 @@ export const toSalesLedgerDocumentData = ({
       challan_no: row?.challan_no ?? '',
       challan_date: row?.challan_date ?? '',
       coa_name: coaName,
-      vehicle_no: row?.sales_master?.vehicle_no ?? '',
+      vehicle_no: vehicleNo,
       // The products alone, for the composed column's {products} token.
       products: productLines,
 
