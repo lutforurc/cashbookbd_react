@@ -8,9 +8,9 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **375**
-- done: **357**
-- skipped: **18**
+- মোট route: **419**
+- done: **400**
+- skipped: **19**
 - বাকি: **0**
 
 | Screen | Menu path | Route | Topic | Status |
@@ -47,6 +47,12 @@
 | day_jump | Admin → Jump Date | `/admin/jumpdate` | `admin-jumpdate` | done |
 | admin_notifications | Admin → Platform → Admin Notifications | `/admin/notifications` | `admin-notifications` | done |
 | admin_problem_reports | Admin → Platform → Problem Reports | `/admin/problem-reports` | `admin-support-reports` | done |
+| server_tenants | Server Management → Tenants | `/server-management/tenants` | `server-tenants` | done |
+| server_billing | Server Management → Billing | `/server-management/billing` | `server-billing` | done |
+| server_announcements | Server Management → Announcements | `/server-management/announcements` | `server-announcements` | done |
+| server_user_activity | Server Management → User Activity | `/server-management/user-activity` | `server-user-activity` | done |
+| server_health | Server Management → Server Health | `/server-management/server-health` | `server-health` | done |
+| server_refusal_counts | Server Management → Refusal Counts | `/server-management/refusal-counts` | `server-refusal-counts` | done |
 | admin_remove_approval | Admin → Daily Control → Approval Remove | `/admin/remove-approval` | `admin-remove-approval` | done |
 | reseller_admin | Admin → Platform → Resellers | `/admin/resellers` | `admin-resellers` | done |
 | tutorial_videos | Admin → Platform → Tutorial Videos | `/admin/tutorial-videos` | `admin-tutorial-videos` | done |
@@ -162,6 +168,7 @@
 | hrms_salary_sheet_list | HRM → Salary → Salary Sheet | `/hrms/salary-sheet` | `salary-sheet` | done |
 | hrms_salary_sheet_update | HRM → Salary → Salary Sheet → Update | `/hrms/salary-sheet/update` | `salary-sheet` | done |
 | hrms_salary_department_cost | HRM → Salary Reports → Department Salary Cost | `/hrms/salary-department-cost` | `salary-department-cost` | done |
+| hrms_salary_wage_sheet | HRM → Salary Reports → Monthly Wage Sheet | `/hrms/salary-wage-sheet` | `wage-sheet` | done |
 | hrms_salary_generate | HRM → Salary → Salary Generate | `/hrms/salary/salary-generate` | `salary-generate` | done |
 | branch_received | Inventory → Branch Receive | `/inventory/branch-received` | `branch-receive` | done |
 | branch_transfer | Inventory → Branch Issue | `/inventory/branch-transfer` | `branch-issue` | done |
@@ -403,6 +410,7 @@
 | subscription_payment_submit | Subscription → Submit Payment | `/subscription/payment-submit` | `subscription-payment-submit` | done |
 | subscription_pricing | Subscription → Pricing | `/subscription/pricing` | `subscription-pricing` | done |
 | switch_branch | Switch Branch | `/switch-branch` | `switch-branch` | done |
+| office_hours | User menu → Office Hours | `/office-hours` | `office-hours` | done |
 | alert | — | `/ui/alerts` | — | skipped: template demo page with no business content |
 | buttons | — | `/ui/buttons` | — | skipped: template demo page with no business content |
 | add_permission | Admin → Roles & Permissions → Add Permission | `/user-management/create-permission` | `add-permission` | done |
