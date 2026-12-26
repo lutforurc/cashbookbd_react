@@ -148,6 +148,21 @@ interface TableProps {
  */
 const STORAGE_PREFIX = 'table-cols:';
 
+/** What a column with no `width` is counted at when the table's width is summed. */
+const UNSIZED_COLUMN_PX = 200;
+
+/**
+ * The narrowest the table may be for its columns' widths to hold: the pixel
+ * widths summed, UNSIZED_COLUMN_PX for each column without one. A percentage
+ * is a share of whatever width the table ends up with, so it adds nothing.
+ */
+export const tableWidthPx = (columns: Column[]): number =>
+  columns.reduce((sum, column) => {
+    if (column.width === undefined || column.width === '') return sum + UNSIZED_COLUMN_PX;
+    if (typeof column.width === 'number') return sum + column.width;
+    return /^\s*\d+(\.\d+)?px\s*$/.test(column.width) ? sum + parseFloat(column.width) : sum;
+  }, 0);
+
 const readHidden = (key: string): string[] => {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
@@ -720,15 +735,20 @@ const Table: React.FC<TableProps> = ({
         className={stickyHeader ? 'overflow-auto print:max-h-none! print:overflow-visible' : 'overflow-x-auto'}
         style={stickyHeader && scrollMax ? { maxHeight: scrollMax } : undefined}
       >
+        {/* ⚠️ table-fixed IS IGNORED WHILE THE TABLE'S WIDTH IS AUTO -- min-w-full
+            alone left the browser on the auto algorithm, so the columns' widths
+            were overruled by their content and one long line in a cell squeezed
+            every other column. A real width (the page's, or the columns' sum if
+            larger) makes the <col> widths hold. A column with no width is counted
+            at UNSIZED_COLUMN_PX so it shares what is left rather than vanishing. */}
         <table
-          className={`min-w-full table-fixed max-lg:table-auto text-left text-sm text-gray-700 dark:text-gray-300 ${tableClassName || ""}`}
-          style={tableStyle}
+          className={`min-w-full table-fixed lg:w-[max(100%,var(--table-w))] max-lg:table-auto text-left text-sm text-gray-700 dark:text-gray-300 ${tableClassName || ""}`}
+          style={{ '--table-w': `${tableWidthPx(visibleColumns)}px`, ...tableStyle } as React.CSSProperties}
         >
           <colgroup>
             {visibleColumns.map((col) => (
               <col
                 key={col.key}
-                className={col.cellClass}
                 style={col.width ? { width: col.width } : undefined}
               />
             ))}
