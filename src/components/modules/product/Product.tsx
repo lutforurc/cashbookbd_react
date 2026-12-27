@@ -988,6 +988,10 @@ const Product = (user: any) => {
       {
         key: 'name',
         header: t('uiLabel.Product'),
+        // A wider share than the other columns, and wrapped rather than cut:
+        // a long code + name used to run off the cell on one line.
+        width: '30%',
+        cellClass: 'whitespace-normal! break-words',
         // The API's own name for the field. ⚠️ `serial` above carries none on
         // purpose: Sl is a row number the API mints as it reads the page, so
         // "sorting by it" would be sorting the numbering.
