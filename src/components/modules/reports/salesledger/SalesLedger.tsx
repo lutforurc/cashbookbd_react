@@ -770,23 +770,28 @@ const SalesLedger = (user: any) => {
    * `align-middle`, which drops every rule half a line below its neighbour, so
    * the missing lines are stood in for here: invisible, but the same height.
    */
+  // ⚠️ ONE ITEM, ONE CELL, as on the Purchase Ledger. With a single product
+  // there are no lines to keep level, so the stand-ins and the rule are dropped:
+  // the figure sits alone, centred by the row.
+  const hasManyDetails = (row: any) =>
+    Array.isArray(row?.sales_master?.details) && row.sales_master.details.length > 1;
+
   const detailTopSpacer = (row: any) =>
-    getRelevantCoaName(row) ? (
+    hasManyDetails(row) && getRelevantCoaName(row) ? (
       <div className="mt-1 text-sm invisible select-none" aria-hidden="true">&nbsp;</div>
     ) : null;
 
   const detailBottomSpacer = (row: any) =>
-    rowNoteText(row) ? (
+    hasManyDetails(row) && rowNoteText(row) ? (
       <div className="invisible select-none" aria-hidden="true">&nbsp;</div>
     ) : null;
 
   /**
-   * A rule under every product line but the row's last, which the cell's own
-   * border already closes. `length` is the product count, and a row carrying a
-   * note keeps its last product ruled so the note stays part of the stack.
+   * A rule only BETWEEN two product lines: never under the last one, note or no
+   * note, and none at all for a single product (owner, 27 Dec 2026).
    */
-  const detailLineClassName = (row: any, index: number, length: number) =>
-    index < length - 1 || rowNoteText(row) ? detailLineClass : 'leading-normal';
+  const detailLineClassName = (_row: any, index: number, length: number) =>
+    index < length - 1 ? detailLineClass : 'leading-normal';
 
   // Bill charges. A real-estate branch always sees the three; any other branch
   // only the ones some row carries. Filled by the API once sales post them.
@@ -851,7 +856,8 @@ const SalesLedger = (user: any) => {
     {
       key: 'product_name',
       header: t('uiLabel.Product & Details'),
-      cellClass: 'align-center',
+      // Wraps rather than being cut: the Table truncates by default.
+      cellClass: 'align-middle whitespace-normal!',
       render: (row: any) => {
         const coaName = getRelevantCoaName(row);
         const details = row?.sales_master?.details ?? [];
@@ -917,7 +923,7 @@ const SalesLedger = (user: any) => {
       key: 'quantity',
       header: t('uiLabel.Quantity'),
       headerClass: 'text-right',
-      cellClass: 'text-right align-center',
+      cellClass: 'text-right align-middle',
       width: '120px',
       render: (row: any) => {
         const details = row?.sales_master?.details ?? [];
@@ -947,7 +953,7 @@ const SalesLedger = (user: any) => {
       header: t('uiLabel.Rate'),
       width: '120px',
       headerClass: 'text-right',
-      cellClass: 'text-right align-center',
+      cellClass: 'text-right align-middle',
       render: (row: any) => {
         const details = row?.sales_master?.details ?? [];
 
@@ -982,7 +988,7 @@ const SalesLedger = (user: any) => {
       header: t('uiLabel.Total'),
       width: '130px',
       headerClass: 'text-right',
-      cellClass: 'text-right align-center',
+      cellClass: 'text-right align-middle',
       render: (row: any) => {
         const details = row?.sales_master?.details ?? [];
 
