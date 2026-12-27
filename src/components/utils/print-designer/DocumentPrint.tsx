@@ -2046,8 +2046,18 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                       ? row.products.length
                       : 0;
 
+                  // ⚠️ ONE ITEM, ONE CELL -- the Purchase Ledger screen's rule.
+                  // A single product has no lines to keep level, so its figures
+                  // print without stand-ins or rules, centred in the row, the
+                  // way the screen shows them. Purchase only: the Sales Ledger
+                  // screen still rules its single lines, and its paper follows.
+                  const singleItem =
+                    template.docType === 'purchase_ledger' && ledgerProductCount === 1;
+                  const singleItemFigure =
+                    singleItem && LEDGER_LINE_LIST_FIELDS.has(String(column.field));
+
                   const ruledLines: Array<string | null> | null =
-                    stacked && ledgerProductCount > 0
+                    stacked && ledgerProductCount > 0 && !singleItem
                       ? LEDGER_LINE_LIST_FIELDS.has(String(column.field))
                         ? [
                             ...(blank(row?.coa_name) ? [] : [null]),
@@ -2076,7 +2086,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                       // rule about a cell's shape cannot tell a figure beside
                       // two lines from one beside six, and the tenant can.
                       className={
-                        `${border} px-1 py-0.5 ${column.valign ? valignClass[column.valign] : stacked ? 'align-top' : 'align-middle'} ${alignClass[column.align ?? 'left']} ` +
+                        `${border} px-1 py-0.5 ${column.valign ? valignClass[column.valign] : stacked && !singleItemFigure ? 'align-top' : 'align-middle'} ${alignClass[column.align ?? 'left']} ` +
                         (marked ? 'font-bold' : '')
                       }
                     >
@@ -2087,7 +2097,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                             // a neighbouring cell carries and this one has not.
                             const spacer = line === null;
                             const ruled =
-                              ledgerProductCount > 0 && lineIndex < ruledLines.length - 1;
+                              ledgerProductCount > 0 && !singleItem && lineIndex < ruledLines.length - 1;
 
                             return (
                               <div
