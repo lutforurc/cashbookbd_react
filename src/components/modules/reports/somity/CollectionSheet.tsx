@@ -29,6 +29,8 @@ import CollectionSheetPrint, {
   toNumber,
   withCode,
 } from './CollectionSheetPrint';
+import { useCashBankPaper } from '../cashbook/useCashBankPaper';
+import { toCollectionSheetData } from '../../../utils/print-designer/papers/accountsPapers';
 
 type SomityOption = { value: string; label: string };
 
@@ -152,6 +154,22 @@ const CollectionSheet = (user: any) => {
     documentTitle: t('collectionSheet.title'),
   });
 
+  // The branch's saved somity_collection_sheet Paper Layout where there is one; CollectionSheetPrint where not.
+  const paper = useCashBankPaper('somity_collection_sheet', t('collectionSheet.title'));
+  const printWithPaper = () =>
+    void paper.print(
+      () =>
+        toCollectionSheetData({
+          rows,
+          total,
+          somity: somity ? withCode(somity.name, somity.somity_id) : '',
+          monthLabel: monthTitle,
+          reportDate,
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(rowsPerPage), fontSize: Number(fontSize) },
+    );
+
   const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
 
   return (
@@ -238,7 +256,7 @@ const CollectionSheet = (user: any) => {
                 className="font-medium text-sm w-20! text-center"
               />
             </div>
-            <PrintButton onClick={handlePrint} label={t('collectionSheet.print')} className="px-6" disabled={rows.length === 0} />
+            <PrintButton onClick={printWithPaper} label={t('collectionSheet.print')} className="px-6" disabled={rows.length === 0} />
           </div>
         </div>
       </div>
@@ -323,6 +341,7 @@ const CollectionSheet = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper.node}
     </div>
   );
 };

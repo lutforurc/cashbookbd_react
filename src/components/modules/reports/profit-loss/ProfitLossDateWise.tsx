@@ -20,6 +20,8 @@ import dateRangeError from "../../../utils/utils-functions/dateRangeError";
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchProfitLossDateWise } from "./profitLossDateWiseSlice";
 import ProfitLossDateWisePrint from "./ProfitLossDateWisePrint";
+import { useCashBankPaper } from "../cashbook/useCashBankPaper";
+import { toProfitLossDateWiseData } from "../../../utils/print-designer/papers/accountsPapers";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { useLanguage } from "../../../../i18n/useLanguage";
 import { useLocalDigits } from "../../../../i18n/useLocalDigits";
@@ -212,6 +214,21 @@ const ProfitLossDateWise = (user: any) => {
     documentTitle: t('uiLabel.Profit & Loss (Date Wise)'),
   });
 
+  // The branch's saved profit_loss_date_wise Paper Layout where there is one; ProfitLossDateWisePrint where not.
+  const paper = useCashBankPaper('profit_loss_date_wise', t('uiLabel.Profit & Loss (Date Wise)'));
+  const printWithPaper = () =>
+    void paper.print(
+      () =>
+        toProfitLossDateWiseData({
+          rows,
+          totals,
+          from: startDate ? dayjs(startDate).format(appDayjsFormat()) : '',
+          to: endDate ? dayjs(endDate).format(appDayjsFormat()) : '',
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+    );
+
   // The three filter fields, drawn inline or inside the filter menu.
   const filterFields = (
     <>
@@ -312,7 +329,7 @@ const ProfitLossDateWise = (user: any) => {
                 className="w-20! text-sm text-center"
               />
               <PrintButton
-                onClick={handlePrint}
+                onClick={printWithPaper}
                 label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!hasReport}
@@ -356,7 +373,7 @@ const ProfitLossDateWise = (user: any) => {
                 className="w-20! text-sm text-center"
               />
               <PrintButton
-                onClick={handlePrint}
+                onClick={printWithPaper}
                 label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!hasReport}
@@ -393,6 +410,7 @@ const ProfitLossDateWise = (user: any) => {
           title={t('uiLabel.Profit & Loss (Date Wise)')}
         />
       </div>
+      {paper.node}
     </div>
   );
 };

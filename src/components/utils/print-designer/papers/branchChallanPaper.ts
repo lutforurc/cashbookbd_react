@@ -165,32 +165,38 @@ export const toBranchChallanData = (opts: {
   master: any;
   details: any[];
   heading?: string;
+  dateText?: (value: string) => string;
 }): DocumentData => {
   const master = opts.master ?? {};
   const details = Array.isArray(opts.details) ? opts.details : [];
+  // ChallanPrint's Qty: an issue line fills issued_qty/stock_out, a receive line
+  // received_qty/stock_in, so the first non-zero of the four.
+  const lineQty = (row: any) =>
+    Number(row?.issued_qty) || Number(row?.received_qty) || Number(row?.stock_out) || Number(row?.stock_in) || 0;
+  const rawDate = master.challan_date || master.vr_date || '';
 
   return {
     basic: {
       bc_heading: opts.heading || 'Delivery Challan',
       bc_challan_no: master.challan_number || '',
       bc_vr_no: master.vr_no || '',
-      bc_date: master.challan_date || master.vr_date || '',
+      bc_date: rawDate && opts.dateText ? opts.dateText(rawDate) : rawDate,
       bc_receiver: master.receiver_name || '',
       bc_receiver_mobile: master.receiver_mobile_number || '',
       bc_from_branch: master.from_branch_name || '',
       bc_from_address: master.from_branch_address || '',
       bc_to_branch: master.to_branch_name || '',
       bc_to_address: master.to_branch_address || '',
-      bc_driver: master.driver_name || '',
+      bc_driver: master.driver_name || master.reference || '',
       bc_driver_mobile: master.driver_mobile || '',
-      bc_note: master.reference || master.notes || '',
+      bc_note: master.notes || '',
       bc_issued_by: master.issued_by_name || '',
       bc_received_by: master.received_by_name || '',
-      bc_total_qty: details.reduce((sum, row) => sum + (Number(row?.issued_qty) || 0), 0),
+      bc_total_qty: details.reduce((sum, row) => sum + lineQty(row), 0),
       bc_total_amount: details.reduce((sum, row) => sum + (Number(row?.amount) || 0), 0),
       __foot: {
-        bc_issued: details.reduce((sum, row) => sum + (Number(row?.issued_qty) || 0), 0),
-        bc_received: details.reduce((sum, row) => sum + (Number(row?.received_qty) || 0), 0),
+        bc_issued: details.reduce((sum, row) => sum + lineQty(row), 0),
+        bc_received: details.reduce((sum, row) => sum + (Number(row?.received_qty) || Number(row?.stock_in) || 0), 0),
         bc_damaged: details.reduce((sum, row) => sum + (Number(row?.damaged_qty) || 0), 0),
         bc_short: details.reduce((sum, row) => sum + (Number(row?.short_qty) || 0), 0),
         bc_amount: details.reduce((sum, row) => sum + (Number(row?.amount) || 0), 0),
@@ -199,8 +205,8 @@ export const toBranchChallanData = (opts: {
     products: details.map((row, index) => ({
       sl: index + 1,
       bc_product: row?.product_name || '-',
-      bc_issued: Number(row?.issued_qty) || 0,
-      bc_received: Number(row?.received_qty) || 0,
+      bc_issued: lineQty(row),
+      bc_received: Number(row?.received_qty) || Number(row?.stock_in) || 0,
       bc_damaged: Number(row?.damaged_qty) || 0,
       bc_short: Number(row?.short_qty) || 0,
       bc_rate: Number(row?.rate) || 0,

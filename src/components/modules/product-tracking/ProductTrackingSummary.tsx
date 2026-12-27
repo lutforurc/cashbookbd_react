@@ -18,6 +18,8 @@ import httpService from '../../services/httpService';
 import { API_PRODUCT_TRACKING_SUMMARY_URL } from '../../services/apiRoutes';
 import routes from '../../services/appRoutes';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toProductTrackingData } from '../../utils/print-designer/papers/inventoryPapers';
 import { Input } from '../../utils/fields/FormControls';
 
 type SummaryRow = {
@@ -88,6 +90,13 @@ const ProductTrackingSummary = () => {
     contentRef: printRef,
     documentTitle: t('uiLabel.Product-wise Receivable & Payable'),
   });
+
+  // The branch's saved product_tracking Paper Layout where there is one; the on-screen sheet where not.
+  // No Rows / Font boxes here, so every row on one run and the layout's own font.
+  const paper = useCashBankPaper('product_tracking', t('uiLabel.Product-wise Receivable & Payable'));
+  const printWithPaper = () => {
+    void paper.print(() => toProductTrackingData({ data }), () => handlePrint(), { rowsPerPage: 0, fontSize: 0 });
+  };
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch() as any);
@@ -210,7 +219,7 @@ const ProductTrackingSummary = () => {
           />
           {data ? (
             <ButtonLoading
-              onClick={handlePrint}
+              onClick={printWithPaper}
               buttonLoading={false}
               label={t('uiLabel.Print')}
               className="whitespace-nowrap"
@@ -360,6 +369,7 @@ const ProductTrackingSummary = () => {
           </div>
         </div>
       ) : null}
+      {paper.node}
     </div>
   );
 };

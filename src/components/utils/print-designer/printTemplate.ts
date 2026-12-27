@@ -1095,6 +1095,7 @@ export const LEDGER_PRODUCT_TOKENS: { key: string; name: string }[] = [
   { key: 'coa_name', name: 'Account' },
   { key: 'products', name: 'Products (one per line)' },
   { key: 'vehicle_no', name: 'Vehicle No.' },
+  { key: 'order_number', name: 'Order No.' },
   { key: 'notes', name: 'Notes' },
 ];
 
@@ -2487,6 +2488,7 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'coa_name', name: 'Account', group: 'line' },
   // The challan's own key, reused: DocumentPrint already writes it as a plate.
   { key: 'vehicle_no', name: 'Vehicle No.', group: 'line' },
+  { key: 'order_number', name: 'Order No.', group: 'line' },
   { key: 'product_details_lines', name: 'Product & Details (multi line)', group: 'line' },
   { key: 'product_details_flat', name: 'Product & Details (one line)', group: 'line' },
   { key: 'product_details_format', name: 'Product & Details (own format)', group: 'line' },

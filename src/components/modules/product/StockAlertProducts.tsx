@@ -19,6 +19,8 @@ import { fetchBrandDdl } from './brand/brandSlice';
 import { fetchStockAlertProducts, StockAlertType } from './stockAlertSlice';
 import { formatDayMonthYear, formatDaySpan } from '../../utils/utils-functions/formatDate';
 import StockAlertPrint from './StockAlertPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toStockAlertData } from '../../utils/print-designer/papers/inventoryPapers';
 import { FIELD_BASE } from '../../../theme/fieldStyles';
 import { Input } from '../../utils/fields/FormControls';
 import { useTranslation } from 'react-i18next';
@@ -371,6 +373,24 @@ const StockAlertProducts = ({ alertType }: Props) => {
     documentTitle: meta.title,
   });
 
+  // The branch's saved stock_alert Paper Layout where there is one; StockAlertPrint where not.
+  const paper = useCashBankPaper('stock_alert', meta.title);
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toStockAlertData({
+          rows,
+          // StockAlertPrint heads the slow-moving sheet with its Days Idle; the negative one has none.
+          period: alertType === 'slowMoving' ? `${t('uiLabel.Days Idle')}: ${formatQuantity(days || 0)}` : '',
+          alertType: meta.title,
+          status: () => meta.statusLabel,
+          dateText: (value) => formatDayMonthYear(value),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(printRowsPerPage), fontSize: Number(printFontSize) },
+    );
+  };
+
   const handlePrintRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = Number(event.target.value);
     setPrintRowsPerPage(Number.isFinite(value) && value > 0 ? value : 0); // cleared box = All
@@ -503,7 +523,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
                 />
                 <PrintButton
                   label={t('uiLabel.Print')}
-                  onClick={handlePrint}
+                  onClick={printWithPaper}
                   className="flex-1 sm:flex-none"
                   disabled={rows.length === 0}
                 />
@@ -647,6 +667,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             />
           </div>
         ) : null}
+        {paper.node}
       </div>
     </div>
   );

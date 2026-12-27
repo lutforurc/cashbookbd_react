@@ -150,7 +150,7 @@ export const RowActions: React.FC<{ children: React.ReactNode; className?: strin
           ref={panelRef}
           role="menu"
           style={pos ?? undefined}
-          className={`${pos ? 'flex' : 'hidden'} z-50 min-w-44 flex-col items-stretch rounded-md border border-[rgb(var(--c-border))] ${CARD} py-1 text-left shadow-lg`}
+          className={`${pos ? 'flex' : 'hidden'} z-50 w-max min-w-28 flex-col items-stretch rounded-md border border-[rgb(var(--c-border))] ${CARD} py-1 text-left shadow-lg`}
         >
           <RowMenuContext.Provider value={{ close }}>{children}</RowMenuContext.Provider>
         </div>,

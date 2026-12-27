@@ -31,6 +31,8 @@ import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { useTranslation } from 'react-i18next';
+import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
+import { toFestivalBonusData } from '../../../utils/print-designer/papers/hrmsPapers';
 
 const FestivalBonus = ({ user }: any) => {
   const { t } = useTranslation();
@@ -153,6 +155,22 @@ const FestivalBonus = ({ user }: any) => {
     }
 
     toast.info(t('hrmBonus.printHint'));
+  };
+
+  // The festival_bonus Paper Layout is the sheet list on screen (one row per
+  // branch and bonus sheet). Saved, the header Print prints that list; not
+  // saved -- or nothing searched yet -- it does what it did before.
+  const paper = useCashBankPaper('festival_bonus', t('tabLabel.Bonus Reports'));
+  const printWithPaper = () => {
+    if (!tableData.length) {
+      handleHeaderPrint();
+      return;
+    }
+    void paper.print(
+      () => toFestivalBonusData({ rows: tableData, year: yearId, monthText: formatPaymentMonth }),
+      handleHeaderPrint,
+      { rowsPerPage: Number(rowsPerPage), fontSize: Number(fontSize) },
+    );
   };
 
   const handleOpenDetails = async (row: any, mode: "print" | "payment") => {
@@ -403,7 +421,7 @@ const FestivalBonus = ({ user }: any) => {
               </div>
               <ButtonLoading onClick={handleSearch} label={t('uiLabel.Search')} icon={<FiSearch size={15} />} className="px-6" />
               <PrintButton
-                onClick={handleHeaderPrint}
+                onClick={printWithPaper}
                 label={t('uiLabel.Print')}
                 className="px-6"
               />
@@ -421,6 +439,7 @@ const FestivalBonus = ({ user }: any) => {
           <FestivalBonusPrint rows={bonusPrintSheet?.data || []} meta={bonusPrintSheet?.meta} vr_no={bonusPrintSheet?.vr_no} vr_date={bonusPrintSheet?.vr_date} rowsPerPage={rowsPerPage} fontSize={fontSize} />
         </div>
       </div>
+      {paper.node}
 
       <FestivalBonusPaymentSelectionModal
         open={showPaymentModal}

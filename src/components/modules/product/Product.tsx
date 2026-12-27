@@ -28,6 +28,8 @@ import { getCategoryDdl } from '../category/categorySlice';
 import { fetchBrandDdl } from './brand/brandSlice';
 import { getProductGroupDdl } from '../productgroup/productGroupSlice';
 import ProductPrint from './ProductPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toProductListData } from '../../utils/print-designer/papers/inventoryPapers';
 import { useReactToPrint } from 'react-to-print';
 import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { Textarea } from '../../utils/fields/FormControls';
@@ -1216,6 +1218,22 @@ const Product = (user: any) => {
     documentTitle: t('stockUi.productList.printTitle'),
   });
 
+  // The branch's saved product_list Paper Layout where there is one; ProductPrint where not.
+  const paper = useCashBankPaper('product_list', t('stockUi.productList.printTitle'));
+  const printWithPaper = () => {
+    const nameOf = (options: any[], id: any) => options.find((o: any) => String(o.id) === String(id ?? ''))?.name || '';
+    void paper.print(
+      () =>
+        toProductListData({
+          rows: (tableData || []).filter((r: any) => !isGroupRow(r)),
+          brand: nameOf(brandOptions, brandId),
+          category: nameOf(optionsWithAll, categoryId),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(rowsPerPage), fontSize: Number(fontSize) },
+    );
+  };
+
   /**
    * The catalogue as a Product Opening Import sheet.
    *
@@ -1391,7 +1409,7 @@ const Product = (user: any) => {
                 className="font-medium text-sm w-12!"
               />
             </div>
-            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="" />
+            <PrintButton onClick={printWithPaper} label={t('uiLabel.Print')} className="" />
             </div>
 
             <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
@@ -1460,6 +1478,7 @@ const Product = (user: any) => {
             fontSize={Number(fontSize)}
           />
         </div>
+        {paper.node}
       </div>
 
       {historyProduct && (

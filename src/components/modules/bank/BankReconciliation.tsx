@@ -16,6 +16,8 @@ import { API_BANK_RECONCILIATION_URL } from '../../services/apiRoutes';
 import { money } from '../hotel/setupHelpers';
 
 import BankReconciliationPrint from './BankReconciliationPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toBankReconciliationData } from '../../utils/print-designer/papers/accountsPapers';
 
 /**
  * Ticking the bank statement off against the books.
@@ -227,6 +229,21 @@ const BankReconciliation = () => {
 
   const accountName = accounts.find((one) => String(one.id) === String(accountId))?.name;
 
+  // The branch's saved bank_reconciliation Paper Layout where there is one; BankReconciliationPrint where not.
+  const paper = useCashBankPaper('bank_reconciliation', 'Bank reconciliation');
+  const printWithPaper = () =>
+    void paper.print(
+      () =>
+        toBankReconciliationData({
+          accountName,
+          upTo: onTheDay(upTo),
+          totals,
+          rows: (state?.rows ?? []).filter((one: any) => !one.cleared),
+        }),
+      () => print(),
+      { rowsPerPage: 0, fontSize: 0 },
+    );
+
   if (!accounts.length) return <Loader />;
 
   return (
@@ -295,7 +312,7 @@ const BankReconciliation = () => {
             Only what has not cleared
           </label>
 
-          <ButtonLoading onClick={print} label="Print" icon={<FiPrinter size={16} />} />
+          <ButtonLoading onClick={printWithPaper} label="Print" icon={<FiPrinter size={16} />} />
         </div>
       </div>
 
@@ -471,6 +488,7 @@ const BankReconciliation = () => {
         rows={(state?.rows ?? []).filter((one: any) => !one.cleared)}
         closed={closed}
       />
+      {paper.node}
     </div>
   );
 };

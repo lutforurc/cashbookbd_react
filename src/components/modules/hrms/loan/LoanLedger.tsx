@@ -20,6 +20,8 @@ import { FiSearch } from 'react-icons/fi';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
+import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
+import { toLoanLedgerData } from '../../../utils/print-designer/papers/hrmsPapers';
 
 const LoanLedger = (user: any) => {
   const { t } = useTranslation();
@@ -205,6 +207,22 @@ const LoanLedger = (user: any) => {
     contentRef: printRef,
     documentTitle: t('tabLabel.Loan Ledger'),
   });
+  // The branch's saved loan_ledger Paper Layout where there is one; LoanLedgerPrint where not.
+  const paper = useCashBankPaper('loan_ledger', t('tabLabel.Loan Ledger'));
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toLoanLedgerData({
+          rows: tableData || [],
+          employee: employeeData,
+          from: startDate ? dayjs(startDate).format(appDayjsFormat()) : '-',
+          to: endDate ? dayjs(endDate).format(appDayjsFormat()) : '-',
+          dateText: (value) => dayjs(value).format(appDayjsFormat()),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+    );
+  };
 
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
@@ -327,7 +345,7 @@ const LoanLedger = (user: any) => {
               className="px-4"
             />
             <PrintButton
-              onClick={handlePrint}
+              onClick={printWithPaper}
               label=""
             />
           </div>
@@ -351,6 +369,7 @@ const LoanLedger = (user: any) => {
             employeeData={employeeData as any || undefined}  
           />
         </div>
+        {paper.node}
       </div>
     </div>
   );

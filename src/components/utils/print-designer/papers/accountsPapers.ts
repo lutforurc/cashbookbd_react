@@ -414,7 +414,12 @@ export const toCollectionSheetData = (opts: {
       cs_previous: Number(row?.previous_collection) || 0,
       cs_installment: Number(row?.installment) || 0,
       cs_this_month: Number(row?.this_month_collection) || 0,
-      cs_balance: Number(row?.balance) || 0,
+      // The rows carry no balance: sales - (down payment + previous + this month), as CollectionSheetPrint.
+      cs_balance:
+        (Number(row?.sales) || 0) -
+        (Number(row?.down_payment) || 0) -
+        (Number(row?.previous_collection) || 0) -
+        (Number(row?.this_month_collection) || 0),
     })),
   };
 };

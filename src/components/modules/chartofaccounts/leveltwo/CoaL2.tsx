@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiBook, FiSearch, FiPlus } from 'react-icons/fi';
+import { FiSearch, FiPlus } from 'react-icons/fi';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -134,7 +134,6 @@ const CoaL2 = () => {
             cellClass: 'text-center',
             render: (data: any) => (
                 <RowActions>
-                    <RowAction icon={FiBook} tone="primary" onClick={() => { }} />
                     <RowAction kind="edit" onClick={() => { }} />
                     <RowAction kind="delete" onClick={() => { }} />
                 </RowActions>

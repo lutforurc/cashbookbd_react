@@ -40,7 +40,7 @@ const ALLOWED = {
   'components/modules/hrms/attendance/AttendanceDevices.tsx':
     "its 'action' key is a column of device commands, not buttons",
   'components/modules/chartofaccounts/levelone/CoaL1.tsx':
-    'its buttons are switched off (1 === 2); the cell shows "Don\'t have permission", which needs 180px',
+    'no buttons: the cell shows "Don\'t have permission", which needs 180px',
 };
 
 const problems = [];
@@ -124,6 +124,21 @@ for (const file of files) {
 
     for (const m of body.matchAll(/<IconButton\b/g)) {
       fail(file, at(m.index), 'Action কলামে IconButton — <RowAction kind="…" /> ব্যবহার করুন');
+    }
+    // A row's actions open as a ⋮ list, each line named by its title: a custom
+    // icon with no title is a line with no word (owner, 2026-12-27).
+    for (const m of body.matchAll(/<RowAction\b(?!s)/g)) {
+      let depth = 0, i = m.index;
+      for (; i < body.length; i++) {
+        const c = body[i];
+        if (c === '{') depth++;
+        else if (c === '}') depth--;
+        else if (c === '>' && depth === 0) break;
+      }
+      const tag = body.slice(m.index, i);
+      if (!/\bkind=/.test(tag) && !/\btitle=\s*(\{\s*[^}\s'"`]|\{\s*(['"`])[^'"`]|"[^"])/.test(tag)) {
+        fail(file, at(m.index), 'RowAction-এ নাম নেই — kind="…" বা title দিন, না হলে ⋮ তালিকায় লাইনটি নামহীন দেখায়');
+      }
     }
     for (const tag of ['Button', 'button']) {
       for (const index of iconOnly(body, tag)) {

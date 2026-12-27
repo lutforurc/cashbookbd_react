@@ -17,6 +17,8 @@ import SelectOption from '../../utils/utils-functions/SelectOption';
 import Pagination from '../../utils/utils-functions/Pagination';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import ChallanPrint from '../warehouse-transfer/ChallanPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toBranchChallanData } from '../../utils/print-designer/papers/branchChallanPaper';
 import ComparisonPanel from '../warehouse-transfer/ComparisonPanel';
 import { getBranchTransferDetails } from '../warehouse-transfer/warehouseTransferSlice';
 import { getBranchReceived } from './warehouseReceivedSlice';
@@ -115,6 +117,8 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     contentRef: printRef,
     documentTitle: t('stockUi.challan.receivedChallan'),
   });
+  // The branch's saved branch_challan Paper Layout where there is one; ChallanPrint where not.
+  const paper = useCashBankPaper('branch_challan', t('stockUi.challan.receivedChallan'));
 
   // Fetch the receive's lines by id, then print once the hidden component has
   // re-rendered with them. Mirrors the Transfer List challan print.
@@ -123,7 +127,26 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     setPrintingId(id);
     dispatch(getBranchTransferDetails(id))
       .unwrap()
-      .then(() => setTimeout(() => printReceiveNote(), 300))
+      .then((payload: any) =>
+        setTimeout(
+          () =>
+            void paper.print(
+              () =>
+                toBranchChallanData({
+                  master: payload?.master,
+                  details: payload?.details || [],
+                  heading:
+                    Number(payload?.master?.transfer_type) === 2
+                      ? t('stockUi.challan.receivedChallan')
+                      : t('uiLabel.Delivery Challan'),
+                  dateText: (value) => dayjs(value).format(appDayjsFormat()),
+                }),
+              () => printReceiveNote(),
+              { rowsPerPage: Number(printRows), fontSize: Number(printFont) },
+            ),
+          300,
+        ),
+      )
       .catch(() => {})
       .finally(() => setTimeout(() => setPrintingId(null), 400));
   };
@@ -389,6 +412,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
           fontSize={printFont}
         />
       </div>
+      {paper.node}
     </div>
   );
 };

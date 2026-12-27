@@ -6,7 +6,7 @@ import SelectOption from '../../utils/utils-functions/SelectOption';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
-import { FiBook, FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
+import { FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 import SearchInput from '../../utils/fields/SearchInput';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { deleteCategory, getCategory, storeCategory } from './categorySlice';
@@ -188,7 +188,6 @@ const Category = () => {
       cellClass: 'text-center',
       render: (data: any) => (
         <RowActions>
-          <RowAction icon={FiBook} tone="primary" onClick={() => {}} />
           <RowAction kind="edit" onClick={() => openEdit(data)} />
           <RowAction kind="delete" onClick={() => setDeleteRow(data)} />
         </RowActions>

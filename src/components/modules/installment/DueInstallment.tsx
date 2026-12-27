@@ -28,6 +28,9 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
 import DueInstallmentsPrint, { InstallmentRow } from './DueInstallmentsPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toDueInstallmentData } from '../../utils/print-designer/papers/inventoryPapers';
+import { formatBdShortDate } from '../../utils/utils-functions/formatDate';
 import { set } from 'react-datepicker/dist/date_utils';
 import { FiFileText } from 'react-icons/fi';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
@@ -69,6 +72,24 @@ const DueInstallment = (user: any) => {
     documentTitle: 'Due Report',
     // onAfterPrint: () => alert('Printed successfully!'),
   });
+
+  // The branch's saved due_installment Paper Layout where there is one; DueInstallmentsPrint where not.
+  const paper = useCashBankPaper('due_installment', 'Due Report');
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toDueInstallmentData({
+          rows: tableData || [],
+          from: startDate ? dayjs(startDate).format(appDayjsFormat()) : '',
+          to: endDate ? dayjs(endDate).format(appDayjsFormat()) : '',
+          statusLabel: dueOnly ? t('stockUi.installment.dueOnly') : t('uiLabel.All'),
+          dateText: (value) => formatBdShortDate(value),
+          mobileText: (value) => formatMobile(value, mobileFormat),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(pageSize), fontSize: Number(fontSize) },
+    );
+  };
 
   useEffect(() => {
     if (
@@ -424,7 +445,7 @@ const DueInstallment = (user: any) => {
                   className="font-medium text-sm w-20! text-center"
                 />
               </div>
-              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6 max-md:col-span-2" />
+              <PrintButton onClick={printWithPaper} label={t('uiLabel.Print')} className="px-6 max-md:col-span-2" />
               <div className={`flex items-center ${FIELD_HEIGHT}`}>
                 <ToggleSwitch label={t('uiLabel.Show All')} checked={!dueOnly} onChange={handleDueToggle} />
               </div>
@@ -455,6 +476,7 @@ const DueInstallment = (user: any) => {
                   fontSize={Number(fontSize)}
                 />
               </div>
+              {paper.node}
             </div>
           )}
           <InstallmentModal

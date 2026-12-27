@@ -375,6 +375,7 @@ export const toLoanLedgerData = (opts: {
   employee?: any;
   from: string;
   to: string;
+  dateText?: (value: string) => string;
 }): DocumentData => {
   const rows = opts.rows ?? [];
   const sum = (key: string) => rows.reduce((total, row) => total + (Number(row?.[key]) || 0), 0);
@@ -387,13 +388,14 @@ export const toLoanLedgerData = (opts: {
       __foot: { ll_received: sum('received_amt'), ll_payment: sum('payment_amt') },
     },
     products: rows.map((row, index) => ({
-      sl: row?.sl ?? index + 1,
-      ll_vr_date: row?.vr_date || '',
+      // The opening row comes with sl 0; LoanLedgerPrint leaves it blank.
+      sl: row?.sl === 0 || row?.sl === '0' ? '' : row?.sl ?? index + 1,
+      ll_vr_date: row?.vr_date ? (opts.dateText ? opts.dateText(row.vr_date) : row.vr_date) : '',
       ll_vr_no: row?.vr_no || '',
       ll_remarks: row?.remarks || '',
       ll_received: Number(row?.received_amt) || 0,
       ll_payment: Number(row?.payment_amt) || 0,
-      ll_installment: row?.installment != null ? String(row.installment) : '',
+      ll_installment: Number(row?.installment) > 0 ? String(row.installment) : '',
     })),
   };
 };
@@ -403,6 +405,7 @@ export const toFestivalBonusData = (opts: {
   year?: string;
   bonusTitle?: string;
   paymentMonth?: string;
+  monthText?: (value: string) => string;
 }): DocumentData => {
   const rows = opts.rows ?? [];
   const sum = (key: string) => rows.reduce((total, row) => total + (Number(row?.[key]) || 0), 0);
@@ -426,7 +429,7 @@ export const toFestivalBonusData = (opts: {
         sl: row?.serial_no ?? index + 1,
         fb_branch: row?.branch_name || row?.main_trx?.branch?.name || '',
         fb_title: row?.bonus_title || '',
-        fb_month: row?.payment_month || '',
+        fb_month: row?.payment_month ? (opts.monthText ? opts.monthText(row.payment_month) : row.payment_month) : '',
         fb_employees: Number(row?.total_employee) || 0,
         fb_bonus: bonus,
         fb_paid: paid,
@@ -509,16 +512,20 @@ export const toEmployeeListData = (opts: {
   rows: any[];
   branchName?: string;
   groupName?: (row: any) => string;
+  mobileText?: (value: string) => string;
 }): DocumentData => ({
   basic: { emp_branch: opts.branchName || '', emp_count: (opts.rows ?? []).length },
+  // Read as EmployeePrint reads them: `serial` is the list's own number and
+  // `employee_serial` the salary serial; `designation` is an id, the words are
+  // `designation_name`; the Project column is the branch.
   products: (opts.rows ?? []).map((row, index) => ({
-    sl: index + 1,
-    emp_serial: row?.serial || row?.employee_serial || '',
+    sl: row?.serial ?? index + 1,
+    emp_serial: row?.employee_serial || '',
     emp_name: row?.name || '',
-    emp_designation: row?.designation || row?.designation_name || '',
+    emp_designation: row?.designation_name || '',
     emp_department: row?.department_name || '',
     emp_grade: row?.grade_name || '',
-    emp_mobile: row?.mobile || '',
-    emp_project: opts.groupName ? opts.groupName(row) : row?.employee_group || row?.branch_name || '',
+    emp_mobile: row?.mobile ? (opts.mobileText ? opts.mobileText(row.mobile) : row.mobile) : '',
+    emp_project: opts.groupName ? opts.groupName(row) : row?.branch_name || '',
   })),
 });

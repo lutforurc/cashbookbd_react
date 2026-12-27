@@ -22,6 +22,8 @@ import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { useDispatch, useSelector } from 'react-redux';
 import { chartDate } from '../../utils/utils-functions/formatDate';
 import { Select } from '../../utils/fields/FormControls';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toApprovalAuditData } from '../../utils/print-designer/papers/accountsPapers';
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -169,6 +171,24 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
     documentTitle: 'Approval Audit',
   });
 
+  // The branch's saved approval_audit Paper Layout where there is one; the sheet below where not.
+  const paper = useCashBankPaper('approval_audit', 'Approval Audit');
+  const printWithPaper = () =>
+    void paper.print(
+      () =>
+        toApprovalAuditData({
+          rows,
+          from: filters.date_from || 'Beginning',
+          to: filters.date_to || 'Today',
+          branchLabel: filters.branch_id
+            ? branches.find((one: any) => String(one.id) === String(filters.branch_id))?.name
+            : 'All Branches',
+          total,
+        }),
+      () => handlePrint(),
+      { rowsPerPage: 0, fontSize: Number(fontSize) },
+    );
+
   const columns = [
     { key: 'action_at', header: 'Action At', render: (row: any) => dateTimeText(row.action_at) },
     { key: 'attendance_date', header: 'Attendance Date', render: (row: any) => (row.attendance_date ? chartDate(row.attendance_date) : '-') },
@@ -297,7 +317,7 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
             }}
             className="font-medium text-sm w-20! text-center"
           />
-          <PrintButton label="Print" onClick={handlePrint} className="" disabled={!rows.length} />
+          <PrintButton label="Print" onClick={printWithPaper} className="" disabled={!rows.length} />
           <Button
             type="button"
             onClick={handleExcelExport}
@@ -373,6 +393,7 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
           </table>
         </div>
       </div>
+      {paper.node}
     </div>
   );
 };

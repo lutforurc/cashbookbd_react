@@ -150,6 +150,8 @@ export const toSalesLedgerDocumentData = ({
       challan_date: row?.challan_date ?? '',
       coa_name: coaName,
       vehicle_no: vehicleNo,
+      // The sales order this invoice was raised against, where there is one.
+      order_number: String(row?.sales_master?.sales_order?.order_number ?? ''),
       // The products alone, for the composed column's {products} token.
       products: productLines,
 

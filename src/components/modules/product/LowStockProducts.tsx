@@ -18,6 +18,8 @@ import { getCategoryDdl } from '../category/categorySlice';
 import { fetchBrandDdl } from './brand/brandSlice';
 import { fetchLowStockProducts } from './lowStockSlice';
 import StockAlertPrint from './StockAlertPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toLowStockData } from '../../utils/print-designer/papers/inventoryPapers';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -171,6 +173,25 @@ const LowStockProducts = () => {
     contentRef: printRef,
     documentTitle: t('uiLabel.Low Stock Products'),
   });
+
+  // The branch's saved low_stock Paper Layout where there is one; StockAlertPrint where not.
+  const paper = useCashBankPaper('low_stock', t('uiLabel.Low Stock Products'));
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toLowStockData({
+          rows,
+          period: '',
+          // StockAlertPrint's words for the two codes the API sends.
+          status: (row) =>
+            String(row?.stock_status || '').toLowerCase() === 'out_of_stock'
+              ? t('uiLabel.Out of Stock')
+              : t('stockUi.lowStock.statusLow'),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(printRowsPerPage), fontSize: Number(printFontSize) },
+    );
+  };
 
   const handlePrintRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = Number(event.target.value);
@@ -354,7 +375,7 @@ const LowStockProducts = () => {
             />
             <PrintButton
               label={t('uiLabel.Print')}
-              onClick={handlePrint}
+              onClick={printWithPaper}
               className="flex-1 sm:flex-none"
               disabled={rows.length === 0}
             />
@@ -473,6 +494,7 @@ const LowStockProducts = () => {
             fontSize={printFontSize}
           />
         </div>
+        {paper.node}
       </div>
     </div>
   );
