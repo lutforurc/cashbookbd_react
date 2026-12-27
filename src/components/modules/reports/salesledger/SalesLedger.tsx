@@ -1251,6 +1251,11 @@ const SalesLedger = (user: any) => {
                     mtm_id: data?.mtm_id ?? data?.mtmid ?? data?.mtmId ?? data?.smtm_id ?? data?.mid ?? data?.id,
                   })
               : undefined,
+          // The notes keep their Highlight Rule box, wherever the paper prints them.
+          lineClass: (data, _row, line) => {
+            const notes = String(rowNoteText(data) ?? '').trim();
+            return notes && line.includes(notes) ? highlightLineClass(matchHighlightRule(notes, highlightRules)) : '';
+          },
         }),
         ...columns.filter((column: any) => ['voucher_image', 'action'].includes(column.key)),
       ]

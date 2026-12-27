@@ -76,6 +76,11 @@ type Options = {
   serialOf?: (data: any, index: number) => number;
   /** A line that opens something on the screen (order number, challan): its handler, or undefined. */
   linkFor?: (data: any, row: any, line: string) => (() => void) | undefined;
+  /**
+   * A class for a line's text -- a Highlight Rule box on the notes, an order's
+   * green figures -- or ''. `last` says the line is the cell's bottom one.
+   */
+  lineClass?: (data: any, row: any, line: string, column: TableColumn, last: boolean) => string;
 };
 
 export const paperToScreenColumns = (paper: PrintTemplate, options: Options): any[] => {
@@ -113,15 +118,18 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
         const { subLines, composed, stacked, ruledLines, ledgerProductCount, singleItem, singleItemFigure } =
           paperCellParts(row, index, column, docType, localPaper);
 
-        const lineNode = (line: string, key: React.Key, className = '') => {
+        const lineCount = (ruledLines ? ruledLines.length : 1) + subLines.length;
+        const lineNode = (line: string, key: React.Key, className = '', at = 0) => {
           const open = options.linkFor?.(data, row, line);
+          const boxed = options.lineClass?.(data, row, line, column, at === lineCount - 1);
+          const text = boxed ? <span className={boxed}>{line}</span> : line;
           return open ? (
             <button key={key} type="button" className={`block w-full hover:underline ${align} ${className}`} onClick={open}>
-              {line}
+              {text}
             </button>
           ) : (
             <div key={key} className={className}>
-              {line}
+              {text}
             </div>
           );
         };
@@ -144,7 +152,7 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
                       {'\u00a0'}
                     </div>
                   ) : (
-                    lineNode(line, lineIndex, className)
+                    lineNode(line, lineIndex, className, lineIndex)
                   );
                 })
               : lineNode(
@@ -152,7 +160,12 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
                   'value',
                 )}
             {subLines.map((sub, subIndex) =>
-              lineNode(column.subInBrackets ? `(${sub})` : sub, `sub-${subIndex}`, 'leading-snug'),
+              lineNode(
+                column.subInBrackets ? `(${sub})` : sub,
+                `sub-${subIndex}`,
+                'leading-snug',
+                (ruledLines ? ruledLines.length : 1) + subIndex,
+              ),
             )}
           </div>
         );

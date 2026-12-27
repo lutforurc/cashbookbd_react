@@ -1505,12 +1505,14 @@ const Orders = () => {
       key: 'action',
       header: 'Action',
       // At most: one "start from this order" chip (invoice OR project purchase,
-      // never both), print, edit, the switch -- on two lines, two to a line, so
-      // the column is about half as wide (owner, 2026-12-27).
-      width: rowActionsWidth(3, { toggle: true, perLine: 2 }),
+      // never both), print, edit on one line, the switch alone under them -- every
+      // row the same shape (owner, 2026-12-27).
+      width: rowActionsWidth(3, { toggle: true, perLine: 3 }),
       headerClass: 'text-center',
       render: (data: any) => (
-        <RowActions wrap>
+        // Two even lines: the icon buttons side by side, the on/off switch under them.
+        <div className="flex flex-col items-center gap-1.5">
+        <RowActions>
           {/* Only a sales order with something still to deliver can start an
               invoice; a purchase order or a fully delivered one gets no button. */}
           {Number(data?.order_type) === 2 && getOrderRemainingQuantity(data) > 0 ? (
@@ -1535,15 +1537,15 @@ const Orders = () => {
             disabled={printingOrderId === data?.id}
             onClick={() => void handleOrderTransactionPrint(data)}
           />
-          <ActionButtons
-            row={data}
-            showEdit={true}
-            handleEdit={handleOrderEdit}
-            showDelete={false}
-            showToggle={true}
-            handleToggle={() => setOrderToToggle(data)}
-          />
+          <RowAction kind="edit" onClick={() => handleOrderEdit(data)} />
         </RowActions>
+        <ActionButtons
+          row={data}
+          showDelete={false}
+          showToggle={true}
+          handleToggle={() => setOrderToToggle(data)}
+        />
+        </div>
       ),
     },
   ];
@@ -1561,9 +1563,8 @@ const Orders = () => {
         ...columns.filter((column) => column.key === 'action'),
       ]
     : columns;
-  const tableFooterRows = orderListPaper
-    ? footerRows.map((row) => row.map((cell) => ({ ...cell, colSpan: orderListPaper.length })))
-    : footerRows;
+  // The cards span the whole table, Action column included.
+  const tableFooterRows = footerRows.map((row) => row.map((cell) => ({ ...cell, colSpan: tableColumns.length })));
 
 
   return (
