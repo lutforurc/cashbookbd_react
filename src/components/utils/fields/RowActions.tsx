@@ -51,20 +51,39 @@ const TOGGLE_PX = 48;
  *   width: rowActionsWidth(3)                   // edit, delete, print
  *   width: rowActionsWidth(1, { toggle: true }) // edit and the on/off switch
  */
-export const rowActionsWidth = (buttons: number, options: { toggle?: boolean } = {}): string => {
-  const items = Math.max(0, Math.floor(buttons)) + (options.toggle ? 1 : 0);
-  const content =
-    Math.max(0, Math.floor(buttons)) * CHIP_PX + (options.toggle ? TOGGLE_PX : 0) + Math.max(0, items - 1) * GAP_PX;
+export const rowActionsWidth = (
+  buttons: number,
+  // perLine: the buttons on one line of a WRAPPING cell (<RowActions wrap>) -- the
+  // column is then as wide as its widest line, the switch counted last, as drawn.
+  options: { toggle?: boolean; perLine?: number } = {},
+): string => {
+  const chips = Math.max(0, Math.floor(buttons));
+  const items = [...Array(chips).fill(CHIP_PX), ...(options.toggle ? [TOGGLE_PX] : [])];
+  const perLine = Math.max(1, Math.floor(options.perLine ?? items.length));
+  let content = 0;
+  for (let at = 0; at < items.length; at += perLine) {
+    const line = items.slice(at, at + perLine);
+    content = Math.max(content, line.reduce((sum, width) => sum + width, 0) + Math.max(0, line.length - 1) * GAP_PX);
+  }
   return `${Math.max(content, CHIP_PX) + CELL_PADDING_PX}px`;
 };
 
 /** The wrapper's classes, for a cell that has to add its own (a `relative` for a popup). */
 export const ROW_ACTIONS_CLASS = 'flex flex-nowrap items-center justify-center gap-2';
 
-export const RowActions: React.FC<{ children: React.ReactNode; className?: string }> = ({
+/**
+ * `wrap`: the buttons run onto a second line instead of widening the column --
+ * pair it with rowActionsWidth(n, { perLine }) so the column is one line's width.
+ */
+export const RowActions: React.FC<{ children: React.ReactNode; className?: string; wrap?: boolean }> = ({
   children,
   className = '',
-}) => <div className={`${ROW_ACTIONS_CLASS} ${className}`.trim()}>{children}</div>;
+  wrap = false,
+}) => (
+  <div className={`${wrap ? ROW_ACTIONS_CLASS.replace('flex-nowrap', 'flex-wrap') : ROW_ACTIONS_CLASS} ${className}`.trim()}>
+    {children}
+  </div>
+);
 
 /** The common actions: each brings its icon, its colour and its word. */
 export type RowActionKind = 'edit' | 'delete' | 'print' | 'history' | 'view' | 'approve' | 'unapprove';
