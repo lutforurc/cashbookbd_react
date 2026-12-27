@@ -49,6 +49,9 @@ import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
 import ActionButtons from '../../utils/fields/ActionButton';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
+import { useLedgerPaperColumns } from '../reports/utils/ledgerPaperColumns';
+import { paperToOrderColumns } from './orderListPaperColumns';
+import { toOrderListDocumentData } from '../../utils/print-designer/papers/orderListPapers';
 
 const ORDERS_LIST_STATE_KEY = 'orders-list-state';
 
@@ -1011,6 +1014,25 @@ const Orders = () => {
     },
   });
 
+  // The branch's saved Order List paper (Paper Layout), when there is one: the
+  // table below is drawn from it, and the list print uses it. None saved: the
+  // screen's own columns and OrdersPrint, as before.
+  const orderListPaper = useLedgerPaperColumns('order_list', settings?.data?.branch?.id);
+  const [listDoc, setListDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const listDocRef = useRef<HTMLDivElement>(null);
+  const printListDoc = useReactToPrint({
+    contentRef: listDocRef,
+    documentTitle: 'Order List',
+    onAfterPrint: () => setListDoc(null),
+  });
+  useEffect(() => {
+    if (!listDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printListDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listDoc]);
+
   const handleTransactionPrint = useReactToPrint({
     contentRef: transactionPrintRef,
     documentTitle: selectedPrintOrder?.order_number
@@ -1205,7 +1227,41 @@ const Orders = () => {
         response?.data?.data ??
         [];
 
-      setPrintRows(Array.isArray(payload) ? payload : []);
+      const rows = Array.isArray(payload) ? payload : [];
+
+      // The saved Order List paper where there is one; any failure falls
+      // through to the built-in sheet. Rows and Font are the toolbar's.
+      let layout: any = null;
+      try {
+        const layoutResponse = await httpService.get(`${API_PRINT_TEMPLATE_URL}/order_list`, {
+          params: { branch_id: settings?.data?.branch?.id },
+        });
+        layout = layoutResponse?.data?.data?.data?.layout ?? null;
+      } catch {
+        layout = null;
+      }
+
+      if (layout) {
+        const template = normalizeTemplate(layout, 'order_list');
+        const filterLine = [
+          orderTypeLabel && orderTypeLabel !== 'All' ? `Order Type: ${orderTypeLabel}` : null,
+          startDate || endDate ? `${formatAppDate(startDate) || startDate || ''} to ${formatAppDate(endDate) || endDate || ''}` : null,
+          searchFilter ? `Search: ${searchFilter}` : null,
+        ]
+          .filter(Boolean)
+          .join('  |  ');
+        setListDoc({
+          template: {
+            ...template,
+            ...(Number(printRowsPerPage) > 0 ? { rowsPerPage: Number(printRowsPerPage) } : {}),
+            ...(Number(printFontSize) > 0 ? { fontSize: Number(printFontSize) } : {}),
+          },
+          data: toOrderListDocumentData(rows, filterLine),
+        });
+        return;
+      }
+
+      setPrintRows(rows);
       listPrintTimeoutRef.current = window.setTimeout(() => {
         listPrintTimeoutRef.current = null;
         handlePrint();
@@ -1483,6 +1539,23 @@ const Orders = () => {
       ),
     },
   ];
+
+  // A saved Order List paper decides the table: its columns, then Action. The
+  // summary cards below span the paper's columns instead of the screen's seven.
+  const tableColumns = orderListPaper
+    ? [
+        ...paperToOrderColumns(orderListPaper, (data: any) =>
+          navigate(
+            `/orders/delivery-history?order=${encodeURIComponent(data.id ?? '')}` +
+              `&order_no=${encodeURIComponent(data.order_number ?? '')}`,
+          ),
+        ),
+        ...columns.filter((column) => column.key === 'action'),
+      ]
+    : columns;
+  const tableFooterRows = orderListPaper
+    ? footerRows.map((row) => row.map((cell) => ({ ...cell, colSpan: orderListPaper.length })))
+    : footerRows;
 
 
   return (
@@ -1784,7 +1857,7 @@ const Orders = () => {
 
       <div className="relative overflow-x-auto">
         {orders.isLoading == true ? <Loader /> : ''}
-        <Table columns={columns} data={tableData} className="" footerRows={footerRows} />
+        <Table columns={tableColumns} data={tableData} className="" footerRows={tableFooterRows} />
 
         {/* Pagination Controls */}
         {totalPages > 1 ? (
@@ -1797,6 +1870,12 @@ const Orders = () => {
           ''
         )}
       </div>
+
+      {listDoc ? (
+        <div className="hidden">
+          <DocumentPrint ref={listDocRef} template={listDoc.template} data={listDoc.data} />
+        </div>
+      ) : null}
 
       <div className="hidden">
         <OrdersPrint
@@ -1950,7 +2029,7 @@ const Orders = () => {
         show={orderToToggle !== null}
         title="Confirm Action"
         message={`Are you sure you want to ${Number(orderToToggle?.status) === 1 ? 'close' : 'reopen'} the order ${orderToToggle?.order_number ?? ''}?`}
-        confirmLabel={Number(orderToToggle?.status) === 1 ? 'Close' : 'Reopen'}
+        confirmLabel={t('uiLabel.Yes')}
         className={Number(orderToToggle?.status) === 1 ? '' : 'bg-success hover:opacity-90'}
         onCancel={() => setOrderToToggle(null)}
         onConfirm={() => {

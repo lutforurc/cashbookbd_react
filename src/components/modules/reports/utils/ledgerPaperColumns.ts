@@ -13,7 +13,8 @@ import type { TableColumn } from '../../../utils/print-designer/printTemplate';
  * and the screen keeps its own columns, as the report has always printed them.
  */
 export const useLedgerPaperColumns = (
-  docType: 'sales_ledger' | 'purchase_ledger',
+  // The Order List reads its paper the same way (orders/orderListPaperColumns.tsx).
+  docType: 'sales_ledger' | 'purchase_ledger' | 'order_list',
   branchId: unknown,
 ): TableColumn[] | null => {
   const [paper, setPaper] = useState<TableColumn[] | null>(null);

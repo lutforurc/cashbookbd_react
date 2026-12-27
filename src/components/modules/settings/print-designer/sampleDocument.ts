@@ -9,6 +9,7 @@ import { isLpgDocType, lpgSample } from '../../../utils/print-designer/papers/lp
 import { isProductReportDocType, productReportSample } from '../../../utils/print-designer/papers/productReportPapers';
 import { DELIVERY_REPORT_SAMPLE } from '../../../utils/print-designer/papers/deliveryReportPapers';
 import { CUSTOMER_LIST_SAMPLE } from '../../../utils/print-designer/papers/customerListPapers';
+import { ORDER_LIST_SAMPLE } from '../../../utils/print-designer/papers/orderListPapers';
 import { BUSINESS_SUMMARY_SAMPLE } from '../../../utils/print-designer/papers/businessSummaryPapers';
 import { MONTHLY_STATEMENT_SAMPLE } from '../../../utils/print-designer/papers/monthlyStatementPapers';
 import { EXPENSE_REPORT_SAMPLE } from '../../../utils/print-designer/papers/expenseReportPapers';
@@ -1498,6 +1499,7 @@ export const sampleFor = (docType: string): DocumentData => {
   const cashBank = cashBankSample(docType);
   if (cashBank) return cashBank;
   if (docType === 'customer_list') return CUSTOMER_LIST_SAMPLE;
+  if (docType === 'order_list') return ORDER_LIST_SAMPLE;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_SAMPLE;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_SAMPLE;
   if (docType === 'expense_report') return EXPENSE_REPORT_SAMPLE;

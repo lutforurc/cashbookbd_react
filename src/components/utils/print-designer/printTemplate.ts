@@ -50,6 +50,12 @@ import {
   customerListPaper,
 } from './papers/customerListPapers';
 import {
+  ORDER_LIST_INFO_FIELDS,
+  ORDER_LIST_LINE_FIELDS,
+  ORDER_LIST_PRESETS,
+  orderListPaper,
+} from './papers/orderListPapers';
+import {
   BUSINESS_SUMMARY_INFO_FIELDS,
   BUSINESS_SUMMARY_LINE_FIELDS,
   BUSINESS_SUMMARY_PRESETS,
@@ -431,6 +437,7 @@ export type DocType =
   | 'quotation'
   | 'delivery_report'
   | 'customer_list'
+  | 'order_list'
   | 'business_summary'
   | 'monthly_statement'
   | 'expense_report'
@@ -708,6 +715,12 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'customer_list',
     name: 'Customer List',
     hint: 'The Customer list screen: every party under its filters, with the balance total.',
+  },
+  // See papers/orderListPapers.ts. The Orders screen draws its table from it too.
+  {
+    id: 'order_list',
+    name: 'Order List',
+    hint: 'The Orders screen and its list print: every fact a field, any cell any facts, one per line.',
   },
   // The six financial / profit reports, papers/<name>Papers.ts. No saved layout = their own print.
   { id: 'business_summary', name: 'Business Summary', hint: 'Assets, Liabilities and Equity month by month, each with its total, then the Difference.' },
@@ -3296,6 +3309,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_INFO_FIELDS;
   if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_INFO_FIELDS;
   if (docType === 'customer_list') return CUSTOMER_LIST_INFO_FIELDS;
+  if (docType === 'order_list') return ORDER_LIST_INFO_FIELDS;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_INFO_FIELDS;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_INFO_FIELDS;
   if (docType === 'expense_report') return EXPENSE_REPORT_INFO_FIELDS;
@@ -3424,6 +3438,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_LINE_FIELDS;
   if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_LINE_FIELDS;
   if (docType === 'customer_list') return CUSTOMER_LIST_LINE_FIELDS;
+  if (docType === 'order_list') return ORDER_LIST_LINE_FIELDS;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_LINE_FIELDS;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_LINE_FIELDS;
   if (docType === 'expense_report') return EXPENSE_REPORT_LINE_FIELDS;
@@ -3577,6 +3592,7 @@ const ALL_INFO_BY_KEY = byKey([
   ...DELIVERY_REPORT_INFO_FIELDS,
   // Customer List first, for the same reason.
   ...CUSTOMER_LIST_INFO_FIELDS,
+  ...ORDER_LIST_INFO_FIELDS,
   ...BUSINESS_SUMMARY_INFO_FIELDS,
   ...MONTHLY_STATEMENT_INFO_FIELDS,
   ...EXPENSE_REPORT_INFO_FIELDS,
@@ -3684,6 +3700,7 @@ const ALL_LINE_BY_KEY = byKey([
   ...IMPORT_REPORT_LINE_FIELDS,
   ...DELIVERY_REPORT_LINE_FIELDS,
   ...CUSTOMER_LIST_LINE_FIELDS,
+  ...ORDER_LIST_LINE_FIELDS,
   ...BUSINESS_SUMMARY_LINE_FIELDS,
   ...MONTHLY_STATEMENT_LINE_FIELDS,
   ...EXPENSE_REPORT_LINE_FIELDS,
@@ -6341,6 +6358,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_PRESETS;
   if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_PRESETS;
   if (docType === 'customer_list') return CUSTOMER_LIST_PRESETS;
+  if (docType === 'order_list') return ORDER_LIST_PRESETS;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_PRESETS;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_PRESETS;
   if (docType === 'expense_report') return EXPENSE_REPORT_PRESETS;
@@ -6436,6 +6454,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'daily_account_book') return dailyAccountBookPaper();
   if (docType === 'cash_bank_received_payment') return cashBankReceivedPaymentPaper();
   if (docType === 'customer_list') return customerListPaper();
+  if (docType === 'order_list') return orderListPaper();
   if (docType === 'business_summary') return businessSummaryPaper();
   if (docType === 'monthly_statement') return monthlyStatementPaper();
   if (docType === 'expense_report') return expenseReportPaper();

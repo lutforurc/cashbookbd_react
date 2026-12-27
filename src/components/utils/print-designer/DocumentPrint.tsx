@@ -42,6 +42,7 @@ import {
   unitFittingsColumns,
 } from './printTemplate';
 import { LPG_FOOTED_KEYS } from './papers/lpgPapers';
+import { headingLines } from './papers/orderListPapers';
 import { BANK_INFORMATION_FOOTED_KEYS } from './papers/bankInformationPapers';
 import { VOUCHER_REGISTER_FOOTED_KEYS } from './papers/voucherRegisterPapers';
 import { GROUP_REPORT_MONTH_KEYS } from './papers/groupReportPapers';
@@ -1826,6 +1827,14 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
             <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', whiteSpace: 'nowrap', display: 'inline-block' }}>
               {caption(column.label, fieldName(column.field))}
             </span>
+          ) : template.docType === 'order_list' ? (
+            // The Order List's heading names every fact stacked in its cells:
+            // "Order No.|Order Rate|Order Date" is three lines, as the screen's.
+            headingLines(caption(column.label, fieldName(column.field))).map((line, lineIndex) => (
+              <span key={lineIndex} className="block">
+                {line}
+              </span>
+            ))
           ) : (
             caption(column.label, fieldName(column.field))
           )}
