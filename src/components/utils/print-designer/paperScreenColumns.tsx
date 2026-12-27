@@ -65,25 +65,32 @@ const MIN_SCREEN_COLUMN_PX = 50;
 const COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.className]));
 
 /**
- * The colour each written line of a composed cell takes, from the column's
- * per-pattern-line colours (TableColumn.lineColors). Each coloured pattern line
- * is written out for the row on its own -- a list token gives several lines --
- * and those texts take its colour. Screen only: the paper never reads this.
+ * The colour of each written line of a composed cell, IN ORDER -- index for
+ * index with what composeProduct writes -- from the column's per-pattern-line
+ * colours (TableColumn.lineColors). Screen only: the paper never reads this.
+ *
+ * ⚠️ BY POSITION, NOT BY TEXT. Each pattern line is written out for the row on
+ * its own (a list token gives several lines, an empty optional line none) and
+ * its colour repeated for each line it gave. Matching by text painted Contract
+ * Qty green because it read 40,000 like the green Order Qty under it.
  */
-const lineColorMap = (row: any, column: TableColumn): Map<string, string> | null => {
+const lineColorList = (row: any, column: TableColumn): string[] | null => {
   const colors = column.lineColors;
   if (!colors?.some(Boolean)) return null;
-  const map = new Map<string, string>();
-  composedPattern(column)
-    .split('\n')
-    .forEach((line, index) => {
-      const className = COLOR_CLASS.get(colors[index] ?? '');
-      if (!className || !line.trim()) return;
-      (composeProduct(row, { ...column, pattern: line }, paperComposeWrite) ?? []).forEach((text) => {
-        if (text && !map.has(text)) map.set(text, className);
-      });
-    });
-  return map.size ? map : null;
+  // The same split composeProduct makes of a [ ] stretch over several lines.
+  const pattern = composedPattern(column).replace(/\[([^\[\]]*\n[^\[\]]*)\]/g, (_all, inner: string) =>
+    inner
+      .split('\n')
+      .map((line) => (line.trim() ? `[${line}]` : line))
+      .join('\n'),
+  );
+  const out: string[] = [];
+  pattern.split('\n').forEach((line, index) => {
+    const className = COLOR_CLASS.get(colors[index] ?? '') ?? '';
+    const written = composeProduct(row, { ...column, pattern: line }, paperComposeWrite) ?? [];
+    written.forEach(() => out.push(className));
+  });
+  return out;
 };
 
 const alignOf = (column: TableColumn) =>
@@ -143,10 +150,11 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
           paperCellParts(row, index, column, docType, localPaper);
 
         const lineCount = (ruledLines ? ruledLines.length : 1) + subLines.length;
-        const colorOf = lineColorMap(row, column);
+        // Only where the cell's lines ARE the composed lines (sub-lines come after).
+        const colorOf = composed && ruledLines === composed ? lineColorList(row, column) : null;
         const lineNode = (line: string, key: React.Key, className = '', at = 0) => {
           const open = options.linkFor?.(data, row, line);
-          const boxed = [colorOf?.get(line), options.lineClass?.(data, row, line, column, at === lineCount - 1)]
+          const boxed = [colorOf?.[Number(at)], options.lineClass?.(data, row, line, column, at === lineCount - 1)]
             .filter(Boolean)
             .join(' ');
           const text = boxed ? <span className={boxed}>{line}</span> : line;
