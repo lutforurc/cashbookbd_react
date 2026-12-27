@@ -8,7 +8,7 @@
     "intro": "সাধারণ (General) ব্যবসার বিক্রয় চালান — গ্রাহক, গাড়ি নম্বর, রিসিভ ও ডিসকাউন্ট সহ।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Sales", "steps": ["Select Customer নির্বাচন করুন (Select an account), Vehicle Number ও Received Amount দিন।", "Discount Amount ও Notes লিখুন।", "Select Product, Select Warehouse (Not Applicable), Enter Quantity ও Enter Price দিয়ে Add New / Update করুন।", "Save (সম্পাদনায় Update), Reset, Print বা Home চাপুন।"] },
-      { "heading": "তালিকা", "steps": ["Sl. No., Product Name, Quantity, Rate, Total ও Action; নিচে Grand Total।", "স্টক কম হলে Not Enough Stock জানালা আসে — Available, Requested দেখে Cancel বা Continue Save।"] },
+      { "heading": "তালিকা", "steps": ["#, Product Name, Quantity, Rate, Total ও Action; নিচে Grand Total।", "স্টক কম হলে Not Enough Stock জানালা আসে — Available, Requested দেখে Cancel বা Continue Save।"] },
       { "heading": "সতর্কতা", "warning": "Received Amount ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। Received Amount ভুল হলে Previous Balance, Current Invoice, Discount ও Total Tk. ভুল দেখাবে। অনুমোদিত ভাউচার বদলানো যায় না। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -49,7 +49,7 @@
     "intro": "ইলেকট্রনিক্স বিক্রয় — সিরিয়াল/আইএমইআই দিয়ে পরিমাণ ও কিস্তির বিক্রয়।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Sales", "steps": ["Select Customer নির্বাচন করুন; Installment Sale চালু করলে কিস্তির হিসাব খোলে।", "Received Amount, Discount Amount, Notes এবং শাখার সার্ভিস চার্জ/TDS/পরিবহন ঘর দিন।", "Select Product, Select Warehouse, Enter Serial Number লিখুন — প্রতিটি সিরিয়াল আলাদা লাইনে।", "Quantity ও Enter Price দিয়ে Add New / Update; Save চাপুন।"] },
-      { "heading": "কিস্তি", "steps": ["Installment Details-এ Installment Amount, Start Date, Installments No., Early Payment, Early Discount ও Early Payment Date দিন; Close করুন।", "Table: Sl. No., Product Name, Quantity, Rate, Total ও Grand Total।"] },
+      { "heading": "কিস্তি", "steps": ["Installment Details-এ Installment Amount, Start Date, Installments No., Early Payment, Early Discount ও Early Payment Date দিন; Close করুন।", "Table: #, Product Name, Quantity, Rate, Total ও Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "Received Amount, Discount Amount ও চার্জের ঘর ফাঁকা রাখলে 0 ধরে সেভ হয়। সিরিয়াল না দিলে Quantity ঠিক হবে না। কিস্তির সব ঘর না দিলে Please fill all installment details দেখাবে। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -76,7 +76,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ sales.return permission থাকলে।"] },
       { "heading": "ফর্ম", "menu": "Invoice → Sales Return", "steps": ["Select Customer নির্বাচন করুন; Sales Invoice Number ও Sales Invoice Date দিন।", "Vehicle Number, Cash Payment, Discount Amount ও Notes দিন।", "Select Product, Select Warehouse, Enter Quantity ও Enter Price দিয়ে Add New / Update করুন।", "Save চাপুন; Save হওয়ার পর Print সক্রিয় হয়।"] },
-      { "heading": "তালিকা", "steps": ["Sl. No., Product Name, Quantity, Rate, Total ও Grand Total দেখা যায়।", "শাখা Tiles হলে একই রুটে Tiles বিক্রয় ফেরতের স্ক্রিন আসে — তার নিজের লেখা আছে।"] },
+      { "heading": "তালিকা", "steps": ["#, Product Name, Quantity, Rate, Total ও Grand Total দেখা যায়।", "শাখা Tiles হলে একই রুটে Tiles বিক্রয় ফেরতের স্ক্রিন আসে — তার নিজের লেখা আছে।"] },
       { "heading": "সতর্কতা", "warning": "মূল চালান না মিললে ফেরত ভুল খাতায় বসবে; Cash Payment ভুল হলে Total Tk. ভুল হবে। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -90,7 +90,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ sales.return permission থাকলে।"] },
       { "heading": "ফর্ম", "menu": "Invoice → Sales Return", "steps": ["Select Customer, Sales Invoice Number ও Sales Invoice Date দিন।", "Payment Amount, Discount Amount ও Notes লিখুন।", "Memo No., Memo Date, Challan No ও Challan Date দিন।", "Select Product, Select Warehouse, Quantity ও Enter Price দিয়ে Add New / Update; Save/Update চাপুন।"] },
-      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. দেখা যায়।", "Table-এ Sl. No., Product Name, Quantity, Rate, Total ও Grand Total।"] },
+      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. দেখা যায়।", "Table-এ #, Product Name, Quantity, Rate, Total ও Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "একই পণ্য দুইবার যোগ করা যায় না। ভাউচার না মিললে Don't find sales return দেখাবে; ভাউচার নম্বর দিয়ে আবার খুঁজুন। যে ইনভয়েসের মাল পরে ডেলিভারিতে যায় (Deduct stock on delivery), তাতে শুধু যতটুকু মাল ইতিমধ্যে ডেলিভারি হয়েছে ততটুকুই ফেরত নেওয়া যায়। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -104,7 +104,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ sales.import permission থাকলে।"] },
       { "heading": "আপলোড", "menu": "Invoice → Sales Import", "steps": ["Download Format দিয়ে নমুনা নামান, Upload করুন বা Paste Rows দিয়ে সারি দিন।", "Check with Software চাপুন; Invoices, Invoice Total ও Received Total দেখুন।", "প্রতিটি সারির Status-এ Ready বা ভুলের তালিকা দেখে Save Invoices চাপুন।"] },
-      { "heading": "কলাম", "steps": ["Sl, Customer, Product, Qty, Weight Variance, Rate, Total, Received, Truck Number, Order, Notes ও Status।", "ভুলের উদাহরণ: Customer not found, Product not found, Qty must be greater than 0।"] },
+      { "heading": "কলাম", "steps": ["#, Customer, Product, Qty, Weight Variance, Rate, Total, Received, Truck Number, Order, Notes ও Status।", "ভুলের উদাহরণ: Customer not found, Product not found, Qty must be greater than 0।"] },
       { "heading": "সতর্কতা", "warning": "Save Invoices শেষে বলে দেয় কতগুলো চালান সেভ হলো, কতগুলো ব্যর্থ আর কতগুলো স্টকের অভাবে বাদ গেল। যেগুলো সেভ হয়নি সেগুলো স্ক্রিনে থাকে — ঠিক করে আবার সেভ করুন; সেভ হওয়া সারি সরে যায়, তাই দুবার সেভ হয় না। একবার সেভ হলে সহজে ফেরানো যায় না — মোট অঙ্ক মিলিয়ে নিন।" }
     ]
   },
@@ -118,7 +118,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ trading.combined.create permission থাকলে।"] },
       { "heading": "ফর্ম", "menu": "Invoice → Combined Invoice", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Vehicle Number দিন।", "Select Purchase Order / Sales Order, Amount Tk. (Sales বা Both), Discount Amount ও Notes দিন।", "Select Purchase Order নির্বাচন করলে অর্ডারে বাকি পণ্য একটি হলে সেটি ডান পাশের Select Product, Quantity (বাকি পরিমাণ) ও Purchase Rate-এ বসে, টেবিলে নয়; একাধিক হলে সবগুলো বাকি পরিমাণ (Remaining Qty) ও Purchase Rate সহ টেবিলে বসে, ডান পাশ খালি থাকে; Select Sales Order নির্বাচন করলে Sales Rate বসে। একই পণ্য আগেই টেবিলে থাকলে নতুন লাইন হয় না, শুধু সেই দর বসে। টেবিলের Quantity, Purchase Rate ও Sales Rate সেখানেই লিখে বদলানো যায়, Edit চেপেও বদলানো যায়। অর্ডারের চেয়ে কম বা বেশি পরিমাণেও সেভ হয়।", "Notes-এর পাশে Both / Purchase / Sales / Separate বেছে কোন ভাউচারে নোট যাবে ঠিক করুন।", "Select Product, Bag Number, Weight Variance, Variance Type, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update করুন।"] },
-      { "heading": "মোট", "steps": ["Purchase Tk., Sales Tk. এবং Profit Tk. / Loss Tk. দেখা যায়।", "Table: SL. NO., PRODUCT NAME, WEIGHT VARIANCE, QUANTITY, PURCHASE RATE, PURCHASE, SALES RATE, TOTAL ও ACTION।"] },
+      { "heading": "মোট", "steps": ["Purchase Tk., Sales Tk. এবং Profit Tk. / Loss Tk. দেখা যায়।", "Table: #, PRODUCT NAME, WEIGHT VARIANCE, QUANTITY, PURCHASE RATE, PURCHASE, SALES RATE, TOTAL ও ACTION।"] },
       { "heading": "সতর্কতা", "warning": "Amount Tk. ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। একই পণ্যে Purchase Order ও Sales Order মিলছে না হলে সেভ হবে না। Approved ভাউচার খুললে editable ভাউচার খোলে — মূলটি বদলায় না।" }
     ]
   },
@@ -132,7 +132,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.combined.create permission থাকলে।"] },
       { "heading": "ফর্ম", "menu": "Invoice → Combined Invoice", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Payment Tk., Received Tk. ও Date দিন।", "Purchase Discount, Sales Discount ও Notes দিন; নোট কোন ভাউচারে যাবে নির্বাচন করুন।", "Purchase ও Sales অংশে Memo No., Memo Date, Challan No ও Challan Date দিন।", "Select Product, Select Warehouse, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update; Save চাপুন।"] },
-      { "heading": "মোট", "steps": ["Purchase: Previous Payable, Current Purchase, Discount, Payment Amount Tk. ও Total Tk.।", "Sales: Previous Balance, Current Invoice, Discount, Rcvd Amt Tk. ও Total Tk.।", "Table: SL. NO., PRODUCT NAME, QUANTITY, PURCHASE RATE, PURCHASE, SALES RATE, TOTAL ও ACTION।"] },
+      { "heading": "মোট", "steps": ["Purchase: Previous Payable, Current Purchase, Discount, Payment Amount Tk. ও Total Tk.।", "Sales: Previous Balance, Current Invoice, Discount, Rcvd Amt Tk. ও Total Tk.।", "Table: #, PRODUCT NAME, QUANTITY, PURCHASE RATE, PURCHASE, SALES RATE, TOTAL ও ACTION।"] },
       { "heading": "সতর্কতা", "warning": "Payment Tk., Received Tk., Purchase Discount ও Sales Discount ফাঁকা রাখলে 0 ধরে সেভ হয়। একই পণ্য দুইবার যোগ করা যায় না; স্টক কম হলে Not Enough Stock জানালা আসে। Approved ভাউচার বদলানো যায় না।" }
     ]
   },
@@ -145,7 +145,7 @@
     "intro": "ট্রেডিং ব্যবসার ক্রয় চালান — অর্ডার, বস্তা, ওজন পার্থক্য ও পেমেন্ট সহ।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Purchase", "steps": ["Select Purchase Order নির্বাচন করলে সরবরাহকারী বসে। অর্ডারে বাকি পণ্য একটি হলে সেটি ডান পাশের Select Product, Quantity (বাকি পরিমাণ) ও Price-এ বসে, টেবিলে নয়; একাধিক হলে সবগুলো বাকি পরিমাণ ও দর সহ টেবিলে বসে, ডান পাশ খালি থাকে। টেবিলের Quantity ও Price সেখানেই লিখে বদলানো যায়, Edit চেপেও বদলানো যায়।", "Select Supplier ও Select Purchase Order নির্বাচন করুন।", "Invoice Number, Invoice Date, Vehicle Number, Payment Amount, Discount Amount ও Notes দিন।", "Select Product, Select Warehouse, Bag Number, Weight Variance, Variance Type, Quantity ও Price দিন।", "Add New / Update দিয়ে লাইন যোগ করে Save বা Update চাপুন।"] },
-      { "heading": "তালিকা", "steps": ["Sl. No., Product Name, Weight Variance, Quantity, Rate, Total ও Action; নিচে Grand Total।", "Purchase Order বাছলে Supplier তার থেকেই আসে।"] },
+      { "heading": "তালিকা", "steps": ["#, Product Name, Weight Variance, Quantity, Rate, Total ও Action; নিচে Grand Total।", "Purchase Order বাছলে Supplier তার থেকেই আসে।"] },
       { "heading": "সতর্কতা", "warning": "Discount Amount, Payment Amount ও চার্জের ঘর ফাঁকা রাখলে 0 ধরে সেভ হয়। শাখা Tiles হলে এই স্ক্রিনে Invoice No/Date/Vehicle-এর বদলে Memo/Challan ঘর আসে। Approved ভাউচার বদলানো যায় না।" }
     ]
   },
@@ -158,7 +158,7 @@
     "intro": "কনস্ট্রাকশন শাখার ক্রয় চালান — সাধারণ ইনভয়েস, গাড়ি ও পেমেন্ট; কোনো বস্তা/ভ্যারিয়েন্স নেই।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Purchase", "steps": ["Select Supplier ও Notes দিন; Invoice Number, Invoice Date ও Vehicle Number লিখুন।", "Discount Amount ও Payment Amount দিন।", "Select Product, Select Warehouse, Quantity ও Price দিয়ে Add New / Update করুন।", "Save / Update, Reset, Print বা Home চাপুন।"] },
-      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. দেখা যায়।", "Payment Amount ও লাইনের মোট পয়সা সহ (২ দশমিক) থাকে; Cash supplier হলে Payment-এ নেট মোট হুবহু বসে।", "Table: Sl. No., Product Name, Quantity, Rate, Total ও Grand Total।"] },
+      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. দেখা যায়।", "Payment Amount ও লাইনের মোট পয়সা সহ (২ দশমিক) থাকে; Cash supplier হলে Payment-এ নেট মোট হুবহু বসে।", "Table: #, Product Name, Quantity, Rate, Total ও Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "Discount Amount ও Payment Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। Cash head-এ Payment ঘর বন্ধ থাকে। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -171,7 +171,7 @@
     "intro": "টাইলস/স্যানিটারি শাখার ক্রয় — মেমো-চালানের চার ঘর ও সর্বদা দৃশ্যমান মোট।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Purchase", "steps": ["Select Supplier নির্বাচন করুন; Memo No., Memo Date, Challan No ও Challan Date লিখুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Select Product (Optional) দিয়ে ভাউচারটি কোন পণ্যের বিপরীতে তা দিন।", "Select Product, Select Warehouse, Quantity ও Price দিয়ে Add New / Update; Save চাপুন।"] },
-      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. সবসময় দেখা যায়।", "Table: Sl. No., Product Name, Quantity, Rate, Total ও Grand Total।"] },
+      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. সবসময় দেখা যায়।", "Table: #, Product Name, Quantity, Rate, Total ও Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "Discount Amount, Payment Amount ও চার্জের ঘর ফাঁকা রাখলে 0 ধরে সেভ হয়। একই পণ্য দুইবার যোগ করা যায় না। Invoice Number/Date/Vehicle বা অর্ডার ঘর এই স্ক্রিনে নেই। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -184,7 +184,7 @@
     "intro": "ইলেকট্রনিক্স ক্রয় — প্রতিটি পণ্যের সিরিয়াল নম্বর লিখে স্টক আনা হয়; এই স্ক্রিনে Print নেই।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Purchase", "steps": ["Select Supplier, Notes, Invoice Number, Invoice Date ও Vehicle Number দিন।", "Discount Amount ও Payment Amount দিন।", "Select Product, Select Warehouse, Enter Serial Number, Quantity ও Price দিন।", "Add New / Update দিয়ে লাইন যোগ করে Save বা Update চাপুন।"] },
-      { "heading": "তালিকা", "steps": ["Sl. No., Product Name, Quantity, Rate, Total ও Grand Total দেখা যায়।", "Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. উপরে থাকে।"] },
+      { "heading": "তালিকা", "steps": ["#, Product Name, Quantity, Rate, Total ও Grand Total দেখা যায়।", "Previous Balance, Current Invoice, Discount, Payment Amount ও Total Tk. উপরে থাকে।"] },
       { "heading": "সতর্কতা", "warning": "সিরিয়াল নম্বর ছাড়া লাইন যোগ করলে পরে কোন মোবাইল কার তা বোঝা যাবে না। অনুমোদিত ভাউচার বদলানো যায় না এবং এখানে Print সুবিধা নেই। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -198,7 +198,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.return.view permission থাকলে।"] },
       { "heading": "ফর্ম", "menu": "Invoice → Purchase Return", "steps": ["Select Supplier ও Notes দিন।", "Purchase Invoice Number, Purchase Invoice Date ও Vehicle Number লিখুন।", "Discount Amount ও Cash Received দিন।", "Select Product, Select Warehouse, Quantity ও Price দিয়ে Add New / Update; Save চাপুন।"] },
-      { "heading": "মোট", "steps": ["Total Tk. একটি আলাদা অঙ্ক হিসেবে দেখা যায়; balance summary নেই।", "Table: Sl. No., Product Name, Quantity, Rate, Total ও Grand Total।"] },
+      { "heading": "মোট", "steps": ["Total Tk. একটি আলাদা অঙ্ক হিসেবে দেখা যায়; balance summary নেই।", "Table: #, Product Name, Quantity, Rate, Total ও Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "এই স্ক্রিনে Save বাটন সবসময় Save, Update নয়। ভাউচার সেভ হলে Print সক্রিয় হয়; Discount Amount ও Cash Received ফাঁকা রাখলে 0 ধরে সেভ হয়।" }
     ]
   },
@@ -212,7 +212,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.return.view permission থাকলে।"] },
       { "heading": "ফর্ম", "menu": "Invoice → Purchase Return", "steps": ["Select Supplier, Purchase Invoice Number ও Purchase Invoice Date দিন।", "Received Amount, Discount Amount ও Notes লিখুন।", "Memo No., Memo Date, Challan No ও Challan Date দিন।", "Select Product, Select Warehouse, Quantity ও Enter Price দিয়ে Add New / Update; Save/Update চাপুন।"] },
-      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Received Amount ও Total Tk. দেখা যায়।", "Table: Sl. No., Product Name, Quantity, Rate, Total ও Grand Total।"] },
+      { "heading": "মোট", "steps": ["Previous Balance, Current Invoice, Discount, Received Amount ও Total Tk. দেখা যায়।", "Table: #, Product Name, Quantity, Rate, Total ও Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "দর ঘরের নাম Enter Price (Price নয়)। একই পণ্য দুইবার যোগ করা যায় না; ভাউচার না মিললে Don't find purchase return দেখাবে।" }
     ]
   },
@@ -226,7 +226,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.import permission থাকলে।"] },
       { "heading": "আপলোড", "menu": "Invoice → Purchase Import", "steps": ["Download Format দিয়ে নমুনা নামান, Upload করুন বা Paste Rows দিন।", "Check with Software চাপুন; Invoices, Invoice Total ও Payment Total দেখুন।", "Status-এ Ready বা ভুলের তালিকা দেখে Save Invoices চাপুন।"] },
-      { "heading": "কলাম", "steps": ["Sl, Supplier, Product, Qty, Weight Variance, Rate, Total, Payment, Truck Number, Order, Notes ও Status।", "ভুলের উদাহরণ: Supplier not found, Product not found, Qty must be greater than 0।"] },
+      { "heading": "কলাম", "steps": ["#, Supplier, Product, Qty, Weight Variance, Rate, Total, Payment, Truck Number, Order, Notes ও Status।", "ভুলের উদাহরণ: Supplier not found, Product not found, Qty must be greater than 0।"] },
       { "heading": "সতর্কতা", "warning": "ভুল সারি ঠিক না করে সেভ করা যায় না। এখানে চালান নম্বর বা তারিখ লেখা হয় না — এক সারি এক লাইন হিসেবে ক্রয় চালান তৈরি হয়। সার্ভার কিছু চালান ফিরিয়ে দিলে বার্তায় দেখায় কতগুলো সেভ হলো আর কতগুলো ফেরত এল; শুধু ফেরত আসা সারি স্ক্রিনে থাকে — ঠিক করে আবার Save Invoices চাপুন।" }
     ]
   }

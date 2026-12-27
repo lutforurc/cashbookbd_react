@@ -7,7 +7,7 @@
     "video": "",
     "intro": "পাঠানো এসএমএসগুলোর তালিকা — কাকে, কী লেখা, কোন মাধ্যমে গেল এবং গেল কি না।",
     "sections": [
-      { "heading": "লগ", "menu": "Admin → SMS → SMS Logs", "steps": ["Branch নির্বাচন করুন, Search বক্সে নাম বা মোবাইল লিখে Search করুন।", "Sl., Name, Mobile, Message, Provider, Status, Attempts, Sent At ও Created At দেখা যায়।","Name আসে যে পার্টিকে মেসেজ পাঠানো হয়েছে তার নাম থেকে। পার্টি না থাকলে, যেমন হোটেল বুকিং বা walk-in বিক্রিতে, পাঠানোর সময় যে নাম লেখা ছিল (Who is booking বা ইনভয়েসের নাম) সেটাই দেখায়।"] },
+      { "heading": "লগ", "menu": "Admin → SMS → SMS Logs", "steps": ["Branch নির্বাচন করুন, Search বক্সে নাম বা মোবাইল লিখে Search করুন।", "#, Name, Mobile, Message, Provider, Status, Attempts, Sent At ও Created At দেখা যায়।","Name আসে যে পার্টিকে মেসেজ পাঠানো হয়েছে তার নাম থেকে। পার্টি না থাকলে, যেমন হোটেল বুকিং বা walk-in বিক্রিতে, পাঠানোর সময় যে নাম লেখা ছিল (Who is booking বা ইনভয়েসের নাম) সেটাই দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "Status ব্যর্থ হলে Attempts দেখুন; বারবার পাঠানোর আগে নম্বর ঠিক আছে কি না মিলিয়ে নিন।" }
     ]
   },
@@ -19,7 +19,7 @@
     "video": "",
     "intro": "বারবার ব্যবহৃত এসএমএসের নমুনা তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → SMS → SMS Templates", "steps": ["Search দিয়ে Template বা Placeholders খুঁজুন।", "Sl., Template, Placeholders, Message, Status ও Updated দেখা যায়।", "New Template দিয়ে নতুন; view / edit / delete আইকনে পুরনো নমুনা সামলান।","যে শাখায় হোটেলের রুম সেটআপ করা আছে, সেখানে Hotel Booking Confirmed (hotel_booking_confirmed) নমুনা নিজে থেকেই তৈরি হয়। হোটেল বুকিং সেভ হওয়ার সময় এটি নিজে থেকেই যায়। চলক: {{party_name}}, {{mobile}}, {{booking_date}}, {{booking_no}}, {{check_in}}, {{check_out}}, {{rooms}}, {{nights}}, {{adults}}, {{children}}, {{total_bill}}, {{advance}}, {{due}}, {{room_tariff}}, {{branch_name}}, {{branch_mobile}}। {{total_bill}} হলো Booking summary-র Total; {{advance}} বুকিংয়ের সাথে নেওয়া অগ্রিম আর {{due}} = Total − Advance। অগ্রিম না নিলে {{advance}} ও {{due}} খালি থাকে, তাই নমুনায় এগুলো [[ ]]-এর ভিতরে রাখা, যাতে ওই লাইন বাদ পড়ে। {{room_tariff}}-ও {{total_bill}}-এর সমান, পুরনো নমুনার জন্য রাখা। {{branch_mobile}}-এ শাখার Phone যেমন লেখা আছে তেমনই যায়।"] },
+      { "heading": "তালিকা", "menu": "Admin → SMS → SMS Templates", "steps": ["Search দিয়ে Template বা Placeholders খুঁজুন।", "#, Template, Placeholders, Message, Status ও Updated দেখা যায়।", "New Template দিয়ে নতুন; view / edit / delete আইকনে পুরনো নমুনা সামলান।","যে শাখায় হোটেলের রুম সেটআপ করা আছে, সেখানে Hotel Booking Confirmed (hotel_booking_confirmed) নমুনা নিজে থেকেই তৈরি হয়। হোটেল বুকিং সেভ হওয়ার সময় এটি নিজে থেকেই যায়। চলক: {{party_name}}, {{mobile}}, {{booking_date}}, {{booking_no}}, {{check_in}}, {{check_out}}, {{rooms}}, {{nights}}, {{adults}}, {{children}}, {{total_bill}}, {{advance}}, {{due}}, {{room_tariff}}, {{branch_name}}, {{branch_mobile}}। {{total_bill}} হলো Booking summary-র Total; {{advance}} বুকিংয়ের সাথে নেওয়া অগ্রিম আর {{due}} = Total − Advance। অগ্রিম না নিলে {{advance}} ও {{due}} খালি থাকে, তাই নমুনায় এগুলো [[ ]]-এর ভিতরে রাখা, যাতে ওই লাইন বাদ পড়ে। {{room_tariff}}-ও {{total_bill}}-এর সমান, পুরনো নমুনার জন্য রাখা। {{branch_mobile}}-এ শাখার Phone যেমন লেখা আছে তেমনই যায়।"] },
       { "heading": "সতর্কতা", "warning": "Status Inactive হলে নমুনাটি পাঠানোর সময় বাছাইয়ে আসে না।" }
     ]
   },
@@ -204,7 +204,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ customer.dashboard permission থাকলে।"] },
       { "heading": "সারসংক্ষেপ", "menu": "Customer → Dashboard", "steps": ["উপরের প্যানেলে বড় করে Balance Due, পাশে Total Payment ও Total Received; সবুজ বারে মোট কত শতাংশ পরিশোধ হয়েছে দেখা যায়।", "Overview, Statement, Due, Installments ও Payments ট্যাব নির্বাচন করুন।", "Installment Summary-তে Total, Paid, Due ও Overdue দেখা যায়।", "Statement ট্যাবে Opening + Total Debit − Total Credit = Closing হিসাবটা দেখা যায়।", "ফোনে টেবিলের বদলে প্রতিটি সারি কার্ডের মতো দেখায়; পাশে স্ক্রল করতে হয় না।"] },
-      { "heading": "বিস্তারিত", "steps": ["Installment Information-এ Sl. No., Invoice. No, Install. No, Due Date, Amount ও Status থাকে।", "Payment History-এ Vr. No, Vr. date, Inst. No ও Amount থাকে।", "Logout দিয়ে বেরোন; পাশের Light / Dark / Modern সুইচে থিম বদলান — স্টাফ মেনুর মতোই।"] },
+      { "heading": "বিস্তারিত", "steps": ["Installment Information-এ #, Invoice. No, Install. No, Due Date, Amount ও Status থাকে।", "Payment History-এ Vr. No, Vr. date, Inst. No ও Amount থাকে।", "Logout দিয়ে বেরোন; পাশের Light / Dark / Modern সুইচে থিম বদলান — স্টাফ মেনুর মতোই।"] },
       { "heading": "সতর্কতা", "warning": "Balance মানে Received বিয়োগ Payment; কোন কিস্তি কখন দিতে হবে তা Due ট্যাবে দেখুন।" }
     ]
   },
@@ -295,7 +295,7 @@
     "intro": "কোম্পানির সব ব্যবহারকারী, তাদের শাখা, পদ ও চালু/বন্ধ অবস্থা।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ all.user.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Users → User List", "steps": ["Search দিয়ে নাম, ইমেইল বা মোবাইল খুঁজুন; All companies দিয়ে সব কোম্পানি দেখুন।", "Sl. No., User Name, Company, Working Branch, Email, Mobile ও Role দেখা যায়। একাধিক রোল থাকলে Role ঘরে সবগুলোই দেখায়।", "সুইচ দিয়ে চালু/বন্ধ, Edit user দিয়ে বদল, Generate temporary password দিয়ে সাময়িক পাসওয়ার্ড দিন।"] },
+      { "heading": "তালিকা", "menu": "Admin → Users → User List", "steps": ["Search দিয়ে নাম, ইমেইল বা মোবাইল খুঁজুন; All companies দিয়ে সব কোম্পানি দেখুন।", "#, User Name, Company, Working Branch, Email, Mobile ও Role দেখা যায়। একাধিক রোল থাকলে Role ঘরে সবগুলোই দেখায়।", "সুইচ দিয়ে চালু/বন্ধ, Edit user দিয়ে বদল, Generate temporary password দিয়ে সাময়িক পাসওয়ার্ড দিন।"] },
       { "heading": "সতর্কতা", "warning": "নিজের অ্যাকাউন্ট বন্ধ করা যায় না। বন্ধ করলে ব্যবহারকারী ঢুকতে পারবে না, কিন্তু তার তথ্য মোছে না।" }
     ]
   },
@@ -321,7 +321,7 @@
     "intro": "কোম্পানির মালিক ও সাধারণ ব্যবহারকারীদের আলাদা করে দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.user permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Users → Company User", "steps": ["Show all users দিয়ে সব দেখুন; Search দিয়ে খুঁজুন।", "Sl. No., User Name, Company, Working Branch, Email/Phone, Role ও Action দেখা যায়।", "Add User দিয়ে নতুন ব্যবহারকারী; সীমা পূর্ণ হলে User Limit Full দেখায়।"] },
+      { "heading": "তালিকা", "menu": "Admin → Users → Company User", "steps": ["Show all users দিয়ে সব দেখুন; Search দিয়ে খুঁজুন।", "#, User Name, Company, Working Branch, Email/Phone, Role ও Action দেখা যায়।", "Add User দিয়ে নতুন ব্যবহারকারী; সীমা পূর্ণ হলে User Limit Full দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "কোম্পানির ব্যবহারকারীর সীমা প্ল্যান অনুযায়ী; সীমা পূর্ণ হলে আগে প্ল্যান বদলাতে হবে।" }
     ]
   },
@@ -334,7 +334,7 @@
     "intro": "এখন কে সাইন ইন করে আছে এবং শেষ কখন দেখা গেছে।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ online.users permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Users → Online Users", "steps": ["Refresh চাপুন।", "Sl. No., Status (Online), User Name, Working Branch, Email, Role ও Last Seen দেখা যায়।"] },
+      { "heading": "তালিকা", "menu": "Admin → Users → Online Users", "steps": ["Refresh চাপুন।", "#, Status (Online), User Name, Working Branch, Email, Role ও Last Seen দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "Last Seen পুরনো হলে ব্যবহারকারী ব্রাউজার বন্ধ করে থাকতে পারেন; এটি লগআউটের প্রমাণ নয়।" }
     ]
   },
@@ -346,7 +346,7 @@
     "video": "",
     "intro": "কে কখন ঢুকেছে, কোথা থেকে এবং বেরিয়েছে কি না।",
     "sections": [
-      { "heading": "ইতিহাস", "menu": "Admin → Users → Login History", "steps": ["From ও Result (All/Signed in/Refused) দিন; Search করুন।", "Sl. No., User, Result, Company / Branch, Logged In, Logged Out, Duration, IP Address ও Device দেখা যায়।", "Reset দিয়ে ফিল্টার মুছুন।"] },
+      { "heading": "ইতিহাস", "menu": "Admin → Users → Login History", "steps": ["From ও Result (All/Signed in/Refused) দিন; Search করুন।", "#, User, Result, Company / Branch, Logged In, Logged Out, Duration, IP Address ও Device দেখা যায়।", "Reset দিয়ে ফিল্টার মুছুন।"] },
       { "heading": "Logged Out কলাম", "steps": ["শুধু সময় থাকলে ব্যবহারকারী নিজে Logout করেছেন।", "Last active · logged in again: Logout না করে একই ডিভাইসে আবার Login করেছেন; সময়টি আগের সেশনের শেষ ব্যবহারের।", "Last active · device removed: ডিভাইসটি তালিকা থেকে সরানো হয়েছে; সময়টি শেষ ব্যবহারের।", "নতুন রেজিস্ট্রেশন করে সরাসরি ঢুকলেও একটি Signed in সারি থাকে।"] },
       { "heading": "সতর্কতা", "warning": "Refused মানে ঢুকতে পারেনি; Not signed out মানে সেশন বন্ধ হয়নি — নিরাপত্তার জন্য দেখে নিন।" }
     ]
@@ -442,7 +442,7 @@
     "intro": "এই ইনস্টলে থাকা কোম্পানিগুলোর তালিকা।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Company & Branch → Company Settings", "steps": ["Search দিয়ে নাম বা মোবাইল খুঁজুন।", "Sl. No., Name of Company, Logo, Logo Dark, Contact Person, Phone/Mobile ও Action দেখা যায়।", "Edit company দিয়ে তথ্য বদলান।"] },
+      { "heading": "তালিকা", "menu": "Admin → Company & Branch → Company Settings", "steps": ["Search দিয়ে নাম বা মোবাইল খুঁজুন।", "#, Name of Company, Logo, Logo Dark, Contact Person, Phone/Mobile ও Action দেখা যায়।", "Edit company দিয়ে তথ্য বদলান।"] },
       { "heading": "সতর্কতা", "warning": "কোম্পানি মোছার কাজ এখানে নেই; মোছার অনুরোধ Admin → Account Deletions দিয়ে যায়।" }
     ]
   },

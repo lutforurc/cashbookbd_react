@@ -692,7 +692,7 @@ const ExpenseReport = (user: any) => {
             <table className="min-w-full table-fixed text-left text-sm text-[rgb(var(--c-text))]">
               <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-[rgb(var(--c-text))]">
                 <tr>
-                  <th className="w-16 px-3 py-3 text-center">{t("uiLabel.Sl. No")}</th>
+                  <th className="w-14 whitespace-nowrap px-2 py-3 text-center">#</th>
                   <th className="w-80 px-3 py-3">{t("uiLabel.Account")}</th>
                   <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Opening Dr")}</th>
                   <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Opening Cr")}</th>
@@ -705,7 +705,7 @@ const ExpenseReport = (user: any) => {
               <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 {selectedDetailRows.map((detailRow, index) => (
                   <tr key={detailRow.key}>
-                    <td className="px-3 py-2 text-center">{index + 1}</td>
+                    <td className="whitespace-nowrap px-2 py-2 text-center">{index + 1}</td>
                     <td className="px-3 py-2">{detailRow.name}</td>
                     <td className="px-3 py-2 text-right">{thousandSeparator(detailRow.openingDebit)}</td>
                     <td className="px-3 py-2 text-right">{thousandSeparator(detailRow.openingCredit)}</td>

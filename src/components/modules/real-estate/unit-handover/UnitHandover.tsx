@@ -468,7 +468,7 @@ const UnitHandover = () => {
             <table className="w-full text-sm">
               <thead>
                 <tr className={`${TABLE_HEAD} text-left`}>
-                  <th className="p-2 text-center font-medium">{t('handover.slNo')}</th>
+                  <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center font-medium">#</th>
                   <th className="p-2 font-medium">{t('handover.unit')}</th>
                   <th className="p-2 font-medium">{t('handover.customer')}</th>
                   <th className="p-2 text-right font-medium">{t('handover.salePrice')}</th>
@@ -490,7 +490,7 @@ const UnitHandover = () => {
                       key={row.unit_id}
                       className={`border-l-4 ${style.edge} border-t border-t-[rgb(var(--c-border))] hover:bg-gray-50/70 dark:hover:bg-white/5`}
                     >
-                      <td className="p-2 text-center tabular-nums text-gray-500">{index + 1}</td>
+                      <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center tabular-nums text-gray-500">{index + 1}</td>
                       <td className="p-2 font-medium">
                         {row.unit_no}
                         {row.parking_no && (
@@ -715,7 +715,7 @@ const UnitHandover = () => {
                 notCompleteShort: t('handover.notCompleteShort'),
                 buildingCost: t('handover.buildingCost'),
                 costSplit: t('handover.costSplit', { direct: money(data.cost?.direct), common: money(data.cost?.common_share) }),
-                slNo: t('handover.slNo'),
+                slNo: '#',
                 unit: t('handover.unit'),
                 customer: t('handover.customer'),
                 salePrice: t('handover.salePrice'),

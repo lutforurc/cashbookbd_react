@@ -377,7 +377,7 @@ const SalesSummaryReport: React.FC = () => {
         <table className="min-w-full border-collapse text-left text-sm text-[rgb(var(--c-text))]">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
             <tr>
-              <th className={`${cell} w-20 text-center`}>{t('uiLabel.Sl. No')}</th>
+              <th className={`border ${TABLE_LINE} w-[1%] whitespace-nowrap px-2 py-2 text-center`}>#</th>
               <th className={cell}>{t('uiLabel.Customer Name')}</th>
               <th className={`${cell} w-40 text-right`}>{t('uiLabel.Sales Amount')}</th>
               <th className={`${cell} w-40 text-right`}>{t('uiLabel.Received Amt')}</th>
@@ -389,7 +389,7 @@ const SalesSummaryReport: React.FC = () => {
             {customers.length ? (
               customers.map((customer, index) => (
                 <tr key={customer.customer_id} className="hover:bg-indigo-50 dark:hover:bg-gray-700">
-                  <td className={`${cell} text-center align-middle`}>{index + 1}</td>
+                  <td className={`border ${TABLE_LINE} w-[1%] whitespace-nowrap px-2 py-2 text-center align-middle`}>{index + 1}</td>
                   <td className={`${cell} align-middle`}>
                     <CustomerCell customer={customer} />
                   </td>

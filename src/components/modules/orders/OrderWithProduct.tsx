@@ -502,9 +502,9 @@ const OrderWithProduct = ({
     () => [
       {
         key: 'sl',
-        header: 'SL. NO',
+        header: '#',
         headerClass: 'text-center',
-        cellClass: 'text-center w-20',
+        cellClass: 'text-center',
       },
       {
         key: 'challanNo',

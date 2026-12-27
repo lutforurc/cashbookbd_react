@@ -44,9 +44,9 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
  */
 const printDetailLineClass = '-mx-2 border-b border-gray-900 px-2';
 
-/** ...and the row's last line is left to the cell's own border to close. */
-const printDetailRule = (hasNote: boolean, index: number, length: number) =>
-  index < length - 1 || hasNote ? printDetailLineClass : '';
+/** A rule only between two product lines -- none under the last, none for one product. */
+const printDetailRule = (_hasNote: boolean, index: number, length: number) =>
+  index < length - 1 ? printDetailLineClass : '';
 
 const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
   (
@@ -391,14 +391,14 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
 
                             <td
                               style={{ fontSize: fs }}
-                              className="border border-gray-900 px-2 py-1 text-right align-top"
+                              className={`border border-gray-900 px-2 py-1 text-right ${details.length === 1 ? 'align-middle' : 'align-top'}`}
                             >
                               {showProductDetails && details?.length ? (
                                 <>
                                   {/* The account line the product cell draws above
                                       its products, stood in for here so the rules
                                       below it land level across the row. */}
-                                  {coaName ? (
+                                  {coaName && details.length > 1 ? (
                                     <div
                                       className="invisible select-none"
                                       style={{ fontSize: fs, lineHeight: getCompactLineHeight(fs) }}
@@ -431,11 +431,11 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
 
                             <td
                               style={{ fontSize: fs }}
-                              className="border border-gray-900 px-2 py-1 text-right align-top"
+                              className={`border border-gray-900 px-2 py-1 text-right ${details.length === 1 ? 'align-middle' : 'align-top'}`}
                             >
                               {showProductDetails && details?.length ? (
                                 <>
-                                  {coaName ? (
+                                  {coaName && details.length > 1 ? (
                                     <div
                                       className="invisible select-none"
                                       style={{ fontSize: fs, lineHeight: getCompactLineHeight(fs) }}
@@ -467,11 +467,11 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
 
                             <td
                               style={{ fontSize: fs }}
-                              className="border border-gray-900 px-2 py-1 text-right align-top"
+                              className={`border border-gray-900 px-2 py-1 text-right ${details.length === 1 ? 'align-middle' : 'align-top'}`}
                             >
                               {showProductDetails && details?.length ? (
                                 <>
-                                  {coaName ? (
+                                  {coaName && details.length > 1 ? (
                                     <div
                                       className="invisible select-none"
                                       style={{ fontSize: fs, lineHeight: getCompactLineHeight(fs) }}

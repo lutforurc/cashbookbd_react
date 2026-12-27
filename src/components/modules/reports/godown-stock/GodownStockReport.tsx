@@ -238,7 +238,7 @@ const GodownStockReport = ({ user }: any) => {
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-[rgb(var(--c-text))]">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-[rgb(var(--c-text))]">
             <tr>
-              <th className="w-[80px] px-3 py-3 text-center font-semibold">{t("uiLabel.Sl. No")}</th>
+              <th className="w-14 whitespace-nowrap px-2 py-3 text-center font-semibold">#</th>
               <th className="px-3 py-3 font-semibold">{t("uiLabel.Warehouse")}</th>
               <th className="px-3 py-3 font-semibold">{t("uiLabel.Product")}</th>
               <th className="w-[110px] px-3 py-3 font-semibold">{t("uiLabel.Unit")}</th>
@@ -256,7 +256,7 @@ const GodownStockReport = ({ user }: any) => {
                       : ""
                   }`}
                 >
-                  <td className="px-3 py-2 text-center">{index + 1}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-center">{index + 1}</td>
                   <td className="px-3 py-2">{row.warehouse}</td>
                   <td className="px-3 py-2">{row.product_name}</td>
                   <td className="px-3 py-2">{row.unit || '-'}</td>
@@ -289,7 +289,7 @@ const GodownStockReport = ({ user }: any) => {
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 border border-gray-400">
           <thead className="bg-gray-300 text-xs uppercase text-gray-800">
             <tr>
-              <th className="w-[80px] px-3 py-2 text-center font-semibold border border-gray-400">{t("uiLabel.Sl. No")}</th>
+              <th className="w-10 whitespace-nowrap px-2 py-2 text-center font-semibold border border-gray-400">#</th>
               <th className="px-3 py-2 font-semibold border border-gray-400">{t("uiLabel.Warehouse")}</th>
               <th className="px-3 py-2 font-semibold border border-gray-400">{t("uiLabel.Product")}</th>
               <th className="w-[110px] px-3 py-2 font-semibold border border-gray-400">{t("uiLabel.Unit")}</th>
@@ -299,7 +299,7 @@ const GodownStockReport = ({ user }: any) => {
           <tbody>
             {rows.map((row, index) => (
               <tr key={index}>
-                <td className="px-3 py-2 text-center border border-gray-400">{index + 1}</td>
+                <td className="whitespace-nowrap px-2 py-2 text-center border border-gray-400">{index + 1}</td>
                 <td className="px-3 py-2 border border-gray-400">{row.warehouse}</td>
                 <td className="px-3 py-2 border border-gray-400">{row.product_name}</td>
                 <td className="px-3 py-2 border border-gray-400">{row.unit || '-'}</td>

@@ -780,7 +780,7 @@ const SoldUnitList: React.FC = () => {
         <table className="w-full min-w-[960px] border-collapse">
           <thead>
             <tr className={`${TABLE_HEAD} text-left text-sm`}>
-              <th className={`${cellBase} w-12 text-center`}>Sl</th>
+              <th className={`${cellBase} w-[1%] whitespace-nowrap text-center`}>#</th>
               <th className={`${cellBase} w-64`}>Customer</th>
               <th className={cellBase}>Unit / Parking</th>
               <th className={`${cellBase} w-32 text-right`}>Amount</th>
@@ -838,7 +838,7 @@ const SoldUnitList: React.FC = () => {
                             <>
                               <td
                                 rowSpan={customerRowSpan}
-                                className={`${cellBase} text-center align-middle font-semibold`}
+                                className={`${cellBase} w-[1%] whitespace-nowrap text-center align-middle font-semibold`}
                                 style={{
                                   ...edgeStyle(color, {
                                     top: true,

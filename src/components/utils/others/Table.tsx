@@ -50,6 +50,8 @@ export interface Column {
   sortKey?: string;
 }
 
+type SerialMarked = TableHeaderCell & { serial?: boolean };
+
 export type SortDirection = 'asc' | 'desc';
 
 /** Which column is sorted, and which way -- the shape a screen keeps and sends. */
@@ -152,15 +154,35 @@ const STORAGE_PREFIX = 'table-cols:';
 const UNSIZED_COLUMN_PX = 200;
 
 /**
+ * The serial-number column, known by its key: every screen names it one of
+ * these, whatever its heading says in whichever language.
+ *
+ * It is headed "#" and kept as narrow as its numbers (owner, 27 Dec 2026), so
+ * the room goes to the columns that hold words. A width or w-* class a screen
+ * passed for it is ignored: under table-fixed an unsized column takes a full
+ * share, and the old per-screen widths were all wider than the digits.
+ */
+const SERIAL_KEYS = new Set(['sl', 'sl_no', 'sl_number', 'serial', 'serial_no', 'serial_number', '__sl']);
+export const isSerialColumn = (column: Column) => SERIAL_KEYS.has(String(column.key));
+/** Five digits and px-2 either side. */
+const SERIAL_WIDTH_PX = 56;
+const SERIAL_CELL = 'w-[1%] whitespace-nowrap px-2 text-center';
+/** A screen's own width classes, taken off the serial column. */
+const withoutWidth = (classes?: string) =>
+  String(classes || '').replace(/(^|\s)(?:[\w-]+:)*!?(?:min-|max-)?w-\S+/g, ' ');
+const columnWidth = (column: Column) => (isSerialColumn(column) ? SERIAL_WIDTH_PX : column.width);
+
+/**
  * The narrowest the table may be for its columns' widths to hold: the pixel
  * widths summed, UNSIZED_COLUMN_PX for each column without one. A percentage
  * is a share of whatever width the table ends up with, so it adds nothing.
  */
 export const tableWidthPx = (columns: Column[]): number =>
   columns.reduce((sum, column) => {
-    if (column.width === undefined || column.width === '') return sum + UNSIZED_COLUMN_PX;
-    if (typeof column.width === 'number') return sum + column.width;
-    return /^\s*\d+(\.\d+)?px\s*$/.test(column.width) ? sum + parseFloat(column.width) : sum;
+    const width = columnWidth(column);
+    if (width === undefined || width === '') return sum + UNSIZED_COLUMN_PX;
+    if (typeof width === 'number') return sum + width;
+    return /^\s*\d+(\.\d+)?px\s*$/.test(width) ? sum + parseFloat(width) : sum;
   }, 0);
 
 const readHidden = (key: string): string[] => {
@@ -661,6 +683,21 @@ const Table: React.FC<TableProps> = ({
     return out;
   };
 
+  /**
+   * A screen's own first heading row: the one-column cell standing over the
+   * serial column is headed "#" like the generated row. Only the first row --
+   * a later row's cells start after whatever the first row's rowSpans hold.
+   */
+  const markSerialHeads = (cells: TableHeaderCell[]): SerialMarked[] => {
+    let index = 0;
+    return cells.map((headCell) => {
+      const span = Math.max(1, Number(headCell.colSpan) || 1);
+      const serial = span === 1 && Boolean(allColumns[index]) && isSerialColumn(allColumns[index]);
+      index += span;
+      return serial ? { ...headCell, serial } : headCell;
+    });
+  };
+
   const totalRows = rows.length;
   const pageSize = Number(perPage || 0);
   const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(totalRows / pageSize)) : 1;
@@ -749,7 +786,7 @@ const Table: React.FC<TableProps> = ({
             {visibleColumns.map((col) => (
               <col
                 key={col.key}
-                style={col.width ? { width: col.width } : undefined}
+                style={columnWidth(col) ? { width: columnWidth(col) } : undefined}
               />
             ))}
           </colgroup>
@@ -758,14 +795,18 @@ const Table: React.FC<TableProps> = ({
           {headerRows && headerRows.length > 0 ? (
             headerRows.map((row, rowIndex) => (
               <tr key={rowIndex}>
-                {withoutHidden(row).map((headerCell, cellIndex) => (
+                {withoutHidden(rowIndex === 0 ? markSerialHeads(row) : row).map((headerCell, cellIndex) => (
                   <th
                     key={`${rowIndex}-${cellIndex}`}
                     colSpan={headerCell.colSpan}
                     rowSpan={headerCell.rowSpan}
-                    className={`px-3 py-3 font-semibold align-middle ${cell} ${headerCell.className || ""}`}
+                    className={
+                      (headerCell as SerialMarked).serial
+                        ? `${SERIAL_CELL} py-3 font-semibold align-middle ${cell} ${withoutWidth(headerCell.className)}`
+                        : `px-3 py-3 font-semibold align-middle ${cell} ${headerCell.className || ""}`
+                    }
                   >
-                    {headerCell.label}
+                    {(headerCell as SerialMarked).serial ? '#' : headerCell.label}
                   </th>
                 ))}
               </tr>
@@ -775,9 +816,13 @@ const Table: React.FC<TableProps> = ({
               {visibleColumns.map((column) => (
                 <th
                   key={column.key}
-                  className={`px-3 py-3 font-semibold align-middle ${cell} ${column.headerClass || ""}`}
+                  className={
+                    isSerialColumn(column)
+                      ? `${SERIAL_CELL} py-3 font-semibold align-middle ${cell} ${withoutWidth(column.headerClass)}`
+                      : `px-3 py-3 font-semibold align-middle ${cell} ${column.headerClass || ""}`
+                  }
                 >
-                  {column.header}
+                  {isSerialColumn(column) ? '#' : column.header}
                 </th>
               ))}
             </tr>
@@ -807,7 +852,11 @@ const Table: React.FC<TableProps> = ({
                     {visibleColumns.map((col) => (
                       <td
                         key={col.key}
-                        className={`truncate px-3 py-2 align-middle ${cell} ${col.cellClass || ""}`}
+                        className={
+                          isSerialColumn(col)
+                            ? `${SERIAL_CELL} py-2 align-middle ${cell} ${withoutWidth(col.cellClass)}`
+                            : `truncate px-3 py-2 align-middle ${cell} ${col.cellClass || ""}`
+                        }
                       >
                         {col.render ? col.render(row, absoluteIndex) : row[col.key]}
                       </td>

@@ -452,7 +452,7 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
           <tr className="avoid-break">
             <td
               style={{ fontSize: fs }}
-              className={`border border-l-0 border-gray-900 px-2 ${cellPy} w-[70px] text-center`}
+              className={`border border-l-0 border-gray-900 px-2 ${cellPy} w-10 whitespace-nowrap text-center`}
             >
               {r.idx}
             </td>
@@ -626,9 +626,9 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
                   <tr>
                     <th
                       style={{ fontSize: fs }}
-                      className={`border border-l-0 border-gray-900 px-2 ${cellPy} w-[70px] text-center`}
+                      className={`border border-l-0 border-gray-900 px-2 ${cellPy} w-10 whitespace-nowrap text-center`}
                     >
-                      {t('uiLabel.Sl. No').toUpperCase()}
+                      #
                     </th>
                     {/*
                       ⚠️ The heading names the parts, not just the first of them:

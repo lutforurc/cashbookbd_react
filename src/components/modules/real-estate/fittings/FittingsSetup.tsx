@@ -539,7 +539,7 @@ const FittingsSetup = () => {
               amount: t('fittings.amount'),
               total: t('fittings.total'),
               notes: t('fittings.notes'),
-              slNo: t('fittings.slNo'),
+              slNo: '#',
               customerSign: t('fittings.customerSign'),
               companySign: t('fittings.companySign'),
             }}

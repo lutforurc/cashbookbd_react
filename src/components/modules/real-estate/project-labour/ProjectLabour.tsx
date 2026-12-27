@@ -737,7 +737,7 @@ const ProjectLabour = () => {
         <table className="min-w-[760px] w-full text-left text-sm text-gray-500 dark:text-gray-400">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
             <tr>
-              <th scope="col" className="w-16 px-2 py-2">{t('appVersion.slNo')}</th>
+              <th scope="col" className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
               <th scope="col" className="px-2 py-2">{t('uiLabel.Item Name')}</th>
               <th scope="col" className="px-2 py-2">{t('uiLabel.Project / Building')}</th>
               <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Quantity')}</th>
@@ -757,7 +757,7 @@ const ProjectLabour = () => {
                     : TABLE_BODY)
                 }
               >
-                <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
+                <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
                 <td className="px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {row.productName}
                 </td>

@@ -197,7 +197,7 @@ const EmployeeCollection = (user: any) => {
           <table className="w-full min-w-[860px] border-collapse text-sm" style={{ fontSize }}>
             <thead>
               <tr className={`${TABLE_HEAD} text-sm font-bold`}>
-                <th className="w-10 px-2 py-3 text-center">{t('employeeCollection.sl')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-3 text-center">#</th>
                 <th className="px-3 py-3 text-left">{t('employeeCollection.name')}</th>
                 <th className="px-3 py-3 text-right whitespace-nowrap">{t('employeeCollection.collection')}</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">{t('employeeCollection.collPercent')}</th>
@@ -214,7 +214,7 @@ const EmployeeCollection = (user: any) => {
                   const percent = collectionPercent(row);
                   return (
                     <tr key={`${row.asign_officer}-${index}`} className={TABLE_BODY}>
-                      <td className="px-2 py-3 text-center">{index + 1}</td>
+                      <td className="w-[1%] whitespace-nowrap px-2 py-3 text-center">{index + 1}</td>
                       <td className="px-3 py-3">{row.asign_officer}</td>
                       <td className="px-3 py-3 text-right whitespace-nowrap">{money(row.collection)}</td>
                       <td className="px-3 py-3 text-center whitespace-nowrap">{formatPercent(percent)}</td>

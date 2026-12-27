@@ -117,7 +117,7 @@ const StockAlertPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="stock-alert-print-table w-full table-fixed border-collapse">
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="w-10 border border-gray-900 px-1.5 py-1 text-center">{t('uiLabel.SL')}</th>
+                  <th className="w-[2.5rem] whitespace-nowrap border border-gray-900 px-2 py-1 text-center">#</th>
                   <th className="w-32 border border-gray-900 px-1.5 py-1">{t('uiLabel.Brand')}</th>
                   <th className="w-36 border border-gray-900 px-1.5 py-1">{t('uiLabel.Category')}</th>
                   <th className="border border-gray-900 px-1.5 py-1">{t('uiLabel.Product')}</th>
@@ -149,7 +149,7 @@ const StockAlertPrint = React.forwardRef<HTMLDivElement, Props>(
                 {pageRows.length > 0 ? (
                   pageRows.map((row: any, index: number) => (
                     <tr key={row?.id ?? row?.product_id ?? index} className="avoid-break align-top">
-                      <td className="border border-gray-900 px-1.5 py-1 text-center">
+                      <td className="whitespace-nowrap border border-gray-900 px-2 py-1 text-center">
                         {startSerial + pageIndex * rowsPerPage + index}
                       </td>
                       <td className="border border-gray-900 px-1.5 py-1">

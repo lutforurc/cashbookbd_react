@@ -77,7 +77,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="w-8 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+            <th className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">#</th>
             <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Head of Account')}</th>
             <th className="w-32 border border-black px-2 py-1 text-right">{t('invoiceUi2.debitTaka')}</th>
             <th className="w-32 border border-black px-2 py-1 text-right">{t('invoiceUi2.creditTaka')}</th>
@@ -86,7 +86,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
         <tbody>
           {rows.map((row, index) => (
             <tr key={index}>
-              <td className="border border-black px-2 py-1 text-center">{index + 1}</td>
+              <td className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">{index + 1}</td>
               <td className="border border-black px-2 py-1">
                 {row.name}
                 {/* The line's own remark, bracketed, so it reads as a note about

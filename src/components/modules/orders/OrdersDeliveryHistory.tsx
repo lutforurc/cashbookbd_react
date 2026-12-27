@@ -299,8 +299,7 @@ const OrdersDeliveryHistory: React.FC = () => {
     () => [
       {
         key: 'sl',
-        header: 'SL. NO.',
-        width: 64,
+        header: '#',
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (_row, index) => index + 1,

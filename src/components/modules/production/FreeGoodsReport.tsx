@@ -109,7 +109,7 @@ const FreeGoodsReport = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
             <tr>
-              <th className="px-2 py-2 text-center">{t('production.freeGoods.col.sl')}</th>
+              <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
               <th className="px-2 py-2">{t('production.freeGoods.col.vrNo')}</th>
               <th className="px-2 py-2">{t('production.freeGoods.col.date')}</th>
               <th className="px-2 py-2">{t('production.freeGoods.col.product')}</th>
@@ -122,7 +122,7 @@ const FreeGoodsReport = () => {
           <tbody>
             {rows.map((row, index) => (
               <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
-                <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
+                <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.vr_no}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{String(row.vr_date).slice(0, 10)}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">

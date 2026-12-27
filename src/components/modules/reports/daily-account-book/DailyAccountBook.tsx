@@ -125,7 +125,7 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
         <table className="w-full border-collapse text-xs md:text-sm">
           <thead>
             <tr className={TABLE_HEAD}>
-              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>{t('uiLabel.SL')}</th>
+              <th className={`w-[1%] whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-center`}>#</th>
               <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('uiLabel.Description')}</th>
               <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>{t('uiLabel.Amount')}</th>
             </tr>
@@ -134,7 +134,7 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
             {rows.length ? (
               rows.map((row: any) => (
                 <tr key={row.mtm_id} className="align-top hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                  <td className={`border ${TABLE_LINE} px-2 py-1 text-center align-middle dark:text-slate-300`}>{row.sl}</td>
+                  <td className={`w-[1%] whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-center align-middle dark:text-slate-300`}>{row.sl}</td>
                   <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>
                     <VoucherDescription row={row} onPrint={onPrint} />
                     {/* BANK PAYMENT TO SUPPLIER: which bank paid, on its own line. */}
@@ -188,7 +188,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
         <table className="w-full border-collapse text-xs md:text-sm">
           <thead>
             <tr className={TABLE_HEAD}>
-              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>{t('uiLabel.SL')}</th>
+              <th className={`w-[1%] whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-center`}>#</th>
               <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('uiLabel.Account Name')}</th>
               <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('reportUiA.dailyAccountBook.accountNumber')}</th>
               <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('uiLabel.Details')}</th>
@@ -198,7 +198,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
           <tbody>
             {rows.map((row: any) => (
               <tr key={row.sl} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                <td className={`border ${TABLE_LINE} px-2 py-1 text-center dark:text-slate-300`}>{row.sl}</td>
+                <td className={`w-[1%] whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-center dark:text-slate-300`}>{row.sl}</td>
                 <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>{row.name}</td>
                 <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>{row.account_number}</td>
                 <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>{row.details}</td>

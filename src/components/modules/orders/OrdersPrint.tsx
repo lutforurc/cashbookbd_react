@@ -203,7 +203,7 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
               <table className="w-full table-fixed border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={printTextStyle} className="w-12 border border-gray-900 px-2 py-1 text-center">{t('uiLabel.Sl. No.')}</th>
+                    <th style={printTextStyle} className="w-10 whitespace-nowrap border border-gray-900 px-2 py-1 text-center">#</th>
                     <th style={printTextStyle} className="border border-gray-900 px-2 py-1 text-left">{t('uiLabel.Description')}</th>
                     <th style={printTextStyle} className="w-30 border border-gray-900 px-2 py-1 text-left">
                       <span className="block">{t('uiLabel.Product')}</span>
@@ -230,7 +230,7 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
                   {pageRows.length > 0 ? (
                     pageRows.map((row: any, index: number) => (
                       <tr key={row?.id ?? index} className="align-top">
-                        <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center align-middle">
+                        <td style={printTextStyle} className="whitespace-nowrap border border-gray-900 px-2 py-1 text-center align-middle">
                           {row?.serial ?? index + 1}
                         </td>
                         <td style={printTextStyle} className="border border-gray-900 px-2 py-1">

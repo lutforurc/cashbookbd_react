@@ -534,7 +534,7 @@ const OrdersUndelivery: React.FC = () => {
 
         <table className="w-full min-w-[680px] lg:min-w-0 table-fixed border-collapse text-sm text-gray-700 dark:text-gray-300">
           <colgroup>
-            <col style={{ width: '5%' }} />
+            <col style={{ width: '3.5rem' }} />
             <col style={{ width: '12%' }} />
             <col style={{ width: '14%' }} />
             <col style={{ width: '23%' }} />
@@ -547,7 +547,7 @@ const OrdersUndelivery: React.FC = () => {
 
           <thead>
             <tr>
-              <th className={`${headCell} text-center`}>SL. NO.</th>
+              <th className={`${headCell} whitespace-nowrap px-2! text-center`}>#</th>
               {/* The order's date is read on its number rather than in a
                   column of its own -- one fewer column between the reader and
                   the products. */}
@@ -600,7 +600,7 @@ const OrdersUndelivery: React.FC = () => {
                                   counts orders rather than product lines. */}
                               <td
                                 rowSpan={identitySpan}
-                                className={`${cell} text-center align-middle`}
+                                className={`${cell} whitespace-nowrap px-2! text-center align-middle`}
                               >
                                 {groupIndex + 1}
                               </td>

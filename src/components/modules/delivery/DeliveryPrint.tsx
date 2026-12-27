@@ -191,7 +191,7 @@ const DeliveryPrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref) 
         <table className="w-full border-collapse border border-black text-xs">
           <thead>
             <tr>
-              <th className="border border-black px-1 text-center">{t('delivery.col.sl')}</th>
+              <th className="border border-black w-[1%] whitespace-nowrap px-2 text-center">#</th>
               <th className="border border-black px-1 text-left">{t('delivery.col.product')}</th>
               <th className="border border-black px-1 text-right">{t('delivery.print.meas')}</th>
               <th className="border border-black px-1 text-right">{t('delivery.print.quantity')}</th>
@@ -200,7 +200,7 @@ const DeliveryPrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref) 
           <tbody>
             {lines.map((line: any, index: number) => (
               <tr key={line.id ?? index}>
-                <td className="border border-black px-1 text-center">{index + 1}</td>
+                <td className="border border-black w-[1%] whitespace-nowrap px-2 text-center">{index + 1}</td>
                 <td className="border border-black px-1">
                   {line.product?.name || line.product_id}
                   {/* Packaging only. The line's measurement is drawn in its own

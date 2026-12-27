@@ -33,7 +33,7 @@
     "intro": "ভাউচারের সাথে কাগজের ছবি জোড়া হয় — একসাথে অনেক ভাউচারে (Bulk) বা একটি একটি করে।",
     "sections": [
       { "heading": "একসাথে আপলোড", "menu": "Admin → Uploads → Bulk Upload", "steps": ["Select Branch, Voucher Type, Attachment Type, Start Date ও End Date দিন।", "Update চেপে ভাউচার আনুন; Choose Voucher দিয়ে ফাইল নির্বাচন করুন।", "ফাইল বাছা হলে আপলোড শুরু হয়; N file(s) selected দেখায়।"] },
-      { "heading": "একটি একটি করে", "menu": "Admin → Uploads → Voucher Upload", "steps": ["Branch, Voucher Type, Attachment Type ও তারিখ দিয়ে Run চাপুন।", "প্রতিটি ভাউচার এক সারিতে আসে — SL No., Voucher No., Voucher Details, Amount ও Voucher Images।", "Voucher Details-এ প্রথম লাইনটি ভাউচারের প্রধান খাত, নিচে ছোট করে বিপরীত পাশ (যেমন Cash); Amount-এ ভাউচারের মোট টাকা।", "সেই এক সারিতে Upload / Add More দিয়ে ছবি দিন; Cancel দিয়ে বাতিল।"] },
+      { "heading": "একটি একটি করে", "menu": "Admin → Uploads → Voucher Upload", "steps": ["Branch, Voucher Type, Attachment Type ও তারিখ দিয়ে Run চাপুন।", "প্রতিটি ভাউচার এক সারিতে আসে — #, Voucher No., Voucher Details, Amount ও Voucher Images।", "Voucher Details-এ প্রথম লাইনটি ভাউচারের প্রধান খাত, নিচে ছোট করে বিপরীত পাশ (যেমন Cash); Amount-এ ভাউচারের মোট টাকা।", "সেই এক সারিতে Upload / Add More দিয়ে ছবি দিন; Cancel দিয়ে বাতিল।"] },
       { "heading": "সতর্কতা", "warning": "খুব বড় ফাইল বাদ পড়ে যাবে — ছোট ছবি দিন। ছবি ভাউচারের তারিখের মধ্যে থাকা ভাউচারেই যুক্ত হয়।" }
     ]
   },
@@ -72,7 +72,7 @@
     "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে।"] },
-      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় Sl., Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
+      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় #, Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
       { "heading": "সতর্কতা", "warning": "স্ক্রিনটি অ্যাপে থাকলে আবার নিজেই তালিকায় যোগ হয়ে যাবে — Remove স্থায়ী নয়।" }
     ]
   },
@@ -109,7 +109,7 @@
     "video": "",
     "intro": "বিক্রয়ের কিস্তিগুলো এক জায়গায় দেখা ও গ্রহণ করার তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Installments", "steps": ["Show All বা Early Payment নির্বাচন করুন।", "Sl. No., Sales Invoice, Installment No (Details), Inst. Date, Inst. Amount ও Status দেখা যায়।", "প্রতিটি সারিতে Receive দিয়ে কিস্তি গ্রহণ করুন।"] },
+      { "heading": "তালিকা", "menu": "Admin → Installments", "steps": ["Show All বা Early Payment নির্বাচন করুন।", "#, Sales Invoice, Installment No (Details), Inst. Date, Inst. Amount ও Status দেখা যায়।", "প্রতিটি সারিতে Receive দিয়ে কিস্তি গ্রহণ করুন।"] },
       { "heading": "সতর্কতা", "warning": "Receive করলে ওই কিস্তির টাকা গ্রহণের ভাউচার তৈরি হয় — একই কিস্তি দুবার নেবেন না।" }
     ]
   },

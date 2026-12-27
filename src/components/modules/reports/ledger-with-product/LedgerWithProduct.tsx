@@ -902,8 +902,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'vr_date',
       header: t('reportUiB.vrNoAndDate'),
-      headerClass: 'text-center',
-      cellClass: 'text-center',
+      headerClass: 'w-[1%] whitespace-nowrap text-center',
+      cellClass: 'w-[1%] whitespace-nowrap text-center',
       render: (row: any) => {
         const isOpening = String(row?.vr_no || '').toLowerCase() === 'opening';
 
@@ -934,10 +934,11 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'description',
       header: t('uiLabel.Description'),
-      headerClass: 'w-[13%]',
-      cellClass: 'w-[13%]',
+      // Wraps instead of being cut, between 12rem and 18rem: the inner box sets
+      // the measure, because a table squeezes a wrapping cell before any other.
+      cellClass: 'whitespace-normal! break-words',
       render: (row: any) => (
-        <div>
+        <div className="min-w-48 max-w-72">
           <div className="whitespace-normal">
             {getTransactionTypeLabel(
               row.cash_transaction_type || row.transaction_name,
@@ -963,15 +964,15 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'truck_no',
       header: t('uiLabel.Vehicle No'),
-      headerClass: 'w-[9%]',
-      cellClass: 'w-[9%]',
+      headerClass: 'w-[1%] whitespace-nowrap',
+      cellClass: 'w-[1%] whitespace-nowrap',
       render: (row: any) => <div>{ formatTransportationNumber(row.truck_no || '')}</div>,
     },
     {
       key: 'purchase_qty',
       header: t('uiLabel.Pur. Qty.'),
-      headerClass: 'w-[10.5%] text-right',
-      cellClass: 'w-[10.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const purchaseQty = getPurchaseQty(row);
 
@@ -985,8 +986,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'sales_qty',
       header: t('uiLabel.Sal. Qty.'),
-      headerClass: 'w-[10.5%] text-right',
-      cellClass: 'w-[10.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const salesQty = getSalesQty(row);
 
@@ -1000,8 +1001,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'rate',
       header: t('uiLabel.Rate'),
-      headerClass: 'w-[7%] text-right',
-      cellClass: 'w-[7%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const rate = Number(row.rate || 0);
         const purchaseTotal = Number(row.purchase_total || 0);
@@ -1031,8 +1032,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'purchase_total',
       header: t('uiLabel.Pur. Total'),
-      headerClass: 'w-[7.5%] text-right',
-      cellClass: 'w-[7.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const rate = Number(row.rate || 0);
         const purchaseTotal = Number(row.purchase_total || 0);
@@ -1062,8 +1063,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'sales_total',
       header: t('uiLabel.Sal. Total'),
-      headerClass: 'w-[7.5%] text-right',
-      cellClass: 'w-[7.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const rate = Number(row.rate || 0);
         const purchaseTotal = Number(row.purchase_total || 0);
@@ -1093,8 +1094,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'inv_amount',
       header: t('uiLabel.Inv. Amt'),
-      headerClass: 'w-[7.5%] text-right',
-      cellClass: 'w-[7.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const invoiceAmount = getInvoiceAmountValue(row);
 
@@ -1108,8 +1109,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'debit',
       header: t('uiLabel.Debit'),
-      headerClass: 'text-right',
-      cellClass: 'text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const debitValue = getDebitColumnValue(row);
 
@@ -1123,8 +1124,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'credit',
       header: t('uiLabel.Credit'),
-      headerClass: 'text-right',
-      cellClass: 'text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const creditValue = getCreditColumnValue(row);
 
@@ -1138,8 +1139,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'balance',
       header: t('uiLabel.Balance'),
-      headerClass: 'text-right',
-      cellClass: 'text-right font-semibold',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right font-semibold',
       render: (row: any) => (
         <div>{thousandSeparator(row.running_balance ?? row.balance)}</div>
       ),
@@ -1622,6 +1623,10 @@ const LedgerWithProduct = (user: any) => {
             <Table
               columns={columns}
               data={numberedRows}
+              // Auto layout, and only as wide as its columns: every column is as
+              // wide as its content, Description wraps at its own measure.
+              tableClassName="lg:table-auto min-w-0! w-auto!"
+
               noDataMessage={
                 search.trim()
                   ? t('reportUiB.noResults')

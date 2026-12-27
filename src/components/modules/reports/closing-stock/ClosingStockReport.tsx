@@ -1126,7 +1126,7 @@ const ClosingStockReport = ({ user }: any) => {
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
             <tr>
-              <th className={`w-[80px] px-3 py-3 text-center font-semibold ${CELL}`}>{t("uiLabel.Sl. No")}</th>
+              <th className={`w-14 whitespace-nowrap px-2 py-3 text-center font-semibold ${CELL}`}>#</th>
               {/* Plain, matching Product Stock's identical column: a product line
                   below prints its code and name only, and the chain it is filed
                   under lives on the headings above it. */}
@@ -1170,7 +1170,7 @@ const ClosingStockReport = ({ user }: any) => {
                       key={`item-${index}`}
                       className={`transition-colors hover:bg-indigo-50 dark:hover:bg-gray-700 ${sameProduct ? "bg-cyan-50 dark:bg-cyan-950/20" : ""}`}
                     >
-                      <td className={`px-3 py-2 text-center ${CELL}`}>{line.sl}</td>
+                      <td className={`whitespace-nowrap px-2 py-2 text-center ${CELL}`}>{line.sl}</td>
                       {/* ⚠️ CODE AND NAME, NOTHING ELSE. The chain this line used
                           to spell out was taken back off it by the owner on
                           2026-10-10, hours after he asked for it: the headings

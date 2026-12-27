@@ -166,7 +166,7 @@ const ExpenseReportPrint = React.forwardRef<
               <div className="w-full overflow-hidden">
                 <table className="w-full border-collapse leading-tight">
                   <colgroup>
-                    <col style={{ width: "36px" }} />
+                    <col style={{ width: "2.5rem" }} />
                     <col style={{ width: "140px" }} />
                     <col />
                     <col />
@@ -181,9 +181,9 @@ const ExpenseReportPrint = React.forwardRef<
                       <th
                         rowSpan={2}
                         style={{ fontSize: fs }}
-                        className="border border-gray-900 px-1 py-2 text-center font-semibold"
+                        className="whitespace-nowrap border border-gray-900 px-2 py-2 text-center font-semibold"
                       >
-                        {t("uiLabel.Serial")}
+                        #
                       </th>
                       <th
                         rowSpan={2}
@@ -244,7 +244,7 @@ const ExpenseReportPrint = React.forwardRef<
                           >
                             <td
                               style={{ fontSize: fs }}
-                              className="border border-gray-900 px-1 py-1 text-center align-middle"
+                              className="whitespace-nowrap border border-gray-900 px-2 py-1 text-center align-middle"
                             >
                               {isGroup ? line.serial : ""}
                             </td>

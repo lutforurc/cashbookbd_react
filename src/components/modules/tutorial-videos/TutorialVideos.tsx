@@ -473,7 +473,7 @@ const TutorialVideos = () => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-6xl table-fixed text-sm">
               <colgroup>
-                <col className="w-14" />
+                <col className="w-[3.5rem]" />
                 <col className="w-72" />
                 <col />
                 <col />
@@ -484,7 +484,7 @@ const TutorialVideos = () => {
 
               <thead>
                 <tr className="border-b border-[rgb(var(--c-border))] text-left text-xs uppercase tracking-wide text-slate-400">
-                  <th className="px-4 py-2 text-right font-semibold">Sl.</th>
+                  <th className="whitespace-nowrap px-2 py-2 text-center font-semibold">#</th>
                   <th className="px-4 py-2 font-semibold">Screen</th>
                   <th className="px-4 py-2 font-semibold">Web URL</th>
                   <th className="px-4 py-2 font-semibold">Mobile URL</th>
@@ -523,7 +523,7 @@ const TutorialVideos = () => {
                         className="transition hover:bg-slate-50 dark:hover:bg-gray-700/40"
                         key={row.screen_key}
                       >
-                        <td className="px-4 py-2 text-right text-xs tabular-nums text-slate-400">
+                        <td className="whitespace-nowrap px-2 py-2 text-center text-xs tabular-nums text-slate-400">
                           {startIndex + index + 1}
                         </td>
 

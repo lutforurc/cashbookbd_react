@@ -676,7 +676,7 @@ const Delivery = () => {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))]">
                     <tr>
-                      <th className="px-2 py-2 text-center">{t('delivery.col.sl')}</th>
+                      <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                       <th className="px-2 py-2">{t('delivery.col.product')}</th>
                       <th className="px-2 py-2 text-right">{t('delivery.col.ordered')}</th>
                       <th className="px-2 py-2 text-right">
@@ -699,7 +699,7 @@ const Delivery = () => {
                         key={line.sales_line_uid}
                         className="border-b bg-[rgb(var(--c-table-body))]"
                       >
-                        <td className="px-2 py-2 text-center">{index + 1}</td>
+                        <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{index + 1}</td>
                         <td className="px-2 py-2 min-w-40">
                           {productLabel(line)}
                         </td>
@@ -954,7 +954,7 @@ const Delivery = () => {
           <table className="w-full text-sm text-left">
             <thead className="sticky top-0 z-10 text-xs uppercase bg-[rgb(var(--c-table-head))]">
               <tr>
-                <th className="px-2 py-2 text-center">{t('delivery.col.sl')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                 <th className="px-2 py-2">{t('delivery.col.vrNo')}</th>
                 <th className="px-2 py-2">{t('delivery.col.date')}</th>
                 <th className="px-2 py-2">{t('delivery.col.customer')}</th>
@@ -974,7 +974,7 @@ const Delivery = () => {
               )}
               {list.slice((listPage - 1) * LIST_PAGE_SIZE, listPage * LIST_PAGE_SIZE).map((row, index) => (
                 <tr key={row.id} className="border-b bg-[rgb(var(--c-table-body))]">
-                  <td className="px-2 py-2 text-center">{(listPage - 1) * LIST_PAGE_SIZE + index + 1}</td>
+                  <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{(listPage - 1) * LIST_PAGE_SIZE + index + 1}</td>
                   <td className="px-2 py-2 whitespace-nowrap">{row.main_transaction?.vr_no || '-'}</td>
                   <td className="px-2 py-2 whitespace-nowrap">{showDate(row.delivery_date)}</td>
                   <td className="px-2 py-2">{row.customer?.name || '-'}</td>

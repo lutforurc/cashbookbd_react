@@ -177,7 +177,7 @@ const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProp
                     one question rather than two, so they span both. */}
                 <thead>
                   <tr>
-                    <th rowSpan={2} style={styles.slHeader}>{rl('Sl. No.')}</th>
+                    <th rowSpan={2} style={styles.slHeader}>#</th>
                     <th rowSpan={2} style={styles.nameHeader}>{t('uiLabel.Bank Name')}</th>
                     <th colSpan={2} style={styles.groupHeader}>{t('uiLabel.Opening')}</th>
                     <th colSpan={2} style={styles.groupHeader}>{t('uiLabel.Movement')}</th>
@@ -199,7 +199,7 @@ const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProp
 
                       return (
                         <tr key={`${row.coa4_id ?? row.bank_name ?? rowIndex}-print`}>
-                          <td style={styles.centerCell}>{pageOffset + rowIndex + 1}</td>
+                          <td style={{ ...styles.centerCell, width: '1%', whiteSpace: 'nowrap', padding: '5px 0.5rem' }}>{pageOffset + rowIndex + 1}</td>
                           <td style={styles.leftCell}>{row.bank_name || '-'}</td>
                           <td style={styles.rightCell}>{thousandSeparator(columns.openingDebit)}</td>
                           <td style={styles.rightCell}>{thousandSeparator(columns.openingCredit)}</td>
@@ -266,7 +266,9 @@ const styles: Record<string, React.CSSProperties> = {
   // ride up level with Opening / Movement / Closing and read as a third row.
   slHeader: {
     ...baseHeader,
-    width: 44,
+    width: '1%',
+    whiteSpace: 'nowrap',
+    padding: '5px 0.5rem',
     textAlign: 'center',
     verticalAlign: 'middle',
   },

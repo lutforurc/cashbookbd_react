@@ -768,7 +768,7 @@ function ConstructionLabourInvoice(): JSX.Element {
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr className="bg-black-700">
-              <th className="px-2 py-2 text-center">{t("uiLabel.Sl. No.")}</th>
+              <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
               <th className="px-2 py-2">{t("uiLabel.Item Name")}</th>
               <th className="px-2 py-2 text-right">{t("uiLabel.Quantity")}</th>
               <th className="px-2 py-2 text-right">{t("uiLabel.Rate")}</th>
@@ -780,7 +780,7 @@ function ConstructionLabourInvoice(): JSX.Element {
             {state.products.length > 0 &&
               state.products.map((row, index) => (
                 <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
-                  <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
+                  <td className="w-[1%] px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
                     {index + 1}
                   </td>
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))]">

@@ -489,7 +489,7 @@ const UnitFittings = () => {
     date: t('unitFittings.date'),
     defaultHeading: t('unitFittings.defaultHeading'),
     changesHeading: t('unitFittings.changesHeading'),
-    slNo: t('unitFittings.slNo'),
+    slNo: '#',
     item: t('fittings.itemName'),
     qty: t('fittings.qty'),
     rate: t('fittings.rate'),
@@ -684,7 +684,7 @@ const UnitFittings = () => {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                <th className="p-2 text-center font-medium">{t('unitFittings.slNo')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center font-medium">#</th>
                 <th className="p-2 font-medium">{t('unitFittings.unit')}</th>
                 <th className="p-2 text-right font-medium">{t('unitFittings.size')}</th>
                 <th className="p-2 font-medium">{t('unitFittings.customer')}</th>
@@ -697,7 +697,7 @@ const UnitFittings = () => {
             <tbody>
               {pageRows.map((r, index) => (
                 <tr key={r.unit_id} className={`border-b border-[rgb(var(--c-border))] ${open?.unit?.id === r.unit_id ? 'bg-primary/5' : ''}`}>
-                  <td className="p-2 text-center tabular-nums text-[rgb(var(--c-text-muted))]">{(listPage - 1) * LIST_ROWS + index + 1}</td>
+                  <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center tabular-nums text-[rgb(var(--c-text-muted))]">{(listPage - 1) * LIST_ROWS + index + 1}</td>
                   <td className="p-2 font-medium">{r.unit_no}{r.floor ? <span className="ml-1 text-xs text-[rgb(var(--c-text-muted))]">({r.floor})</span> : null}</td>
                   <td className="p-2 text-right tabular-nums">{Number(r.size_sqft) || '-'}</td>
                   <td className="p-2">

@@ -92,7 +92,7 @@ const SalesSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
               <table className="w-full border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={{ fontSize: fs }} className={`${cell} w-10 text-center`}>{t('uiLabel.Sl')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-[1%] whitespace-nowrap text-center`}>#</th>
                     <th style={{ fontSize: fs }} className={cell}>{t('uiLabel.Customer Name')}</th>
                     <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>{t('uiLabel.Sales Amount')}</th>
                     <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>{t('uiLabel.Received Amt')}</th>
@@ -110,7 +110,7 @@ const SalesSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
 
                       return (
                         <tr key={customer.customer_id} className="avoid-break align-top">
-                          <td style={{ fontSize: fs }} className={`${cell} text-center`}>
+                          <td style={{ fontSize: fs }} className={`${cell} w-[1%] whitespace-nowrap text-center`}>
                             {serial}
                           </td>
                           <td style={{ fontSize: fs }} className={cell}>

@@ -170,7 +170,7 @@ const LegacyOldInvoicePrint = forwardRef<HTMLDivElement, Props>(
           >
             <thead>
               <tr className="bg-gray-200 dark:bg-gray-700 print:bg-gray-200 font-bold">
-                <th className={cell("w-10 text-center")}>SL</th>
+                <th className={cell("w-[2.5rem] whitespace-nowrap text-center")}>#</th>
                 <th className={cell("w-24 text-left")}>Code</th>
                 <th className={cell("text-left")}>Description</th>
                 <th className={cell("w-24 text-center")}>Qty</th>
@@ -184,7 +184,7 @@ const LegacyOldInvoicePrint = forwardRef<HTMLDivElement, Props>(
               {items.length ? (
                 items.map((it, i) => (
                   <tr key={it?.sl ?? i} className="avoid-break">
-                    <td className={cell("text-center")}>{it?.sl ?? i + 1}</td>
+                    <td className={cell("whitespace-nowrap text-center")}>{it?.sl ?? i + 1}</td>
                     <td className={cell("text-left")}>{it?.product_code}</td>
                     <td className={cell("text-left")}>{it?.product_name}</td>
                     {/* "100 PCS" -- count and unit in one cell, as printed */}

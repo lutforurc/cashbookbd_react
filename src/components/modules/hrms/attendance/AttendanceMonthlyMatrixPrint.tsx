@@ -219,7 +219,9 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
             }
 
             .attendance-monthly-print .serial-cell {
-              width: 34px !important;
+              width: 2.5rem !important;
+              white-space: nowrap !important;
+              padding: 2px 0.5rem !important;
             }
 
             .attendance-monthly-print .name-cell {
@@ -316,7 +318,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
         <table className="min-w-full border-collapse border border-slate-900 text-xs text-slate-950">
           <thead>
             <tr>
-              <th className="serial-cell matrix-header-cell w-10 border border-slate-900 px-1 py-1 text-center font-semibold">{t('uiLabel.Sl. No.')}</th>
+              <th className="serial-cell matrix-header-cell w-[2.5rem] whitespace-nowrap border border-slate-900 px-2 py-1 text-center font-semibold">#</th>
               <th className="name-cell matrix-header-cell min-w-45 border border-slate-900 px-1 py-1 text-left font-semibold">{t('uiLabel.Name')}</th>
               {days.map((day) => (
                 <th key={day} className="day-cell matrix-header-cell w-6 border border-slate-900 px-1 py-1 text-center font-semibold">
@@ -335,7 +337,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
 
               return (
                 <tr key={employee.employee_id || employee.employee_name}>
-                  <td className="serial-cell border border-slate-900 px-1 py-1 text-center">{serialOffset + index + 1}</td>
+                  <td className="serial-cell whitespace-nowrap border border-slate-900 px-2 py-1 text-center">{serialOffset + index + 1}</td>
                   <td className="name-cell border border-slate-900 px-1 py-1 text-left">{employee.employee_name || '-'}</td>
                   {days.map((day) => {
                     const dateKey = toDateString(year, monthIndex, day);
