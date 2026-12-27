@@ -2413,9 +2413,16 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
               {isLast ? closingBands.map(renderBand) : null}
 
               {template.showFooter ? (
+                /* ⚠️ PINNED WHEN THE PAPER DID NOT CUT ITS OWN PAGES (Rows 0): the
+                   whole report is one block and the browser breaks the sheets, so
+                   a line left in the flow printed once, right under the last row
+                   on the last sheet. Pinned, it stands at the foot of every sheet
+                   -- CashBookPrint's rule. A numbered run keeps the in-flow line,
+                   held at each sheet's foot by mt-auto, and says which page. */
                 <PrintFooter
-                  page={pageIndex + 1}
-                  total={pages.length}
+                  fixed={pages.length === 1 && !preview}
+                  page={pages.length === 1 && !preview ? undefined : pageIndex + 1}
+                  total={pages.length === 1 && !preview ? undefined : pages.length}
                   fontSize={template.fontSize}
                   hidePrintedAt={printsADateAlready}
                 />

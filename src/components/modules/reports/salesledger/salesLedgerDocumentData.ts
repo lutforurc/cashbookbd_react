@@ -152,6 +152,8 @@ export const toSalesLedgerDocumentData = ({
       vehicle_no: vehicleNo,
       // The sales order this invoice was raised against, where there is one.
       order_number: String(row?.sales_master?.sales_order?.order_number ?? ''),
+      // That order's own note -- not the invoice's (`notes`).
+      order_notes: String(row?.sales_master?.sales_order?.notes ?? '').trim(),
       // The products alone, for the composed column's {products} token.
       products: productLines,
 

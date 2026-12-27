@@ -52,12 +52,18 @@ const VOUCHER_LINES: FieldDef[] = [
   { key: 'cb_party', name: 'Party', group: 'line' },
   { key: 'cb_account', name: 'Account Head', group: 'line' },
   { key: 'cb_branch', name: 'Paying Branch', group: 'line' },
+  { key: 'cb_remarks', name: 'Remarks', group: 'line' },
+  { key: 'cb_order_number', name: 'Order No.', group: 'line' },
+  { key: 'cb_somity', name: 'Somity', group: 'line' },
 ];
 
 export const CASH_BOOK_LINE_FIELDS: FieldDef[] = [
   ...VOUCHER_LINES,
   { key: 'cb_received', name: 'Received', group: 'line', numeric: true },
   { key: 'cb_payment', name: 'Payment', group: 'line', numeric: true },
+  // Any facts, on as many lines as wanted -- "{cb_party}\n{cb_account}\n{cb_remarks}"
+  // -- and the Cash Book screen draws it too (paperScreenColumns.tsx).
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const BANK_BOOK_LINE_FIELDS: FieldDef[] = [
@@ -326,6 +332,9 @@ export const toCashBookDocumentData = (opts: {
       cb_party: party,
       cb_account: account,
       cb_branch: row?.pay_branch_name || '',
+      cb_remarks: String(row?.remarks ?? '').trim(),
+      cb_order_number: row?.order_number || '',
+      cb_somity: somity?.somity_name && somity?.somity_id ? `${somity.somity_name} (${somity.somity_id})` : '',
       cb_bank: row?.from_bank || '',
       // The report's own Range Total / Total / Balance rows carry no voucher.
       __bold: !row?.mtm_id && !row?.vr_no ? true : undefined,

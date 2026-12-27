@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CARD } from '../../../../theme/surfaceStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -30,6 +30,7 @@ import type { PrintTemplate } from '../../../utils/print-designer/printTemplate'
 import httpService from '../../../services/httpService';
 import { API_PRINT_TEMPLATE_URL } from '../../../services/apiRoutes';
 import { toDueListDocumentData } from './dueListDocumentData';
+import { PAPER_TABLE_CLASS, paperTableColumns, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { useReportQuery } from '../../../utils/hooks/useReportQuery';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { ClientType } from '../../../utils/fields/DataConstant';
@@ -566,6 +567,54 @@ const DueList = (user: any) => {
       : []),
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE (owner, 2026-12-27). Where the branch has
+   * a Due List layout, the screen shows its columns, names and lines -- the same
+   * cells the print writes (paperScreenColumns.tsx) -- and its foot totals the
+   * figure columns the paper has. No layout: the screen's own columns, as before.
+   */
+  const dueListPaper = usePaperTemplate('due_list', branchId ?? settings?.data?.branch?.id);
+  const dueListPaperColumns = paperTableColumns(dueListPaper);
+  const paperRows = useMemo(() => {
+    if (!dueListPaper) return null;
+    const adapted = toDueListDocumentData({ rows: displayRows, endDate, showAddress, showArea, showAgeing, mobileFormat }).products;
+    return new Map<any, any>(displayRows.map((row: any, index: number) => [row, adapted?.[index]]));
+  }, [dueListPaper, displayRows, endDate, showAddress, showArea, showAgeing, mobileFormat]);
+
+  const shownColumns = dueListPaper && paperRows
+    ? paperToScreenColumns(dueListPaper, {
+        rowOf: (data) => paperRows.get(data),
+        serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+      })
+    : columns;
+
+  // The paper's own foot: Grand Total across the columns before the first figure,
+  // then each figure column's total (the same totals the screen's foot shows).
+  const paperFigureTotal: Record<string, number> = {
+    debit: footerTotals.debit,
+    credit: footerTotals.credit,
+    age_0_30: bucketTotal('0-30'),
+    age_31_60: bucketTotal('31-60'),
+    age_61_90: bucketTotal('61-90'),
+    age_90_plus: bucketTotal('90+'),
+  };
+  const shownFooterRows: TableFooterCell[][] = (() => {
+    if (!dueListPaperColumns || !paperRows) return footerRows;
+    if (!displayRows.length) return [];
+    const first = dueListPaperColumns.findIndex((column) => column.field in paperFigureTotal);
+    const cell = (column: any): TableFooterCell =>
+      column.field in paperFigureTotal
+        ? { label: money(paperFigureTotal[column.field]), className: 'text-right' }
+        : { label: '' };
+    if (first < 0) {
+      return [[{ label: t('uiLabel.Grand Total'), colSpan: dueListPaperColumns.length, className: 'text-left' }]];
+    }
+    return [[
+      ...(first > 0 ? [{ label: t('uiLabel.Grand Total'), colSpan: first, className: 'text-right' }] : []),
+      ...dueListPaperColumns.slice(first).map(cell),
+    ]];
+  })();
+
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     if (!isNaN(value)) {
@@ -881,19 +930,19 @@ const DueList = (user: any) => {
       <div className='overflow-y-auto overflow-x-auto'>
         {dueList.isLoading && <Loader />}
         <Table
-          tableClassName="min-w-[1150px]"
+          tableClassName={dueListPaper ? PAPER_TABLE_CLASS : 'min-w-[1150px]'}
           // Keyed on the classification so switching it remounts the table on
           // page one -- a reader who was on page 4 of "every party" does not
           // land on page 4 of a shorter list.
           key={partyTypeId}
-          columns={columns}
+          columns={shownColumns}
           data={displayRows}
           // ⚠️ ONE foot, drawn by the table itself, so it sits under the columns
           // it foots -- and follows them when the reader hides one. The API used
           // to hand back a 'Total' row and a 'Balance' row as if they were
           // customers; both are gone, and the Balance is stated once, below the
           // table, where nothing can add it up again.
-          footerRows={footerRows}
+          footerRows={shownFooterRows}
           noDataMessage={partyTypeId ? t('reportUiA.duelist.noRecordsForClassification') : undefined}
         />
 

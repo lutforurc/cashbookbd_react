@@ -594,6 +594,7 @@ export const LEDGER_SAMPLE: DocumentData = {
       challan_no: 'CH-10041',
       vehicle_no: 'DHAKA METRO-TA 11-2345',
       order_number: 'PO-260900012',
+      order_notes: 'Deliver to the Bogura depot',
       challan_date: '05/09/2026',
       coa_name: 'Sample Traders',
       products: ['Xiaomi Redmi Note 15 6/128GB Variant', 'Screen Guard (Pack of 10)'],

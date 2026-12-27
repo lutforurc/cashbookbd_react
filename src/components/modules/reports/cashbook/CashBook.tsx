@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ButtonLoading,
@@ -25,6 +25,7 @@ import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import CashBookPrint from './CashBookPrint';
 import { useCashBankPaper } from './useCashBankPaper';
 import { toCashBookDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import {
   useRemoveVoucherApproval,
@@ -594,6 +595,46 @@ const CashBook = (user: any) => {
     },
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE (owner, 2026-12-27). Where the branch has
+   * a Cash Book layout, the screen shows its columns, names and lines -- the same
+   * cells the print writes (paperScreenColumns.tsx) -- then the voucher image and
+   * Action. The voucher number still opens the voucher; the report's own total
+   * rows stay bold; a remark keeps its Highlight Rule box. No layout: as before.
+   */
+  const cashBookPaper = usePaperTemplate('cash_book', branchId ?? settings?.data?.branch?.id);
+  const cashBookRows = useMemo(() => {
+    if (!cashBookPaper) return null;
+    const list = Array.isArray(tableData) ? tableData : [];
+    const adapted = toCashBookDocumentData({
+      rows: list,
+      period: '',
+      dateText: (value) => formatAppDate(value),
+      mobileText: (value) => formatMobile(value, mobileFormat),
+      describe: description,
+    }).products;
+    return new Map<any, any>(list.map((row: any, index: number) => [row, adapted?.[index]]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cashBookPaper, tableData, mobileFormat]);
+
+  const shownColumns = cashBookPaper && cashBookRows
+    ? [
+        ...paperToScreenColumns(cashBookPaper, {
+          rowOf: (data) => cashBookRows.get(data),
+          linkFor: (data, row, line) =>
+            line && row?.cb_vr_no && line === String(row.cb_vr_no)
+              ? () => handleVoucherPrint({ ...data, mtm_id: data?.mtm_id ?? data?.mtmId ?? data?.mid ?? data?.id })
+              : undefined,
+          lineClass: (data, row, line) => {
+            const remark = String(data?.remarks ?? '').trim();
+            const boxed = remark && line.includes(remark) ? highlightLineClass(matchHighlightRule(remark, highlightRules)) : '';
+            return [row?.__bold ? 'font-semibold' : '', boxed].filter(Boolean).join(' ');
+          },
+        }),
+        ...columns.filter((column: any) => ['voucher_image', 'action'].includes(column.key)),
+      ]
+    : columns;
+
 
   return (
     <div className="">
@@ -774,7 +815,7 @@ const CashBook = (user: any) => {
       </div>
       <div className="overflow-y-auto">
         {cashBookData.isLoading ? <Loader /> : ''}
-        <Table columns={columns} data={tableData || []} />
+        <Table columns={shownColumns} data={tableData || []} tableClassName={cashBookPaper ? PAPER_TABLE_CLASS : undefined} />
 
         {/* === Hidden Print Component === */}
         <div className="hidden">
