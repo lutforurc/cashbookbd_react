@@ -49,7 +49,8 @@ import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
 import ActionButtons from '../../utils/fields/ActionButton';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
-import { orderListPaperCards, orderListTableColumns, paperToOrderColumns, useOrderListPaper } from './orderListPaperColumns';
+import { orderListPaperCards, paperToOrderColumns } from './orderListPaperColumns';
+import { PAPER_TABLE_CLASS, paperTableColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 import { orderListCardValues, toOrderListDocumentData } from '../../utils/print-designer/papers/orderListPapers';
 
 const ORDERS_LIST_STATE_KEY = 'orders-list-state';
@@ -960,8 +961,8 @@ const Orders = () => {
   // The branch's saved Order List paper (Paper Layout), when there is one: the
   // table, its summary cards and the list print are drawn from it. None saved:
   // the screen's own columns, cards and OrdersPrint, as before.
-  const orderListTemplate = useOrderListPaper(settings?.data?.branch?.id);
-  const orderListPaper = orderListTableColumns(orderListTemplate);
+  const orderListTemplate = usePaperTemplate('order_list', settings?.data?.branch?.id);
+  const orderListPaper = paperTableColumns(orderListTemplate);
   const cardItems = useMemo(
     () => (orderListTemplate ? orderListPaperCards(orderListTemplate, orderListCardValues(summary)) : summaryItems),
     [orderListTemplate, summary, summaryItems],
@@ -1551,7 +1552,7 @@ const Orders = () => {
   // summary cards below span the paper's columns instead of the screen's seven.
   const tableColumns = orderListPaper
     ? [
-        ...paperToOrderColumns(orderListPaper, (data: any) =>
+        ...paperToOrderColumns(orderListTemplate!, (data: any) =>
           navigate(
             `/orders/delivery-history?order=${encodeURIComponent(data.id ?? '')}` +
               `&order_no=${encodeURIComponent(data.order_number ?? '')}`,
@@ -1864,7 +1865,13 @@ const Orders = () => {
 
       <div className="relative overflow-x-auto">
         {orders.isLoading == true ? <Loader /> : ''}
-        <Table columns={tableColumns} data={tableData} className="" footerRows={tableFooterRows} />
+        <Table
+          columns={tableColumns}
+          data={tableData}
+          className=""
+          tableClassName={orderListTemplate ? PAPER_TABLE_CLASS : undefined}
+          footerRows={tableFooterRows}
+        />
 
         {/* Pagination Controls */}
         {totalPages > 1 ? (

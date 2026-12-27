@@ -2499,6 +2499,9 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'discount', name: 'Discount', group: 'line', numeric: true },
   { key: 'received', name: 'Received', group: 'line', numeric: true },
   { key: 'balance', name: 'Balance', group: 'line', numeric: true },
+  // Any facts, on as many lines as wanted -- "{challan_no}\n{challan_date}" -- the
+  // screen draws it too (paperScreenColumns.tsx).
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /**

@@ -1,0 +1,162 @@
+import React, { useEffect, useState } from 'react';
+import httpService from '../../services/httpService';
+import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
+import { getCurrentLanguage } from '../../../i18n/currentLanguage';
+import { fieldName, normalizeTemplate } from './printTemplate';
+import type { DocType, PrintTemplate, TableColumn } from './printTemplate';
+import { paperCellParts, paperCellText } from './DocumentPrint';
+import { headingLines } from './papers/orderListPapers';
+
+/**
+ * A screen's table drawn from its saved paper (Paper Layout).
+ *
+ * ⚠️ THE PAPER'S OWN RULES, NOT A LOOKALIKE. Each paper column becomes one screen
+ * column -- its heading (a `|` breaks it into lines), its share of the width,
+ * its alignment -- and every cell is written by paperCellParts / paperCellText,
+ * the very functions DocumentPrint draws the paper with: Own format patterns,
+ * a ledger's one-line-per-product figures with their rules and stand-in lines,
+ * the "Under it" lines. So what the tenant designs is what the screen shows.
+ *
+ * Used by the Order List and the Sales / Purchase Ledger. The screen keeps what
+ * only a screen has -- a link on a line (the order number, the challan) and its
+ * own trailing columns (voucher image, Action), which the caller appends.
+ */
+
+/** The branch's saved paper of this type, or null where none is saved or it could not be read. */
+export const usePaperTemplate = (docType: DocType, branchId: unknown): PrintTemplate | null => {
+  const [paper, setPaper] = useState<PrintTemplate | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    httpService
+      .get(`${API_PRINT_TEMPLATE_URL}/${docType}`, { params: { branch_id: branchId } })
+      .then((res) => {
+        const layout = res?.data?.data?.data?.layout ?? null;
+        if (!cancelled) setPaper(layout ? normalizeTemplate(layout, docType) : null);
+      })
+      // Any failure leaves the screen as it was; the report is what they came for.
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [docType, branchId]);
+
+  return paper;
+};
+
+/** The paper's table columns, or null where it has none. */
+export const paperTableColumns = (paper: PrintTemplate | null): TableColumn[] | null => {
+  const table: any = paper?.bands.find((band: any) => band?.type === 'table' && band?.show !== false);
+  return Array.isArray(table?.columns) && table.columns.length ? table.columns : null;
+};
+
+/**
+ * The Table class a paper-drawn table wants: auto layout, so a column is never
+ * narrower than its longest figure or date (the screen's type is larger than the
+ * paper's, and a fixed layout broke "12,000" into "12,00" and "0"). The paper's
+ * shares still guide how the rest of the width is spread.
+ */
+export const PAPER_TABLE_CLASS = 'lg:table-auto';
+
+/** The width the paper's shares are laid over on the screen, before a wider page spreads them. */
+const SCREEN_TABLE_PX = 1100;
+const MIN_SCREEN_COLUMN_PX = 50;
+
+const alignOf = (column: TableColumn) =>
+  column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left';
+
+/** Where a cell's lines sit in a row taller than they are, as a flex column's justify. */
+const justifyOf = (valign?: string) =>
+  valign === 'top' ? 'justify-start' : valign === 'bottom' ? 'justify-end' : 'justify-center';
+
+type Options = {
+  /** The paper adapter's row for a screen row -- the same row the print gets. */
+  rowOf: (data: any, index: number) => any;
+  /** The number the `sl` column prints (the screen's own serial, which pages on the server). */
+  serialOf?: (data: any, index: number) => number;
+  /** A line that opens something on the screen (order number, challan): its handler, or undefined. */
+  linkFor?: (data: any, row: any, line: string) => (() => void) | undefined;
+};
+
+export const paperToScreenColumns = (paper: PrintTemplate, options: Options): any[] => {
+  const columns = paperTableColumns(paper) ?? [];
+  const docType = paper.docType;
+  const localPaper = paper.language === 'local' || getCurrentLanguage() !== 'en';
+  const shares = columns.map((column) => Math.max(3, Number(column.width) || 10));
+  const totalShare = shares.reduce((sum, share) => sum + share, 0) || 1;
+
+  return columns.map((column, columnIndex) => {
+    const align = alignOf(column);
+
+    return {
+      key: `paper_${columnIndex}_${column.field}`,
+      header: (
+        <span className={`block ${align}`}>
+          {headingLines(column.label?.trim() || fieldName(column.field)).map((line, lineIndex) => (
+            <span key={lineIndex} className="block">
+              {line}
+            </span>
+          ))}
+        </span>
+      ),
+      headerClass: align,
+      // A cell holds several lines; it wraps instead of being cut. `h-px` lets the
+      // inner box fill the row's height, so each row can sit its lines top or
+      // middle as the paper does (a Table column's class cannot vary by row).
+      cellClass: `${align} whitespace-normal! h-px align-top!`,
+      width: `${Math.max(MIN_SCREEN_COLUMN_PX, Math.round((shares[columnIndex] / totalShare) * SCREEN_TABLE_PX))}px`,
+      render: (data: any, rowIndex: number) => {
+        const row = options.rowOf(data, rowIndex);
+        if (!row) return null;
+        // paperCellText prints index + 1 for `sl`.
+        const index = (options.serialOf ? options.serialOf(data, rowIndex) : rowIndex + 1) - 1;
+        const { subLines, composed, stacked, ruledLines, ledgerProductCount, singleItem, singleItemFigure } =
+          paperCellParts(row, index, column, docType, localPaper);
+
+        const lineNode = (line: string, key: React.Key, className = '') => {
+          const open = options.linkFor?.(data, row, line);
+          return open ? (
+            <button key={key} type="button" className={`block w-full hover:underline ${align} ${className}`} onClick={open}>
+              {line}
+            </button>
+          ) : (
+            <div key={key} className={className}>
+              {line}
+            </div>
+          );
+        };
+
+        // The paper's rule: the column's own setting, else top for a list and middle otherwise.
+        const justify = justifyOf(column.valign ?? (stacked && !singleItemFigure ? 'top' : 'middle'));
+
+        return (
+          <div className={`flex h-full flex-col ${justify} ${align}`}>
+            {ruledLines
+              ? ruledLines.map((line, lineIndex) => {
+                  const spacer = line === null;
+                  const ruled = ledgerProductCount > 0 && !singleItem && lineIndex < ruledLines.length - 1;
+                  // The rule spans the cell: the Table's cells carry px-3.
+                  const className = `leading-snug${spacer ? ' invisible select-none' : ''}${
+                    ruled ? ' -mx-3 border-b border-[rgb(var(--c-border))] px-3' : ''
+                  }`;
+                  return spacer ? (
+                    <div key={lineIndex} className={className} aria-hidden="true">
+                      {'\u00a0'}
+                    </div>
+                  ) : (
+                    lineNode(line, lineIndex, className)
+                  );
+                })
+              : lineNode(
+                  composed ? composed.join(' ') : paperCellText(row, index, column.field, docType, localPaper),
+                  'value',
+                )}
+            {subLines.map((sub, subIndex) =>
+              lineNode(column.subInBrackets ? `(${sub})` : sub, `sub-${subIndex}`, 'leading-snug'),
+            )}
+          </div>
+        );
+      },
+    };
+  });
+};

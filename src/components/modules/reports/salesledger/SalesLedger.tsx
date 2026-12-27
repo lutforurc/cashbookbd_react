@@ -26,10 +26,9 @@ import SalesLedgerCalculator from '../../../utils/calculators/SalesLedgerCalcula
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
 import {
-  applyPaperColumns,
   paperShowsVehicleInDetails,
-  useLedgerPaperColumns,
 } from '../utils/ledgerPaperColumns';
+import { PAPER_TABLE_CLASS, paperTableColumns, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { useReactToPrint } from 'react-to-print';
 import SalesLedgerPrint from './SalesLedgerPrint';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -177,7 +176,10 @@ const SalesLedger = (user: any) => {
 
   const [branchId, setBranchId] = useState<number | null>(null);
   // The paper's columns (Print Designer), which the screen follows.
-  const paperColumns = useLedgerPaperColumns('sales_ledger', branchId ?? settings?.data?.branch?.id);
+  // The branch's saved paper (Paper Layout): with one, the table below is drawn
+  // from it exactly as the paper draws it (paperScreenColumns.tsx).
+  const ledgerPaper = usePaperTemplate('sales_ledger', branchId ?? settings?.data?.branch?.id);
+  const paperColumns = paperTableColumns(ledgerPaper);
   const vehicleInDetails = paperShowsVehicleInDetails(paperColumns);
   const [ledgerId, setLedgerAccount] = useState<number | null>(null);
   const [productId, setProductId] = useState<number | null>(null);
@@ -1222,7 +1224,37 @@ const SalesLedger = (user: any) => {
     setRowsPerPage(safe);
   };
 
-  const shownColumns = applyPaperColumns(columns, [...columns, ...allChargeColumns], paperColumns);
+  // Each row as the paper's adapter writes it -- the same row the print gets.
+  const paperRows = useMemo(() => {
+    if (!ledgerPaper) return null;
+    const list = Array.isArray(tableData) ? tableData : [];
+    const adapted = toSalesLedgerDocumentData({
+      rows: list,
+      showCategory: String(stockReportType) === '1',
+      showProductDetails,
+    }).products;
+    return new Map<any, any>(list.map((row: any, index: number) => [row, adapted[index]]));
+  }, [ledgerPaper, tableData, stockReportType, showProductDetails]);
+
+  // A saved paper decides the table: its columns, then the voucher image and Action.
+  // The challan number still opens the voucher.
+  const shownColumns = ledgerPaper && paperRows
+    ? [
+        ...paperToScreenColumns(ledgerPaper, {
+          rowOf: (data) => paperRows.get(data),
+          linkFor: (data, row, line) =>
+            line && line === String(row?.challan_no ?? '')
+              ? () =>
+                  handleVoucherPrint({
+                    ...data,
+                    vr_no: data?.vr_no ?? data?.challan_no,
+                    mtm_id: data?.mtm_id ?? data?.mtmid ?? data?.mtmId ?? data?.smtm_id ?? data?.mid ?? data?.id,
+                  })
+              : undefined,
+        }),
+        ...columns.filter((column: any) => ['voucher_image', 'action'].includes(column.key)),
+      ]
+    : columns;
 
   const ledgerCalc = useMemo(() => new SalesLedgerCalculator(tableData || []), [tableData]);
   const totalQuantity = ledgerCalc.getTotalQuantity();
@@ -1579,6 +1611,7 @@ const SalesLedger = (user: any) => {
         <Table
           columns={shownColumns}
           data={tableData || []}
+          tableClassName={ledgerPaper ? PAPER_TABLE_CLASS : undefined}
           footerRows={
             tableData.length > 0
               ? [

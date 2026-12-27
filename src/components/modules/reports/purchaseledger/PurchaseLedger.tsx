@@ -1,7 +1,7 @@
 import { CARD } from '../../../../theme/surfaceStyles';
 import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -26,10 +26,9 @@ import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
 import { purchaseExtraCharges, purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
 import {
-  applyPaperColumns,
   paperShowsVehicleInDetails,
-  useLedgerPaperColumns,
 } from '../utils/ledgerPaperColumns';
+import { PAPER_TABLE_CLASS, paperTableColumns, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import PurchaseLedgerPrint from './PurchaseLedgerPrint';
 import { useReactToPrint } from 'react-to-print';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -160,7 +159,10 @@ const PurchaseLedger = (user: any) => {
 
   const [branchId, setBranchId] = useState<number | null>(null);
   // The paper's columns (Print Designer), which the screen follows.
-  const paperColumns = useLedgerPaperColumns('purchase_ledger', branchId ?? settings?.data?.branch?.id);
+  // The branch's saved paper (Paper Layout): with one, the table below is drawn
+  // from it exactly as the paper draws it (paperScreenColumns.tsx).
+  const ledgerPaper = usePaperTemplate('purchase_ledger', branchId ?? settings?.data?.branch?.id);
+  const paperColumns = paperTableColumns(ledgerPaper);
   const vehicleInDetails = paperShowsVehicleInDetails(paperColumns);
   const [ledgerId, setLedgerAccount] = useState<number | null>(null);
   const [productId, setProductId] = useState<number | null>(null);
@@ -1013,7 +1015,37 @@ const PurchaseLedger = (user: any) => {
     setFontSize(safe);
   };
 
-  const shownColumns = applyPaperColumns(columns, [...columns, ...allChargeColumns], paperColumns);
+  // Each row as the paper's adapter writes it -- the same row the print gets.
+  const paperRows = useMemo(() => {
+    if (!ledgerPaper) return null;
+    const list = Array.isArray(tableData) ? tableData : [];
+    const adapted = toPurchaseLedgerDocumentData({
+      rows: list,
+      showCategory: String(stockReportType) === '1',
+      showProductDetails,
+    }).products;
+    return new Map<any, any>(list.map((row: any, index: number) => [row, adapted[index]]));
+  }, [ledgerPaper, tableData, stockReportType, showProductDetails]);
+
+  // A saved paper decides the table: its columns, then the voucher image and Action.
+  // The challan number still opens the voucher.
+  const shownColumns = ledgerPaper && paperRows
+    ? [
+        ...paperToScreenColumns(ledgerPaper, {
+          rowOf: (data) => paperRows.get(data),
+          linkFor: (data, row, line) =>
+            line && line === String(row?.challan_no ?? '')
+              ? () =>
+                  handleVoucherPrint({
+                    ...data,
+                    vr_no: data?.vr_no ?? data?.challan_no,
+                    mtm_id: data?.mtm_id ?? data?.smtm_id ?? data?.mtmid ?? data?.mtmId ?? data?.mid ?? data?.id,
+                  })
+              : undefined,
+        }),
+        ...columns.filter((column: any) => ['voucher_image', 'action'].includes(column.key)),
+      ]
+    : columns;
 
   const purchaseCalc = new PurchaseLedgerCalculator(tableData || []);
   const totalQuantity = purchaseCalc.getTotalQuantity();
@@ -1372,6 +1404,7 @@ const PurchaseLedger = (user: any) => {
         <Table
           columns={shownColumns}
           data={tableData || []}
+          tableClassName={ledgerPaper ? PAPER_TABLE_CLASS : undefined}
           footerRows={
             tableData.length > 0
               ? [
