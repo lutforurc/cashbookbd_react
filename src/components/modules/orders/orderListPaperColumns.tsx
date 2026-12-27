@@ -52,6 +52,8 @@ const GREEN_FIELDS = ['ol_transaction_account', 'ol_notes', 'ol_trx_qty', 'ol_re
  */
 const greenLine = (data: any, row: any, line: string, column: any, last: boolean) => {
   if (!line || line === '-') return false;
+  // A column the tenant has coloured line by line keeps only their colours.
+  if (column?.lineColors?.some(Boolean)) return false;
   const source = String(column?.pattern ?? column?.field ?? '');
   const fields = [...GREEN_FIELDS];
   if (Number(data?.linked_order_count ?? data?.linked_orders_count ?? 0) > 0) fields.push('ol_order_number');

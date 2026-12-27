@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import httpService from '../../services/httpService';
 import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import { getCurrentLanguage } from '../../../i18n/currentLanguage';
-import { fieldName, normalizeTemplate } from './printTemplate';
+import { SCREEN_LINE_COLORS, composeProduct, composedPattern, fieldName, normalizeTemplate } from './printTemplate';
 import type { DocType, PrintTemplate, TableColumn } from './printTemplate';
-import { paperCellParts, paperCellText } from './DocumentPrint';
+import { paperCellParts, paperCellText, paperComposeWrite } from './DocumentPrint';
 import { headingLines } from './papers/orderListPapers';
 
 /**
@@ -61,6 +61,30 @@ export const PAPER_TABLE_CLASS = 'lg:table-auto';
 /** The width the paper's shares are laid over on the screen, before a wider page spreads them. */
 const SCREEN_TABLE_PX = 1100;
 const MIN_SCREEN_COLUMN_PX = 50;
+
+const COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.className]));
+
+/**
+ * The colour each written line of a composed cell takes, from the column's
+ * per-pattern-line colours (TableColumn.lineColors). Each coloured pattern line
+ * is written out for the row on its own -- a list token gives several lines --
+ * and those texts take its colour. Screen only: the paper never reads this.
+ */
+const lineColorMap = (row: any, column: TableColumn): Map<string, string> | null => {
+  const colors = column.lineColors;
+  if (!colors?.some(Boolean)) return null;
+  const map = new Map<string, string>();
+  composedPattern(column)
+    .split('\n')
+    .forEach((line, index) => {
+      const className = COLOR_CLASS.get(colors[index] ?? '');
+      if (!className || !line.trim()) return;
+      (composeProduct(row, { ...column, pattern: line }, paperComposeWrite) ?? []).forEach((text) => {
+        if (text && !map.has(text)) map.set(text, className);
+      });
+    });
+  return map.size ? map : null;
+};
 
 const alignOf = (column: TableColumn) =>
   column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left';
@@ -119,9 +143,12 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
           paperCellParts(row, index, column, docType, localPaper);
 
         const lineCount = (ruledLines ? ruledLines.length : 1) + subLines.length;
+        const colorOf = lineColorMap(row, column);
         const lineNode = (line: string, key: React.Key, className = '', at = 0) => {
           const open = options.linkFor?.(data, row, line);
-          const boxed = options.lineClass?.(data, row, line, column, at === lineCount - 1);
+          const boxed = [colorOf?.get(line), options.lineClass?.(data, row, line, column, at === lineCount - 1)]
+            .filter(Boolean)
+            .join(' ');
           const text = boxed ? <span className={boxed}>{line}</span> : line;
           return open ? (
             <button key={key} type="button" className={`block w-full hover:underline ${align} ${className}`} onClick={open}>

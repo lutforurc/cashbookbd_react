@@ -407,6 +407,10 @@ export type PaperCellParts = {
  * so the paper and the screen cannot drift. The rules are explained where the
  * table renderer uses them.
  */
+/** How a composed column writes each fact: a figure with its separators, anything else as it is. */
+export const paperComposeWrite = (key: string, raw: any): string =>
+  isNumericLineField(key) && !blank(raw) ? thousandSeparator(num(raw)) : String(raw ?? '');
+
 export const paperCellParts = (
   row: any,
   index: number,
@@ -418,9 +422,7 @@ export const paperCellParts = (
   const subLines = (column.subField ? column.subField.split(',') : [])
     .map((key) => String(paperCellText(row, index, key.trim(), docType, localPaper) ?? '').trim())
     .filter(Boolean);
-  const composed = composeProduct(row, column, (key, raw) =>
-    isNumericLineField(key) && !blank(raw) ? thousandSeparator(num(raw)) : String(raw ?? ''),
-  );
+  const composed = composeProduct(row, column, paperComposeWrite);
   const stacked =
     composed && composed.length ? (isStackedComposed(column) ? composed : null) : paperListLines(row, column.field);
   const ledgerProductCount = isLedgerPaper && Array.isArray(row?.products) ? row.products.length : 0;

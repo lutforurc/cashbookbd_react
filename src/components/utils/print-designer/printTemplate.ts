@@ -969,6 +969,15 @@ export type TableColumn = {
   /** Draw the second line in brackets, the way a note under a name reads. */
   subInBrackets?: boolean;
   /**
+   * A composed column's colour per pattern line (index = line of the pattern),
+   * a SCREEN_LINE_COLORS key or '' for none.
+   *
+   * ⚠️ SCREEN ONLY (owner, 2026-12-27): the web table paints these lines; the
+   * paper never reads this and stays black. Offered on the Order List and the
+   * Sales / Purchase Ledger (LINE_COLOR_DOC_TYPES).
+   */
+  lineColors?: string[];
+  /**
    * A heading over a run of columns -- "Deduction" over Loan, Stamp and
    * Other. Neighbouring columns with the same text share one cell above.
    */
@@ -6620,6 +6629,26 @@ const OPTIONAL_LINE_KEYS = new Set<string>([
   'packaging_text',
 ]);
 
+/** The colours a composed column's line may take on the screen (never on paper). */
+export const SCREEN_LINE_COLORS: { key: string; name: string; className: string }[] = [
+  { key: 'green', name: 'Green', className: 'text-green-600 dark:text-green-400' },
+  { key: 'red', name: 'Red', className: 'text-red-600 dark:text-red-400' },
+  { key: 'blue', name: 'Blue', className: 'text-blue-600 dark:text-blue-400' },
+  { key: 'amber', name: 'Amber', className: 'text-amber-600 dark:text-amber-400' },
+  { key: 'purple', name: 'Purple', className: 'text-purple-600 dark:text-purple-400' },
+  { key: 'gray', name: 'Gray', className: 'text-slate-500 dark:text-slate-400' },
+];
+
+/** The papers whose composed columns offer a colour per line. */
+export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger']);
+
+const lineColorsOf = (value: any): string[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const keys = new Set(SCREEN_LINE_COLORS.map((color) => color.key));
+  const colors = value.map((entry) => (keys.has(String(entry)) ? String(entry) : ''));
+  return colors.some(Boolean) ? colors : undefined;
+};
+
 const tableColumns = (value: any): TableColumn[] =>
   (Array.isArray(value) ? value : [])
     .filter((item) => item && typeof item.field === 'string' && item.field)
@@ -6635,6 +6664,7 @@ const tableColumns = (value: any): TableColumn[] =>
       // no paper gains a second line it did not ask for.
       subField: typeof item.subField === 'string' && item.subField ? item.subField : undefined,
       subInBrackets: item.subInBrackets === true,
+      lineColors: lineColorsOf(item.lineColors),
       group: typeof item.group === 'string' && item.group.trim() ? item.group : undefined,
       vertical: item.vertical === true ? true : undefined,
       verticalText: item.verticalText === true ? true : undefined,
