@@ -48,7 +48,7 @@
         "steps": [
           "Select Branch থেকে শাখা নির্বাচন করুন।",
           "Start Date ও End Date দিন।",
-          "Apply চাপুন।"
+          "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Bank Book কাগজ সেভ করা থাকলে স্ক্রিনের টেবিল সেই নকশা মেনে চলে: একই কলাম, একই নাম, প্রতিটি ঘরে একই তথ্য; ভাউচার নম্বরে চাপলে আগের মতো ভাউচার খোলে, Action কলাম শেষে থাকে। Own format (any facts) কলামে {cb_vr_no}, {cb_vr_date}, {cb_party}, {cb_account}, {cb_bank}, {cb_remarks}, [Order: {cb_order_number}] নিজের মতো লাইনে লাইনে সাজানো যায়।"
         ]
       },
       {
