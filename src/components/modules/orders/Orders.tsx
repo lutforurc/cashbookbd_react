@@ -15,7 +15,7 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiRefreshCw, FiX, FiPlus, FiShoppingBag } from 'react-icons/fi';
+import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiRefreshCw, FiX, FiPlus, FiShoppingBag, FiLock, FiUnlock } from 'react-icons/fi';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
@@ -46,7 +46,6 @@ import { ORDER_LIST_SUCCESS } from '../../constant/constant/constant';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import { render } from 'react-dom';
 import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
-import ActionButtons from '../../utils/fields/ActionButton';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 import { orderListPaperCards, paperToOrderColumns } from './orderListPaperColumns';
@@ -1504,24 +1503,20 @@ const Orders = () => {
     {
       key: 'action',
       header: 'Action',
-      // At most: one "start from this order" chip (invoice OR project purchase,
-      // never both), print, edit on one line, the switch alone under them -- every
-      // row the same shape (owner, 2026-12-27).
-      width: rowActionsWidth(3, { toggle: true, perLine: 3 }),
+      // One ⋮ on every row; everything is in its list: Print, start an invoice or
+      // project purchase where the order allows it, Edit, Close / Reopen (owner, 2026-12-27).
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       render: (data: any) => (
-        // Two even lines: the icon buttons side by side, the on/off switch under them.
-        <div className="flex flex-col items-center gap-1.5">
         <RowActions>
-          {/* Only a sales order with something still to deliver can start an
-              invoice; a purchase order or a fully delivered one gets no button. */}
+          <RowAction
+            kind="print"
+            disabled={printingOrderId === data?.id}
+            onClick={() => void handleOrderTransactionPrint(data)}
+          />
+          {/* Only a sales order with something still to deliver can start an invoice. */}
           {Number(data?.order_type) === 2 && getOrderRemainingQuantity(data) > 0 ? (
-            <RowAction
-              icon={FiFilePlus}
-              tone="success"
-              title="Create sales invoice from this order"
-              onClick={() => handleCreateInvoice(data)}
-            />
+            <RowAction icon={FiFilePlus} tone="success" title={t('uiLabel.Create sales')} onClick={() => handleCreateInvoice(data)} />
           ) : null}
           {canProjectPurchaseFromOrder && Number(data?.order_type) === 1 && getOrderRemainingQuantity(data) > 0 ? (
             <RowAction
@@ -1531,21 +1526,14 @@ const Orders = () => {
               onClick={() => handleCreateProjectPurchase(data)}
             />
           ) : null}
-          <RowAction
-            kind="print"
-            title="Open print page"
-            disabled={printingOrderId === data?.id}
-            onClick={() => void handleOrderTransactionPrint(data)}
-          />
           <RowAction kind="edit" onClick={() => handleOrderEdit(data)} />
+          {/* The old on/off switch: an open order (status 1) can be closed, a closed one reopened. */}
+          {Number(data?.status) === 1 ? (
+            <RowAction icon={FiLock} tone="danger" title={t('uiLabel.Close order')} onClick={() => setOrderToToggle(data)} />
+          ) : (
+            <RowAction icon={FiUnlock} tone="success" title={t('uiLabel.Reopen order')} onClick={() => setOrderToToggle(data)} />
+          )}
         </RowActions>
-        <ActionButtons
-          row={data}
-          showDelete={false}
-          showToggle={true}
-          handleToggle={() => setOrderToToggle(data)}
-        />
-        </div>
       ),
     },
   ];

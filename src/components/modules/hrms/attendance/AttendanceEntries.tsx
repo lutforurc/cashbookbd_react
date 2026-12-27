@@ -1087,11 +1087,11 @@ const AttendanceEntries = ({ user }: any) => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowActions>
-          {row.is_leave_day ? (
-            <span className="text-xs text-slate-500 dark:text-slate-300">{row.remarks || t('hrmUi.ae_approvedLeave')}</span>
-          ) : (
-            <>
+        // A leave day has nothing to act on: its note stands where the ⋮ would.
+        row.is_leave_day ? (
+          <span className="text-xs text-slate-500 dark:text-slate-300">{row.remarks || t('hrmUi.ae_approvedLeave')}</span>
+        ) : (
+          <RowActions>
               <RowAction kind="edit" title={t('attendanceEntry.edit')} onClick={() => {
                   if (row.approval_status === 'approved') {
                     setApprovedEditRow(row);
@@ -1120,9 +1120,8 @@ const AttendanceEntries = ({ user }: any) => {
               {row.id && row.approval_status === 'rejected' && (
                 <RowAction kind="delete" title={t('uiLabel.Delete attendance')} onClick={() => handleDelete(row)} />
               )}
-            </>
-          )}
-        </RowActions>
+          </RowActions>
+        )
       ),
     },
   ];

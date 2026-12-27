@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { generateUserTemporaryPassword, getUser, toggleUserStatus } from './userSlice';
 import Loader from '../../../common/Loader';
-import { FiCheckSquare, FiKey, FiMinus, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiKey, FiLock, FiMinus, FiPlus, FiUnlock } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { Abbr } from '../../utils/others/useTooltip';
 import LogoLoader from '../../../common/Loader/LogoLoader';
@@ -19,7 +19,6 @@ import { toast } from 'react-toastify';
 import SearchInput from '../../utils/fields/SearchInput';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
-import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
 import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
@@ -27,7 +26,8 @@ const UserList = () => {
   const { t } = useTranslation();
   const userList = useSelector((state) => state.users);
   const mobileFormat = useMobileFormat();
-  const settings = useSelector((state: any) => state.settings);  const subscription = useSelector((state: any) => state.subscription);
+  const settings = useSelector((state: any) => state.settings);
+  const subscription = useSelector((state: any) => state.subscription);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const userPermissions = settings?.data?.permissions || [];
@@ -356,27 +356,17 @@ const UserList = () => {
 
         return (
           <RowActions>
-            {/* The app's own switch, so it matches every other toggle in the
-                product. Disabled on your own row: the server refuses it anyway,
-                and an account that can lock itself out is a trap — but the
-                colour is kept so an enabled account still reads as enabled. */}
-            <span
-              title={
-                isSelf
-                  ? 'You cannot disable your own account'
-                  : enabled
-                    ? 'Enabled — click to block sign-in'
-                    : 'Disabled — click to allow sign-in'
-              }
-            >
-              <ToggleSwitch
-                checked={enabled}
-                onChange={() => handleToggleStatus(row)}
-                disabled={busy || isSelf}
-                preserveCheckedColorWhenDisabled
-                ariaLabel={enabled ? 'Disable sign-in' : 'Enable sign-in'}
+            {/* Sign-in on/off, as a line of the ⋮ list. Not on your own row: the
+                server refuses it anyway, and an account that can lock itself out is a trap. */}
+            {!isSelf && (
+              <RowAction
+                icon={enabled ? FiLock : FiUnlock}
+                tone={enabled ? 'danger' : 'success'}
+                title={enabled ? t('uiLabel.Disable sign-in') : t('uiLabel.Enable sign-in')}
+                disabled={busy}
+                onClick={() => handleToggleStatus(row)}
               />
-            </span>
+            )}
 
             <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 

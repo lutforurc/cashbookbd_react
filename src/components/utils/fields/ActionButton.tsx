@@ -1,5 +1,8 @@
 import { useRef, useState, useEffect } from 'react';
-import { RowAction, ROW_ACTIONS_CLASS } from './RowActions';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import { FiToggleLeft, FiToggleRight } from 'react-icons/fi';
+import { RowAction, RowActions, RowMenuItem, useRowMenu } from './RowActions';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 
 type ActionButtonsProps = {
@@ -26,7 +29,10 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   showConfirmId,
   setShowConfirmId,
 }) => {
-  const btnRef = useRef<HTMLSpanElement | null>(null);
+  const { t } = useTranslation();
+  const menu = useRowMenu();
+  // Where Delete was pressed: the ⋮ list it sat on is gone by the time the confirm opens.
+  const deleteRectRef = useRef<DOMRect | null>(null);
   // `fixed` so the confirm box escapes the table cell's overflow and sits
   // right under the delete button.
   const [popupPos, setPopupPos] = useState<{ top: number; left: number } | null>(null);
@@ -34,8 +40,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   const yesRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (showConfirmId === row.id && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
+    if (showConfirmId === row.id && deleteRectRef.current) {
+      const rect = deleteRectRef.current;
       setPopupPos({
         top: rect.bottom + 10,        // just below the button
         left: rect.left + rect.width / 2, // centre of the button
@@ -62,24 +68,28 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
     handleToggle && handleToggle(row.id, newState);
   };
 
-  return (
-    // The shared row look (RowActions): Product List's chips and gap.
-    <div className={`relative ${ROW_ACTIONS_CLASS}`}>
+  const content = (
+    // Lines of the row's ⋮ list (RowActions); standing alone, it opens its own.
+    <>
       {/* Edit Button */}
       {showEdit && handleEdit && (
         // ⚠️ handleEdit has always been handed the whole row, whatever its type says.
         <RowAction kind="edit" onClick={() => handleEdit(row as any)} />
       )}
 
-      {/* Delete Button -- wrapped, so the confirm box can measure where it is. */}
+      {/* Delete -- where it was pressed is kept, so the confirm can sit under it. */}
       {showDelete && handleDelete && (
-        <span ref={btnRef} className="inline-flex">
-          <RowAction kind="delete" onClick={() => setShowConfirmId?.(row.id)} />
-        </span>
+        <RowAction
+          kind="delete"
+          onClick={(event) => {
+            deleteRectRef.current = event.currentTarget.getBoundingClientRect();
+            setShowConfirmId?.(row.id);
+          }}
+        />
       )}
 
       {/* Delete Confirmation Popup — box right below the delete button */}
-      {showDelete && showConfirmId === row.id && popupPos && (
+      {showDelete && showConfirmId === row.id && popupPos && createPortal(
         <div
           className="fixed z-50"
           style={{
@@ -124,26 +134,23 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
-      {/* Enable/Disable Toggle */}
+      {/* Enable/Disable Toggle -- a line that says what pressing it does. */}
       {showToggle && handleToggle && (
-        <div
+        <RowMenuItem
+          icon={enabled ? FiToggleRight : FiToggleLeft}
+          tone={enabled ? 'primary' : 'default'}
+          label={enabled ? t('uiLabel.Turn off') : t('uiLabel.Turn on')}
           onClick={handleToggleClick}
-          className={`relative w-12 h-6 flex items-center  bg-gray-300 dark:bg-gray-700 rounded-full p-1 cursor-pointer transition-colors duration-300 border ${enabled ? 'border-blue-600' : 'border-gray-400'}`}
-        >
-          <div
-            className={`w-4 h-4 bg-white rounded-full shadow-md transform transition-transform duration-300 ${
-              row.status === 1 || enabled
-                ? 'translate-x-5 duration-300 bg-blue-600!'
-                : 'translate-x-0'
-            }`}
-          ></div>
-        </div>
+        />
       )}
-    </div>
+    </>
   );
+
+  return menu ? content : <RowActions>{content}</RowActions>;
 };
 
 export default ActionButtons;

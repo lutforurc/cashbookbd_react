@@ -312,26 +312,31 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
               {pageIndex === pages.length - 1 ? (
                 <table className="mt-2 w-full table-fixed border-collapse">
                   <tbody>
+                    {/* The six totals in one row: a name over each figure. */}
                     <tr className="font-semibold">
-                      <td
-                        style={printTextStyle}
-                        className="border border-gray-900 px-2 py-1 text-center"
-                      >
-                       {t('invoiceUi2.poTrxBalQty')}: {thousandSeparator(purchaseTrxBalance)}
-                        <span className="mx-6">
-                         {t('invoiceUi2.doTrxBalQty')}: {thousandSeparator(salesTrxBalance)}
-                        </span>
-                       {t('invoiceUi2.trxDefQty')}: {thousandSeparator(trxDefQuantity)}
+                      <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center">
+                        <span className="block font-normal">{t('invoiceUi2.poTrxBalQty')}</span>
+                        <span className="block">{thousandSeparator(purchaseTrxBalance)}</span>
                       </td>
-                    </tr>
-                    <tr className="font-semibold">
-                      <td
-                        style={printTextStyle}
-                        className="border border-gray-900 px-2 py-1 text-center"
-                      >
-                       {t('invoiceUi2.poAmount')}: {thousandSeparator(purchaseAmount)}
-                        <span className="mx-6">{t('invoiceUi2.doAmount')}: {thousandSeparator(salesAmount)}</span>
-                       {t('invoiceUi2.amtDifference')}: {thousandSeparator(amountDifference)}
+                      <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center">
+                        <span className="block font-normal">{t('invoiceUi2.doTrxBalQty')}</span>
+                        <span className="block">{thousandSeparator(salesTrxBalance)}</span>
+                      </td>
+                      <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center">
+                        <span className="block font-normal">{t('invoiceUi2.trxDefQty')}</span>
+                        <span className="block">{thousandSeparator(trxDefQuantity)}</span>
+                      </td>
+                      <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center">
+                        <span className="block font-normal">{t('invoiceUi2.poAmount')}</span>
+                        <span className="block">{thousandSeparator(purchaseAmount)}</span>
+                      </td>
+                      <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center">
+                        <span className="block font-normal">{t('invoiceUi2.doAmount')}</span>
+                        <span className="block">{thousandSeparator(salesAmount)}</span>
+                      </td>
+                      <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-center">
+                        <span className="block font-normal">{t('invoiceUi2.amtDifference')}</span>
+                        <span className="block">{thousandSeparator(amountDifference)}</span>
                       </td>
                     </tr>
                   </tbody>

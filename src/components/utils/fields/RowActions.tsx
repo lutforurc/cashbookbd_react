@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   FiCheckCircle,
   FiClock,
   FiEdit2,
   FiEye,
+  FiMoreVertical,
   FiPrinter,
   FiRotateCcw,
   FiTrash2,
 } from 'react-icons/fi';
+import { CARD } from '../../../theme/surfaceStyles';
 import { IconButton } from '../../../pages/UiElements/CustomButtons';
 import type { IconButtonTone } from '../../../pages/UiElements/CustomButtons';
 import { ROW_ICON_CHIP } from '../../modules/quotation/quotationShared';
@@ -34,10 +37,7 @@ import { ROW_ICON_CHIP } from '../../modules/quotation/quotationShared';
 
 /** One chip (ROW_ICON_CHIP is h-8 w-8), the gap between two, and the Table cell's own px-3 padding. */
 const CHIP_PX = 32;
-const GAP_PX = 8;
 const CELL_PADDING_PX = 24;
-/** The on/off switch ActionButtons draws (w-12). */
-const TOGGLE_PX = 48;
 
 /**
  * The Action column's width for a row's most buttons, so no screen writes the
@@ -52,38 +52,151 @@ const TOGGLE_PX = 48;
  *   width: rowActionsWidth(1, { toggle: true }) // edit and the on/off switch
  */
 export const rowActionsWidth = (
-  buttons: number,
-  // perLine: the buttons on one line of a WRAPPING cell (<RowActions wrap>) -- the
-  // column is then as wide as its widest line, the switch counted last, as drawn.
-  options: { toggle?: boolean; perLine?: number } = {},
-): string => {
-  const chips = Math.max(0, Math.floor(buttons));
-  const items = [...Array(chips).fill(CHIP_PX), ...(options.toggle ? [TOGGLE_PX] : [])];
-  const perLine = Math.max(1, Math.floor(options.perLine ?? items.length));
-  let content = 0;
-  for (let at = 0; at < items.length; at += perLine) {
-    const line = items.slice(at, at + perLine);
-    content = Math.max(content, line.reduce((sum, width) => sum + width, 0) + Math.max(0, line.length - 1) * GAP_PX);
-  }
-  return `${Math.max(content, CHIP_PX) + CELL_PADDING_PX}px`;
-};
+  _buttons: number,
+  // Kept so the screens' calls stand; every row now shows one ⋮ (owner, 2026-12-27).
+  _options: { toggle?: boolean; perLine?: number } = {},
+): string => `${Math.max(CHIP_PX + CELL_PADDING_PX, ACTION_HEADING_PX)}px`;
+
+/** "ACTION" at the heading's text-xs, plus the cell's px-3. */
+const ACTION_HEADING_PX = 80;
 
 /** The wrapper's classes, for a cell that has to add its own (a `relative` for a popup). */
 export const ROW_ACTIONS_CLASS = 'flex flex-nowrap items-center justify-center gap-2';
 
 /**
- * `wrap`: the buttons run onto a second line instead of widening the column --
- * pair it with rowActionsWidth(n, { perLine }) so the column is one line's width.
+ * Inside a row's ⋮ list: how a RowAction (or ActionButtons) knows to draw itself
+ * as a named line instead of a chip, and how it closes the list.
+ */
+const RowMenuContext = createContext<{ close: () => void } | null>(null);
+export const useRowMenu = () => useContext(RowMenuContext);
+
+/**
+ * ⚠️ EVERY ROW'S ACTIONS ARE ONE ⋮ BUTTON (owner, 2026-12-27). Pressing it opens
+ * a list of the row's actions, each its icon and its word; the column stays one
+ * chip wide on every screen however many actions a row has.
+ *
+ * The list is portalled to the body and `fixed`, because the table sits in
+ * overflow boxes that would clip it; anchored on the button's right edge and
+ * flipped above it near the bottom. Outside click, Escape, scroll or resize
+ * closes it, and so does choosing a line.
+ *
+ * ⚠️ The list stays MOUNTED while closed (only hidden), so a popup an action
+ * opens -- ActionButtons' delete confirm -- is not torn down with it.
+ *
+ * `wrap` and `className` are kept so the screens' calls stand.
  */
 export const RowActions: React.FC<{ children: React.ReactNode; className?: string; wrap?: boolean }> = ({
   children,
   className = '',
-  wrap = false,
-}) => (
-  <div className={`${wrap ? ROW_ACTIONS_CLASS.replace('flex-nowrap', 'flex-wrap') : ROW_ACTIONS_CLASS} ${className}`.trim()}>
-    {children}
-  </div>
-);
+}) => {
+  const { t } = useTranslation();
+  const [pos, setPos] = useState<React.CSSProperties | null>(null);
+  const triggerRef = useRef<HTMLSpanElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const close = () => setPos(null);
+
+  useEffect(() => {
+    if (!pos) return undefined;
+    const inside = (target: EventTarget | null) =>
+      Boolean(panelRef.current?.contains(target as Node) || triggerRef.current?.contains(target as Node));
+    const onPointerDown = (event: MouseEvent) => {
+      if (!inside(event.target)) close();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    const onScroll = (event: Event) => {
+      if (!panelRef.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [pos]);
+
+  // A row with nothing to do shows no ⋮.
+  if (!React.Children.toArray(children).length) return null;
+
+  const open = (button: HTMLElement) => {
+    const rect = button.getBoundingClientRect();
+    const lines = panelRef.current?.querySelectorAll('[role="menuitem"]').length || 1;
+    const flip = window.innerHeight - rect.bottom < lines * 36 + 24;
+    setPos({
+      position: 'fixed',
+      right: Math.max(8, window.innerWidth - rect.right),
+      ...(flip ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
+    });
+  };
+
+  return (
+    <div className={`${ROW_ACTIONS_CLASS} ${className}`.trim()}>
+      <span ref={triggerRef} className="inline-flex">
+        <IconButton
+          icon={<FiMoreVertical className="h-4 w-4" />}
+          tone="default"
+          title={t('uiLabel.Actions')}
+          className={ROW_ICON_CHIP}
+          onClick={(event: React.MouseEvent<HTMLButtonElement>) => (pos ? close() : open(event.currentTarget))}
+        />
+      </span>
+      {createPortal(
+        <div
+          ref={panelRef}
+          role="menu"
+          style={pos ?? undefined}
+          className={`${pos ? 'flex' : 'hidden'} z-50 min-w-44 flex-col items-stretch rounded-md border border-[rgb(var(--c-border))] ${CARD} py-1 text-left shadow-lg`}
+        >
+          <RowMenuContext.Provider value={{ close }}>{children}</RowMenuContext.Provider>
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+};
+
+/** A tone's colour for an icon on a ⋮ list line. */
+const TONE_TEXT: Record<string, string> = {
+  primary: 'text-blue-600 dark:text-blue-400',
+  success: 'text-green-600 dark:text-green-400',
+  warning: 'text-amber-500 dark:text-amber-400',
+  danger: 'text-red-600 dark:text-red-400',
+  default: 'text-slate-500 dark:text-slate-300',
+};
+
+/** One line of a ⋮ list: icon, word, the list closing after the action runs. */
+export const RowMenuItem: React.FC<{
+  icon: React.ComponentType<{ className?: string }>;
+  tone?: string;
+  label: string;
+  title?: string;
+  disabled?: boolean;
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}> = ({ icon: Icon, tone = 'default', label, title, disabled, onClick }) => {
+  const menu = useRowMenu();
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      title={title && title !== label ? title : undefined}
+      disabled={disabled}
+      className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-700"
+      onClick={(event) => {
+        // The action first, while the line can still be measured (a confirm placed under it).
+        onClick?.(event);
+        menu?.close();
+      }}
+    >
+      <Icon className={`h-4 w-4 shrink-0 ${TONE_TEXT[tone] ?? TONE_TEXT.default}`} />
+      {label}
+    </button>
+  );
+};
 
 /** The common actions: each brings its icon, its colour and its word. */
 export type RowActionKind = 'edit' | 'delete' | 'print' | 'history' | 'view' | 'approve' | 'unapprove';
@@ -112,8 +225,23 @@ type RowActionProps = {
 
 export const RowAction: React.FC<RowActionProps> = ({ kind, icon, tone, title, onClick, disabled }) => {
   const { t } = useTranslation();
+  const menu = useRowMenu();
   const preset = kind ? KINDS[kind] : undefined;
   const Icon = icon ?? preset?.icon ?? FiEdit2;
+
+  // On a ⋮ list the kind's own short word names the line; a screen's longer title stays the hover.
+  if (menu) {
+    return (
+      <RowMenuItem
+        icon={Icon}
+        tone={tone ?? preset?.tone ?? 'default'}
+        label={preset ? t(preset.title) : title ?? ''}
+        title={title}
+        disabled={disabled}
+        onClick={onClick}
+      />
+    );
+  }
 
   return (
     <IconButton
