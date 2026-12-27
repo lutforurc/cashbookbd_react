@@ -19,6 +19,7 @@ import {
   blankFacility,
   useDebounced,
 } from './setupHelpers';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * What a room may offer -- the tick list behind the room form.
@@ -174,7 +175,7 @@ const FacilitiesTab = () => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

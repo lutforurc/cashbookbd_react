@@ -1,0 +1,42 @@
+name: Checks
+
+# The project's own checks, on every push and pull request (CLAUDE.md asks for
+# them after a screen's words, help or row buttons change):
+#
+#   - npm run i18n:check  every t('…') has its English key, translations
+#                         complete, no split য়/ড়/ঢ় (letter + nukta U+09BC)
+#   - npm run help:check  help topics parse and point at real screens
+#   - npm run actions:check  every table's Action column draws its buttons
+#                         through RowActions, with a rowActionsWidth(…) width
+#
+# All three scripts use only Node's own modules, so there is no npm ci: the run
+# takes seconds and never touches a server. A failure only marks the commit
+# red; it does not stop the deploy workflows.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Translations (i18n:check)
+        run: node scripts/check-i18n.mjs
+
+      - name: Help topics (help:check)
+        if: always()
+        run: node scripts/check-help.mjs
+
+      - name: Row buttons (actions:check)
+        if: always()
+        run: node scripts/check-row-actions.mjs

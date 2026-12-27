@@ -1,13 +1,12 @@
 import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useState } from 'react';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { generateUserTemporaryPassword, getUser } from './userSlice';
 import Loader from '../../../common/Loader';
-import { FiCheckSquare, FiEdit2, FiKey, FiMinus, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiKey, FiMinus, FiPlus } from 'react-icons/fi';
 import Pagination from '../../utils/utils-functions/Pagination';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
@@ -21,6 +20,7 @@ import { hasPermission } from '../../utils/permissionChecker';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
 import httpService from '../../services/httpService';
 import { API_USER_LIST_URL } from '../../services/apiRoutes';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const UserList = () => {
   const { t } = useTranslation();
@@ -157,33 +157,15 @@ const UserList = () => {
       // coming back -- for the row that was already under the cursor.
       key: 'action',
       header: 'Action',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
-      cellClass: 'text-center w-28',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            type="button"
-            onClick={() => handleEditUser(row.user_id)}
-            className="text-blue-500"
-            title="Edit user"
-          >
-            <FiEdit2 className="cursor-pointer w-5 h-5" />
-          </Button>
+        <RowActions>
+          <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
-          <Button
-            type="button"
-            onClick={() => handleGenerateTemporaryPassword(row.user_id)}
-            className="text-blue-500"
-            title="Generate temporary password"
-            disabled={temporaryPasswordLoadingId === row.user_id}
-          >
-            <FiKey
-              className={`cursor-pointer w-5 h-5 ${
-                temporaryPasswordLoadingId === row.user_id ? 'opacity-50' : ''
-              }`}
-            />
-          </Button>
-        </div>
+          <RowAction icon={FiKey} tone="primary" title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
+        </RowActions>
       ),
     },
   ];
@@ -476,18 +458,18 @@ const UserList = () => {
     {
       key: "action",
       header: "Action",
-      width: isSaasOwnerList ? "100px" : "80px",
+      width: rowActionsWidth(2),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => {
         return (
-          <div className="flex flex-nowrap items-center justify-center gap-2">
-            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit user" onClick={() => handleEditUser(row.user_id)} />
+          <RowActions>
+            <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
             {isSaasOwnerList && (
-              <IconButton icon={<FiKey className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
+              <RowAction icon={FiKey} tone="primary" title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
             )}
-          </div>
+          </RowActions>
         );
       },
     },

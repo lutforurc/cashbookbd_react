@@ -40,7 +40,7 @@ import {
   useVoucherPrint,
   VoucherActionButtons,
 } from '../../vouchers';
-import { FiBook, FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
+import { FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import { toast } from 'react-toastify';
 import httpService from '../../../services/httpService';
@@ -58,7 +58,6 @@ import type { PrintTemplate } from '../../../utils/print-designer/printTemplate'
 import { toPurchaseLedgerDocumentData } from './purchaseLedgerDocumentData';
 import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
 import { hasPermission } from '../../../utils/permissionChecker';
-import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import {
   buildVoucherAutoEditState,
   buildVoucherAutoEditStateForRow,
@@ -69,11 +68,9 @@ import {
   getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
 import { useCombinedEntryRoute } from '../../../utils/hooks/useCombinedEntryRoute';
-import formatDate, { formatBdShortDate } from '../../../utils/utils-functions/formatDate';
+import formatDate from '../../../utils/utils-functions/formatDate';
 import { formatTransportationNumber } from '../../../utils/utils-functions/formatRoleName';
-import routes from '../../../services/appRoutes';
 import SearchInput from '../../../utils/fields/SearchInput';
-import OrderTypes from '../../../utils/utils-functions/OrderTypes';
 import { useTranslation } from 'react-i18next';
 
 const PURCHASE_LEDGER_FILTER_STORAGE_KEY = 'purchase-ledger-filter-state';
@@ -120,7 +117,7 @@ const isZeroAmount = (value: unknown) => {
 };
 
 const formatAmountOrZeroMark = (value: unknown) => (
-  isZeroAmount(value) ? '-' : thousandSeparator(value)
+  isZeroAmount(value) ? '-' : thousandSeparator(value as number)
 );
 
 const joinedZeroMarkClass =
@@ -141,13 +138,13 @@ const rowNoteText = (row: any) => row?.purchase_master?.notes || '';
 
 const PurchaseLedger = (user: any) => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<any>();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
   // Trading's combined screen or Tiles', whichever this branch writes.
   const combinedEntryRoute = useCombinedEntryRoute();
-  const branchDdlData = useSelector((state) => state.branchDdl);
-  const ledgerData = useSelector((state) => state.purchaseLedger);
+  const branchDdlData = useSelector((state: any) => state.branchDdl);
+  const ledgerData = useSelector((state: any) => state.purchaseLedger);
   const settings = useSelector((state: any) => state.settings);
   const stockReportType = settings?.data?.branch?.stock_report_type;
   // Branch > Invoice Setup > "Show Product Information in Ledger Details".
@@ -158,7 +155,7 @@ const PurchaseLedger = (user: any) => {
   const showVoucherImage = String(settings?.data?.branch?.show_voucher_image) === '1';
   const userPermissions = settings?.data?.permissions || [];
   const [dropdownData, setDropdownData] = useState<any[]>([]);
-  const [buttonLoading, setButtonLoading] = useState(false);
+  const [buttonLoading] = useState(false);
   const [tableData, setTableData] = useState<any[]>([]); // Initialize as an empty array
 
   const [branchId, setBranchId] = useState<number | null>(null);
@@ -169,10 +166,8 @@ const PurchaseLedger = (user: any) => {
   const [productId, setProductId] = useState<number | null>(null);
   const [selectedLedgerOption, setSelectedLedgerOption] = useState<any>(null);
   const [selectedProductOption, setSelectedProductOption] = useState<any>(null);
-  const [orderType, setOrderType] = useState('');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
-  const [hideIcon, setHideIcon] = useState<boolean>(true);
   const [filterOpen, setFilterOpen] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
   const voucherRegistryRef = useRef<any>(null);
@@ -181,12 +176,10 @@ const PurchaseLedger = (user: any) => {
   const query = useReportQuery();
   const answered = useRef(false);
   const { handleVoucherPrint } = useVoucherPrint(voucherRegistryRef);
-  const { removingApprovalId, removeVoucherApproval, getVoucherId } = useRemoveVoucherApproval();
+  const { removingApprovalId, removeVoucherApproval } = useRemoveVoucherApproval();
   const [perPage, setPerPage] = useState<number>(0);
   const [fontSize, setFontSize] = useState<number>(12);
   const [approvingId, setApprovingId] = useState<number | null>(null);
-  const [showApproveConfirm, setShowApproveConfirm] = useState(false);
-  const [showRemoveApprovalConfirm, setShowRemoveApprovalConfirm] = useState(false);
   const [selectedApprovalRow, setSelectedApprovalRow] = useState<any | null>(null);
     const [search, setSearchValue] = useState('');
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
@@ -248,10 +241,6 @@ const PurchaseLedger = (user: any) => {
 
   const handleBranchChange = (e: any) => {
     setBranchId(e.target.value);
-  };
-
-  const handleOrderTypeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setOrderType(event.target.value);
   };
 
   const handleStartDate = (e: any) => {
@@ -408,16 +397,6 @@ const PurchaseLedger = (user: any) => {
     navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
-  const handleApprovePrompt = (row: any) => {
-    setSelectedApprovalRow(row);
-    setShowApproveConfirm(true);
-  };
-
-  const handleRemoveApprovalPrompt = (row: any) => {
-    setSelectedApprovalRow(row);
-    setShowRemoveApprovalConfirm(true);
-  };
-
   const handleApproveClick = async (rowArg?: any) => {
     const targetRow = rowArg ?? selectedApprovalRow;
     const voucherId = Number(
@@ -442,7 +421,6 @@ const PurchaseLedger = (user: any) => {
 
       if (result === '1' || result?.success) {
         toast.success(t('reportUiB.voucherApproved'));
-        setShowApproveConfirm(false);
         setSelectedApprovalRow(null);
         runPurchaseLedger();
         return;
@@ -464,7 +442,6 @@ const PurchaseLedger = (user: any) => {
   const handleRemoveApprovalClick = async (rowArg?: any) => {
     await removeVoucherApproval(rowArg ?? selectedApprovalRow, {
       onSuccess: () => {
-        setShowRemoveApprovalConfirm(false);
         setSelectedApprovalRow(null);
         runPurchaseLedger();
       },

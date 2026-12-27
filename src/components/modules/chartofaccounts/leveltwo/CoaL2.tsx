@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiBook, FiEdit2, FiSearch, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiBook, FiSearch, FiPlus } from 'react-icons/fi';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { Button, ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
+import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import Table from '../../../utils/others/Table';
 import Loader from '../../../../common/Loader';
 import { getCoal2 } from './coal2Sliders';
@@ -18,6 +17,7 @@ import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const CoaL2 = () => {
     const { t } = useTranslation();
@@ -129,15 +129,15 @@ const CoaL2 = () => {
         {
             key: 'action',
             header: t('uiLabel.Action'),
-            width: '140px',
+            width: rowActionsWidth(3),
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (data: any) => (
-                <div className="flex flex-nowrap items-center justify-center gap-2">
-                    <IconButton icon={<FiBook className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} onClick={() => { }} />
-                    <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} onClick={() => { }} />
-                    <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} onClick={() => { }} />
-                </div>
+                <RowActions>
+                    <RowAction icon={FiBook} tone="primary" onClick={() => { }} />
+                    <RowAction kind="edit" onClick={() => { }} />
+                    <RowAction kind="delete" onClick={() => { }} />
+                </RowActions>
             ),
         },
     ];

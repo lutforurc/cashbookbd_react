@@ -11,6 +11,7 @@ import SetupShell from './SetupShell';
 import { buildingDdl, floorDelete, floorList, floorSave } from './hotelSetupSlice';
 import { HotelFloor } from './types';
 import { STATUS_OPTIONS, blankFloor } from './setupHelpers';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * Floors within a building. Optional throughout.
@@ -136,7 +137,7 @@ const FloorsTab = ({ branchId }: { branchId: number }) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

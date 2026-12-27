@@ -73,6 +73,20 @@ export const explainServerError = (message: string): ServerErrorId | null => {
   return RULES.find((rule) => rule.re.test(text))?.id ?? null;
 };
 
+/**
+ * Whether a tallied message only says a list came back empty -- "No employees
+ * found", "No stock items found for the given criteria." -- rather than that
+ * something broke.
+ *
+ * ⚠️ WHY THESE ARE IN THE TALLY AT ALL. The API's notFound() counts every
+ * answer it gives, and screens call it for an empty search as much as for a
+ * missing record. An empty list is an ordinary answer, and dozens of them were
+ * crowding the mail failures off the top of Refusal Counts. A single missing
+ * record ("Voucher not found") does not start with "No" and stays counted.
+ */
+export const isEmptyListMessage = (message: string): boolean =>
+  /^No\b.{1,80}?\b(found|available)\b/i.test(normalise(message));
+
 /** The route the API records when the error did not come from a web request (a queued job, a scheduled command). */
 export const isBackgroundRoute = (route?: string | null): boolean =>
   !route || route === '/unknown' || route === 'unknown';

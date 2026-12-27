@@ -1,9 +1,8 @@
 import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
-import { FiArrowLeft, FiEdit2, FiEye, FiPlus, FiRefreshCcw, FiSearch, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiEye, FiPlus, FiRefreshCcw, FiSearch, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { IconButton } from "../../../../pages/UiElements/CustomButtons";
-import { ROW_ICON_CHIP } from "../../quotation/quotationShared";
 import { CARD } from "../../../../theme/surfaceStyles";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
@@ -25,6 +24,7 @@ import { humanizeEnumText } from "../../../utils/hooks/humanizeEnumText";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CHEQUE_STATUSES, PAYMENT_MODES } from "./checkContents";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 
 /* ================= TYPES ================= */
@@ -373,14 +373,14 @@ export default function UnitSalePaymentList() {
     {
       key: 'action',
       header: 'Action',
-      width: "90px",
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEye className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title={t('uiLabel.View')} onClick={() => setViewRow(row)} />
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => handlePaymentEdit(row)} />
-        </div>
+        <RowActions>
+          <RowAction icon={FiEye} tone="primary" title={t('uiLabel.View')} onClick={() => setViewRow(row)} />
+          <RowAction kind="edit" title="Edit" onClick={() => handlePaymentEdit(row)} />
+        </RowActions>
       ),
     },
   ];

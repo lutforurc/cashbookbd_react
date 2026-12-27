@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { generateUserTemporaryPassword, getUser, toggleUserStatus } from './userSlice';
 import Loader from '../../../common/Loader';
-import { FiCheckSquare, FiEdit2, FiKey, FiMinus, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiKey, FiMinus, FiPlus } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { Abbr } from '../../utils/others/useTooltip';
 import LogoLoader from '../../../common/Loader/LogoLoader';
@@ -22,6 +21,7 @@ import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
 import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const UserList = () => {
   const { t } = useTranslation();
@@ -346,7 +346,7 @@ const UserList = () => {
     {
       key: "action",
       header: "Action",
-      width: settings?.data?.user?.id === 1 ? "150px" : "110px",
+      width: rowActionsWidth(2),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => {
@@ -355,7 +355,7 @@ const UserList = () => {
         const busy = statusBusyId === row.user_id;
 
         return (
-          <div className="flex flex-nowrap items-center justify-center gap-2">
+          <RowActions>
             {/* The app's own switch, so it matches every other toggle in the
                 product. Disabled on your own row: the server refuses it anyway,
                 and an account that can lock itself out is a trap — but the
@@ -378,12 +378,12 @@ const UserList = () => {
               />
             </span>
 
-            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit user" onClick={() => handleEditUser(row.user_id)} />
+            <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
             {settings?.data?.user?.id === 1 && (
-              <IconButton icon={<FiKey className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
+              <RowAction icon={FiKey} tone="primary" title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
             )}
-          </div>
+          </RowActions>
         );
       },
     },

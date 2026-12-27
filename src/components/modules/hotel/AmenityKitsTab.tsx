@@ -15,6 +15,7 @@ import SetupShell from './SetupShell';
 import ExpenseItemSelect, { ExpenseItem } from './amenity/ExpenseItemSelect';
 import httpService from '../../services/httpService';
 import { API_HOTEL_AMENITY_KIT_URL, API_HOTEL_ITEM_STOCK_URL } from '../../services/apiRoutes';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * What a room of each kind is made up with -- §4.3.
@@ -297,7 +298,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

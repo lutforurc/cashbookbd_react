@@ -1,4 +1,4 @@
-import { buttonClass, ICON_BUTTON } from '../../../../theme/buttonStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiCheck, FiRefreshCcw, FiSave, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -24,11 +24,11 @@ import {
   saveLeaveApplication,
 } from './attendanceSlice';
 import { localDate } from '../localDate';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const today = () => localDate();
 
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
-const iconButtonClass = `${ICON_BUTTON} h-8!`;
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -149,22 +149,18 @@ const LeaveApplications = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmLeaveApp.action'),
-      width: '90px',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
+        <RowActions>
           {canApprove && row.approval_status !== 'approved' && (
-            <Button type="button" title={t('hrmLeaveApp.approve')} onClick={() => handleApproval(row, 'approved')} className={iconButtonClass}>
-              <FiCheck />
-            </Button>
+            <RowAction icon={FiCheck} tone="success" title={t('hrmLeaveApp.approve')} onClick={() => handleApproval(row, 'approved')} />
           )}
           {canApprove && row.approval_status !== 'rejected' && (
-            <Button type="button" title={t('hrmLeaveApp.reject')} onClick={() => handleApproval(row, 'rejected')} className={iconButtonClass}>
-              <FiX />
-            </Button>
+            <RowAction icon={FiX} tone="danger" title={t('hrmLeaveApp.reject')} onClick={() => handleApproval(row, 'rejected')} />
           )}
-        </div>
+        </RowActions>
       ),
     },
   ];

@@ -6,7 +6,7 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
-import { FiCheckSquare, FiEdit, FiFilter, FiPrinter, FiRotateCcw } from "react-icons/fi";
+import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import Loader from "../../../../common/Loader";
@@ -15,7 +15,7 @@ import InputDatePicker from "../../../utils/fields/DatePicker";
 import InputElement from "../../../utils/fields/InputElement";
 import PrintFontInput from "../../../utils/fields/PrintFontInput";
 import PrintRowsInput from "../../../utils/fields/PrintRowsInput";
-import { Button, ButtonLoading, IconButton, PrintButton } from "../../../../pages/UiElements/CustomButtons";
+import { Button, ButtonLoading, PrintButton } from "../../../../pages/UiElements/CustomButtons";
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import httpService from "../../../services/httpService";
 import { API_REPORT_INVOICE_WISE_PROFIT_URL } from "../../../services/apiRoutes";
@@ -36,6 +36,7 @@ import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import { toInvoiceWiseProfitDocumentData } from "../../../utils/print-designer/papers/invoiceWiseProfitPapers";
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 type InvoiceWiseProfitRow = {
   sl?: number;
@@ -553,30 +554,20 @@ const InvoiceWiseProfit = (user: any) => {
       header: t('uiLabel.Action'),
       headerClass: "text-center",
       cellClass: "text-center",
-      width: "90px",
+      width: rowActionsWidth(2),
       render: (row: InvoiceWiseProfitRow) => {
         if (!row?.vr_no) return <div>-</div>;
 
         return (
-          <div className="flex items-center justify-center gap-2">
+          <RowActions>
             {canEditVoucherRow(userPermissions, row) ? (
-              <IconButton
-                icon={<FiEdit />}
-                title={t('uiLabel.Edit invoice')}
-                tone="primary"
-                onClick={() => openInvoice(row)}
-              />
+              <RowAction kind="edit" title={t('uiLabel.Edit invoice')} onClick={() => openInvoice(row)} />
             ) : null}
 
-            <IconButton
-              icon={<FiPrinter />}
-              title={t('uiLabel.Print invoice')}
-              tone="primary"
-              onClick={() =>
+            <RowAction kind="print" title={t('uiLabel.Print invoice')} onClick={() =>
                 handleVoucherPrint({ vr_no: row.vr_no, mtm_id: row.mid })
-              }
-            />
-          </div>
+              } />
+          </RowActions>
         );
       },
     },

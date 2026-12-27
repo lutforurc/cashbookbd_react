@@ -12,6 +12,7 @@ import SetupShell from './SetupShell';
 import { buildingDelete, buildingList, buildingSave } from './hotelSetupSlice';
 import { HotelBuilding } from './types';
 import { STATUS_OPTIONS, blankBuilding, useDebounced } from './setupHelpers';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * Buildings, and zones on a resort.
@@ -122,7 +123,7 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

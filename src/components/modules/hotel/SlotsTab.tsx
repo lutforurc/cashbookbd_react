@@ -11,6 +11,7 @@ import SetupShell from './SetupShell';
 import { slotDelete, slotList, slotSave } from './hotelSetupSlice';
 import { HotelSlot } from './types';
 import { STATUS_OPTIONS, blankSlot } from './setupHelpers';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * How a hall is sold: the parts of a day it is let for.
@@ -155,7 +156,7 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

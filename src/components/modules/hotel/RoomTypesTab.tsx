@@ -19,6 +19,7 @@ import {
   needsWholeRent,
   numberOrNull,
 } from './setupHelpers';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * Room categories -- Standard, Deluxe, Suite, Dormitory.
@@ -191,7 +192,7 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

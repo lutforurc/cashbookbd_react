@@ -2,7 +2,7 @@
 import LogoLoader from '../../../common/Loader/LogoLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
-import { FiMinus, FiPlus, FiPrinter, FiSearch } from 'react-icons/fi';
+import { FiMinus, FiPlus, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import httpService from '../../services/httpService';
@@ -22,6 +22,7 @@ import { getBranchTransferDetails } from '../warehouse-transfer/warehouseTransfe
 import { getBranchReceived } from './warehouseReceivedSlice';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 interface ReceiveListProps {
   refreshKey?: number;
@@ -286,20 +287,13 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      headerClass: 'text-center w-24',
-      cellClass: 'text-center w-24',
+      width: rowActionsWidth(1),
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-3">
-          <Button
-            type="button"
-            title={t('stockUi.whReceive.printTip')}
-            disabled={printingId === row.id}
-            onClick={() => handlePrint(row.id)}
-            className="text-primary hover:opacity-80 disabled:opacity-40"
-          >
-            <FiPrinter className="inline h-4 w-4" />
-          </Button>
-        </div>
+        <RowActions>
+          <RowAction kind="print" title={t('stockUi.whReceive.printTip')} disabled={printingId === row.id} onClick={() => handlePrint(row.id)} />
+        </RowActions>
       ),
     },
   ];

@@ -1,4 +1,3 @@
-import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -13,9 +12,10 @@ import ActionButtons from '../../../utils/fields/ActionButton';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { deleteDesignationLevel, fetchDesignationLevels } from './designationLevelSlice';
-import { FiSearch, FiEdit2, FiPlus } from 'react-icons/fi';
+import { FiSearch, FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const DesignationLevels = () => {
   const navigate = useNavigate();
@@ -130,20 +130,12 @@ const DesignationLevels = () => {
     {
       key: 'action',
       header: k('action'),
-      width: '90px',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate(`${ROUTES.hrms_designation_level_edit_base}/${row.id}`)}
-            title={k('edit')}
-            aria-label={k('edit')}
-            className={iconButtonQuiet('edit', 'rounded')}
-          >
-            <FiEdit2 className="text-xl" />
-          </button>
+        <RowActions>
+          <RowAction kind="edit" title={k('edit')} onClick={() => navigate(`${ROUTES.hrms_designation_level_edit_base}/${row.id}`)} />
           <ActionButtons
             row={row}
             showDelete={true}
@@ -151,7 +143,7 @@ const DesignationLevels = () => {
             showConfirmId={showConfirmId}
             setShowConfirmId={setShowConfirmId}
           />
-        </div>
+        </RowActions>
       ),
     },
   ];

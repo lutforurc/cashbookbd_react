@@ -1,9 +1,8 @@
-import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiEdit2, FiPlus, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiSearch } from 'react-icons/fi';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -16,6 +15,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 /** The company's departments. One list for every branch; an employee may sit in one or none. */
 const Departments = () => {
@@ -85,20 +85,12 @@ const Departments = () => {
     {
       key: 'action',
       header: t('department.action'),
-      width: '90px',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate(`${ROUTES.hrms_department_edit_base}/${row.id}`)}
-            title={t('department.edit')}
-            aria-label={t('department.edit')}
-            className={iconButtonQuiet('edit', 'rounded')}
-          >
-            <FiEdit2 className="text-xl" />
-          </button>
+        <RowActions>
+          <RowAction kind="edit" title={t('department.edit')} onClick={() => navigate(`${ROUTES.hrms_department_edit_base}/${row.id}`)} />
           <ActionButtons
             row={row}
             showDelete={true}
@@ -106,7 +98,7 @@ const Departments = () => {
             showConfirmId={showConfirmId}
             setShowConfirmId={setShowConfirmId}
           />
-        </div>
+        </RowActions>
       ),
     },
   ];

@@ -14,6 +14,7 @@ import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 
 const ProjectsList = ({ user }: any) => {
@@ -138,7 +139,7 @@ const ProjectsList = ({ user }: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '90px',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

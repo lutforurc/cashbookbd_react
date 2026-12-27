@@ -2,11 +2,10 @@ import { ICON_BUTTON_QUIET, buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
-import { FiEdit2, FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
+import { FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 import SearchInput from '../../utils/fields/SearchInput';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { deletePackSize, getPackSize, storePackSize } from './packSizeSlice';
@@ -14,6 +13,7 @@ import Table from '../../utils/others/Table';
 import InputElement from '../../utils/fields/InputElement';
 import { toast } from 'react-toastify';
 import { Trans, useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const emptyEditForm = { id: '', pack_size_name: '', description: '' };
 
@@ -180,13 +180,14 @@ const PackSize = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (data: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => openEdit(data)} />
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => setDeleteRow(data)} />
-        </div>
+        <RowActions>
+          <RowAction kind="edit" onClick={() => openEdit(data)} />
+          <RowAction kind="delete" onClick={() => setDeleteRow(data)} />
+        </RowActions>
       ),
     },
   ];

@@ -16,6 +16,7 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryStructures, setSalaryStructureStatus } from './salaryStructureSlice';
 import PayrollEngineSwitch from './PayrollEngineSwitch';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const SalaryStructures = () => {
   const { t, i18n } = useTranslation('common');
@@ -143,7 +144,7 @@ const SalaryStructures = () => {
     {
       key: 'action',
       header: k('action'),
-      width: '110px',
+      width: rowActionsWidth(1, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list.

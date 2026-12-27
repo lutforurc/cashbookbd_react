@@ -15,7 +15,7 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiPrinter, FiRefreshCw, FiX, FiPlus, FiShoppingBag } from 'react-icons/fi';
+import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiRefreshCw, FiX, FiPlus, FiShoppingBag } from 'react-icons/fi';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
@@ -48,6 +48,7 @@ import { render } from 'react-dom';
 import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
 import ActionButtons from '../../utils/fields/ActionButton';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const ORDERS_LIST_STATE_KEY = 'orders-list-state';
 
@@ -1439,41 +1440,35 @@ const Orders = () => {
     {
       key: 'action',
       header: 'Action',
-      width: '170px',
+      // At most: one "start from this order" chip, print, edit, the switch.
+      width: rowActionsWidth(4, { toggle: true }),
       headerClass: 'text-center',
       render: (data: any) => (
-        <div className="flex justify-center items-center">
+        <RowActions>
           {/* Only a sales order with something still to deliver can start an
               invoice; a purchase order or a fully delivered one gets no button. */}
           {Number(data?.order_type) === 2 && getOrderRemainingQuantity(data) > 0 ? (
-            <Button
-              type="button"
-              onClick={() => handleCreateInvoice(data)}
-              className="text-emerald-600 mr-2"
+            <RowAction
+              icon={FiFilePlus}
+              tone="success"
               title="Create sales invoice from this order"
-            >
-              <FiFilePlus className="cursor-pointer h-5 w-5" />
-            </Button>
+              onClick={() => handleCreateInvoice(data)}
+            />
           ) : null}
           {canProjectPurchaseFromOrder && Number(data?.order_type) === 1 && getOrderRemainingQuantity(data) > 0 ? (
-            <Button
-              type="button"
-              onClick={() => handleCreateProjectPurchase(data)}
-              className="text-amber-600 mr-2"
+            <RowAction
+              icon={FiShoppingBag}
+              tone="warning"
               title={t('trxUi.createProjectPurchaseFromOrder')}
-            >
-              <FiShoppingBag className="cursor-pointer h-5 w-5" />
-            </Button>
+              onClick={() => handleCreateProjectPurchase(data)}
+            />
           ) : null}
-          <Button
-            type="button"
-            onClick={() => void handleOrderTransactionPrint(data)}
-            className="text-blue-500 mr-2"
+          <RowAction
+            kind="print"
             title="Open print page"
             disabled={printingOrderId === data?.id}
-          >
-            <FiPrinter className="cursor-pointer h-5 w-5" />
-          </Button>
+            onClick={() => void handleOrderTransactionPrint(data)}
+          />
           <ActionButtons
             row={data}
             showEdit={true}
@@ -1482,7 +1477,7 @@ const Orders = () => {
             showToggle={true}
             handleToggle={() => setOrderToToggle(data)}
           />
-        </div>
+        </RowActions>
       ),
     },
   ];

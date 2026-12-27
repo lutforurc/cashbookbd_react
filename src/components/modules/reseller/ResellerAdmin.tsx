@@ -2,15 +2,14 @@ import { confirmDialog } from '../../utils/components/confirmDialog';
 import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FiCreditCard, FiEdit2, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
+import { FiCreditCard, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
 import { useDispatch, useSelector } from 'react-redux';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import InputElement from '../../utils/fields/InputElement';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -27,6 +26,7 @@ import {
 } from './resellerSlice';
 import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { Textarea } from '../../utils/fields/FormControls';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const emptyForm = {
   id: '',
@@ -96,13 +96,13 @@ const ResellerAdmin: React.FC = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '80px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (reseller: Reseller) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => editReseller(reseller)} />
-        </div>
+        <RowActions>
+          <RowAction kind="edit" onClick={() => editReseller(reseller)} />
+        </RowActions>
       ),
     },
   ];

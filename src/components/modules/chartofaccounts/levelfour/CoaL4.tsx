@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiBook, FiEdit2, FiSearch, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiBook, FiSearch, FiPlus } from 'react-icons/fi';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
+import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import Table from '../../../utils/others/Table';
 import Loader from '../../../../common/Loader';
-import { getCoal4, getCoal4Ddl } from './coal4Sliders';
+import { getCoal4 } from './coal4Sliders';
 import { getCoal1 } from '../levelone/coal1Sliders';
 import { getCoal2DdlByCoal1 } from '../leveltwo/coal2Sliders';
 import SearchInput from '../../../utils/fields/SearchInput';
@@ -20,6 +19,7 @@ import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import routes from '../../../services/appRoutes';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 type DdlOption = {
     id: string | number;
@@ -199,7 +199,7 @@ const CoaL4 = () => {
         {
             key: 'action',
             header: t('uiLabel.Action'),
-            width: '140px',
+            width: rowActionsWidth(3),
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (data: any) => {
@@ -209,33 +209,15 @@ const CoaL4 = () => {
                 const isShared = Boolean(data?.is_global ?? !data?.company_id);
 
                 return (
-                    <div className="flex flex-nowrap items-center justify-center gap-2">
-                        <IconButton
-                            title={t('uiLabel.Ledger')}
-                            tone="primary"
-                            className={ROW_ICON_CHIP}
-                            icon={<FiBook className="h-4 w-4" />}
-                            onClick={() => { }}
-                        />
+                    <RowActions>
+                        <RowAction icon={FiBook} tone="primary" title={t('uiLabel.Ledger')} onClick={() => { }} />
                         {!isShared ? (
-                            <IconButton
-                                title={t('uiLabel.Edit')}
-                                tone="warning"
-                                className={ROW_ICON_CHIP}
-                                icon={<FiEdit2 className="h-4 w-4" />}
-                                onClick={() => navigate(`/coal4/edit-coal4/${data.id}`)}
-                            />
+                            <RowAction kind="edit" onClick={() => navigate(`/coal4/edit-coal4/${data.id}`)} />
                         ) : null}
                         {!isShared ? (
-                            <IconButton
-                                title={t('uiLabel.Delete')}
-                                tone="danger"
-                                className={ROW_ICON_CHIP}
-                                icon={<FiTrash2 className="h-4 w-4" />}
-                                onClick={() => { }}
-                            />
+                            <RowAction kind="delete" onClick={() => { }} />
                         ) : null}
-                    </div>
+                    </RowActions>
                 );
             },
         },

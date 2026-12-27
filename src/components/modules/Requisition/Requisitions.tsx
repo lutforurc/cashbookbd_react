@@ -5,19 +5,19 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import SelectOption from '../../utils/utils-functions/SelectOption';
 import SearchInput from '../../utils/fields/SearchInput';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiBook, FiEdit2, FiSearch, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiBook, FiSearch, FiPlus } from 'react-icons/fi';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
-import { getOrders } from '../orders/ordersSlice';
 import RequisitionTypes from '../../utils/utils-functions/RequisitionTypes';
 import BranchDropdown from '../../utils/utils-functions/BranchDropdown';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { getRequisitions } from './requisitionSlice';
 import { formatDate } from '../../utils/utils-functions/formatDate';
 import { useNavigate } from 'react-router-dom';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const Requisitions = (user: any) => {
   const navigate = useNavigate();
@@ -176,20 +176,15 @@ const Requisitions = (user: any) => {
     {
       key: 'action',
       header: 'Action',
-      headerClass: 'text-center w-40',
-      cellClass: 'w-40',
+      width: rowActionsWidth(3),
+      headerClass: 'text-center',
+      cellClass: '',
       render: (data: any) => (
-        <div className="flex justify-center items-center">
-          <Button onClick={() => { }} className="text-blue-500">
-            <FiBook className="cursor-pointer" />
-          </Button>
-          <Button onClick={() => { }} className="text-blue-500">
-            <FiEdit2 className="cursor-pointer" />
-          </Button>
-          <Button onClick={() => { }} className="text-red-500">
-            <FiTrash2 className="cursor-pointer" />
-          </Button>
-        </div>
+        <RowActions>
+          <RowAction icon={FiBook} tone="primary" onClick={() => { }} />
+          <RowAction kind="edit" onClick={() => { }} />
+          <RowAction kind="delete" onClick={() => { }} />
+        </RowActions>
       ),
     },
   ];

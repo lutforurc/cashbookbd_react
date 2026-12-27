@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { RowAction, ROW_ACTIONS_CLASS } from './RowActions';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 
 type ActionButtonsProps = {
@@ -26,7 +26,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   showConfirmId,
   setShowConfirmId,
 }) => {
-  const btnRef = useRef<HTMLDivElement | null>(null);
+  const btnRef = useRef<HTMLSpanElement | null>(null);
   // `fixed` so the confirm box escapes the table cell's overflow and sits
   // right under the delete button.
   const [popupPos, setPopupPos] = useState<{ top: number; left: number } | null>(null);
@@ -63,26 +63,19 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   };
 
   return (
-    <div className="relative flex gap-2 justify-center items-center">
+    // The shared row look (RowActions): Product List's chips and gap.
+    <div className={`relative ${ROW_ACTIONS_CLASS}`}>
       {/* Edit Button */}
       {showEdit && handleEdit && (
-        <div
-          className="btn btn-sm btn-outline cursor-pointer w-5 h-5 flex items-center justify-center"
-          onClick={() => handleEdit(row)}
-        >
-          <FiEdit2 className="text-blue-600 text-lg" />
-        </div>
+        // ⚠️ handleEdit has always been handed the whole row, whatever its type says.
+        <RowAction kind="edit" onClick={() => handleEdit(row as any)} />
       )}
 
-      {/* Delete Button */}
+      {/* Delete Button -- wrapped, so the confirm box can measure where it is. */}
       {showDelete && handleDelete && (
-        <div
-          ref={btnRef}
-          className="btn btn-sm btn-outline cursor-pointer w-5 h-5 flex items-center justify-center"
-          onClick={() => setShowConfirmId?.(row.id)}
-        >
-          <FiTrash2 className="text-red-600 text-lg" />
-        </div>
+        <span ref={btnRef} className="inline-flex">
+          <RowAction kind="delete" onClick={() => setShowConfirmId?.(row.id)} />
+        </span>
       )}
 
       {/* Delete Confirmation Popup — box right below the delete button */}

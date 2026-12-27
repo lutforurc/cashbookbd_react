@@ -3,10 +3,10 @@ import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { FiCheckSquare, FiEdit2, FiPrinter, FiTrash2 } from 'react-icons/fi';
+import { FiCheckSquare } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
 import Table from '../../utils/others/Table';
@@ -22,6 +22,7 @@ import { API_MATERIAL_ISSUE_DESTROY_URL } from '../../services/apiRoutes';
 import ROUTES from '../../services/appRoutes';
 import { getMaterialIssues } from './materialIssueSlice';
 import MaterialIssuePrintModal from './MaterialIssuePrintModal';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 interface MaterialIssueListProps {
   refreshKey?: number;
@@ -161,49 +162,28 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      headerClass: 'text-center w-28',
-      cellClass: 'text-center w-28',
+      width: rowActionsWidth(3),
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
+        <RowActions>
           {canEdit ? (
-            <Button
-              type="button"
-              onClick={() =>
+            <RowAction kind="edit" title={t('stockUi.materialIssue.editTip')} onClick={() =>
                 navigate(ROUTES.material_issue, { state: { editIssueId: row?.id } })
-              }
-              title={t('stockUi.materialIssue.editTip')}
-              className="text-amber-500 hover:text-amber-700"
-            >
-              <FiEdit2 className="mx-auto cursor-pointer text-lg" />
-            </Button>
+              } />
           ) : null}
           {canEdit ? (
-            <Button
-              type="button"
-              onClick={(event) => {
+            <RowAction kind="delete" title={t('stockUi.materialIssue.deleteTip')} disabled={deletingId === row?.id} onClick={(event) => {
                 const rect = event.currentTarget.getBoundingClientRect();
                 setPendingDelete({
                   id: row?.id,
                   issueNo: String(row?.issue_no || ''),
                   at: { top: rect.bottom + 10, left: rect.left + rect.width / 2 },
                 });
-              }}
-              title={t('stockUi.materialIssue.deleteTip')}
-              disabled={deletingId === row?.id}
-              className="text-red-500 hover:text-red-700 disabled:opacity-40"
-            >
-              <FiTrash2 className="mx-auto cursor-pointer text-lg" />
-            </Button>
+              }} />
           ) : null}
-          <Button
-            type="button"
-            onClick={() => setPrintId(row?.id)}
-            title={t('uiLabel.Print')}
-            className="text-primary hover:text-blue-700"
-          >
-            <FiPrinter className="mx-auto cursor-pointer text-lg" />
-          </Button>
-        </div>
+          <RowAction kind="print" onClick={() => setPrintId(row?.id)} />
+        </RowActions>
       ),
     },
   ];

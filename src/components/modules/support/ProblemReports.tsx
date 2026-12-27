@@ -18,7 +18,8 @@ import { buttonClass } from '../../../theme/buttonStyles';
 import { FIELD_OPTION, FIELD_SELECT, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { Select } from '../../utils/fields/FormControls';
 import { Button } from '../../../pages/UiElements/CustomButtons';
-import { explainRefusal, explainServerError, isBackgroundRoute } from '../../../lib/whyFailed';
+import { explainRefusal, explainServerError, isBackgroundRoute, isEmptyListMessage } from '../../../lib/whyFailed';
+import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import ServerHealthTab from './ServerHealthTab';
 import SearchInput from '../../utils/fields/SearchInput';
 
@@ -74,6 +75,8 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
   const [source, setSource] = useState('');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  // Refusal Counts: "No … found" answers are kept out of sight unless asked for.
+  const [showEmptyLists, setShowEmptyLists] = useState(false);
   const [page, setPage] = useState(1);
   const [sources, setSources] = useState<string[]>([]);
 
@@ -216,6 +219,25 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
    * A Refusal Counts message in plain words: what happened, the likely cause and
    * what to do, with the server's own (masked) sentence kept underneath.
    */
+  /**
+   * The Refusal Counts rows on screen.
+   *
+   * ⚠️ FILTERED HERE, NOT BY THE API. refusal-stats answers with at most 100
+   * rows, unpaged, and takes no search -- the box used to send one and get the
+   * whole list back. So the search is matched here, on the message and the
+   * route, and the empty-list answers (isEmptyListMessage) are set aside unless
+   * the switch above the table asks for them.
+   */
+  const emptyListCount = tab === 'counts' ? rows.filter((row) => isEmptyListMessage(row?.message)).length : 0;
+  const countRows = tab !== 'counts'
+    ? rows
+    : rows.filter((row) => {
+        if (!showEmptyLists && isEmptyListMessage(row?.message)) return false;
+        if (!query) return true;
+        const needle = query.toLowerCase();
+        return [row?.message, row?.route].some((text) => String(text ?? '').toLowerCase().includes(needle));
+      });
+
   const countMessage = (message: string) => {
     const id = explainServerError(message);
     const refusal = id ? null : explainRefusal(message);
@@ -342,6 +364,15 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
           >
             <FiRefreshCw className={loading ? 'animate-spin' : ''} />
           </Button>
+          {tab === 'counts' && emptyListCount > 0 ? (
+            <span title={t('problemReports.emptyListsHint')}>
+              <ToggleSwitch
+                label={t('problemReports.showEmptyLists', { count: emptyListCount })}
+                checked={showEmptyLists}
+                onChange={setShowEmptyLists}
+              />
+            </span>
+          ) : null}
         </div>
 
         <div className="overflow-x-auto">
@@ -481,14 +512,14 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-strokedark">
-                {rows.length === 0 ? (
+                {countRows.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
                       {loading ? t('problemReports.loading') : t('problemReports.empty')}
                     </td>
                   </tr>
                 ) : (
-                  rows.map((row, index) => (
+                  countRows.map((row, index) => (
                     <tr key={row.id ?? `${row.message}-${row.route}-${index}`} className="align-top">
                       <td className="max-w-md break-words px-3 py-3">{countMessage(row.message)}</td>
                       <td className="break-words px-3 py-3">
@@ -512,7 +543,7 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgb(var(--c-border))] px-3 py-3 text-sm">
-          <span>{total !== null ? t('problemReports.total', { count: total }) : ''}</span>
+          <span>{tab === 'counts' ? t('problemReports.total', { count: countRows.length }) : total !== null ? t('problemReports.total', { count: total }) : ''}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"

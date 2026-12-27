@@ -1,7 +1,6 @@
-import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import { useCallback, useEffect, useState } from 'react';
-import { FiPrinter, FiX } from 'react-icons/fi';
+import { FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -13,6 +12,7 @@ import { FIELD_LABEL, fieldClass } from '../../../../theme/fieldStyles';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import httpService from '../../../services/httpService';
 import { API_HOTEL_VOUCHER_LIST_URL } from '../../../services/apiRoutes';
+import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 export type HotelVoucherKind = 'payment' | 'received' | 'asset';
 
@@ -137,18 +137,11 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
     {
       key: 'action',
       header: t('uiLabel.Print'),
-      width: 70,
-      headerClass: 'text-center w-20',
+      width: rowActionsWidth(1),
+      headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: HotelVoucherRow) => (
-        <button
-          type="button"
-          onClick={() => onPrint(row)}
-          title={t('hotelUi.voucherList.printVoucher', { no: row.vr_no })}
-          className={`${ICON_BUTTON_QUIET} rounded border border-[rgb(var(--c-border))]`}
-        >
-          <FiPrinter size={14} />
-        </button>
+        <RowAction kind="print" title={t('hotelUi.voucherList.printVoucher', { no: row.vr_no })} onClick={() => onPrint(row)} />
       ),
     },
   ];

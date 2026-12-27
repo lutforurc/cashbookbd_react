@@ -1,6 +1,6 @@
 import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from "react";
-import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -18,9 +18,8 @@ import {
   festivalBonusSheetUpdate,
   festivalBonusView,
 } from "./bonusSlice";
-import { IconButton } from '../../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 type BonusHistory = {
   id?: number | string;
@@ -464,20 +463,13 @@ const FestivalBonusUpdate = ({ user }: any) => {
     {
       key: "action",
       header: t('uiLabel.Action'),
-      width: "70px",
+      width: rowActionsWidth(1),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton
-            icon={<FiTrash2 className="h-4 w-4" />}
-            tone="danger"
-            className={ROW_ICON_CHIP}
-            disabled={saveLoading || Number(row.payment_amount || 0) > 0}
-            title={Number(row.payment_amount || 0) > 0 ? t('hrmBonus.paidCannotRemove') : t('hrmBonus.removeRow')}
-            onClick={() => handleRemoveRow(row)}
-          />
-        </div>
+        <RowActions>
+          <RowAction kind="delete" title={Number(row.payment_amount || 0) > 0 ? t('hrmBonus.paidCannotRemove') : t('hrmBonus.removeRow')} disabled={saveLoading || Number(row.payment_amount || 0) > 0} onClick={() => handleRemoveRow(row)} />
+        </RowActions>
       ),
     },
   ];

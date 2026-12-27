@@ -12863,6 +12863,8 @@
     "allSources": "All sources",
     "search": "Search",
     "searchPlaceholder": "Search message, screen, voucher…",
+    "showEmptyLists": "Show empty-list messages ({{count}})",
+    "emptyListsHint": "Answers like \"No employees found\" only mean a list was empty, not that anything failed. They are hidden so the real errors stay on top.",
     "refresh": "Refresh",
     "when": "When",
     "screen": "Screen",

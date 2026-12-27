@@ -13,6 +13,7 @@ import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import routes from '../../services/appRoutes';
 import { deleteAdminInAppMessage, listAdminInAppMessages } from './inAppMessageService';
 import { InAppMessageAdminRow } from './types';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 const statusClass: Record<string, string> = {
   active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
@@ -169,7 +170,7 @@ const AdminInAppMessages: React.FC = () => {
     {
       key: 'action',
       header: 'Action',
-      width: '90px',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: InAppMessageAdminRow) => (

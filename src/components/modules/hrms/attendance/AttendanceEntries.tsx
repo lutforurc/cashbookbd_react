@@ -1,4 +1,3 @@
-import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUser, FiUsers, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
-import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { fetchEmployeeSettings } from '../employee/employeeSlice';
@@ -33,17 +32,14 @@ import {
 } from './attendanceSlice';
 import { fetchEmployeeById } from '../employee/employeeSlice';
 import { hasPermission } from '../../../utils/permissionChecker';
-import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
+import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import SingleEmployeeAttendance from './SingleEmployeeAttendance';
 import { localDate } from '../localDate';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const today = () => localDate();
 
-const iconButtonClass = buttonClass('primary', 'h-8! w-8 rounded-md');
-const iconSuccessClass = buttonClass('success', 'h-8! w-8 rounded-md');
-const iconDangerClass = buttonClass('danger', 'h-8! w-8 rounded-md');
-const iconNeutralClass = buttonClass('success', 'h-8! w-8 rounded-md');
 const sectionLabelClass = `${FIELD_LABEL} text-sm`;
 
 const dateFromString = (value?: string | null) => {
@@ -1087,45 +1083,31 @@ const AttendanceEntries = ({ user }: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '140px',
+      width: rowActionsWidth(5),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
+        <RowActions>
           {row.is_leave_day ? (
             <span className="text-xs text-slate-500 dark:text-slate-300">{row.remarks || t('hrmUi.ae_approvedLeave')}</span>
           ) : (
             <>
-              <Button
-                type="button"
-                title={t('attendanceEntry.edit')}
-                onClick={() => {
+              <RowAction kind="edit" title={t('attendanceEntry.edit')} onClick={() => {
                   if (row.approval_status === 'approved') {
                     setApprovedEditRow(row);
                     return;
                   }
 
                   openEdit(row);
-                }}
-                className={iconButtonClass}
-              >
-                <FiEdit2 />
-              </Button>
+                }} />
               {canApprove && row.id && row.status === 'rejected' && (
-                <Button type="button" title={t('uiLabel.Cancel rejected')} onClick={() => handleApproval(row, 'approved', t('hrmUi.ae_remarkRestored'))} className={iconNeutralClass}>
-                  <FiRefreshCcw />
-                </Button>
+                <RowAction icon={FiRefreshCcw} tone="warning" title={t('uiLabel.Cancel rejected')} onClick={() => handleApproval(row, 'approved', t('hrmUi.ae_remarkRestored'))} />
               )}
               {canApprove && row.id && row.approval_status !== 'approved' && row.status !== 'rejected' && (
-                <Button type="button" title={t('uiLabel.Approve')} onClick={() => handleApproval(row, 'approved')} className={iconSuccessClass}>
-                  <FiCheck />
-                </Button>
+                <RowAction icon={FiCheck} tone="success" title={t('uiLabel.Approve')} onClick={() => handleApproval(row, 'approved')} />
               )}
               {canApprove && row.id && row.approval_status !== 'rejected' && (
-                <Button
-                  type="button"
-                  title={row.approval_status === 'approved' ? t('hrmUi.ae_cancelApproval') : t('uiLabel.Reject')}
-                  onClick={() =>
+                <RowAction icon={FiX} tone="danger" title={row.approval_status === 'approved' ? t('hrmUi.ae_cancelApproval') : t('uiLabel.Reject')} onClick={() =>
                     handleApproval(
                       row,
                       'rejected',
@@ -1133,20 +1115,14 @@ const AttendanceEntries = ({ user }: any) => {
                         ? t('hrmUi.ae_remarkApprovalCancelled')
                         : t('hrmUi.ae_remarkRejectedFromList'),
                     )
-                  }
-                  className={iconDangerClass}
-                >
-                  <FiX />
-                </Button>
+                  } />
               )}
               {row.id && row.approval_status === 'rejected' && (
-                <Button type="button" title={t('uiLabel.Delete attendance')} onClick={() => handleDelete(row)} className={iconDangerClass}>
-                  <FiTrash2 />
-                </Button>
+                <RowAction kind="delete" title={t('uiLabel.Delete attendance')} onClick={() => handleDelete(row)} />
               )}
             </>
           )}
-        </div>
+        </RowActions>
       ),
     },
   ];

@@ -15,6 +15,7 @@ import { unitChargeTypeList } from "../units/unitSlice";
 import SearchInput from "../../../utils/fields/SearchInput";
 import ActionButtons from "../../../utils/fields/ActionButton";
 import { FiPlus, FiSearch } from "react-icons/fi";
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const ChargeTypeList = ({ user }: any) => {
   const { t } = useTranslation();
@@ -183,7 +184,7 @@ const ChargeTypeList = ({ user }: any) => {
     {
       key: "action",
       header: t('uiLabel.Action'),
-      width: "70px",
+      width: rowActionsWidth(1, { toggle: true }),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => (

@@ -2,11 +2,10 @@ import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
-import { FiPrinter, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { FiSearch } from 'react-icons/fi';
 import SearchInput from '../../utils/fields/SearchInput';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
@@ -18,6 +17,7 @@ import { FaRecycle } from 'react-icons/fa';
 import { VoucherPrintRegistry } from '../vouchers/VoucherPrintRegistry';
 import { useVoucherPrint } from '../vouchers';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const getRecyclePrintMtmId = (row: any) =>
   [
@@ -248,15 +248,15 @@ const Recyclebin = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '140px',
+      width: rowActionsWidth(3),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiPrinter className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title={t('uiLabel.Print Preview')} onClick={() => handlePrintRecycle(row)} />
-          <IconButton icon={<FaRecycle className="h-4 w-4" />} tone="success" className={ROW_ICON_CHIP} title={t('adminUi.vrSettings.restore')} onClick={() => handleRestoreRecycle(row)} />
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => handleRemoveRecycle(row)} />
-        </div>
+        <RowActions>
+          <RowAction kind="print" title={t('uiLabel.Print Preview')} onClick={() => handlePrintRecycle(row)} />
+          <RowAction icon={FaRecycle} tone="success" title={t('adminUi.vrSettings.restore')} onClick={() => handleRestoreRecycle(row)} />
+          <RowAction kind="delete" onClick={() => handleRemoveRecycle(row)} />
+        </RowActions>
       ),
     },
   ];

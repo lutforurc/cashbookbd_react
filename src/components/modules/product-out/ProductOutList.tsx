@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiCheckCircle, FiEdit2, FiPrinter, FiRotateCcw, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { FIELD_SELECT } from '../../../theme/fieldStyles';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
 import Table from '../../utils/others/Table';
@@ -18,6 +18,7 @@ import { destroyProductOut, getProductOutReasons, getProductOuts } from './produ
 import ProductOutPrintModal from './ProductOutPrintModal';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import ImagePopup from '../../utils/others/ImagePopup';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 interface ProductOutListProps {
   refreshKey?: number;
@@ -263,68 +264,30 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      headerClass: 'text-center w-40',
-      cellClass: 'text-center w-40',
+      width: rowActionsWidth(4),
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            type="button"
-            onClick={() => setPrintId(row?.id)}
-            title={t('uiLabel.Print')}
-            className="text-primary hover:text-blue-700"
-          >
-            <FiPrinter className="cursor-pointer text-lg" />
-          </Button>
+        <RowActions>
+          <RowAction kind="print" onClick={() => setPrintId(row?.id)} />
 
           {canApprove &&
             (row?.is_approved ? (
-              <Button
-                type="button"
-                disabled={busyId === row?.id}
-                onClick={() => runApproval(row, 'remove')}
-                title={t('uiLabel.Take the approval back off')}
-                className="text-amber-600 hover:text-amber-800 disabled:opacity-40"
-              >
-                <FiRotateCcw className="cursor-pointer text-lg" />
-              </Button>
+              <RowAction kind="unapprove" disabled={busyId === row?.id} onClick={() => runApproval(row, 'remove')} />
             ) : (
-              <Button
-                type="button"
-                disabled={busyId === row?.id}
-                onClick={() => runApproval(row, 'approve')}
-                title={t('uiLabel.Approve')}
-                className="text-green-600 hover:text-green-800 disabled:opacity-40"
-              >
-                <FiCheckCircle className="cursor-pointer text-lg" />
-              </Button>
+              <RowAction kind="approve" disabled={busyId === row?.id} onClick={() => runApproval(row, 'approve')} />
             ))}
 
           {/* Edit sits under the same rule as Delete: the slip's own
               permission, and not once it is signed off. */}
           {canDelete && !row?.is_approved && onEdit && (
-            <Button
-              type="button"
-              disabled={busyId === row?.id}
-              onClick={() => onEdit(row.id)}
-              title={t('uiLabel.Edit')}
-              className="text-green-600 hover:text-green-800 disabled:opacity-40"
-            >
-              <FiEdit2 className="cursor-pointer text-lg" />
-            </Button>
+            <RowAction kind="edit" disabled={busyId === row?.id} onClick={() => onEdit(row.id)} />
           )}
 
           {canDelete && !row?.is_approved && (
-            <Button
-              type="button"
-              disabled={busyId === row?.id}
-              onClick={() => handleDelete(row)}
-              title={t('uiLabel.Delete')}
-              className="text-red-500 hover:text-red-700 disabled:opacity-40"
-            >
-              <FiTrash2 className="cursor-pointer text-lg" />
-            </Button>
+            <RowAction kind="delete" disabled={busyId === row?.id} onClick={() => handleDelete(row)} />
           )}
-        </div>
+        </RowActions>
       ),
     },
   ];

@@ -16,6 +16,7 @@ import Table from '../../../utils/others/Table';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryComponents, setSalaryComponentStatus } from './salaryComponentSlice';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const typeLabel = (t: any, type?: string) =>
   type === 'deduction'
@@ -180,7 +181,7 @@ const SalaryComponents = () => {
     {
       key: 'action',
       header: t('hrmSalaryComp.action'),
-      width: '110px',
+      width: rowActionsWidth(1, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list.

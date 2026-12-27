@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { FiEdit2, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiSearch } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import SearchInput from '../../utils/fields/SearchInput';
@@ -14,7 +14,8 @@ import Table from '../../utils/others/Table';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 import { hasPermission } from '../../utils/permissionChecker';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import routes from '../../services/appRoutes';
@@ -148,26 +149,18 @@ const LabourItemList = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      headerClass: 'text-center w-28',
+      width: rowActionsWidth(2),
+      headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: LabourItemRow) => (
-        <div className="flex items-center justify-center">
+        <RowActions>
           {canEdit ? (
-            <Button
-              type="button"
-              title={t('uiLabel.Edit')}
-              onClick={() => navigate(`${routes.labour_item_edit}/${row.id}`)}
-              className="text-blue-500"
-            >
-              <FiEdit2 className="cursor-pointer" />
-            </Button>
+            <RowAction kind="edit" onClick={() => navigate(`${routes.labour_item_edit}/${row.id}`)} />
           ) : null}
           {canDelete ? (
-            <Button type="button" title={t('uiLabel.Delete')} onClick={() => setRowToDelete(row)} className="text-red-500">
-              <FiTrash2 className="cursor-pointer" />
-            </Button>
+            <RowAction kind="delete" onClick={() => setRowToDelete(row)} />
           ) : null}
-        </div>
+        </RowActions>
       ),
     },
   ];

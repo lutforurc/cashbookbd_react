@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { FiDatabase, FiEdit2, FiPlus, FiSave, FiTrash2, FiX } from 'react-icons/fi';
+import { FiDatabase, FiPlus, FiSave, FiX } from 'react-icons/fi';
 
 import {
   Button,
@@ -34,6 +34,7 @@ import {
   useLpgCylinderList,
   LpgBackButton,
 } from './lpgShared';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const PRICES = [
   'gas_purchase_price',
@@ -294,22 +295,12 @@ export default function LpgCylinders() {
     {
       key: 'action',
       header: t('lpg:col.action'),
-      width: 90,
+      width: rowActionsWidth(2),
       render: (r: any) => (
-        <div className="flex gap-1">
-          <IconButton
-            icon={<FiEdit2 />}
-            title={t('lpg:edit')}
-            tone="primary"
-            onClick={() => startEdit(r)}
-          />
-          <IconButton
-            icon={<FiTrash2 />}
-            title={t('lpg:cyl.delete')}
-            tone="danger"
-            onClick={() => setToDelete(r)}
-          />
-        </div>
+        <RowActions>
+          <RowAction kind="edit" title={t('lpg:edit')} onClick={() => startEdit(r)} />
+          <RowAction kind="delete" title={t('lpg:cyl.delete')} onClick={() => setToDelete(r)} />
+        </RowActions>
       ),
     },
   ];

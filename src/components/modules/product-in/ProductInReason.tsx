@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiEdit2, FiPlus, FiRefreshCcw, FiTrash2 } from 'react-icons/fi';
+import { FiEdit2, FiPlus, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
 import BilingualInput from '../../utils/fields/BilingualInput';
 import { useLanguage } from '../../../i18n/useLanguage';
@@ -13,6 +13,7 @@ import Table from '../../utils/others/Table';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { destroyReason, getProductInReasons, saveReason } from './productInSlice';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const emptyForm = { id: null as number | null, name: '', name_local: '', needs_party: false, sort: '' };
 
@@ -145,13 +146,12 @@ const ProductInReason = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      headerClass: 'text-center w-28',
-      cellClass: 'text-center w-28',
+      width: rowActionsWidth(2),
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            type="button"
-            onClick={() =>
+        <RowActions>
+          <RowAction kind="edit" onClick={() =>
               setForm({
                 id: Number(row.id),
                 name: row.name || '',
@@ -159,21 +159,9 @@ const ProductInReason = () => {
                 needs_party: Number(row.needs_party) === 1,
                 sort: String(row.sort ?? ''),
               })
-            }
-            title={t('uiLabel.Edit')}
-            className="text-green-600 hover:text-green-800"
-          >
-            <FiEdit2 className="cursor-pointer text-lg" />
-          </Button>
-          <Button
-            type="button"
-            onClick={() => handleDelete(row)}
-            title={t('uiLabel.Remove')}
-            className="text-red-500 hover:text-red-700"
-          >
-            <FiTrash2 className="cursor-pointer text-lg" />
-          </Button>
-        </div>
+            } />
+          <RowAction kind="delete" title={t('uiLabel.Remove')} onClick={() => handleDelete(row)} />
+        </RowActions>
       ),
     },
   ];

@@ -1,6 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { tabPill, TabLabel } from '../../../utils/others/RouteTabs';
-import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
@@ -8,7 +7,7 @@ import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/ap
 import { useReactToPrint } from 'react-to-print';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { FiCheckSquare, FiEdit2, FiRotateCcw } from 'react-icons/fi';
+import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -38,6 +37,7 @@ import {
   toProjectIncomeDocumentData,
 } from '../../../utils/print-designer/papers/projectReportPapers';
 import i18n from '../../../../i18n';
+import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 type Section = 'summary' | 'detail' | 'untagged' | 'profit';
 
@@ -437,24 +437,17 @@ const ProjectIncomeReport = ({ user }: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
-      cellClass: 'text-center w-20',
+      cellClass: 'text-center',
       // Opens the voucher on the income screen so a project can be given to it.
       // Only receipts raised there can be corrected this way; a unit sale
       // receipt will be refused by the API, which is the right answer -- it is
       // not this screen's voucher to edit.
       render: (row: any) => (
-        <Button
-          type="button"
-          aria-label={`Tag voucher ${row.vr_no}`}
-          title={t('uiLabel.Open this voucher and give it a project')}
-          onClick={() =>
+        <RowAction kind="edit" title={t('uiLabel.Open this voucher and give it a project')} onClick={() =>
             navigate(`${routes.real_estate_project_income}?vr_no=${encodeURIComponent(row.vr_no)}`)
-          }
-          className={iconButtonQuiet('edit')}
-        >
-          <FiEdit2 className="mx-auto" />
-        </Button>
+          } />
       ),
     },
   ];

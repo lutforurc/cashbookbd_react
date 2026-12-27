@@ -4,8 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import Loader from '../../../../common/Loader';
-import { ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
+import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import SearchInput from '../../../utils/fields/SearchInput';
 import Table from '../../../utils/others/Table';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -13,10 +12,11 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import ROUTES from '../../../services/appRoutes';
 import { fetchProductUnits } from './unitSlice';
-import { FiPlus, FiSearch, FiEdit2 } from 'react-icons/fi';
+import { FiPlus, FiSearch } from 'react-icons/fi';
 import { displayName } from '../../../../i18n/displayName';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useTranslation } from 'react-i18next';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const ProductUnits = () => {
   const { t } = useTranslation();
@@ -109,10 +109,11 @@ const ProductUnits = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
+      width: rowActionsWidth(1),
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => navigate(`/product-unit/unit-edit/${row.id}`)} />
-        </div>
+        <RowActions>
+          <RowAction kind="edit" onClick={() => navigate(`/product-unit/unit-edit/${row.id}`)} />
+        </RowActions>
       ),
     },
   ];

@@ -1,13 +1,12 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { tabPill, TabLabel } from '../../../utils/others/RouteTabs';
-import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { useNavigate } from 'react-router-dom';
-import { FiAlertTriangle, FiCheckSquare, FiEdit2, FiLock, FiRotateCcw } from 'react-icons/fi';
+import { FiAlertTriangle, FiCheckSquare, FiLock, FiRotateCcw } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -37,6 +36,7 @@ import {
 } from '../../../utils/print-designer/papers/projectReportPapers';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
+import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 type Section = 'summary' | 'building' | 'untagged';
 
@@ -372,8 +372,9 @@ const ProjectCostReport = ({ user }: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
-      cellClass: 'text-center w-20',
+      cellClass: 'text-center',
       // The point of this report is to empty it, so the row carries the way to
       // do that: open the voucher on the expense screen and give it a project.
       // An approved voucher cannot be opened at all, so it gets a lock instead
@@ -388,19 +389,11 @@ const ProjectCostReport = ({ user }: any) => {
             <span className="sr-only">{t('uiLabel.Approved — locked for editing')}</span>
           </span>
         ) : (
-          <Button
-            type="button"
-            aria-label={`Tag voucher ${row.vr_no}`}
-            title={t('uiLabel.Open this voucher and give it a project')}
-            onClick={() =>
+          <RowAction kind="edit" title={t('uiLabel.Open this voucher and give it a project')} onClick={() =>
               navigate(
                 `${routes.real_estate_project_expense}?vr_no=${encodeURIComponent(row.vr_no)}`,
               )
-            }
-            className={iconButtonQuiet('edit')}
-          >
-            <FiEdit2 className="mx-auto" />
-          </Button>
+            } />
         ),
     },
   ];

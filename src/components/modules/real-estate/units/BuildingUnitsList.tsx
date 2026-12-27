@@ -16,6 +16,7 @@ import ActionButtons from '../../../utils/fields/ActionButton';
 import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const BuildingUnitsList = ({ user }: any) => {
   const { t } = useTranslation();
@@ -237,7 +238,7 @@ const handleToggle = (row: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '130px',
+      width: rowActionsWidth(2, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

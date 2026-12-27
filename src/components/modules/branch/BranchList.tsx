@@ -14,6 +14,7 @@ import { FiPlus } from 'react-icons/fi';
 import { hasPermission } from '../../utils/permissionChecker';
 import { useLanguage } from '../../../i18n/useLanguage';
 import { displayName } from '../../../i18n/displayName';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 const BranchList = () => {
   const branchList = useSelector((state) => state.branchList);
@@ -107,7 +108,7 @@ const BranchList = () => {
     {
       key: 'action',
       header: 'Action',
-      width: '110px',
+      width: rowActionsWidth(1, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

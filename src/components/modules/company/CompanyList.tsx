@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FiEdit2, FiSearch } from 'react-icons/fi';
+import { FiSearch } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../../common/Loader';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import SearchInput from '../../utils/fields/SearchInput';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
@@ -13,6 +12,7 @@ import Pagination from '../../utils/utils-functions/Pagination';
 import SelectOption from '../../utils/utils-functions/SelectOption';
 import { resolveAssetUrl } from '../../services/resolveAssetUrl';
 import { getCompanies } from './companySlice';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const CompanyList = () => {
   const company = useSelector((state: any) => state.company);
@@ -147,13 +147,13 @@ const CompanyList = () => {
     {
       key: 'action',
       header: 'Action',
-      width: '80px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit company" onClick={() => handleEdit(row)} />
-        </div>
+        <RowActions>
+          <RowAction kind="edit" title="Edit company" onClick={() => handleEdit(row)} />
+        </RowActions>
       ),
     },
   ];

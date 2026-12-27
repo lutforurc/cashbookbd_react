@@ -40,6 +40,7 @@ import {
   runOfCodes,
   useDebounced,
 } from './setupHelpers';
+import { rowActionsWidth } from '../../utils/fields/RowActions';
 
 /**
  * Rooms, and the beds inside them.
@@ -533,7 +534,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

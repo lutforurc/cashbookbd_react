@@ -3,7 +3,7 @@ import LogoLoader from '../../../common/Loader/LogoLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
-import { FiEdit2, FiInbox, FiMinus, FiPlus, FiPrinter, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { FiInbox, FiMinus, FiPlus, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import httpService from '../../services/httpService';
@@ -14,7 +14,7 @@ import {
 import InlineConfirm, {
   InlineConfirmPosition,
 } from '../../utils/components/InlineConfirm';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
 import PrintFontInput from '../../utils/fields/PrintFontInput';
@@ -29,6 +29,7 @@ import ComparisonPanel from './ComparisonPanel';
 import ROUTES from '../../services/appRoutes';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 // transfer_status: 1 = issued/in transit (still receivable), 3 = fully received.
 const STATUS_IN_TRANSIT = 1;
@@ -353,11 +354,12 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
+      width: rowActionsWidth(4),
       // Room for three icons, which is the most either end sees: the sending
       // branch gets edit, delete and print; the destination gets print and
       // receive.
-      headerClass: 'text-center w-32',
-      cellClass: 'text-center w-32',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => {
         const fromBranch = Number(pickFirst(row, ['from_branch', 'from_branch_id']) || 0);
         const toBranch = Number(pickFirst(row, ['to_branch', 'to_branch_id']) || 0);
@@ -383,51 +385,34 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         const canEdit = isOwnVoucher && status === STATUS_IN_TRANSIT;
 
         return (
-          <div className="flex items-center justify-center gap-3">
+          <RowActions>
             {canEdit ? (
-              <IconButton
-                title={t('stockUi.transferList.editTip')}
-                tone="warning"
-                icon={<FiEdit2 className="inline h-4 w-4" />}
-                onClick={() =>
+              <RowAction kind="edit" title={t('stockUi.transferList.editTip')} onClick={() =>
                   navigate(ROUTES.branch_transfer, { state: { editTransferId: row.id } })
-                }
-              />
+                } />
             ) : null}
             {isOwnVoucher ? (
-              <IconButton
-                title={t('stockUi.transferList.deleteTip')}
-                tone="danger"
-                icon={<FiTrash2 className="inline h-4 w-4" />}
-                disabled={deletingId === row.id}
-                onClick={(event) => {
+              <RowAction kind="delete" title={t('stockUi.transferList.deleteTip')} disabled={deletingId === row.id} onClick={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();
                   setPendingDelete({
                     id: Number(row.id),
                     vrNo: String(pickFirst(row, ['vr_no', 'transfer_no', 'voucher_no']) || ''),
                     at: { top: rect.bottom + 10, left: rect.left + rect.width / 2 },
                   });
-                }}
-              />
+                }} />
             ) : null}
-            <IconButton
-              title={t('stockUi.transferList.printTip')}
-              tone="primary"
-              icon={<FiPrinter className="inline h-4 w-4" />}
-              disabled={printingId === row.id}
-              onClick={() => handlePrint(row.id)}
-            />
+            <RowAction kind="print" title={t('stockUi.transferList.printTip')} disabled={printingId === row.id} onClick={() => handlePrint(row.id)} />
             {canReceive ? (
-              <IconButton
-                title={t('stockUi.transferList.receiveTip')}
+              <RowAction
+                icon={FiInbox}
                 tone="success"
-                icon={<FiInbox className="inline h-4 w-4" />}
+                title={t('stockUi.transferList.receiveTip')}
                 onClick={() =>
                   navigate(ROUTES.branch_received, { state: { sourceTransferId: row.id } })
                 }
               />
             ) : null}
-          </div>
+          </RowActions>
         );
       },
     },

@@ -30,6 +30,7 @@ import { useTranslation } from 'react-i18next';
 import { toLocalDigits } from '../../../../i18n/mapper';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ASSIGN_DEPARTMENT_URL } from '../../../services/apiRoutes';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const Employees = ({ user }: any) => {
   const employees = useSelector((state) => state.employees);
@@ -394,23 +395,22 @@ const Employees = ({ user }: any) => {
     {
       key: 'action',
       header: t('employeeList.action'),
-      width: '130px',
+      // ID card, edit and the switch: three chips' worth (RowActions).
+      width: rowActionsWidth(2, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
         <>
-          <div className="flex items-center justify-center gap-1">
-            <button
-              type="button"
+          <RowActions>
+            <RowAction
+              icon={FiCreditCard}
+              tone="primary"
               title={i18n.t('idCard.title', { ns: 'common' })}
-              className="text-primary"
               onClick={() => {
                 setIdCardSingle({ id: Number(row.id), name: row.name });
                 setIdCardOpen(true);
               }}
-            >
-              <FiCreditCard size={16} />
-            </button>
+            />
             <ActionButtons
               row={row}
               showEdit={true}
@@ -420,7 +420,7 @@ const Employees = ({ user }: any) => {
               showToggle={true}
               handleToggle={() => handleToggle(row)}
             />
-          </div>
+          </RowActions>
         </>
       ),
     },

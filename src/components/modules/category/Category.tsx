@@ -3,11 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
-import { FiBook, FiEdit2, FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
+import { FiBook, FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 import SearchInput from '../../utils/fields/SearchInput';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { deleteCategory, getCategory, storeCategory } from './categorySlice';
@@ -18,6 +17,7 @@ import { useLanguage } from '../../../i18n/useLanguage';
 import { Trans, useTranslation } from 'react-i18next';
 import BilingualInput from '../../utils/fields/BilingualInput';
 import { displayName } from '../../../i18n/displayName';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const emptyEditForm = { id: '', category_name: '', name_local: '', description: '', description_local: '' };
 
@@ -183,14 +183,15 @@ const Category = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
+      width: rowActionsWidth(3),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (data: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiBook className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} onClick={() => {}} />
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => openEdit(data)} />
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => setDeleteRow(data)} />
-        </div>
+        <RowActions>
+          <RowAction icon={FiBook} tone="primary" onClick={() => {}} />
+          <RowAction kind="edit" onClick={() => openEdit(data)} />
+          <RowAction kind="delete" onClick={() => setDeleteRow(data)} />
+        </RowActions>
       ),
     },
   ];

@@ -14,6 +14,7 @@ import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import ActionButtons from '../../../utils/fields/ActionButton';
 import { useTranslation } from 'react-i18next';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 
 const BuildingList = ({ user }: any) => {
@@ -208,7 +209,7 @@ const BuildingList = ({ user }: any) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '90px',
+        width: rowActionsWidth(2),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

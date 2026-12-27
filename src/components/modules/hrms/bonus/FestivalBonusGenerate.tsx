@@ -1,6 +1,6 @@
 import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FiCheckSquare, FiGift, FiSave, FiSearch, FiTrash2 } from "react-icons/fi";
+import { FiCheckSquare, FiGift, FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import Loader from "../../../../common/Loader";
@@ -17,11 +17,10 @@ import InputElement from "../../../utils/fields/InputElement";
 import Table from "../../../utils/others/Table";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import ConfirmModal from "../../../utils/components/ConfirmModalProps";
-import { IconButton } from '../../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import { useLanguage } from "../../../../i18n/useLanguage";
 import { useLocalDigits } from "../../../../i18n/useLocalDigits";
 import { useTranslation } from "react-i18next";
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 // value is what gets saved (stays English); labelKey is only what the list shows.
 const BONUS_TEMPLATES = [
@@ -309,13 +308,13 @@ const FestivalBonusGenerate = ({ user }: any) => {
     {
       key: "action",
       header: t('uiLabel.Action'),
-      width: "70px",
+      width: rowActionsWidth(1),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('hrmBonus.removeFromList')} onClick={() => handleDeleteClick(row)} />
-        </div>
+        <RowActions>
+          <RowAction kind="delete" title={t('hrmBonus.removeFromList')} onClick={() => handleDeleteClick(row)} />
+        </RowActions>
       ),
     },
   ];

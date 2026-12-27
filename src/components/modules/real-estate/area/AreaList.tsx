@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiPlus } from 'react-icons/fi';
 import ActionButtons from '../../../utils/fields/ActionButton';
 import { useTranslation } from 'react-i18next';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 
 const AreaList = () => {
@@ -64,7 +65,7 @@ const AreaList = () => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '90px',
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

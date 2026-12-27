@@ -23,6 +23,7 @@ import { matchesWords } from '../../../utils/utils-functions/searchText';
 import httpService from '../../../services/httpService';
 import { API_HOTEL_ITEM_STOCK_URL } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 
 /**
  * The hotel's store of expense items -- what went out, and what is left.
@@ -246,7 +247,7 @@ const Entries = () => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        width: '70px',
+        width: rowActionsWidth(1),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (

@@ -3,11 +3,10 @@ import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteProduct, deleteProductOpening, deleteProductWithPurchase, getProduct, saveProductInlineFields, updateProductQtyRate } from './productSlice';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, IconButton, PrintButton } from '../../../pages/UiElements/CustomButtons';
-import { ROW_ICON_CHIP } from '../quotation/quotationShared';
+import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
-import { FiCheckSquare, FiClock, FiDownload, FiEdit2, FiPlus, FiTrash, FiTrash2, FiX } from 'react-icons/fi';
+import { FiCheckSquare, FiClock, FiDownload, FiPlus, FiTrash, FiTrash2, FiX } from 'react-icons/fi';
 import * as XLSX from 'xlsx';
 import httpService from '../../services/httpService';
 import { API_PRODUCT_HISTORY_URL, API_PRODUCT_LIST_URL } from '../../services/apiRoutes';
@@ -40,6 +39,7 @@ import {
   productOpeningImportRows,
 } from './productOpeningTemplate';
 import { flattenProductPayload, productListFromResponse } from './productListPayload';
+import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
 
 const isGroupRow = (row: any) => row?.__type === 'CAT_HEADER';
 
@@ -952,25 +952,25 @@ const Product = (user: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: deleteWithOpeningInvoice ? '180px' : '140px',
+      width: rowActionsWidth(4),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
         if (isGroupRow(row)) return '';
         return (
-          <div className="flex flex-nowrap items-center justify-center gap-2">
+          <RowActions>
             {/* Icon chips, the way Category List does it. The clock stands
                 where a book icon that did nothing used to. */}
-            <IconButton icon={<FiClock className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title={t('uiLabel.Change log')} onClick={() => handleShowHistory(row)} />
-            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => handleProductEdit(row)} />
-            <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => setDeleteRow(row)} />
+            <RowAction icon={FiClock} tone="primary" title={t('uiLabel.Change log')} onClick={() => handleShowHistory(row)} />
+            <RowAction kind="edit" onClick={() => handleProductEdit(row)} />
+            <RowAction kind="delete" onClick={() => setDeleteRow(row)} />
             {/* The deeper delete: the product AND the one old opening invoice
                 that brought it in. The server refuses unless the owner's
                 conditions all hold. */}
             {deleteWithOpeningInvoice && (
-              <IconButton icon={<FiTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('stockUi.productList.deleteWithOpeningInvoice')} onClick={() => setPurchaseDeleteRow(row)} />
+              <RowAction icon={FiTrash} tone="danger" title={t('stockUi.productList.deleteWithOpeningInvoice')} onClick={() => setPurchaseDeleteRow(row)} />
             )}
-          </div>
+          </RowActions>
         );
       },
     },

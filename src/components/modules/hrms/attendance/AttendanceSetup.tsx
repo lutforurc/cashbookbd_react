@@ -1,6 +1,6 @@
-import { buttonClass, ICON_BUTTON } from '../../../../theme/buttonStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
-import { FiClock, FiCreditCard, FiEdit2, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
+import { FiClock, FiCreditCard, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -32,8 +32,9 @@ import {
   saveLeaveType,
   saveWeeklyHoliday,
 } from './attendanceSlice';
-import { chartDate, formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
+import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
+import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 // Option lists take t so their words follow the screen's language.
 type T = (key: string, options?: any) => string;
@@ -90,7 +91,6 @@ const rosterStatusesOf = (t: T) => [
 ];
 
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
-const iconButtonClass = `${ICON_BUTTON} h-8!`;
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -404,13 +404,11 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: '70px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button type="button" onClick={() => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) })} className={iconButtonClass}>
-          <FiEdit2 />
-        </Button>
+        <RowAction kind="edit" onClick={() => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) })} />
       ),
     },
   ];
@@ -424,13 +422,11 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: '70px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button type="button" onClick={() => setPolicyForm({ ...initialPolicy, ...row, default_shift_id: row.default_shift_id || row.shift_id || '' })} className={iconButtonClass}>
-          <FiEdit2 />
-        </Button>
+        <RowAction kind="edit" onClick={() => setPolicyForm({ ...initialPolicy, ...row, default_shift_id: row.default_shift_id || row.shift_id || '' })} />
       ),
     },
   ];
@@ -444,22 +440,16 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: '70px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button
-          type="button"
-          onClick={() => setRosterForm({
+        <RowAction kind="edit" onClick={() => setRosterForm({
             ...initialRoster,
             ...row,
             employee_name: row.employee_name || row.employee?.name || '',
             duty_date: String(row.duty_date || '').slice(0, 10),
-          })}
-          className={iconButtonClass}
-        >
-          <FiEdit2 />
-        </Button>
+          })} />
       ),
     },
   ];
@@ -472,13 +462,11 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: '70px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button type="button" onClick={() => setWeeklyForm({ ...initialWeekly, ...row })} className={iconButtonClass}>
-          <FiEdit2 />
-        </Button>
+        <RowAction kind="edit" onClick={() => setWeeklyForm({ ...initialWeekly, ...row })} />
       ),
     },
   ];
@@ -496,13 +484,11 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: '70px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button type="button" onClick={() => setHolidayForm({ ...initialHoliday, ...row })} className={iconButtonClass}>
-          <FiEdit2 />
-        </Button>
+        <RowAction kind="edit" onClick={() => setHolidayForm({ ...initialHoliday, ...row })} />
       ),
     },
   ];
@@ -515,13 +501,11 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: '70px',
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button type="button" onClick={() => setLeaveTypeForm({ ...initialLeaveType, ...row })} className={iconButtonClass}>
-          <FiEdit2 />
-        </Button>
+        <RowAction kind="edit" onClick={() => setLeaveTypeForm({ ...initialLeaveType, ...row })} />
       ),
     },
   ];
