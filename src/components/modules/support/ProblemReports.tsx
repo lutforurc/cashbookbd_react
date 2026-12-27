@@ -20,6 +20,7 @@ import { Select } from '../../utils/fields/FormControls';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { explainRefusal, explainServerError, isBackgroundRoute } from '../../../lib/whyFailed';
 import ServerHealthTab from './ServerHealthTab';
+import SearchInput from '../../utils/fields/SearchInput';
 
 const STATUSES = ['open', 'seen', 'solved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -318,13 +319,16 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
               setQuery(search.trim());
             }}
           >
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t('problemReports.searchPlaceholder')}
-              aria-label={t('problemReports.search')}
-              className="h-[var(--control-height)] min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-3 text-sm"
-            />
+            {/* The project's own search box; Enter submits the form, as the button does. */}
+            <div className="min-w-0 flex-1">
+              <SearchInput
+                id="problem-reports-search"
+                search={search}
+                setSearchValue={setSearch}
+                placeholder={t('problemReports.searchPlaceholder')}
+                className="w-full"
+              />
+            </div>
             <button type="submit" className={buttonClass('default', 'px-4')}>
               {t('problemReports.search')}
             </button>
