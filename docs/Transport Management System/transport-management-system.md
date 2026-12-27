@@ -4,6 +4,7 @@
 **Module:** Transport Management System — fleet, drivers, trips, fuel, maintenance, billing, reports
 **Plan date:** 2026-12-11
 **Status:** Plan only — no code written yet. Reviewed 2026-12-11 against the project's conventions (SQL patches, permissions, voucher types, scheduler, sidebar).
+**Phase 0:** [00-vehicle-profit-loss-plan.md](00-vehicle-profit-loss-plan.md) (2026-12-27) — per-vehicle P&L from the `vehicle_no` already on invoices, for clients who own trucks; builds on `tms_vehicles` below.
 
 ---
 
