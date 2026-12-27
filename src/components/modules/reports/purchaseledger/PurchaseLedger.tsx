@@ -504,19 +504,25 @@ const PurchaseLedger = (user: any) => {
    * neighbour unless the missing lines are stood in for. The account line here
    * carries no top margin, so its stand-in has none either.
    */
+  // ⚠️ ONE ITEM, ONE CELL. With a single product there are no lines to keep
+  // level, so the stand-ins and the rule are dropped: the figure sits alone,
+  // centred by the row, instead of in a box with empty lines above and below.
+  const hasManyDetails = (row: any) =>
+    Array.isArray(row?.purchase_master?.details) && row.purchase_master.details.length > 1;
+
   const detailTopSpacer = (row: any) =>
-    getRelevantCoaName(row) ? (
+    hasManyDetails(row) && getRelevantCoaName(row) ? (
       <div className="text-sm invisible select-none" aria-hidden="true">&nbsp;</div>
     ) : null;
 
   const detailBottomSpacer = (row: any) =>
-    rowNoteText(row) ? (
+    hasManyDetails(row) && rowNoteText(row) ? (
       <div className="invisible select-none" aria-hidden="true">&nbsp;</div>
     ) : null;
 
   /** A rule under every product line but the row's last, as on the Sales side. */
   const detailLineClassName = (row: any, index: number, length: number) =>
-    index < length - 1 || rowNoteText(row) ? detailLineClass : 'leading-normal';
+    length > 1 && (index < length - 1 || rowNoteText(row)) ? detailLineClass : 'leading-normal';
 
   // Bill charges (Real Estate Project Purchase). A real-estate branch always sees
   // the three; any other branch only the ones some row carries, so no empty columns.

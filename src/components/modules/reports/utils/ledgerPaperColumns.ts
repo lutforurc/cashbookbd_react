@@ -133,7 +133,11 @@ export const applyPaperColumns = (columns: any[], pool: any[], paper: TableColum
   // in the same proportion, so the paper's proportions hold either way.
   const totalShare = shares.reduce((sum, share) => sum + share, 0) || 1;
   picked.forEach((column, index) => {
-    const px = Math.max(MIN_SCREEN_COLUMN_PX, Math.round((shares[index] / totalShare) * SCREEN_TABLE_PX));
+    // Never narrower than the screen column's own width: a figure like
+    // 5,01,750.00 was cut off when a small share came to under it. The table
+    // scrolls sideways instead.
+    const own = /^\s*\d+(\.\d+)?px\s*$/.test(String(column.width ?? '')) ? parseFloat(column.width) : 0;
+    const px = Math.max(MIN_SCREEN_COLUMN_PX, own, Math.round((shares[index] / totalShare) * SCREEN_TABLE_PX));
     picked[index] = { ...column, width: `${px}px` };
   });
 
