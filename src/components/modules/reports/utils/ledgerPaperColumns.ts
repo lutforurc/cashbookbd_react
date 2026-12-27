@@ -84,8 +84,13 @@ export const paperShowsVehicleInDetails = (paper: TableColumn[] | null): boolean
       : ['product_details_lines', 'product_details_flat', 'product_lines'].includes(column.field),
   );
 
+/** The width the paper's columns are laid over on the screen, before the page widens it. */
+const SCREEN_TABLE_PX = 1100;
+/** No paper column narrower than this on the screen, so a figure still fits. */
+const MIN_SCREEN_COLUMN_PX = 50;
+
 /**
- * Order and name the screen's columns by the paper.
+ * Order, name and size the screen's columns by the paper.
  *
  * `pool` is every column the screen can draw (its own plus the three charge
  * columns whether or not a row carries them). Fields with no screen column
@@ -106,6 +111,7 @@ export const applyPaperColumns = (columns: any[], pool: any[], paper: TableColum
 
   const picked: any[] = [];
   const seen = new Set<string>();
+  const shares: number[] = [];
 
   for (const field of paper) {
     const key = FIELD_TO_COLUMN[field.field];
@@ -114,7 +120,22 @@ export const applyPaperColumns = (columns: any[], pool: any[], paper: TableColum
 
     seen.add(column.key);
     picked.push(field.label?.trim() ? { ...column, header: field.label } : column);
+    // The paper's Width is a share of the table (DocumentPrint's columnWidths:
+    // unset reads 10, never under 3), the same rule here.
+    shares.push(Math.max(3, Number(field.width) || 10));
   }
+
+  // ⚠️ THE WIDTHS FOLLOW THE PAPER TOO. Without this each screen column kept its
+  // own fixed width (Vehicle 120px) while an unsized one (Product & Details)
+  // took the rest, so two columns set to the same Width on the paper were far
+  // apart on the screen. The shares become pixels over SCREEN_TABLE_PX: the
+  // Table sums pixel widths to size itself, and a wider page spreads the extra
+  // in the same proportion, so the paper's proportions hold either way.
+  const totalShare = shares.reduce((sum, share) => sum + share, 0) || 1;
+  picked.forEach((column, index) => {
+    const px = Math.max(MIN_SCREEN_COLUMN_PX, Math.round((shares[index] / totalShare) * SCREEN_TABLE_PX));
+    picked[index] = { ...column, width: `${px}px` };
+  });
 
   if (!picked.length) return columns;
 
