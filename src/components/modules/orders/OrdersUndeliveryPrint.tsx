@@ -140,7 +140,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="w-full overflow-hidden">
                 <table className="w-full table-fixed border-collapse">
                   <colgroup>
-                    <col style={{ width: '5%' }} />
+                    <col style={{ width: '2.5rem' }} />
                     <col style={{ width: '12%' }} />
                     <col style={{ width: '14%' }} />
                     <col style={{ width: '23%' }} />
@@ -153,7 +153,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   <thead className="bg-gray-100">
                     <tr>
-                      <th style={{ fontSize: fs }} className={`${th} text-center`}>{t('uiLabel.SL. NO.')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} whitespace-nowrap text-center`}>#</th>
                       <th style={{ fontSize: fs }} className={th}>
                         <span className="block">{t('invoiceUi2.orderNoDot').toUpperCase()}</span>
                         <span className="block">{t('uiLabel.Order Date').toUpperCase()}</span>
@@ -184,7 +184,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                                   <td
                                     rowSpan={identitySpan}
                                     style={{ fontSize: fs }}
-                                    className={`${td} text-center align-middle`}
+                                    className={`${td} whitespace-nowrap text-center align-middle`}
                                   >
                                     {groupIndex + 1}
                                   </td>

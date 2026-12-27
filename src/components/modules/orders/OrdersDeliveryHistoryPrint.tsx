@@ -98,7 +98,7 @@ const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="w-full overflow-hidden">
                 <table className="w-full table-fixed border-collapse">
                   <colgroup>
-                    <col style={{ width: '5%' }} />
+                    <col style={{ width: '2.5rem' }} />
                     <col style={{ width: '19%' }} />
                     <col style={{ width: '22%' }} />
                     <col style={{ width: '12%' }} />
@@ -110,7 +110,7 @@ const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   <thead className="bg-gray-100">
                     <tr>
-                      <th style={{ fontSize: fs }} className={`${th} text-center`}>{t('uiLabel.SL. NO.')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} whitespace-nowrap text-center`}>#</th>
                       <th style={{ fontSize: fs }} className={th}>
                         <span className="block">{t('uiLabel.Challan No.').toUpperCase()}</span>
                         <span className="block">{t('invoiceUi2.andDate').toUpperCase()}</span>
@@ -128,7 +128,7 @@ const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
                     {pageLines.length ? (
                       pageLines.map((line, idx) => (
                         <tr key={line.key ?? idx} className="avoid-break align-top">
-                          <td style={{ fontSize: fs }} className={`${td} text-center align-top`}>
+                          <td style={{ fontSize: fs }} className={`${td} whitespace-nowrap text-center align-top`}>
                             {offset + idx + 1}
                           </td>
                           <td style={{ fontSize: fs }} className={td}>

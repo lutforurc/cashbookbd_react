@@ -245,7 +245,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
               <table>
                 <thead>
                   <tr>
-                    <th style={{ fontSize: fs }}>{rl('Sl')}</th>
+                    <th style={{ fontSize: fs, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>#</th>
                     <th className="text-left" style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                     <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
                     <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('W. Days')}</th>
@@ -271,7 +271,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     const monthlyBasicSalary = resolveMonthlyBasicSalary(row, h, monthDays);
                     return (
                       <tr key={idx}>
-                        <td style={{ fontSize: fs, textAlign: 'center' }}>{h.serial_no ?? idx + 1}</td>
+                        <td style={{ fontSize: fs, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>{h.serial_no ?? idx + 1}</td>
                         <td style={{ fontSize: fs }}>
                           <span className="block m-0 leading-tight">{(i18n.language !== 'en' && (row as any).employee?.name_local) || h.name || '-'}</span>
                           <span className="block m-0 leading-tight">{h.designation_name || '-'}</span>

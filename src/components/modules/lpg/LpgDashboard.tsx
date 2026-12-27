@@ -259,7 +259,7 @@ export default function LpgDashboard() {
             <table className="mt-2 w-full border-collapse" style={{ fontSize: 11 }}>
               <thead className="bg-gray-100">
                 <tr>
-                  <th className="w-10 border border-gray-900 px-1.5 py-1 text-left">{t('lpg:col.sl')}</th>
+                  <th className="w-[1%] whitespace-nowrap border border-gray-900 px-2 py-1 text-center">#</th>
                   <th className="border border-gray-900 px-1.5 py-1 text-left">{t('lpg:col.brand')}</th>
                   <th className="w-24 border border-gray-900 px-1.5 py-1 text-left">{t('lpg:col.size')}</th>
                   <th className="w-20 border border-gray-900 px-1.5 py-1 text-right">{t('lpg:col.full')}</th>
@@ -271,7 +271,7 @@ export default function LpgDashboard() {
                   .flatMap(([, rows]) => rows)
                   .map((c: any, i: number) => (
                     <tr key={c.lpg_cylinder_id} className="avoid-break">
-                      <td className="border border-gray-900 px-1.5 py-1">{i + 1}</td>
+                      <td className="w-[1%] whitespace-nowrap border border-gray-900 px-2 py-1 text-center">{i + 1}</td>
                       <td className="border border-gray-900 px-1.5 py-1">{c.brand_name}</td>
                       <td className="border border-gray-900 px-1.5 py-1">{c.size_name}</td>
                       <td className="border border-gray-900 px-1.5 py-1 text-right">{qty(c.full)}</td>

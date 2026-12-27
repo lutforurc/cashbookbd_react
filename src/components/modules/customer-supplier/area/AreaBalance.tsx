@@ -106,7 +106,7 @@ const AreaBalance = () => {
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
               <tr className={`${TABLE_HEAD} text-sm font-bold`}>
-                <th className="w-10 px-2 py-3 text-center">{t('areaInfo.sl')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-3 text-center">#</th>
                 <th className="px-3 py-3 text-left">{t('areaBalance.somity')}</th>
                 <th className="px-3 py-3 text-center">{t('areaInfo.somityNo')}</th>
                 <th className="px-3 py-3 text-right">{t('areaInfo.dr')}</th>
@@ -116,7 +116,7 @@ const AreaBalance = () => {
             <tbody className="divide-y divide-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
               {filtered.length ? filtered.map((r, i) => (
                 <tr key={r.id} className={`${TABLE_BODY} cursor-pointer`} onClick={() => openMembers(r)} title={t('areaBalance.openMembers')}>
-                  <td className="px-2 py-2 text-center">{i + 1}</td>
+                  <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{i + 1}</td>
                   <td className="px-3 py-2">
                     <span className="font-medium">{r.name}</span>
                     <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{t('areaBalance.memberCount', { n: r.members ?? 0 })}</span>
@@ -158,7 +158,7 @@ const AreaBalance = () => {
                 <table className="w-full border-collapse text-sm">
                   <thead>
                     <tr className={`${TABLE_HEAD} font-bold`}>
-                      <th className="w-10 px-2 py-2 text-center">{t('areaInfo.sl')}</th>
+                      <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                       <th className="px-3 py-2 text-left">{t('areaBalance.name')}</th>
                       <th className="px-3 py-2 text-left">{t('areaBalance.mobile')}</th>
                       <th className="px-3 py-2 text-right">{t('areaInfo.dr')}</th>
@@ -168,7 +168,7 @@ const AreaBalance = () => {
                   <tbody className="divide-y divide-[rgb(var(--c-border))]">
                     {members.length ? members.map((m, i) => (
                       <tr key={m.coa4_id} className={TABLE_BODY}>
-                        <td className="px-2 py-2 text-center">{i + 1}</td>
+                        <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{i + 1}</td>
                         <td className="px-3 py-2">{m.name}</td>
                         <td className="px-3 py-2">{m.mobile || '-'}</td>
                         <td className="px-3 py-2 text-right">{money(m.debit_bal)}</td>
@@ -193,7 +193,7 @@ const AreaBalance = () => {
           periodLine={periodLine}
           rowsPerPage={perPage}
           fontSize={fontSize}
-          head={[{ value: t('areaInfo.sl'), align: 'center' }, { value: t('areaBalance.somity'), align: 'left' }, { value: t('areaInfo.members'), align: 'center' }, { value: t('areaInfo.somityNo'), align: 'center' }, { value: t('areaInfo.dr'), align: 'right' }, { value: t('areaInfo.cr'), align: 'right' }]}
+          head={[{ value: '#', align: 'center' }, { value: t('areaBalance.somity'), align: 'left' }, { value: t('areaInfo.members'), align: 'center' }, { value: t('areaInfo.somityNo'), align: 'center' }, { value: t('areaInfo.dr'), align: 'right' }, { value: t('areaInfo.cr'), align: 'right' }]}
           rows={filtered.map((r, i): PrintCell[] => [{ value: i + 1, align: 'center' }, { value: `${r.name}${r.bangla ? ` (${r.bangla})` : ''}` }, { value: r.members ?? 0, align: 'center' }, { value: r.somity_id, align: 'center' }, { value: money(r.debit_bal), align: 'right' }, { value: money(r.credit_bal), align: 'right' }])}
           totals={[{ value: t('areaBalance.total'), align: 'right', span: 4 }, { value: money(total.dr), align: 'right' }, { value: money(total.cr), align: 'right' }]}
         />

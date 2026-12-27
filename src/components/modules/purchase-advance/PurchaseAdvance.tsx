@@ -347,7 +347,7 @@ const PurchaseAdvance = () => {
             <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
               <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
                 <tr>
-                  <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+                  <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                   <th className="px-2 py-2">{t('uiLabel.Employee')}</th>
                   <th className="px-2 py-2 text-right">{t('uiLabel.Balance')}</th>
                   <th className="px-2 py-2">{t('uiLabel.Last advance')}</th>
@@ -361,7 +361,7 @@ const PurchaseAdvance = () => {
 
                   return (
                     <tr key={one.id} className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
-                      <td className={`${cell} text-center`}>{index + 1}</td>
+                      <td className={`w-[1%] whitespace-nowrap ${cell} text-center`}>{index + 1}</td>
                       <td className={cell}>
                         {one.name}
                         {one.designation ? <span className="ml-1 text-xs text-gray-500">({one.designation})</span> : null}

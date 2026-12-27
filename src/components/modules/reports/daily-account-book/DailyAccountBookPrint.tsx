@@ -105,7 +105,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                   </th>
                 </tr>
                 <tr>
-                  <th className={`${cell} w-8 text-center`}>{t('uiLabel.SL')}</th>
+                  <th className={`${cell} w-[1%] whitespace-nowrap px-2 text-center`}>#</th>
                   <th className={`${cell} text-left`}>{t('uiLabel.Description')}</th>
                   <th className={`${cell} w-20 text-center`}>{t('uiLabel.Amount')}</th>
                 </tr>
@@ -113,7 +113,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
               <tbody>
                 {block.map((row: any) => (
                   <tr key={`${section.key}-${row.mtm_id}`}>
-                    <td className={`${cell} text-center align-middle`}>{row.sl}</td>
+                    <td className={`${cell} w-[1%] whitespace-nowrap px-2 text-center align-middle`}>{row.sl}</td>
                     <td className={cell}>
                       {(i18n.language !== 'en' && row.description_local) || row.description}
                       {row.bank_name ? <div>{row.bank_name}</div> : null}
@@ -165,7 +165,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
               </th>
             </tr>
             <tr>
-              <th className={`${cell} w-8 text-center`}>{t('uiLabel.SL')}</th>
+              <th className={`${cell} w-[1%] whitespace-nowrap px-2 text-center`}>#</th>
               <th className={`${cell} text-left`}>{t('uiLabel.Account Name')}</th>
               <th className={`${cell} text-left`}>{t('reportUiA.dailyAccountBook.accountNumber')}</th>
               <th className={`${cell} text-left`}>{t('uiLabel.Details')}</th>
@@ -175,7 +175,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
           <tbody>
             {rows.map((row: any) => (
               <tr key={`${title}-${row.sl}`}>
-                <td className={`${cell} text-center`}>{row.sl}</td>
+                <td className={`${cell} w-[1%] whitespace-nowrap px-2 text-center`}>{row.sl}</td>
                 <td className={cell}>{row.name}</td>
                 <td className={cell}>{row.account_number}</td>
                 <td className={cell}>{row.details}</td>

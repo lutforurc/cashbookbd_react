@@ -654,7 +654,7 @@ const HotelAssetPurchase = () => {
           <table className="w-full text-sm">
             <thead className={`${TABLE_HEAD} text-xs uppercase`}>
               <tr>
-                <th scope="col" className="w-14 px-2 py-2 text-left">{t('uiLabel.SL')}</th>
+                <th scope="col" className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                 <th scope="col" className="px-2 py-2 text-left">{t('uiLabel.Item')}</th>
                 <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Quantity')}</th>
                 <th scope="col" className="px-2 py-2 text-right">{t('hotelUi.assetPurchase.rateTk')}</th>
@@ -673,7 +673,7 @@ const HotelAssetPurchase = () => {
                       : 'text-gray-900 dark:text-[rgb(var(--c-text))]')
                   }
                 >
-                  <td className="px-2 py-2">{String(index + 1).padStart(2, '0')}</td>
+                  <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{String(index + 1).padStart(2, '0')}</td>
                   <td className="px-2 py-2">
                     <div className="font-medium">{row.itemName}</div>
                     {/* Where the money lands, and whether it becomes property

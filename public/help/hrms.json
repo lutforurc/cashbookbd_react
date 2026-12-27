@@ -20,7 +20,7 @@
       {
         "heading": "তালিকা",
         "steps": [
-          "Sl. No., Category Name, Category Description ও Status দেখা যায়।",
+          "#, Category Name, Category Description ও Status দেখা যায়।",
           "Search বক্সে নাম লিখে Search চাপলে খোঁজা যায়।",
           "Action থেকে Edit বা Delete করা যায়।"
         ],
@@ -255,7 +255,7 @@
         "steps": [
           "Search দিয়ে পদবি খুঁজুন।",
           "New Designation চাপলে ফর্ম খোলে।",
-          "Sl, Designation, Level, Sequence, Description ও Action দেখা যায়।"
+          "#, Designation, Level, Sequence, Description ও Action দেখা যায়।"
         ],
         "warning": "যে পদবিতে কর্মচারী আছে, সেটি মোছার আগে কর্মচারীদের অন্য পদবিতে সরান।"
       }

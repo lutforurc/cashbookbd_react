@@ -150,7 +150,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full table-fixed border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[5%]" : "w-12"}`}>{t('uiLabel.Sl')}</th>
+                  <th style={{ fontSize: fs }} className="w-10 whitespace-nowrap border border-gray-900 py-2 px-2 text-center">#</th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 text-left">{t('uiLabel.Member Info')}</th>
                   {showArea ? (
                     <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[7%]" : "w-20"}`}>{t('uiLabel.Area')}</th>
@@ -179,7 +179,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                   pageRows.map((row, idx) => (
                     <tr key={idx} className="align-top avoid-break">
                       {/* Sl Number */}
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center align-middle">
+                      <td style={{ fontSize: fs }} className="whitespace-nowrap border border-gray-900 px-2 py-1 text-center align-middle">
                         {row.sl_number}
                       </td>
 

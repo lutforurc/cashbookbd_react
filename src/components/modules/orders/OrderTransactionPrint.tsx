@@ -389,10 +389,10 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className={
                             'border border-black px-2 py-1.5 ' +
-                            (key === 'Product' ? 'text-left' : key === 'Sl. No.' || key === 'Unit' ? 'text-center' : 'text-right')
+                            (key === 'Product' ? 'text-left' : key === 'Sl. No.' ? 'w-[1%] whitespace-nowrap text-center' : key === 'Unit' ? 'text-center' : 'text-right')
                           }
                         >
-                          {t(`uiLabel.${key}`)}
+                          {key === 'Sl. No.' ? '#' : t(`uiLabel.${key}`)}
                         </th>
                       ))}
                     </tr>
@@ -405,7 +405,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                       const cell = 'border border-black px-2 py-1.5 ';
                       return (
                         <tr key={item.product_id ?? index}>
-                          <td style={{ fontSize: fs }} className={cell + 'text-center'}>{index + 1}</td>
+                          <td style={{ fontSize: fs }} className={cell + 'w-[1%] whitespace-nowrap text-center'}>{index + 1}</td>
                           <td style={{ fontSize: fs }} className={cell}>{item.product_name || '-'}</td>
                           <td style={{ fontSize: fs }} className={cell + 'text-center'}>{item.unit || '-'}</td>
                           <td style={{ fontSize: fs }} className={cell + 'text-right'}>{thousandSeparator(ordered)}</td>
@@ -450,7 +450,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Sl. No.')}</th>
+                  <th style={{ fontSize: fs }} className="w-[1%] whitespace-nowrap border border-black px-2 py-2 text-center">#</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Inv. No.')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Inv. Date')}</th>
                   {multi ? (
@@ -496,7 +496,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 
                     return (
                       <tr key={row.id}>
-                        <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">
+                        <td style={{ fontSize: fs }} className="w-[1%] whitespace-nowrap border border-black px-2 py-2 text-center">
                           {pageIndex * pageSize + index + 1}
                         </td>
                         <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">

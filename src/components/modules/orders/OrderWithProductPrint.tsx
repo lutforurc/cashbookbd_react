@@ -342,7 +342,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse">
               <thead>
                 <tr>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{t('uiLabel.Sl. No')}</th>
+                  <th style={{ fontSize: fs }} className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">#</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left">{t('uiLabel.Chal. No. & Date')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left">{t('uiLabel.Product & Details')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left w-25">{t('invoiceUi.truckNumber')}</th>
@@ -358,7 +358,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
                 {pageRows.length > 0 ? (
                   pageRows.map((row) => (
                     <tr key={row.id}>
-                      <td style={{ fontSize: fs, lineHeight: 1.2 }} className="border border-black px-2 py-1 text-center">
+                      <td style={{ fontSize: fs, lineHeight: 1.2 }} className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">
                         {row.sl}
                       </td>
                       <td style={{ fontSize: fs, lineHeight: 1.2 }} className="border border-black px-2 py-1">

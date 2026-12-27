@@ -85,7 +85,7 @@ const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize =
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="w-10 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+            <th className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">#</th>
             <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
             <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Quantity')}</th>
             <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Rate')}</th>
@@ -96,7 +96,7 @@ const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize =
         <tbody>
           {details.map((row, index) => (
             <tr key={row.id ?? index}>
-              <td className="border border-black px-2 py-1 text-center">{index + 1}</td>
+              <td className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">{index + 1}</td>
               <td className="border border-black px-2 py-1">{row.product_name || '-'}</td>
               <td className="border border-black px-2 py-1 text-right">
                 {thousandSeparator(Number(row.quantity || 0))} {row.unit_name || ''}

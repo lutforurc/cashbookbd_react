@@ -107,7 +107,7 @@ const ExpiryReport = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
             <tr>
-              <th className="px-2 py-2 text-center">{t('production.expiry.col.sl')}</th>
+              <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
               <th className="px-2 py-2">{t('production.expiry.col.product')}</th>
               <th className="px-2 py-2">{t('production.expiry.col.batch')}</th>
               <th className="px-2 py-2">{t('production.expiry.col.vrNo')}</th>
@@ -128,7 +128,7 @@ const ExpiryReport = () => {
                   onClick={() => navigate(routes.production_costing.replace(':id', String(row.production_id)))}
                   title={t('production.expiry.openCosting')}
                 >
-                  <td className={`${cell} text-center`}>{index + 1}</td>
+                  <td className={`w-[1%] whitespace-nowrap ${cell} text-center`}>{index + 1}</td>
                   <td className={cell}>
                     {row.product_name || ''} {row.product_code ? `(${row.product_code})` : ''}
                   </td>

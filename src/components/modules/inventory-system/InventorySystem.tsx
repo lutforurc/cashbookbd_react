@@ -231,7 +231,7 @@ const InventorySystem = () => {
           <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
               <tr>
-                <th className="px-4 py-3 text-center">#</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-3 text-center">#</th>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Slug</th>
                 <th className="px-4 py-3 text-left">Status</th>
@@ -249,7 +249,7 @@ const InventorySystem = () => {
               ) : rows.length > 0 ? (
                 rows.map((row, index) => (
                   <tr key={row.id} className="text-slate-700 dark:text-slate-200">
-                    <td className="px-4 py-3 text-center tabular-nums">{index + 1}</td>
+                    <td className="w-[1%] whitespace-nowrap px-2 py-3 text-center tabular-nums">{index + 1}</td>
                     <td className="px-4 py-3 font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
                       {row.name}
                     </td>

@@ -73,7 +73,7 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
               <table className="w-full table-fixed border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={{ fontSize: fs }} className={`${cell} w-8 text-center`}>{t('uiLabel.SL')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-10 whitespace-nowrap text-center`}>#</th>
                     <th style={{ fontSize: fs }} className={`${cell} w-20`}>{t('uiLabel.Brand')}</th>
                     <th style={{ fontSize: fs }} className={`${cell} w-20`}>{t('uiLabel.Group')}</th>
                     <th style={{ fontSize: fs }} className={`${cell} w-20`}>{t('uiLabel.Category')}</th>
@@ -146,7 +146,7 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
 
                       return (
                         <tr key={`${row.key}-${index}`} className="avoid-break align-top">
-                          <td style={{ fontSize: fs }} className={`${cell} text-center`}>{row.sl}</td>
+                          <td style={{ fontSize: fs }} className={`${cell} whitespace-nowrap text-center`}>{row.sl}</td>
                           <td style={{ fontSize: fs }} className={cell}>{line.brand_name || '-'}</td>
                           <td style={{ fontSize: fs }} className={cell}>{line.group_name || '-'}</td>
                           <td style={{ fontSize: fs }} className={cell}>{line.category_name || '-'}</td>

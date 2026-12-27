@@ -355,7 +355,7 @@ const BankInformation = ({ user }: any) => {
                 the row of sub-headings underneath would never be read. w-32
                 holds "Outstanding", the longest of the six, on one line. */}
             <colgroup>
-              <col className="w-16" />
+              <col className="w-14" />
               <col />
               <col span={6} className="w-32" />
             </colgroup>
@@ -367,7 +367,7 @@ const BankInformation = ({ user }: any) => {
                 that gets read off against the wrong heading. */}
             <thead>
               <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
-                <th rowSpan={2} className={`${headCell} align-middle`}>{rl('Sl. No.')}</th>
+                <th rowSpan={2} className="whitespace-nowrap border border-[rgb(var(--c-border))] px-2 py-2 text-center align-middle">#</th>
                 <th rowSpan={2} className={`${headCell} text-left align-middle`}>{t('uiLabel.Bank Name')}</th>
                 <th colSpan={2} className={headCell}>{t('uiLabel.Opening')}</th>
                 <th colSpan={2} className={headCell}>{t('uiLabel.Movement')}</th>
@@ -389,7 +389,7 @@ const BankInformation = ({ user }: any) => {
 
                   return (
                     <tr key={`${row.coa4_id ?? row.bank_name ?? index}-${index}`} className={TABLE_BODY}>
-                      <td className={`${bodyCell} text-center`}>{index + 1}</td>
+                      <td className="whitespace-nowrap border border-[rgb(var(--c-border))] px-2 py-2 text-center">{index + 1}</td>
                       <td className={`${bodyCell} text-sky-950 dark:text-slate-100`}>
                         {row.bank_name || '-'}
                       </td>

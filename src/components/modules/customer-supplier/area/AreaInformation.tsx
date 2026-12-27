@@ -178,7 +178,7 @@ const AreaInformation = () => {
           <table className="w-full min-w-[900px] border-collapse text-sm">
             <thead>
               <tr className={`${TABLE_HEAD} text-sm font-bold`}>
-                <th className="w-10 px-2 py-3 text-center">{t('areaInfo.sl')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-3 text-center">#</th>
                 <th className="px-3 py-3 text-left">{t('areaInfo.somityName')}</th>
                 <th className="px-3 py-3 text-center">{t('areaInfo.somityNo')}</th>
                 <th className="px-3 py-3 text-center">{t('areaInfo.collectionDay')}</th>
@@ -193,7 +193,7 @@ const AreaInformation = () => {
             <tbody className="divide-y divide-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
               {filtered.length ? filtered.map((r, i) => (
                 <tr key={r.id} className={TABLE_BODY}>
-                  <td className="px-2 py-2 text-center">{i + 1}</td>
+                  <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{i + 1}</td>
                   <td className="px-3 py-2">
                     <div className="font-medium">{r.name}</div>
                     {r.bangla ? <div className="font-['NikoshBAN'] text-sm text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}

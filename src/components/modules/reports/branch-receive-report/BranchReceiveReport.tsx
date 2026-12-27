@@ -331,7 +331,7 @@ const BranchReceiveReport = ({ user }: any) => {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr>
-                <th className="border border-black px-2 py-1 text-center w-10">{t('uiLabel.Sl')}</th>
+                <th className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">#</th>
                 <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
                 <th className="border border-black px-2 py-1 text-center w-20">{t('uiLabel.Unit')}</th>
                 <th className="border border-black px-2 py-1 text-right w-28">{t('uiLabel.Opening')}</th>
@@ -344,7 +344,7 @@ const BranchReceiveReport = ({ user }: any) => {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.product_id}>
-                  <td className="border border-black px-2 py-1 text-center">{r.sl_number}</td>
+                  <td className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">{r.sl_number}</td>
                   <td className="border border-black px-2 py-1 text-left">{r.product_name}</td>
                   <td className="border border-black px-2 py-1 text-center">{r.unit || '-'}</td>
                   <td className="border border-black px-2 py-1 text-right">{thousandSeparator(Number(r.opening))}</td>

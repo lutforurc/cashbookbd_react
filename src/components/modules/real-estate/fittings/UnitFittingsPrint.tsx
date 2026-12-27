@@ -118,7 +118,7 @@ const UnitFittingsPrint = React.forwardRef<HTMLDivElement, Props>(({ unit, custo
               <table className="w-full border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className={`${cell} w-8 text-center`}>{labels.slNo}</th>
+                    <th className={`${cell} w-[1%] whitespace-nowrap text-center`}>{labels.slNo}</th>
                     <th className={`${cell} text-left`}>{labels.item}</th>
                     <th className={`${cell} text-right`}>{labels.qty}</th>
                   </tr>
@@ -126,7 +126,7 @@ const UnitFittingsPrint = React.forwardRef<HTMLDivElement, Props>(({ unit, custo
                 <tbody>
                   {sheet.defaults.map(({ line: l, sl }) => (
                     <tr key={sl}>
-                      <td className={`${cell} text-center`}>{sl}</td>
+                      <td className={`${cell} w-[1%] whitespace-nowrap text-center`}>{sl}</td>
                       <td className={cell}>{l.product_name}{l.brands ? ` (${l.brands})` : ''}</td>
                       <td className={`${cell} text-right`}>{qty(l.qty)} {l.unit_name || ''}</td>
                     </tr>

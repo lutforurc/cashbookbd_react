@@ -73,7 +73,7 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse table-fixed">
               <thead className="bg-gray-100">
                 <tr>
-                  <th className="border border-gray-900 p-2 w-10 text-center" style={{ fontSize: fs }}>{t('uiLabel.SL')}</th>
+                  <th className="border border-gray-900 w-[2.5rem] whitespace-nowrap px-2 py-2 text-center" style={{ fontSize: fs }}>#</th>
                   <th className="border border-gray-900 p-2 w-20 text-center" style={{ fontSize: fs }}>{t('uiLabel.Sal SL')}</th>
                   <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>{t('uiLabel.Employee Name')}</th>
                   <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>{t('uiLabel.Section')}</th>
@@ -86,7 +86,7 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
                 {pageRows.length ? (
                   pageRows.map((row, idx) => (
                     <tr key={idx} className="avoid-break">
-                      <td className="border border-gray-900 p-1 text-center" style={{ fontSize: fs }}>
+                      <td className="border border-gray-900 whitespace-nowrap px-2 py-1 text-center" style={{ fontSize: fs }}>
                         {row.serial ?? idx + 1}
                       </td>
                       <td className="border border-gray-900 p-1 text-center" style={{ fontSize: fs }}>

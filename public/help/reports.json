@@ -7,7 +7,7 @@
     "video": "",
     "intro": "নির্বাচিত শাখার সব হিসাবের ডেবিট ও ক্রেডিট ব্যালেন্স এক জায়গায় দেখা যায়। মোট ডেবিট আর মোট ক্রেডিট সমান হওয়া উচিত।",
     "sections": [
-      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance (গ্রুপ) বা Trial Balance Details (খাত) নির্বাচন করুন; Standard নকশায় আগের প্রিন্টের Sl. No., Description, Opening / Movement / Closing-এর Dr ও Cr কলাম, Detailed-এ গ্রুপের নিচে ভেতরে সরানো খাত, শেষে মোটা অক্ষরে Grand Total ও নোট থাকে। Trial Balance Details-এর প্রতি পাতার Subtotal এই নকশায় নেই।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance (গ্রুপ) বা Trial Balance Details (খাত) নির্বাচন করুন; Standard নকশায় আগের প্রিন্টের #, Description, Opening / Movement / Closing-এর Dr ও Cr কলাম, Detailed-এ গ্রুপের নিচে ভেতরে সরানো খাত, শেষে মোটা অক্ষরে Grand Total ও নোট থাকে। Trial Balance Details-এর প্রতি পাতার Subtotal এই নকশায় নেই।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
       { "heading": "কে দেখতে পায়", "steps": ["Trial Balance মেনু দেখা যায় শুধু Roles-এ trial.balance permission থাকলে।", "Trial Balance L4 মেনু দেখা যায় শুধু Roles-এ trial.balance.l4 permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",

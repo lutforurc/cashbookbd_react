@@ -94,7 +94,7 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="w-8 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+            <th className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">#</th>
             <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Item')}</th>
             <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Head of Account')}</th>
             <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Quantity')}</th>
@@ -105,7 +105,7 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
         <tbody>
           {lines.map((line, index) => (
             <tr key={line.id ?? index}>
-              <td className="border border-black px-2 py-1 text-center">{index + 1}</td>
+              <td className="w-[1%] whitespace-nowrap border border-black px-2 py-1 text-center">{index + 1}</td>
               <td className="border border-black px-2 py-1">{line.item_name ?? ''}</td>
               <td className="border border-black px-2 py-1">{line.head_name ?? ''}</td>
               <td className="border border-black px-2 py-1 text-right">

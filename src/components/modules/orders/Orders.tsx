@@ -1226,13 +1226,15 @@ const Orders = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: '#',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'order_for',
       header: 'Order for',
+      // The whole name and address, wrapped: the Table truncates by default.
+      cellClass: 'whitespace-normal! break-words',
       render: (data: any) => (
         <>
         <span className='block'>{data.order_for}</span>
@@ -1895,7 +1897,7 @@ const Orders = () => {
                 <table className="w-full text-sm text-left text-gray-700 dark:text-gray-300">
                   <thead className={`${TABLE_HEAD} text-xs uppercase`}>
                     <tr>
-                      <th className="px-3 py-2 text-center">Sl. No.</th>
+                      <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                       <th className="px-3 py-2">Company Name</th>
                       <th className="px-3 py-2 text-right">Order Qty</th>
                       <th className="px-3 py-2 text-right">Order Rate</th>
@@ -1911,7 +1913,7 @@ const Orders = () => {
                           key={item.id ?? index}
                           className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                         >
-                          <td className="px-3 py-2 text-center">
+                          <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">
                             {item.serial ?? index + 1}
                           </td>
                           <td className="px-3 py-2">

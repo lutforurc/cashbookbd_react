@@ -684,7 +684,7 @@ const Recipe = () => {
               <table className={`w-full text-sm ${TABLE_BODY}`}>
                 <thead className={TABLE_HEAD}>
                   <tr className="text-[13px]">
-                    <th className={`${th} w-12`}>{t('production.recipe.sl')}</th>
+                    <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center font-semibold">#</th>
                     <th className={th}>{t('production.recipe.material')}</th>
                     <th className={`${th} text-right`}>{t('production.recipe.qtyPerBatch')}</th>
                     <th className={th}>{t('production.recipe.kind')}</th>
@@ -705,7 +705,7 @@ const Recipe = () => {
                         key={row.id}
                         className={`${rowCls} ${row.id === editingLineId ? 'bg-[rgb(var(--c-warning)/0.1)]' : ''}`}
                       >
-                        <td className={`${td} tabular-nums text-[rgb(var(--c-text-muted))]`}>{index + 1}</td>
+                        <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center tabular-nums text-[rgb(var(--c-text-muted))]">{index + 1}</td>
                         <td className={`${td} font-medium`}>{row.productName || '-'}</td>
                         <td className={`${td} text-right tabular-nums`}>
                           {thousandSeparator(Number(row.qty))} {row.unit}
