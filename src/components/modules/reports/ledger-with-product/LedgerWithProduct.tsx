@@ -749,9 +749,8 @@ const LedgerWithProduct = (user: any) => {
       return;
     }
 
-    const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${
-      endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
-    }`;
+    const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
+      }`;
     const tableRows = numberedRows
       .map((row) => {
         const description = [
@@ -943,9 +942,9 @@ const LedgerWithProduct = (user: any) => {
             {getTransactionTypeLabel(
               row.cash_transaction_type || row.transaction_name,
             )}
-            { row.sales_item_name && (
-            <span className="mt-1 text-xs text-green-400"> &nbsp;({row.sales_item_name})</span>
-          )}
+            {row.sales_item_name && (
+              <span className="mt-1 text-xs text-green-400"> &nbsp;({row.sales_item_name})</span>
+            )}
           </div>
           {row.remarks ? (
             <div className="mt-1 text-xs text-slate-500 dark:text-slate-300">
@@ -954,10 +953,10 @@ const LedgerWithProduct = (user: any) => {
               </span>
             </div>
           ) : null}
-          { row.order_number && (
+          {row.order_number && (
             <div className="mt-1 text-xs text-slate-500 dark:text-slate-300">{row.order_number}</div>
           )}
-          
+
         </div>
       ),
     },
@@ -966,7 +965,7 @@ const LedgerWithProduct = (user: any) => {
       header: t('uiLabel.Vehicle No'),
       headerClass: 'w-[1%] whitespace-nowrap',
       cellClass: 'w-[1%] whitespace-nowrap',
-      render: (row: any) => <div>{ formatTransportationNumber(row.truck_no || '')}</div>,
+      render: (row: any) => <div>{formatTransportationNumber(row.truck_no || '')}</div>,
     },
     {
       key: 'purchase_qty',
@@ -1314,8 +1313,8 @@ const LedgerWithProduct = (user: any) => {
                       useFilterMenuEnabled
                         ? 'space-y-3'
                         : 'contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1'
-                      }
-                    >
+                    }
+                  >
                     <div>
                       <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                         {t('uiLabel.Select Branch')}
@@ -1382,11 +1381,11 @@ const LedgerWithProduct = (user: any) => {
                         title={t('uiLabel.Clear selected product')}
                       ></div>
                       <ProductDropdown
- id="product"
- name="product"
- onSelect={selectedProduct}
- value={selectedProductOption}
- className="appearance-none "
+                        id="product"
+                        name="product"
+                        onSelect={selectedProduct}
+                        value={selectedProductOption}
+                        className="appearance-none "
                       />
                     </div>
 
@@ -1398,14 +1397,14 @@ const LedgerWithProduct = (user: any) => {
                           {t('uiLabel.Start Date')}
                         </label>
                         <InputDatePicker
-   onRange={(from, to) => {
-     setStartDate(from);
-     setEndDate(to);
-   }}
-   selectedDate={startDate}
-   setSelectedDate={setStartDate}
-   setCurrentDate={setStartDate}
-   className="font-medium text-sm w-full "
+                          onRange={(from, to) => {
+                            setStartDate(from);
+                            setEndDate(to);
+                          }}
+                          selectedDate={startDate}
+                          setSelectedDate={setStartDate}
+                          setCurrentDate={setStartDate}
+                          className="font-medium text-sm w-full "
                         />
                       </div>
 
@@ -1414,10 +1413,10 @@ const LedgerWithProduct = (user: any) => {
                           {t('uiLabel.End Date')}
                         </label>
                         <InputDatePicker
-   selectedDate={endDate}
-   setSelectedDate={setEndDate}
-   setCurrentDate={setEndDate}
-   className="font-medium text-sm w-full "
+                          selectedDate={endDate}
+                          setSelectedDate={setEndDate}
+                          setCurrentDate={setEndDate}
+                          className="font-medium text-sm w-full "
                         />
                       </div>
                     </div>
@@ -1440,8 +1439,8 @@ const LedgerWithProduct = (user: any) => {
 
                     <div
                       className={`flex gap-2 pt-1 ${useFilterMenuEnabled
-                          ? 'justify-end'
-                          : 'hidden'
+                        ? 'justify-end'
+                        : 'hidden'
                         } ${useFilterMenuEnabled ? '' : 'md:col-span-2 xl:col-span-1'}`}
                     >
                       <ButtonLoading
@@ -1466,8 +1465,8 @@ const LedgerWithProduct = (user: any) => {
 
             <div
               className={`${useFilterMenuEnabled
-                  ? 'hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300'
-                  : 'hidden'
+                ? 'hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300'
+                : 'hidden'
                 }`}
             >
               {t('uiLabel.Use the filter')}
