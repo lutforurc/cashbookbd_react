@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import {
@@ -59,7 +60,10 @@ const companyColumns: Column[] = [
 /** Every client's users in one place, for the owner. The server decides who may see it. */
 const UserActivity = () => {
   const { t } = useTranslation();
-  const { data, loading, load } = useTenantActivity();
+  // Not from/to: `from` is the From column above.
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const { data, loading, load } = useTenantActivity(dateFrom, dateTo);
 
   const signOut = async (r: Row) => {
     if (!(await confirmDialog(`Sign ${r.name} (${r.client}) out of every device?`))) return;
@@ -185,6 +189,9 @@ const UserActivity = () => {
   const todayIs = new Date().toLocaleDateString('en-CA');
   const activeToday = users.filter((u) => String(u.last_seen_at).startsWith(todayIs));
   const today = (...ways: string[]) => activeToday.filter((u) => ways.includes(u.from));
+  // With a date chosen the "today" tabs show that span instead; the cards stay today's.
+  const seen = dateFrom || dateTo ? users : activeToday;
+  const seenBy = (...ways: string[]) => seen.filter((u) => ways.includes(u.from));
   const falling = companies.filter((c) => c.falling);
 
   const tabs: Tab[] = [
@@ -192,12 +199,12 @@ const UserActivity = () => {
       name: 'Live', icon: FiActivity, rows: users.filter((u) => u.live), columns: userColumns,
       note: `Active in the last ${data?.live_minutes} minutes.`,
     },
-    { name: t('uiLabel.Active today'), icon: FiSun, rows: activeToday, columns: userColumns },
-    { name: 'Users', icon: FiUsers, rows: users, columns: userColumns },
-    { name: 'Mobile app today', icon: FiSmartphone, rows: today('app'), columns: userColumns },
-    { name: 'Web today', icon: FiMonitor, rows: today('web', 'web-phone'), columns: userColumns },
+    { name: t('uiLabel.Active today'), icon: FiSun, rows: seen, columns: userColumns, date: 'last_seen_at' },
+    { name: 'Users', icon: FiUsers, rows: users, columns: userColumns, date: 'last_seen_at' },
+    { name: 'Mobile app today', icon: FiSmartphone, rows: seenBy('app'), columns: userColumns, date: 'last_seen_at' },
+    { name: 'Web today', icon: FiMonitor, rows: seenBy('web', 'web-phone'), columns: userColumns, date: 'last_seen_at' },
     {
-      name: 'Login log', icon: FiLogIn, rows: data?.logins ?? [],
+      name: 'Login log', icon: FiLogIn, rows: data?.logins ?? [], date: 'in_time',
       columns: [
         ['User', (r) => <Person name={r.name || r.login_input || '-'} sub={r.ip_address} />, (r) => r.name || r.login_input],
         client,
@@ -213,11 +220,11 @@ const UserActivity = () => {
       note: ua('customersTodayNote', { minutes: data?.live_minutes, live: customersLive }),
     },
     {
-      name: ua('customers'), icon: FiUsers, rows: customers, columns: customerColumns,
+      name: ua('customers'), icon: FiUsers, rows: customers, columns: customerColumns, date: 'last_seen_at',
       note: ua('customersNote', { minutes: data?.live_minutes }),
     },
     {
-      name: ua('customerLogins'), icon: FiKey, rows: data?.customer_logins ?? [], columns: customerLoginColumns,
+      name: ua('customerLogins'), icon: FiKey, rows: data?.customer_logins ?? [], columns: customerLoginColumns, date: 'in_time',
       note: ua('customerLoginsNote'),
     },
     {
@@ -234,7 +241,7 @@ const UserActivity = () => {
         ],
       ],
     },
-    { name: 'Companies', icon: FiHome, rows: companies, columns: companyColumns },
+    { name: 'Companies', icon: FiHome, rows: companies, columns: companyColumns, date: 'last_entry_at' },
     {
       name: 'Idle', icon: FiAlertTriangle, rows: idle, columns: companyColumns,
       note: `Inactive, or no voucher entry in the last ${data?.idle_days} days.`,
@@ -277,7 +284,14 @@ const UserActivity = () => {
   return (
     <div className="text-slate-900 dark:text-[rgb(var(--c-text))]">
       <HelmetTitle title="User Activity" />
-      <Board tabs={tabs} cards={cards} ready={Boolean(data)} loading={loading} onRefresh={load} />
+      <Board
+        tabs={tabs}
+        cards={cards}
+        ready={Boolean(data)}
+        loading={loading}
+        onRefresh={load}
+        dates={{ from: dateFrom, to: dateTo, onChange: (f, t2) => { setDateFrom(f); setDateTo(t2); } }}
+      />
     </div>
   );
 };

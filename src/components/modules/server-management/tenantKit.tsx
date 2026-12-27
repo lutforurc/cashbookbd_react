@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { FiDownload, FiMessageCircle, FiPhone, FiRefreshCw, FiSearch } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
@@ -9,6 +10,7 @@ import { fieldClass } from '../../../theme/fieldStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { Input, Select } from '../../utils/fields/FormControls';
 import Pagination from '../../utils/utils-functions/Pagination';
+import InputDatePicker from '../../utils/fields/DatePicker';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANT_ACTIVITY_URL } from '../../services/apiRoutes';
 
@@ -17,17 +19,22 @@ import { API_ADMIN_TENANT_ACTIVITY_URL } from '../../services/apiRoutes';
 export type Row = Record<string, any>;
 /** Heading, cell, and the plain value an Excel download gets (absent = not downloaded). */
 export type Column = [string, (row: Row) => React.ReactNode, ((row: Row) => unknown)?];
-export type Tab = { name: string; icon: IconType; rows: Row[]; columns: Column[]; note?: string };
+/** date: the row field a From/To search looks at; a tab without one ignores the dates. */
+export type Tab = { name: string; icon: IconType; rows: Row[]; columns: Column[]; note?: string; date?: string };
+/** From/To as YYYY-MM-DD, empty = open. */
+export type Dates = { from: string; to: string; onChange: (from: string, to: string) => void };
 export type Card = [string, number, IconType, string, string];
 
-export const useTenantActivity = () => {
+/** from/to reach the server's sign-in logs, which otherwise hold only the latest. */
+export const useTenantActivity = (from = '', to = '') => {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
     try {
-      const response = await httpService.get(API_ADMIN_TENANT_ACTIVITY_URL);
+      const query = new URLSearchParams(Object.entries({ from, to }).filter(([, v]) => v)).toString();
+      const response = await httpService.get(query ? `${API_ADMIN_TENANT_ACTIVITY_URL}?${query}` : API_ADMIN_TENANT_ACTIVITY_URL);
       setData(response?.data?.data?.data ?? null);
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'Could not load activity.');
@@ -38,7 +45,7 @@ export const useTenantActivity = () => {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [from, to]);
 
   return { data, loading, load };
 };
@@ -150,10 +157,15 @@ const download = (name: string, columns: Column[], rows: Row[]) => {
   URL.revokeObjectURL(link.href);
 };
 
-type BoardProps = { tabs: Tab[]; cards: Card[]; ready: boolean; loading: boolean; onRefresh: () => void };
+/** YYYY-MM-DD in local time, both ways: toISOString would shift a day east of UTC. */
+const asDate = (text: string) => (text ? new Date(`${text}T00:00:00`) : null);
+const asText = (date: Date | null) => (date ? date.toLocaleDateString('en-CA') : '');
+
+type BoardProps = { tabs: Tab[]; cards: Card[]; ready: boolean; loading: boolean; onRefresh: () => void; dates?: Dates };
 
 /** Cards, tabs, search, table, pages. A card opens its tab. */
-export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) => {
+export const Board = ({ tabs, cards, ready, loading, onRefresh, dates }: BoardProps) => {
+  const { t } = useTranslation();
   const [name, setName] = useState(tabs[0].name);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -161,14 +173,17 @@ export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) =>
 
   const tab = tabs.find((t) => t.name === name) ?? tabs[0];
   const needle = search.trim().toLowerCase();
-  const rows = needle ? tab.rows.filter((r) => Object.values(r).join(' ').toLowerCase().includes(needle)) : tab.rows;
+  const dated = Boolean(dates && tab.date);
+  const day = (r: Row) => String(r[tab.date!] ?? '').slice(0, 10);
+  const inDates = (r: Row) => !dated || ((!dates!.from || day(r) >= dates!.from) && (!dates!.to || (day(r) !== '' && day(r) <= dates!.to)));
+  const rows = tab.rows.filter((r) => inDates(r) && (!needle || Object.values(r).join(' ').toLowerCase().includes(needle)));
   const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
   const current = Math.min(page, totalPages);
   const first = (current - 1) * perPage;
 
   useEffect(() => {
     setPage(1);
-  }, [name, needle, perPage]);
+  }, [name, needle, perPage, dates?.from, dates?.to]);
 
   return (
     <>
@@ -190,9 +205,11 @@ export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) =>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-          {/* Narrow: the tabs stretch to fill each line, never a scrollbar. */}
-          <div className="flex w-full flex-wrap gap-1 xl:w-auto">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3 xl:justify-start xl:gap-1">
+          {/* Narrow: the tabs stretch to fill each line, never a scrollbar.
+              Wide: the box dissolves, so the tools sit beside the last line of tabs
+              instead of dropping below a full-width box. */}
+          <div className="flex w-full flex-wrap gap-1 xl:contents">
             {tabs.map(({ name: one, icon: Icon }) => (
               <Button
                 key={one}
@@ -205,7 +222,33 @@ export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) =>
               </Button>
             ))}
           </div>
-          <div className="flex w-full gap-2 xl:w-auto">
+          <div className="flex w-full flex-wrap gap-2 xl:ml-auto xl:w-auto">
+            {dated ? (
+              <>
+                <div className="w-full sm:w-40">
+                  <InputDatePicker
+                    id="activity_from"
+                    selectedDate={asDate(dates!.from)}
+                    setSelectedDate={(d) => dates!.onChange(asText(d), dates!.to)}
+                    setCurrentDate={() => undefined}
+                    onRange={(f, to) => dates!.onChange(asText(f), asText(to))}
+                    placeholder={t('userActivity.dateFrom')}
+                    className="w-full text-sm"
+                  />
+                </div>
+                <div className="w-full sm:w-40">
+                  <InputDatePicker
+                    id="activity_to"
+                    selectedDate={asDate(dates!.to)}
+                    setSelectedDate={(d) => dates!.onChange(dates!.from, asText(d))}
+                    setCurrentDate={() => undefined}
+                    minDate={asDate(dates!.from)}
+                    placeholder={t('userActivity.dateTo')}
+                    className="w-full text-sm"
+                  />
+                </div>
+              </>
+            ) : null}
             <div className="relative min-w-0 flex-1 xl:flex-none">
               <FiSearch className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate-400" />
               <Input
@@ -215,6 +258,11 @@ export const Board = ({ tabs, cards, ready, loading, onRefresh }: BoardProps) =>
                 className={fieldClass(undefined, 'w-full pl-8! text-sm xl:w-52')}
               />
             </div>
+            {dated && (dates!.from || dates!.to) ? (
+              <Button type="button" onClick={() => dates!.onChange('', '')} className={buttonClass('outline', 'px-3 text-sm')}>
+                {t('userActivity.clearDates')}
+              </Button>
+            ) : null}
             <Button
               type="button"
               onClick={() => download(tab.name, tab.columns, rows)}

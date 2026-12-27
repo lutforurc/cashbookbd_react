@@ -13021,6 +13021,9 @@
     "customerLoginsNote": "কাস্টমার পোর্টালের প্রতিটা লগইন, আর প্রতিটা ব্যর্থ চেষ্টা।",
     "logoutConfirm": "{{name}} ({{client}})-কে সব ডিভাইসে কাস্টমার পোর্টাল থেকে লগআউট করবেন?",
     "signedOutDone": "লগআউট হয়েছে।",
-    "couldNotSignOut": "লগআউট করা যায়নি।"
+    "couldNotSignOut": "লগআউট করা যায়নি।",
+    "dateFrom": "থেকে",
+    "dateTo": "পর্যন্ত",
+    "clearDates": "তারিখ মুছুন"
   }
 }

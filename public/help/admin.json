@@ -547,7 +547,7 @@
   "server-user-activity": {
     "title": "ব্যবহারকারীর কার্যকলাপ (সব ক্লায়েন্ট)",
     "module": "Admin",
-    "updated": "24/12/2026",
+    "updated": "27/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -596,6 +596,7 @@
         "heading": "খোঁজা ও ডাউনলোড",
         "steps": [
           "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
+          "Active today, Users, Mobile app today, Web today, Login log, Customers, Customer logins ও Companies ট্যাবে Search-এর পাশে দুটি তারিখের ঘর আসে: শুরুর ও শেষের তারিখ নির্বাচন করুন। প্রথম ঘরের ক্যালেন্ডারে Today, Yesterday, This Month, Last Month ও This Financial Year চাপলে দুই তারিখ একসাথে বসে। Login log ও Customer logins সেই তারিখের সব সাইন ইন সার্ভার থেকে আনে; Users ও Customers দেখায় যাঁদের শেষ কার্যকলাপ ওই সময়ে, Active today, Mobile app today ও Web today তারিখ দিলে আজকের বদলে ওই সময়ের ব্যবহারকারী দেখায় (উপরের কার্ড আজকেরই থাকে), আর Companies দেখায় যাদের শেষ এন্ট্রি ওই সময়ে। তারিখ মুছুন চাপলে তারিখ মুছে যায়।",
           "Excel চাপলে খোলা ট্যাবের সারি একটি CSV ফাইলে নামে, যা Excel বাংলাসহ খোলে।",
           "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।",
           "Contact ও Phone / Email ঘরের বোতামে ফোন করা যায় ও WhatsApp খোলে।"

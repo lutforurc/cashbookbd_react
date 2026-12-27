@@ -34,7 +34,8 @@ const DatePicker: typeof ReactDatePicker =
  */
 const BanglaDateInput = React.forwardRef<HTMLInputElement, any>((props, ref) => {
   const { code } = useLanguage();
-  const local = Boolean(code && code !== 'en');
+  // Bangla only: another local language must not get Bangla digits.
+  const local = code === 'bn';
   // What is being typed, or null while the picker's own value is shown.
   const [text, setText] = React.useState<string | null>(null);
   const { onBlur, onChange, value, keepLocalDigits, typeFormat, onTyped, ...rest } = props;
@@ -178,7 +179,8 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         ref={datePickerRef}
         id={id}
         name={name || id}
-        locale={code && code !== 'en' ? 'bn' : undefined}
+        // Only a Bangla screen gets the Bangla calendar; every other language reads English.
+        locale={code === 'bn' ? 'bn' : undefined}
         selected={safeSelectedDate}
         onChange={handleDateChange} // Update state when a new date is selected
         onFocus={openCalendar}
@@ -194,7 +196,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         // Opened from the field's left edge: centred under it, the wider month
         // calendar reached left past the field and slid under the sidebar.
         popperPlacement="bottom-start"
-        popperClassName={month ?'cashbook-month-picker-popper' : year ? 'cashbook-year-picker-popper' : 'cashbook-date-picker-popper'}
+        popperClassName={`${month ? 'cashbook-month-picker-popper' : year ? 'cashbook-year-picker-popper' : 'cashbook-date-picker-popper'}${code === 'bn' ? ' cashbook-picker-bn' : ''}`}
         calendarClassName={month ? 'cashbook-month-picker' : year ? 'cashbook-year-picker' : undefined}
         dropdownMode="select"
         onKeyDown={handleKeyDown}
@@ -225,16 +227,14 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
             .cashbook-month-picker-popper,
             .cashbook-year-picker-popper {
               z-index: 9999;
-              /* The calendar reads its month names and day names in Bangla, so
-                 it is drawn in the Bangla face the rest of the app falls back
-                 to. Satoshi carries no Bangla glyphs, so without this the popup
-                 borrowed whatever the OS offered. */
-              font-family: 'NikoshBAN', sans-serif;
             }
 
-            .cashbook-date-picker-popper *,
-            .cashbook-month-picker-popper *,
-            .cashbook-year-picker-popper * {
+            /* A Bangla calendar reads its month and day names in Bangla, so it
+               is drawn in the Bangla face the rest of the app falls back to.
+               Satoshi carries no Bangla glyphs. Any other language keeps the
+               app's own face. */
+            .cashbook-picker-bn,
+            .cashbook-picker-bn * {
               font-family: 'NikoshBAN', sans-serif;
             }
 
