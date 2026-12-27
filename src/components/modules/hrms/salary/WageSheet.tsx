@@ -31,7 +31,7 @@ import { BANGLA_MONTHS } from '../../../../i18n/mapper';
 import { wageMoney } from '../../../utils/print-designer/papers/wageSheetPapers';
 
 /**
- * Bangla ড় ঢ় য় as the single letter (U+09DC, U+09DD, U+09DF), not letter + nukta. They print alike, but
+ * Bangla ড় ঢ় য় as the single letter (U+09DC, U+09DD, U+09DF), not letter + nukta. They print alike, but
  * a layout saved earlier holds the two-part form, and a label typed on a Bangla keyboard the one-part
  * one -- the same word then differs between a sheet and its neighbours. Applied to every text of a layout.
  */
@@ -127,13 +127,13 @@ const toWageDocument = (rows: any[], monthLabel: string, branch: any, department
 /** The Excel file's columns: the paper's figures, in the paper's order, as plain numbers. */
 const EXCEL_COLUMNS: [string, string][] = [
   ['name', 'নাম'], ['card_no', 'কার্ড নং'], ['designation', 'পদবী'], ['department_name', 'বিভাগ'],
-  ['basic', 'মূল বেতন'], ['house_rent', 'বাড়ি ভাড়া'], ['food', 'খাদ্য ভাতা'], ['medical', 'চিকিৎসা ভাতা'], ['transport', 'যাতায়াত ভাতা'], ['total_salary', 'মোট বেতন'],
+  ['basic', 'মূল বেতন'], ['house_rent', 'বাড়ি ভাড়া'], ['food', 'খাদ্য ভাতা'], ['medical', 'চিকিৎসা ভাতা'], ['transport', 'যাতায়াত ভাতা'], ['total_salary', 'মোট বেতন'],
   ['working_days', 'কর্মদিবস'], ['weekly_holiday', 'সাপ্তাহিক ছুটি'], ['festival_holiday', 'উৎসব ছুটি'], ['present_days', 'উপস্থিতি'],
   ['casual_leave', 'নৈমিত্তিক ছুটি'], ['sick_leave', 'অসুস্থতা ছুটি'], ['earned_leave', 'অর্জিত ছুটি'], ['absent_days', 'অনুপস্থিত'], ['late_days', 'বিলম্ব'],
   ['ot_hours', 'ওটি ঘণ্টা'], ['ot_rate', 'ওটি হার'], ['ot_amount', 'ওটি টাকা'],
   ['attendance_bonus', 'হাজিরা বোনাস'], ['present_pay', 'উপস্থিতি মজুরী'], ['leave_pay', 'ছুটি মজুরী'],
-  ['total_earning', 'সর্বমোট উপার্জন'], ['absence_deduction', 'অনুপস্থিতি কর্তন'], ['arrear', 'এরিয়ার'], ['other_amount', 'অন্যান্য'],
-  ['advance', 'অগ্রিম'], ['revenue_stamp', 'রেভিনিউ স্ট্যাম্প'], ['payable', 'মোট প্রদেয় মজুরী'],
+  ['total_earning', 'সর্বমোট উপার্জন'], ['absence_deduction', 'অনুপস্থিতি কর্তন'], ['arrear', 'এরিয়ার'], ['other_amount', 'অন্যান্য'],
+  ['advance', 'অগ্রিম'], ['revenue_stamp', 'রেভিনিউ স্ট্যাম্প'], ['payable', 'মোট প্রদেয় মজুরী'],
 ];
 
 /** One department's rows (or everyone's) as an Excel sheet: serial first, a Total row last. */
@@ -174,8 +174,8 @@ const MonthCompare = ({ rows, prevRows, monthLabel, prevLabel }: { rows: any[]; 
   return (
     <details className="mb-2 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm" open={!quiet}>
       <summary className="cursor-pointer">
-        📊 {bn(prevLabel)} মাসের তুলনা: মোট প্রদেয় {taka(total(before))} → {taka(total(now))} ({sign(diff)})
-        {quiet ? ' — কোনো অস্বাভাবিক পরিবর্তন নেই' : ` · ${bn(jumps.length + joined.length + left.length)}টি বিষয় দেখার মতো`}
+        📊 {bn(prevLabel)} মাসের তুলনা: মোট প্রদেয় {taka(total(before))} → {taka(total(now))} ({sign(diff)})
+        {quiet ? ' — কোনো অস্বাভাবিক পরিবর্তন নেই' : ` · ${bn(jumps.length + joined.length + left.length)}টি বিষয় দেখার মতো`}
       </summary>
       {jumps.length ? (
         <table className="mt-1 w-full border-collapse text-xs">
@@ -233,7 +233,7 @@ const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMe
           ) : null}
           {lock.posted ? (
             <div className="mt-1 text-green-800">
-              ✔ এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে{lock.posted.vr_no ? ` (ভাউচার ${bn(lock.posted.vr_no)})` : ''}
+              ✔ এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে{lock.posted.vr_no ? ` (ভাউচার ${bn(lock.posted.vr_no)})` : ''}
               {lock.posted.active ? '' : ' — ভাউচারটি বাতিল'}।
             </div>
           ) : (
