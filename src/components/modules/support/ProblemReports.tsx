@@ -18,7 +18,7 @@ import { buttonClass } from '../../../theme/buttonStyles';
 import { FIELD_OPTION, FIELD_SELECT, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { Select } from '../../utils/fields/FormControls';
 import { Button } from '../../../pages/UiElements/CustomButtons';
-import { explainRefusal } from '../../../lib/whyFailed';
+import { explainRefusal, explainServerError, isBackgroundRoute } from '../../../lib/whyFailed';
 import ServerHealthTab from './ServerHealthTab';
 
 const STATUSES = ['open', 'seen', 'solved'] as const;
@@ -209,6 +209,45 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
   const explained = (message: string) => {
     const hit = explainRefusal(message);
     return hit ? (bn ? hit.bn : hit.en) : null;
+  };
+
+  /**
+   * A Refusal Counts message in plain words: what happened, the likely cause and
+   * what to do, with the server's own (masked) sentence kept underneath.
+   */
+  const countMessage = (message: string) => {
+    const id = explainServerError(message);
+    const refusal = id ? null : explainRefusal(message);
+
+    if (!id && !refusal) return message;
+
+    const lines = id
+      ? [
+          [t('problemReports.explainWhat'), t(`problemReports.serverErrors.${id}.what`)],
+          [t('problemReports.explainCause'), t(`problemReports.serverErrors.${id}.cause`)],
+          [t('problemReports.explainFix'), t(`problemReports.serverErrors.${id}.fix`)],
+        ]
+      : [
+          [t('problemReports.explainWhat'), bn ? refusal!.bn : refusal!.en],
+          [t('problemReports.explainFix'), bn ? refusal!.fix.bn : refusal!.fix.en],
+        ];
+
+    return (
+      <>
+        <dl className="space-y-1">
+          {lines.map(([label, text]) => (
+            <div key={label}>
+              <dt className="inline font-semibold">{label}: </dt>
+              <dd className="inline">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-semibold">{t('problemReports.originalMessage')}: </span>
+          {message}
+        </div>
+      </>
+    );
   };
 
   return (
@@ -447,8 +486,17 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
                 ) : (
                   rows.map((row, index) => (
                     <tr key={row.id ?? `${row.message}-${row.route}-${index}`} className="align-top">
-                      <td className="max-w-md break-words px-3 py-3">{row.message}</td>
-                      <td className="break-words px-3 py-3">{row.route || '-'}</td>
+                      <td className="max-w-md break-words px-3 py-3">{countMessage(row.message)}</td>
+                      <td className="break-words px-3 py-3">
+                        {isBackgroundRoute(row.route) ? (
+                          <span title={t('problemReports.routeBackgroundHint')}>
+                            <span className="font-medium">{t('problemReports.routeBackground')}</span>
+                            <span className="block text-xs text-slate-500 dark:text-slate-400">{row.route || '/unknown'}</span>
+                          </span>
+                        ) : (
+                          row.route || '-'
+                        )}
+                      </td>
                       <td className="px-3 py-3 text-right font-bold tabular-nums">{row.hits ?? 0}</td>
                       <td className="whitespace-nowrap px-3 py-3">{when(row.last_seen)}</td>
                     </tr>

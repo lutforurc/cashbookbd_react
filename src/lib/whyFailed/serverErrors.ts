@@ -1,0 +1,78 @@
+/**
+ * Server errors in plain words -- for the owner's Refusal Counts screen.
+ *
+ * The API tallies every unexpected error as "ClassName: first line of the
+ * message" (bootstrap/app.php, countRefusal), with digits turned into # and
+ * quoted values into "…". That is still enough to recognise the common ones,
+ * so this file maps those patterns to what happened, the likely cause and what
+ * to do. The words live in the locale files under problemReports.serverErrors.
+ * <id>.{what,cause,fix}; only the patterns live here.
+ *
+ * Rules are tried in order, so a specific one goes above its family.
+ */
+
+export type ServerErrorId =
+  | 'smtpWebLogin'
+  | 'smtpAuthRejected'
+  | 'smtpAuth'
+  | 'smtpConnect'
+  | 'smtpOther'
+  | 'routeNotFound'
+  | 'methodNotAllowed'
+  | 'recordNotFound'
+  | 'database'
+  | 'unauthenticated'
+  | 'tooManyRequests'
+  | 'tooLarge'
+  | 'outOfMemory'
+  | 'timeLimit'
+  | 'connectionFailed'
+  | 'codeError';
+
+const RULES: { re: RegExp; id: ServerErrorId }[] = [
+  /* -- e-mail (SMTP) ----------------------------------------------------- */
+  { re: /Failed to authenticate on SMTP server.*log in (via|with) your web browser/i, id: 'smtpWebLogin' },
+  { re: /Failed to authenticate on SMTP server.*(Username and Password not accepted|Authentication (unsuccessful|failed)|Invalid (login|credentials)|BadCredentials)/i, id: 'smtpAuthRejected' },
+  { re: /Failed to authenticate on SMTP server/i, id: 'smtpAuth' },
+  { re: /^TransportException: (Connection could not be established|Unable to connect)/i, id: 'smtpConnect' },
+  { re: /^TransportException:/i, id: 'smtpOther' },
+
+  /* -- addresses and records --------------------------------------------- */
+  { re: /^(NotFoundHttpException|RouteNotFoundException|RoutingException)\b|The route .* could not be found/i, id: 'routeNotFound' },
+  { re: /^MethodNotAllowedHttpException\b|method is not supported for (this )?route/i, id: 'methodNotAllowed' },
+  { re: /^ModelNotFoundException\b|No query results for model/i, id: 'recordNotFound' },
+
+  /* -- database ----------------------------------------------------------- */
+  { re: /^(QueryException|PDOException)\b/i, id: 'database' },
+
+  /* -- sign-in and limits -------------------------------------------------- */
+  { re: /^(AuthenticationException|TokenMismatchException)\b|^Unauthenticated/i, id: 'unauthenticated' },
+  { re: /^ThrottleRequestsException\b|Too Many Attempts/i, id: 'tooManyRequests' },
+  { re: /^PostTooLargeException\b/i, id: 'tooLarge' },
+  { re: /Allowed memory size of .* exhausted/i, id: 'outOfMemory' },
+  { re: /Maximum execution time of .* exceeded/i, id: 'timeLimit' },
+
+  /* -- other servers the API talks to (SMS gateway, payment, …) ----------- */
+  { re: /^(ConnectException|ConnectionException|RequestException)\b|cURL error/i, id: 'connectionFailed' },
+
+  /* -- a fault in the code itself ----------------------------------------- */
+  { re: /^(ErrorException|TypeError|Error|ArgumentCountError|DivisionByZeroError|ValueError|BadMethodCallException|InvalidArgumentException|LogicException|RuntimeException|UnexpectedValueException|ViewException)\b|Undefined (array key|variable|index|offset|property)|Attempt to read property|Call to (a member function|undefined method)/i, id: 'codeError' },
+];
+
+const normalise = (message: string): string =>
+  String(message ?? '')
+    .replace(/[‘’]/g, "'")
+    .replace(/\\/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The id of the plain-words explanation for a server error, or null when it is not one we know. */
+export const explainServerError = (message: string): ServerErrorId | null => {
+  const text = normalise(message);
+  if (!text) return null;
+  return RULES.find((rule) => rule.re.test(text))?.id ?? null;
+};
+
+/** The route the API records when the error did not come from a web request (a queued job, a scheduled command). */
+export const isBackgroundRoute = (route?: string | null): boolean =>
+  !route || route === '/unknown' || route === 'unknown';

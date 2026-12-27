@@ -12890,7 +12890,95 @@
     "replySent": "Reply sent.",
     "replyFailed": "The reply could not be sent.",
     "closeReply": "Close",
-    "tabHealth": "Server Health"
+    "tabHealth": "Server Health",
+    "explainWhat": "What happened",
+    "explainCause": "Likely cause",
+    "explainFix": "What to do",
+    "originalMessage": "Original message",
+    "routeBackground": "Background job (e.g. sending email)",
+    "routeBackgroundHint": "Not from a screen: it happened in a queued or scheduled job, such as sending an email.",
+    "serverErrors": {
+      "smtpWebLogin": {
+        "what": "The app could not send an email: the mail provider refused the sign-in.",
+        "cause": "The mail provider (e.g. Gmail) blocked the sign-in as unsafe. It wants an App Password instead of the normal password, or a one-time sign-in from a browser.",
+        "fix": "Turn on 2-Step Verification on that mail account, create an App Password, and put it in the mail settings (MAIL_PASSWORD on the server). Or sign in to that mailbox once from a browser and approve the sign-in."
+      },
+      "smtpAuthRejected": {
+        "what": "The app could not send an email: the mail username or password was not accepted.",
+        "cause": "The mail password is wrong or was changed, or the provider (e.g. Gmail) needs an App Password rather than the normal password.",
+        "fix": "Check the mail username and password in the mail settings (MAIL_USERNAME / MAIL_PASSWORD on the server). For Gmail, turn on 2-Step Verification and use an App Password."
+      },
+      "smtpAuth": {
+        "what": "The app could not send an email: signing in to the mail server failed.",
+        "cause": "The mail username, password or encryption setting does not match what the mail provider expects.",
+        "fix": "Check the mail settings (username, password, encryption TLS/SSL and port) against the provider's instructions."
+      },
+      "smtpConnect": {
+        "what": "The app could not send an email: it could not reach the mail server.",
+        "cause": "The mail host or port is wrong, the mail server is down, or the server's firewall or hosting company blocks the mail port (25, 465 or 587).",
+        "fix": "Check MAIL_HOST and MAIL_PORT in the mail settings. If they are right, ask the hosting company to open the outgoing mail port, or try port 587 with TLS."
+      },
+      "smtpOther": {
+        "what": "The app could not send an email.",
+        "cause": "The mail server answered with an error.",
+        "fix": "Check the mail settings and the mail account. If it keeps happening, send the original message to the developer."
+      },
+      "routeNotFound": {
+        "what": "A screen asked the server for an address that does not exist.",
+        "cause": "Usually the app in the browser is newer or older than the server, or someone typed a wrong address.",
+        "fix": "Update the server to the same version as the app. If only a few hits, it is often a bot or an old browser tab and can be ignored."
+      },
+      "methodNotAllowed": {
+        "what": "A screen called a server address in the wrong way (e.g. POST where only GET is allowed).",
+        "cause": "The app and the server versions do not match.",
+        "fix": "Update the server and the app to the same version. If it continues, send the route to the developer."
+      },
+      "recordNotFound": {
+        "what": "The server looked for a record that no longer exists.",
+        "cause": "It was deleted, or the screen still held an old link to it.",
+        "fix": "Usually nothing to do: the user should reload the screen. Many hits on one route mean a bug for the developer."
+      },
+      "database": {
+        "what": "A database command failed on the server.",
+        "cause": "A table or column is missing (the database is not updated), or the data broke a database rule.",
+        "fix": "Run the database update (migrations / patch commands) on the server. If it continues, check the server log and send it to the developer."
+      },
+      "unauthenticated": {
+        "what": "A request came without a valid sign-in.",
+        "cause": "The user's sign-in expired, or the page was left open too long.",
+        "fix": "Nothing to fix on the server: the user signs in again. Many hits may mean a bot."
+      },
+      "tooManyRequests": {
+        "what": "The server slowed down someone who sent too many requests.",
+        "cause": "Repeated sign-in attempts or a script sending requests very fast.",
+        "fix": "Usually nothing to do. If a real user is blocked, they should wait a minute and try again."
+      },
+      "tooLarge": {
+        "what": "A file or form sent to the server was too large.",
+        "cause": "The upload is bigger than the server allows.",
+        "fix": "Ask the user to send a smaller file, or raise upload_max_filesize and post_max_size in the server's PHP settings."
+      },
+      "outOfMemory": {
+        "what": "The server ran out of memory while doing a job.",
+        "cause": "A very large report or import, or the PHP memory limit is too small.",
+        "fix": "Ask the user to choose a shorter date range, or raise memory_limit in the server's PHP settings."
+      },
+      "timeLimit": {
+        "what": "A job on the server took too long and was stopped.",
+        "cause": "A very large report or import, or a slow database.",
+        "fix": "Ask the user to choose a shorter date range. If it continues, raise max_execution_time or check database speed."
+      },
+      "connectionFailed": {
+        "what": "The server could not reach another service (SMS gateway, payment, etc.).",
+        "cause": "That service is down, its address is wrong, or the server has no internet access to it.",
+        "fix": "Check the service's settings and whether it is working. Try again later."
+      },
+      "codeError": {
+        "what": "A fault in the program code on the server.",
+        "cause": "A bug: the code met data or a case it did not expect.",
+        "fix": "Nothing to change in the settings. Send the original message and the route to the developer."
+      }
+    }
   },
   "serverHealth": {
     "disk": "Disk",
