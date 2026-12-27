@@ -53,6 +53,7 @@ const FIELD_TO_COLUMN: Record<string, string> = {
   product_details_format: 'product_name',
   product_lines: 'product_name',
   qty_lines: 'quantity',
+  unit_lines: 'quantity',
   qty: 'quantity',
   rate_lines: 'rate',
   amount_lines: 'total',

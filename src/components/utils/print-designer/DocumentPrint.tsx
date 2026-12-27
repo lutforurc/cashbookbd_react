@@ -97,7 +97,7 @@ const blank = (value: any) =>
  * these three hold its figures as a LIST. The rules below have to know which
  * cells they may pad, hence the list.
  */
-const LEDGER_LINE_LIST_FIELDS = new Set(['qty_lines', 'rate_lines', 'amount_lines']);
+const LEDGER_LINE_LIST_FIELDS = new Set(['qty_lines', 'unit_lines', 'rate_lines', 'amount_lines']);
 
 /**
  * A registration number as it should appear on paper.
@@ -2049,10 +2049,9 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                   // ⚠️ ONE ITEM, ONE CELL -- the Purchase Ledger screen's rule.
                   // A single product has no lines to keep level, so its figures
                   // print without stand-ins or rules, centred in the row, the
-                  // way the screen shows them. Purchase only: the Sales Ledger
-                  // screen still rules its single lines, and its paper follows.
-                  const singleItem =
-                    template.docType === 'purchase_ledger' && ledgerProductCount === 1;
+                  // way the screen shows them -- both ledgers, the Sales Ledger
+                  // screen having dropped its single-line rules (27 Dec 2026).
+                  const singleItem = isLedgerPaper && ledgerProductCount === 1;
                   const singleItemFigure =
                     singleItem && LEDGER_LINE_LIST_FIELDS.has(String(column.field));
 

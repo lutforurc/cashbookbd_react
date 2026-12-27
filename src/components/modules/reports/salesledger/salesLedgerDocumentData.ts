@@ -177,6 +177,10 @@ export const toSalesLedgerDocumentData = ({
       qty_lines: showProductDetails === false
         ? ['-']
         : perLine((detail) => thousandSeparator(num(detail?.quantity))),
+      // Each product's own unit, level with its quantity.
+      unit_lines: showProductDetails === false
+        ? ['-']
+        : perLine((detail) => String(detail?.product?.unit?.name ?? '').trim() || '-'),
       rate_lines: showProductDetails === false
         ? ['-']
         : perLine((detail) =>

@@ -2488,9 +2488,15 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'balance', name: 'Balance', group: 'line', numeric: true },
 ];
 
-/** The sales ledger's own list: the shared ledger fields plus the bill charges. */
+/**
+ * The sales ledger's own list: the shared ledger fields, each product's unit
+ * beside its quantity, and the bill charges. Unit is the sales side's only:
+ * the purchase rows carry no unit, so the column would print blank there.
+ */
 export const SALES_LEDGER_LINE_FIELDS: FieldDef[] = [
-  ...LEDGER_LINE_FIELDS.filter((f) => f.key !== 'discount'),
+  ...LEDGER_LINE_FIELDS.filter((f) => f.key !== 'discount').flatMap((f) =>
+    f.key === 'qty_lines' ? [f, { key: 'unit_lines', name: 'Unit (one per line)', group: 'line' }] : [f],
+  ),
   { key: 'service_charge', name: 'Service Charge', group: 'line', numeric: true },
   { key: 'transportation', name: 'Transportation', group: 'line', numeric: true },
   { key: 'tds_vat', name: 'TDS / VAT', group: 'line', numeric: true },
