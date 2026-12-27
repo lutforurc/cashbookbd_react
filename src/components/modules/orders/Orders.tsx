@@ -1224,15 +1224,16 @@ const Orders = () => {
       clearPendingListPrint();
 
       const response = await httpService.get(
-        `${API_ORDERS_LIST_URL}?page=1&per_page=${Math.max(totalRows, perPage, 1)}&search=${encodeURIComponent(searchFilter)}&order_type=${encodeURIComponent(orderType)}&order_for=${encodeURIComponent(selectedLedger?.value ?? '')}&product_id=${encodeURIComponent(selectedProductOption?.value ?? '')}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}`,
+        `${API_ORDERS_LIST_URL}?page=1&per_page=${Math.max(totalRows, perPage, 1)}&search=${encodeURIComponent(searchFilter)}&order_type=${encodeURIComponent(orderType)}&order_for=${encodeURIComponent(selectedLedger?.value ?? '')}&product_id=${encodeURIComponent(selectedProductOption?.value ?? '')}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&status=${encodeURIComponent(String(orderStatus ?? ''))}`,
       );
 
-      const payload =
-        response?.data?.data?.data ??
-        response?.data?.data ??
-        [];
-
-      const rows = Array.isArray(payload) ? payload : [];
+      // ⚠️ The list answers { data: { data: <paginator>, summary } }, and the rows
+      // are the PAGINATOR's `data` -- one level further down than this read. It
+      // took the paginator object, found it was not an array, and printed an
+      // empty table under the cards (the slice reads the same shape correctly).
+      const root = response?.data?.data ?? {};
+      const paginator = root?.data ?? root;
+      const rows = Array.isArray(paginator) ? paginator : Array.isArray(paginator?.data) ? paginator.data : [];
 
       // The saved Order List paper where there is one; any failure falls
       // through to the built-in sheet. Rows and Font are the toolbar's.
