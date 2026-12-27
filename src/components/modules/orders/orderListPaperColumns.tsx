@@ -1,11 +1,69 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import httpService from '../../services/httpService';
+import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import {
   composeProduct,
   fieldName,
   isStackedComposed,
+  normalizeTemplate,
 } from '../../utils/print-designer/printTemplate';
-import type { TableColumn } from '../../utils/print-designer/printTemplate';
-import { headingLines, toOrderListRow } from '../../utils/print-designer/papers/orderListPapers';
+import type { PrintTemplate, TableColumn } from '../../utils/print-designer/printTemplate';
+import { ORDER_LIST_CARDS, headingLines, toOrderListRow } from '../../utils/print-designer/papers/orderListPapers';
+
+/**
+ * The branch's saved `order_list` paper, or null where none is saved (or it
+ * could not be read) -- the screen then keeps its own table and cards.
+ */
+export const useOrderListPaper = (branchId: unknown): PrintTemplate | null => {
+  const [paper, setPaper] = useState<PrintTemplate | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    httpService
+      .get(`${API_PRINT_TEMPLATE_URL}/order_list`, { params: { branch_id: branchId } })
+      .then((res) => {
+        const layout = res?.data?.data?.data?.layout ?? null;
+        if (!cancelled) setPaper(layout ? normalizeTemplate(layout, 'order_list') : null);
+      })
+      // Any failure leaves the screen as it was; the list is what they came for.
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [branchId]);
+
+  return paper;
+};
+
+/** The paper's table columns, or null where it has no table. */
+export const orderListTableColumns = (paper: PrintTemplate | null): TableColumn[] | null => {
+  const table: any = paper?.bands.find((band: any) => band?.type === 'table' && band?.show !== false);
+  return Array.isArray(table?.columns) && table.columns.length ? table.columns : null;
+};
+
+/**
+ * The summary cards, as the paper lays them out: the card fields in the info
+ * bands UNDER the table, in their order, under the paper's own label. A card
+ * the paper leaves out is not drawn; nothing under the table, no cards.
+ */
+export const orderListPaperCards = (
+  paper: PrintTemplate,
+  values: Record<string, string>,
+): { key: string; label: string; value: string; highlight?: boolean }[] => {
+  const byKey = new Map(ORDER_LIST_CARDS.map((card) => [card.key, card]));
+  const tableAt = paper.bands.findIndex((band: any) => band?.type === 'table');
+  return paper.bands
+    .slice(tableAt + 1)
+    .filter((band: any) => band?.type === 'info' && band?.show !== false)
+    .flatMap((band: any) => (Array.isArray(band.items) ? band.items : []))
+    .filter((item: any) => byKey.has(item?.field))
+    .map((item: any) => ({
+      key: item.field,
+      label: String(item.label ?? '').trim() || byKey.get(item.field)!.name,
+      value: values[item.field] ?? '-',
+      highlight: byKey.get(item.field)!.highlight,
+    }));
+};
 
 /**
  * The Orders screen's table, drawn from the branch's saved `order_list` paper.

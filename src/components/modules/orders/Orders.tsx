@@ -49,9 +49,8 @@ import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
 import ActionButtons from '../../utils/fields/ActionButton';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
-import { useLedgerPaperColumns } from '../reports/utils/ledgerPaperColumns';
-import { paperToOrderColumns } from './orderListPaperColumns';
-import { toOrderListDocumentData } from '../../utils/print-designer/papers/orderListPapers';
+import { orderListPaperCards, orderListTableColumns, paperToOrderColumns, useOrderListPaper } from './orderListPaperColumns';
+import { orderListCardValues, toOrderListDocumentData } from '../../utils/print-designer/papers/orderListPapers';
 
 const ORDERS_LIST_STATE_KEY = 'orders-list-state';
 
@@ -958,6 +957,16 @@ const Orders = () => {
     ];
   }, [summary]);
 
+  // The branch's saved Order List paper (Paper Layout), when there is one: the
+  // table, its summary cards and the list print are drawn from it. None saved:
+  // the screen's own columns, cards and OrdersPrint, as before.
+  const orderListTemplate = useOrderListPaper(settings?.data?.branch?.id);
+  const orderListPaper = orderListTableColumns(orderListTemplate);
+  const cardItems = useMemo(
+    () => (orderListTemplate ? orderListPaperCards(orderListTemplate, orderListCardValues(summary)) : summaryItems),
+    [orderListTemplate, summary, summaryItems],
+  );
+
   const footerRows = useMemo(
     () => [
       [
@@ -972,7 +981,7 @@ const Orders = () => {
               reader has to reach for.
             */
             <div className="flex flex-nowrap items-stretch justify-center gap-1 overflow-x-auto xl:gap-2">
-              {summaryItems.filter((item) => item.value !== '-').map((item) => (
+              {cardItems.filter((item) => item.value !== '-').map((item) => (
                 <div
                   key={item.key}
                   className={`shrink-0 rounded border px-1.5 py-1 text-left shadow-sm sm:px-2 xl:min-w-[140px] xl:px-3 xl:py-2 ${
@@ -996,7 +1005,7 @@ const Orders = () => {
         },
       ],
     ],
-    [summaryItems],
+    [cardItems],
   );
 
   const orderTypeLabel = useMemo(() => {
@@ -1014,10 +1023,6 @@ const Orders = () => {
     },
   });
 
-  // The branch's saved Order List paper (Paper Layout), when there is one: the
-  // table below is drawn from it, and the list print uses it. None saved: the
-  // screen's own columns and OrdersPrint, as before.
-  const orderListPaper = useLedgerPaperColumns('order_list', settings?.data?.branch?.id);
   const [listDoc, setListDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
   const listDocRef = useRef<HTMLDivElement>(null);
   const printListDoc = useReactToPrint({
@@ -1256,7 +1261,7 @@ const Orders = () => {
             ...(Number(printRowsPerPage) > 0 ? { rowsPerPage: Number(printRowsPerPage) } : {}),
             ...(Number(printFontSize) > 0 ? { fontSize: Number(printFontSize) } : {}),
           },
-          data: toOrderListDocumentData(rows, filterLine),
+          data: toOrderListDocumentData(rows, filterLine, summary),
         });
         return;
       }
@@ -1498,11 +1503,13 @@ const Orders = () => {
     {
       key: 'action',
       header: 'Action',
-      // At most: one "start from this order" chip, print, edit, the switch.
-      width: rowActionsWidth(4, { toggle: true }),
+      // At most: one "start from this order" chip (invoice OR project purchase,
+      // never both), print, edit, the switch -- on two lines, two to a line, so
+      // the column is about half as wide (owner, 2026-12-27).
+      width: rowActionsWidth(3, { toggle: true, perLine: 2 }),
       headerClass: 'text-center',
       render: (data: any) => (
-        <RowActions>
+        <RowActions wrap>
           {/* Only a sales order with something still to deliver can start an
               invoice; a purchase order or a fully delivered one gets no button. */}
           {Number(data?.order_type) === 2 && getOrderRemainingQuantity(data) > 0 ? (

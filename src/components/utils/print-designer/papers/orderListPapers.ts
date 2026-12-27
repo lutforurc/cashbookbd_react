@@ -27,12 +27,29 @@ import type { DocumentData } from '../DocumentPrint';
 import thousandSeparator from '../../utils-functions/thousandSeparator';
 import { formatAppDate } from '../../utils-functions/appDate';
 
+/**
+ * The Orders screen's summary cards, in the screen's order. Each is an info
+ * field, so a paper places, orders and renames them like any other; the screen
+ * draws its cards from the info bands under the table (orderListPaperColumns).
+ * `highlight` is the screen's amber card.
+ */
+export const ORDER_LIST_CARDS: { key: string; name: string; highlight?: boolean }[] = [
+  { key: 'ol_total_trx_qty', name: 'Total Trx Qty' },
+  { key: 'ol_po_trx_qty', name: 'PO Trx Qty' },
+  { key: 'ol_do_trx_qty', name: 'DO Trx Qty' },
+  { key: 'ol_po_trx_bal_qty', name: 'PO Trx. Bal. Qty', highlight: true },
+  { key: 'ol_do_trx_bal_qty', name: 'DO Trx. Bal. Qty', highlight: true },
+  { key: 'ol_trx_def_qty', name: 'Trx. Def. Qty', highlight: true },
+  { key: 'ol_po_trx_bal_amt', name: 'PO Trx Bal Amt' },
+  { key: 'ol_do_trx_bal_amt', name: 'DO Trx Bal Amt' },
+  { key: 'ol_balance_amount_total', name: 'Balance Amount', highlight: true },
+];
+
 export const ORDER_LIST_INFO_FIELDS: FieldDef[] = [
   { key: 'list_filter', name: 'List Filter', group: 'voucher' },
   { key: 'ol_order_count', name: 'Number of Orders', group: 'total' },
-  { key: 'ol_po_trx_bal_qty', name: 'PO Trx Bal Qty', group: 'total' },
-  { key: 'ol_do_trx_bal_qty', name: 'DO Trx Bal Qty', group: 'total' },
-  { key: 'ol_trx_def_qty', name: 'Trx Def Qty', group: 'total' },
+  ...ORDER_LIST_CARDS.map((card) => ({ key: card.key, name: card.name, group: 'total' as const })),
+  // The old built-in sheet's three: the orders' whole value per side, not what is still to move.
   { key: 'ol_po_amount', name: 'PO Amount', group: 'total' },
   { key: 'ol_do_amount', name: 'DO Amount', group: 'total' },
   { key: 'ol_amount_difference', name: 'Amount Difference', group: 'total' },
@@ -156,14 +173,8 @@ export const orderListPaper = (): PrintTemplate => ({
       labelWidth: 9,
       rowPadding: 1,
       rowGap: 0,
-      items: [
-        { field: 'ol_po_trx_bal_qty', label: 'PO Trx Bal Qty' },
-        { field: 'ol_do_trx_bal_qty', label: 'DO Trx Bal Qty' },
-        { field: 'ol_trx_def_qty', label: 'Trx Def Qty' },
-        { field: 'ol_po_amount', label: 'PO Amount' },
-        { field: 'ol_do_amount', label: 'DO Amount' },
-        { field: 'ol_amount_difference', label: 'Amount Difference' },
-      ],
+      // The screen's nine cards, in its order. The screen draws its cards from here.
+      items: ORDER_LIST_CARDS.map((card) => ({ field: card.key, label: card.name })),
     },
   ],
 });
@@ -181,9 +192,15 @@ export const ORDER_LIST_SAMPLE: DocumentData = {
   basic: {
     list_filter: 'Order Type: Sales Order  |  01/12/2026 to 27/12/2026',
     ol_order_count: '2',
-    ol_po_trx_bal_qty: '0',
+    ol_total_trx_qty: '350',
+    ol_po_trx_qty: '-',
+    ol_do_trx_qty: '350',
+    ol_po_trx_bal_qty: '-',
     ol_do_trx_bal_qty: '1,150',
     ol_trx_def_qty: '-1,150',
+    ol_po_trx_bal_amt: '-',
+    ol_do_trx_bal_amt: '5,33,000',
+    ol_balance_amount_total: '5,33,000',
     ol_po_amount: '0',
     ol_do_amount: '7,15,000',
     ol_amount_difference: '-7,15,000',
@@ -312,17 +329,76 @@ export const toOrderListRow = (row: any) => {
 };
 
 /**
+ * The figures the screen's summary cards are written from -- the Orders
+ * screen's `summary` (the server's totals over the whole filtered list).
+ */
+export type OrderListSummary = {
+  totalTrxQuantity?: number;
+  purchaseQuantity?: number;
+  salesQuantity?: number;
+  purchaseTrxQuantity?: number;
+  salesTrxQuantity?: number;
+  purchaseAmount?: number;
+  salesAmount?: number;
+  purchaseTrxAmount?: number;
+  salesTrxAmount?: number;
+};
+
+/** The same summary worked out from the rows, where the screen's is not to hand. */
+export const orderListSummaryOf = (rows: any[]): OrderListSummary => {
+  const list = Array.isArray(rows) ? rows : [];
+  const sum = (type: number, pick: (row: any) => number) =>
+    list.filter((row) => num(row?.order_type) === type).reduce((total, row) => total + pick(row), 0);
+  const poAmount = sum(1, orderAmountOf);
+  const doAmount = sum(2, orderAmountOf);
+  return {
+    totalTrxQuantity: list.reduce((total, row) => total + num(row?.trx_quantity), 0),
+    purchaseQuantity: sum(1, (row) => num(row?.total_order)),
+    salesQuantity: sum(2, (row) => num(row?.total_order)),
+    purchaseTrxQuantity: sum(1, (row) => num(row?.trx_quantity)),
+    salesTrxQuantity: sum(2, (row) => num(row?.trx_quantity)),
+    purchaseAmount: poAmount,
+    salesAmount: doAmount,
+    // A row's balance is what is still to move on it, so ordered less moved is their sum.
+    purchaseTrxAmount: poAmount - sum(1, (row) => num(row?.balance_amount)),
+    salesTrxAmount: doAmount - sum(2, (row) => num(row?.balance_amount)),
+  };
+};
+
+/** The nine cards' values, written exactly as the screen's cards write them. */
+export const orderListCardValues = (summary: OrderListSummary): Record<string, string> => {
+  const poBalanceQty = num(summary.purchaseQuantity) - num(summary.purchaseTrxQuantity);
+  const doBalanceQty = num(summary.salesQuantity) - num(summary.salesTrxQuantity);
+  const poBalanceAmt = num(summary.purchaseAmount) - num(summary.purchaseTrxAmount);
+  const doBalanceAmt = num(summary.salesAmount) - num(summary.salesTrxAmount);
+  return {
+    ol_total_trx_qty: dash(summary.totalTrxQuantity),
+    ol_po_trx_qty: dash(summary.purchaseTrxQuantity),
+    ol_do_trx_qty: dash(summary.salesTrxQuantity),
+    ol_po_trx_bal_qty: dash(poBalanceQty),
+    ol_do_trx_bal_qty: dash(doBalanceQty),
+    ol_trx_def_qty: dash(poBalanceQty - doBalanceQty),
+    ol_po_trx_bal_amt: dash(poBalanceAmt),
+    ol_do_trx_bal_amt: dash(doBalanceAmt),
+    ol_balance_amount_total: dash(doBalanceAmt - poBalanceAmt),
+  };
+};
+
+/**
  * The list's printed rows as an `order_list` paper's data. The rows are the ones
  * the print fetched (every order under the filters, not the screen's page); the
  * PO / DO balances are the old sheet's, worked out the same way.
  */
-export const toOrderListDocumentData = (rows: any[], filterLine: string): DocumentData => {
+export const toOrderListDocumentData = (
+  rows: any[],
+  filterLine: string,
+  // The screen's own summary, so the paper's cards read what the screen's do.
+  summary?: OrderListSummary,
+): DocumentData => {
   const list = Array.isArray(rows) ? rows : [];
   const sum = (type: number, pick: (row: any) => number) =>
     list.filter((row) => num(row?.order_type) === type).reduce((total, row) => total + pick(row), 0);
 
-  const poTrxBal = sum(1, (row) => num(row?.total_order) - num(row?.trx_quantity));
-  const doTrxBal = sum(2, (row) => num(row?.total_order) - num(row?.trx_quantity));
   const poAmount = sum(1, orderAmountOf);
   const doAmount = sum(2, orderAmountOf);
 
@@ -330,9 +406,7 @@ export const toOrderListDocumentData = (rows: any[], filterLine: string): Docume
     basic: {
       list_filter: filterLine,
       ol_order_count: String(list.length),
-      ol_po_trx_bal_qty: thousandSeparator(poTrxBal),
-      ol_do_trx_bal_qty: thousandSeparator(doTrxBal),
-      ol_trx_def_qty: thousandSeparator(poTrxBal - doTrxBal),
+      ...orderListCardValues(summary ?? orderListSummaryOf(list)),
       ol_po_amount: thousandSeparator(poAmount),
       ol_do_amount: thousandSeparator(doAmount),
       ol_amount_difference: thousandSeparator(poAmount - doAmount),
