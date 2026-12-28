@@ -549,6 +549,7 @@ function App() {
               <Route path={routes.announcements} element={<Announcements />} />
               <Route path={routes.server_health} element={<ServerHealthPage />} />
               <Route path={routes.refusal_counts} element={<ProblemReports key="counts" only="counts" />} />
+              <Route path={routes.server_app_versions} element={<AppVersions />} />
               <Route element={<RouteTabs tabs={PLATFORM_TABS} />}>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['reseller.view']} loading={permissionsLoading} />}>
                   <Route path={routes.reseller_admin} element={<ResellerAdmin />} />

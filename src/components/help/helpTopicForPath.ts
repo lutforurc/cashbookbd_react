@@ -193,6 +193,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/server-management/user-activity': 'server-user-activity',
   '/server-management/server-health': 'server-health',
   '/server-management/refusal-counts': 'server-refusal-counts',
+  '/server-management/app-versions': 'admin-app-versions',
   '/admin/remove-approval': 'admin-remove-approval',
   '/admin/voucher-approval': 'admin-voucher-approval',
   '/admin/resellers': 'admin-resellers',

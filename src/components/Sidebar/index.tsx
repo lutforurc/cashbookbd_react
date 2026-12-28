@@ -2271,6 +2271,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               {ml("Refusal Counts")}
                             </NavLink>
                           </li>
+                          <li style={subSlot('server_management', 'app_versions')}>
+                            <NavLink to={routes.server_app_versions} className={subMenuLinkClass}>
+                              {ml("App Versions")}
+                            </NavLink>
+                          </li>
                         </ul>
                       </div>
                     </React.Fragment>

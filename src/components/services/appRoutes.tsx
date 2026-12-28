@@ -29,6 +29,7 @@ const ROUTES = {
   announcements: '/server-management/announcements',
   server_health: '/server-management/server-health',
   refusal_counts: '/server-management/refusal-counts',
+  server_app_versions: '/server-management/app-versions',
   inventory_systems: '/admin/inventory-systems',
   tutorial_videos: '/admin/tutorial-videos',
   // Master website templates -- the platform's catalogue of company-website

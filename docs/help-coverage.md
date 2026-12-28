@@ -53,6 +53,7 @@
 | server_user_activity | Server Management → User Activity | `/server-management/user-activity` | `server-user-activity` | done |
 | server_health | Server Management → Server Health | `/server-management/server-health` | `server-health` | done |
 | server_refusal_counts | Server Management → Refusal Counts | `/server-management/refusal-counts` | `server-refusal-counts` | done |
+| server_app_versions | Server Management → App Versions | `/server-management/app-versions` | `admin-app-versions` | done |
 | admin_remove_approval | Admin → Daily Control → Approval Remove | `/admin/remove-approval` | `admin-remove-approval` | done |
 | reseller_admin | Admin → Platform → Resellers | `/admin/resellers` | `admin-resellers` | done |
 | tutorial_videos | Admin → Platform → Tutorial Videos | `/admin/tutorial-videos` | `admin-tutorial-videos` | done |
