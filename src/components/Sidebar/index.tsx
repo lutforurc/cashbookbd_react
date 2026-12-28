@@ -155,6 +155,10 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'quotation_settings', title: "Quotation Settings" },
     { id: 'quotation_print_designer', title: "Print Design" },
   ],
+  'halkhata': [
+    { id: 'halkhata_list', title: "Halkhata List" },
+    { id: 'halkhata_new', title: "New Halkhata" },
+  ],
   'lpg': [
     { id: 'lpg_sale', title: "Transactions" },
     { id: 'lpg_report_stock', title: "Reports" },
@@ -246,6 +250,7 @@ export const SIDEBAR_MENUS = [
   { id: 'company_scheme', title: 'Company Scheme' },
   { id: 'quotation', title: 'Quotation' },
   { id: 'lpg', title: 'LPG Business' },
+  { id: 'halkhata', title: 'Halkhata' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
   { id: 'import', title: 'Import' },
@@ -288,6 +293,7 @@ import {
   FiTrendingUp,
   FiUser,
   FiUsers,
+  FiBookOpen,
 } from 'react-icons/fi';
 import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/fa6';
 import { FaShip } from 'react-icons/fa6';
@@ -330,6 +336,7 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   company_scheme: <CompanySchemeMenuIcon className="text-yellow-500" />,
   quotation: <FiFileText className="text-teal-600" />,
   lpg: <FaFire className="text-orange-500" />,
+  halkhata: <FiBookOpen className="text-red-500" />,
   requisition: <RequisitionMenuIcon className="text-teal-500" />,
   'real-estate': <FaBuilding className="text-rose-500" />,
   hotel: <HotelMenuIcon className="text-pink-500" />,
@@ -1919,6 +1926,64 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                                 className={subMenuLinkClass}
                               >
                                 {ml("Receipts")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* Digital Halkhata: its own main menu (28 Dec 2026). Two doors:
+                  a halkhata.* key AND the branch's Halkhata module switch. */}
+              {hasMenuPermission(permissions, 'halkhata') &&
+                isModuleOn(settings?.data?.branch, 'halkhata') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('halkhata', pathname)}
+                  menuId="halkhata"
+                  style={menuSlot('halkhata')}
+                  open={openMenu === 'halkhata'}
+                  handleClick={() => handleMenuClick('halkhata')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('halkhata', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiBookOpen className="text-red-500" />
+                        {ml("Halkhata")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {hasPermission(permissions, 'halkhata.view') && (
+                            <li style={subSlot('halkhata', 'halkhata_list')}>
+                              <NavLink to={routes.halkhata_list} className={subMenuLinkClass}>
+                                {ml("Halkhata List")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'halkhata.manage') && (
+                            <li style={subSlot('halkhata', 'halkhata_new')}>
+                              <NavLink to={routes.halkhata_new} className={subMenuLinkClass}>
+                                {ml("New Halkhata")}
                               </NavLink>
                             </li>
                           )}

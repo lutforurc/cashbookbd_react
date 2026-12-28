@@ -332,6 +332,10 @@ import QuotationSettings from './components/modules/quotation/QuotationSettings'
 import QuotationRegister from './components/modules/quotation/reports/QuotationRegister';
 import ConversionSummary from './components/modules/quotation/reports/ConversionSummary';
 import ExpiringSoon from './components/modules/quotation/reports/ExpiringSoon';
+import HalkhataList from './components/modules/halkhata/HalkhataList';
+import HalkhataForm from './components/modules/halkhata/HalkhataForm';
+import HalkhataInvite from './components/modules/halkhata/HalkhataInvite';
+import HalkhataReport from './components/modules/halkhata/HalkhataReport';
 import LpgDashboard from './components/modules/lpg/LpgDashboard';
 import LpgCylinders from './components/modules/lpg/LpgCylinders';
 import LpgExchangeSettings from './components/modules/lpg/LpgExchangeSettings';
@@ -1279,6 +1283,20 @@ function App() {
               <Route path={routes.import_report_estimate_vs_actual} element={<ImportEstimateVsActualReport />} />
               <Route path={routes.import_report_product_history} element={<ImportProductHistoryReport />} />
               <Route path={routes.import_report_supplier_lead_time} element={<ImportSupplierLeadTimeReport />} />
+            </Route>
+
+            {/* Digital Halkhata: its own menu. Gated by the branch's Halkhata module
+                switch too (DefaultLayout via MENU_ROUTES; the API refuses it). */}
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['halkhata.view']} loading={permissionsLoading} />}>
+              <Route path={routes.halkhata_list} element={<HalkhataList />} />
+              <Route path={routes.halkhata_report} element={<HalkhataReport />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['halkhata.manage']} loading={permissionsLoading} />}>
+              <Route path={routes.halkhata_new} element={<HalkhataForm />} />
+              <Route path={routes.halkhata_edit} element={<HalkhataForm />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['halkhata.send']} loading={permissionsLoading} />}>
+              <Route path={routes.halkhata_invite} element={<HalkhataInvite />} />
             </Route>
 
             {/* Quotation: its own menu. Gated by the branch's Quotation module

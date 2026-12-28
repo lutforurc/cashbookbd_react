@@ -27,6 +27,17 @@ import {
   type LpgDocType,
 } from './papers/lpgPapers';
 import {
+  ALL_HALKHATA_LINE_FIELDS,
+  HALKHATA_INFO_FIELDS,
+  HALKHATA_OWN_FORMAT_DEFAULTS,
+  HALKHATA_PAPER_LIST,
+  halkhataLineFields,
+  halkhataPaper,
+  halkhataPresets,
+  isHalkhataDocType,
+  type HalkhataDocType,
+} from './papers/halkhataPapers';
+import {
   ALL_BRANCH_SOMITY_INFO_FIELDS,
   ALL_BRANCH_SOMITY_LINE_FIELDS,
   BRANCH_SOMITY_PAPER_LIST,
@@ -498,6 +509,7 @@ export type DocType =
   | 'branch_challan'
   | BranchSomityDocType
   | LpgDocType
+  | HalkhataDocType
   | ProductReportDocType;
 
 /**
@@ -700,6 +712,8 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
   },
   // The six LPG reports -- see papers/lpgPapers.ts.
   ...LPG_PAPER_LIST,
+  // The three Digital Halkhata prints -- see papers/halkhataPapers.ts.
+  ...HALKHATA_PAPER_LIST,
   // Six product reports -- see papers/productReportPapers.ts.
   ...PRODUCT_REPORT_PAPER_LIST,
   // Branch Transfer/Receive/Stock, Connected Member, Somity -- papers/branchSomityPapers.ts.
@@ -1140,6 +1154,7 @@ export const OWN_FORMAT_DEFAULTS: Record<string, string> = {
   ledger: '{voucher_no}\n{voucher_date}\n{lg_name}\n{lg_remarks}',
   cash_book: '{cb_vr_no}\n{cb_vr_date}\n{cb_party}\n{cb_account}\n{cb_remarks}',
   bank_book: '{cb_vr_no}\n{cb_vr_date}\n{cb_party}\n{cb_account}\n{cb_remarks}',
+  ...HALKHATA_OWN_FORMAT_DEFAULTS,
 };
 
 /** An Own format column with nothing written takes its paper's own start, where it has one. */
@@ -3323,6 +3338,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'ledger_details') return LEDGER_DETAILS_INFO_FIELDS;
   if (isBranchSomityDocType(docType)) return branchSomityInfoFields(docType);
   if (isLpgDocType(docType)) return LPG_INFO_FIELDS;
+  if (isHalkhataDocType(docType)) return HALKHATA_INFO_FIELDS;
   if (isProductReportDocType(docType)) return productReportInfoFields(docType);
   // Its own catalogue for the same reason Ledger Details has one: most of the
   // challan's keys resolve on this report to a nought that reads as a figure.
@@ -3470,6 +3486,7 @@ const ownLineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'ledger_details') return LEDGER_DETAILS_LINE_FIELDS;
   if (isBranchSomityDocType(docType)) return branchSomityLineFields(docType);
   if (isLpgDocType(docType)) return lpgLineFields(docType);
+  if (isHalkhataDocType(docType)) return halkhataLineFields(docType);
   if (isProductReportDocType(docType)) return productReportLineFields(docType);
   if (docType === 'ledger') return LEDGER_REPORT_LINE_FIELDS;
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
@@ -3675,6 +3692,7 @@ const ALL_INFO_BY_KEY = byKey([
   ...PENDING_DELIVERIES_INFO_FIELDS,
   // LPG first: its own lpg_ keys, and the shared ones it names are renamed by those below.
   ...LPG_INFO_FIELDS,
+  ...HALKHATA_INFO_FIELDS,
   // The six product reports: own ps_/pl_/gs_/dw_/cw_ keys; shared ones renamed by those below.
   ...ALL_PRODUCT_REPORT_INFO_FIELDS,
   ...ALL_BRANCH_SOMITY_INFO_FIELDS,
@@ -3780,6 +3798,7 @@ const ALL_LINE_BY_KEY = byKey([
   ...DELIVERY_HISTORY_LINE_FIELDS,
   ...PENDING_DELIVERIES_LINE_FIELDS,
   ...ALL_LPG_LINE_FIELDS,
+  ...ALL_HALKHATA_LINE_FIELDS,
   ...ALL_PRODUCT_REPORT_LINE_FIELDS,
   ...ALL_BRANCH_SOMITY_LINE_FIELDS,
   ...QUOTATION_LINE_FIELDS,
@@ -6388,6 +6407,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'ledger_details') return LEDGER_DETAILS_PRESETS;
   if (isBranchSomityDocType(docType)) return branchSomityPresets(docType);
   if (isLpgDocType(docType)) return lpgPresets(docType);
+  if (isHalkhataDocType(docType)) return halkhataPresets(docType);
   if (isProductReportDocType(docType)) return productReportPresets(docType);
   if (docType === 'ledger') return LEDGER_REPORT_PRESETS;
   if (docType === 'due_list') return DUE_LIST_PRESETS;
@@ -6484,6 +6504,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'ledger_details') return ledgerStatement();
   if (isBranchSomityDocType(docType)) return branchSomityPaper(docType);
   if (isLpgDocType(docType)) return lpgPaper(docType);
+  if (isHalkhataDocType(docType)) return halkhataPaper(docType);
   if (isProductReportDocType(docType)) return productReportPaper(docType);
   if (docType === 'ledger') return ledgerReport();
   if (docType === 'due_list') return dueListPaper();

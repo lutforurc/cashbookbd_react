@@ -42,6 +42,7 @@ import {
   unitFittingsColumns,
 } from './printTemplate';
 import { LPG_FOOTED_KEYS } from './papers/lpgPapers';
+import { HALKHATA_FOOTED_KEYS } from './papers/halkhataPapers';
 import { headingLines } from './papers/orderListPapers';
 import { BANK_INFORMATION_FOOTED_KEYS } from './papers/bankInformationPapers';
 import { VOUCHER_REGISTER_FOOTED_KEYS } from './papers/voucherRegisterPapers';
@@ -631,6 +632,10 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       // Cylinder Ledger's running balance is deliberately not among them).
       ...Object.fromEntries(
         LPG_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
+      ),
+      // The Digital Halkhata papers' count and money columns, for the Total row.
+      ...Object.fromEntries(
+        HALKHATA_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
       ),
       // The six product report papers' figure columns (papers/productReportPapers.ts).
       ...productReportTotals(rows, basic),

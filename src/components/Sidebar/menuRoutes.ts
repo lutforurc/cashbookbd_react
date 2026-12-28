@@ -162,6 +162,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'lpg': [
     '/lpg',
   ],
+  // One prefix: list, new, edit, invite and report.
+  'halkhata': [
+    '/halkhata',
+  ],
   'requisition': [
     routes.requisition,
     routes.requisition_create,

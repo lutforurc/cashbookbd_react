@@ -132,6 +132,9 @@ export const MENU_PERMISSIONS = {
   // LPG Business. The group also needs the branch's LPG Business module switch on
   // (lpg_business_module) -- see the sidebar.
   lpg: ['lpg.view', 'lpg.setup', 'lpg.purchase', 'lpg.sale', 'lpg.adjust', 'lpg.report'],
+  // Digital Halkhata. The group also needs the branch's Halkhata module switch on
+  // (halkhata_module) -- see the sidebar.
+  halkhata: ['halkhata.view', 'halkhata.manage', 'halkhata.send'],
   products: [
     'brand.list',
     'category.view',

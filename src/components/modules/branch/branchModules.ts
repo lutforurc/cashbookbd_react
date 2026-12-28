@@ -7,7 +7,7 @@ import routes from '../../services/appRoutes';
  * its screens show "module off" (DefaultLayout) -- on top of the role check,
  * never instead of it.
  *
- * Import, Manufacturing, Product Tracking, Company Scheme, Quotation, LPG Business, Somity / Area, Old Software and Business Insights read as off until
+ * Import, Manufacturing, Product Tracking, Company Scheme, Quotation, LPG Business, Halkhata, Somity / Area, Old Software and Business Insights read as off until
  * saved on; the other eight read as on (SettingsController settles them), so a
  * branch that used them before the switch existed keeps its menus.
  */
@@ -27,6 +27,7 @@ export const BRANCH_MODULES: { menu: string; key: string; title: string; extra?:
   { menu: 'company_scheme', key: 'company_scheme', title: 'Company Scheme' },
   { menu: 'quotation', key: 'quotation_module', title: 'Quotation' },
   { menu: 'lpg', key: 'lpg_business_module', title: 'LPG Business' },
+  { menu: 'halkhata', key: 'halkhata_module', title: 'Halkhata' },
   // No sidebar group of its own: four tabs inside Customers (PARTY_TABS).
   { menu: 'somity', key: 'somity_module', title: 'Somity / Area', extra: [routes.area_information, routes.area_balance, routes.area_collection, routes.area_collection_date, routes.somity_collection_sheet, routes.somity_monthly_report, routes.somity_employee_collection] },
   { menu: 'requisition', key: 'requisition_module', title: 'Requisition', defaultOn: true },

@@ -55,6 +55,7 @@ import {
  */
 const RULES: { test: RegExp; Icon: IconType; color: string }[] = [
   { test: /^lpg/i, Icon: TbFlame, color: 'text-orange-600' },
+  { test: /^halkhata/i, Icon: TbBook, color: 'text-red-500' },
   { test: /batch costing|production register/i, Icon: TbPackage, color: 'text-amber-600' },
   { test: /money receipt/i, Icon: TbCashBanknote, color: 'text-emerald-500' },
   { test: /hotel/i, Icon: TbBed, color: 'text-pink-500' },

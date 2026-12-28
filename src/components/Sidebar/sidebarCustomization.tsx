@@ -515,6 +515,10 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
     'lpg_report_stock',
     'lpg_cylinders',
   ],
+  halkhata: [
+    'halkhata_list',
+    'halkhata_new',
+  ],
   hrm: [
     'divider:hemp:Employees',
     'hrms/employees',

@@ -157,6 +157,12 @@ const ROUTES = {
   quotation_report_conversion: '/quotation/reports/conversion',
   quotation_report_expiring: '/quotation/reports/expiring',
   quotation_print_designer: '/quotation/print-designer',
+  // Digital Halkhata (own menu; the branch's Halkhata module switch hides it).
+  halkhata_list: '/halkhata/list',
+  halkhata_new: '/halkhata/new',
+  halkhata_edit: '/halkhata/edit/:id',
+  halkhata_invite: '/halkhata/invite/:id',
+  halkhata_report: '/halkhata/report/:id',
   // LPG Business (own menu; the branch's LPG Business module switch hides it).
   lpg_dashboard: '/lpg/dashboard',
   lpg_cylinders: '/lpg/cylinders',
