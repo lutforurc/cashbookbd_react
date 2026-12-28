@@ -2271,31 +2271,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               {ml("Refusal Counts")}
                             </NavLink>
                           </li>
-                          <li style={subSlot('server_management', 'app_versions')}>
-                            <NavLink to={routes.server_app_versions} className={subMenuLinkClass}>
-                              {ml("App Versions")}
-                            </NavLink>
-                          </li>
-                          <li style={subSlot('server_management', 'in_app_messages')}>
-                            <NavLink to={routes.server_in_app_messages} className={subMenuLinkClass}>
-                              {ml("In-App Messages")}
-                            </NavLink>
-                          </li>
-                          <li style={subSlot('server_management', 'business_types')}>
-                            <NavLink to={routes.server_business_types} className={subMenuLinkClass}>
-                              {ml("Business Types")}
-                            </NavLink>
-                          </li>
-                          <li style={subSlot('server_management', 'inventory_systems')}>
-                            <NavLink to={routes.server_inventory_systems} className={subMenuLinkClass}>
-                              {ml("Inventory Systems")}
-                            </NavLink>
-                          </li>
-                          <li style={subSlot('server_management', 'tutorial_videos')}>
-                            <NavLink to={routes.server_tutorial_videos} className={subMenuLinkClass}>
-                              {ml("Tutorial Videos")}
-                            </NavLink>
-                          </li>
                         </ul>
                       </div>
                     </React.Fragment>

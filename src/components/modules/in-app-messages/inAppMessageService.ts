@@ -6,7 +6,6 @@ import {
   API_IN_APP_MESSAGE_EVENTS_URL,
   API_IN_APP_MESSAGE_SYNC_URL,
 } from '../../services/apiRoutes';
-import routes from '../../services/appRoutes';
 import {
   InAppEventName,
   InAppMessage,
@@ -110,12 +109,6 @@ export const flushInAppEvents = async (): Promise<void> => {
 };
 
 /* ============================= ADMIN ============================= */
-
-/** The admin screens' own addresses: under Server Management when opened from there. */
-export const adminInAppRoutes = (pathname: string) =>
-  pathname.startsWith('/server-management')
-    ? { list: routes.server_in_app_messages, create: routes.server_in_app_message_create, edit: routes.server_in_app_message_edit }
-    : { list: routes.admin_in_app_messages, create: routes.admin_in_app_message_create, edit: routes.admin_in_app_message_edit };
 
 export const listAdminInAppMessages = async (): Promise<InAppMessageAdminRow[]> => {
   const response = await httpService.get(API_ADMIN_IN_APP_MESSAGE_URL);

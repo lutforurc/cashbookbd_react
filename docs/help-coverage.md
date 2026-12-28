@@ -8,8 +8,8 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **425**
-- done: **406**
+- মোট route: **418**
+- done: **399**
 - skipped: **19**
 - বাকি: **0**
 
@@ -53,13 +53,6 @@
 | server_user_activity | Server Management → User Activity | `/server-management/user-activity` | `server-user-activity` | done |
 | server_health | Server Management → Server Health | `/server-management/server-health` | `server-health` | done |
 | server_refusal_counts | Server Management → Refusal Counts | `/server-management/refusal-counts` | `server-refusal-counts` | done |
-| server_app_versions | Server Management → App Versions | `/server-management/app-versions` | `admin-app-versions` | done |
-| server_in_app_messages | Server Management → In-App Messages | `/server-management/in-app-messages` | `admin-inapp-list` | done |
-| server_in_app_message_create | Server Management → In-App Messages → New Campaign | `/server-management/in-app-messages/create` | `admin-inapp-form` | done |
-| server_in_app_message_edit | Server Management → In-App Messages → Edit | `/server-management/in-app-messages/edit/:id` | `admin-inapp-form` | done |
-| server_business_types | Server Management → Business Types | `/server-management/business-types` | `admin-business-types` | done |
-| server_inventory_systems | Server Management → Inventory Systems | `/server-management/inventory-systems` | `admin-inventory-systems` | done |
-| server_tutorial_videos | Server Management → Tutorial Videos | `/server-management/tutorial-videos` | `admin-tutorial-videos` | done |
 | admin_remove_approval | Admin → Daily Control → Approval Remove | `/admin/remove-approval` | `admin-remove-approval` | done |
 | reseller_admin | Admin → Platform → Resellers | `/admin/resellers` | `admin-resellers` | done |
 | tutorial_videos | Admin → Platform → Tutorial Videos | `/admin/tutorial-videos` | `admin-tutorial-videos` | done |

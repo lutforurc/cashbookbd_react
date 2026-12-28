@@ -29,13 +29,6 @@ const ROUTES = {
   announcements: '/server-management/announcements',
   server_health: '/server-management/server-health',
   refusal_counts: '/server-management/refusal-counts',
-  server_app_versions: '/server-management/app-versions',
-  server_in_app_messages: '/server-management/in-app-messages',
-  server_in_app_message_create: '/server-management/in-app-messages/create',
-  server_in_app_message_edit: '/server-management/in-app-messages/edit/:id',
-  server_business_types: '/server-management/business-types',
-  server_inventory_systems: '/server-management/inventory-systems',
-  server_tutorial_videos: '/server-management/tutorial-videos',
   inventory_systems: '/admin/inventory-systems',
   tutorial_videos: '/admin/tutorial-videos',
   // Master website templates -- the platform's catalogue of company-website

@@ -18,9 +18,8 @@ import httpService from '../../services/httpService';
 import { API_APP_VERSION_URL } from '../../services/apiRoutes';
 
 /**
- * Admin → Platform → App Versions, and Server Management → App Versions on the
- * owner's admin site. Both show the one list the phones read: on the admin site
- * the API opens my.cashbookbd.com's database for it.
+ * Admin → Platform → App Versions. There is one list, the one the phones read:
+ * on the owner's admin site the API opens my.cashbookbd.com's database for it.
  *
  * The mobile app's release list. The app asks `app-version/check` at start-up;
  * the answer is built from the `released` rows here. A version is never
