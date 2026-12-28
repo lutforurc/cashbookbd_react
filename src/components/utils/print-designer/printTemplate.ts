@@ -3438,7 +3438,24 @@ export const catalogFor = fieldsFor;
  * A money receipt has none: it is one payment, and a table on it would be the
  * bill -- which is precisely the document a receipt must not become.
  */
+const OWN_FORMAT_FIELD: FieldDef = { key: 'own_format', name: 'Own format (any facts)', group: 'line' };
+const withOwnFormatCache = new Map<FieldDef[], FieldDef[]>();
+
+/**
+ * The line fields a paper may draw from, Own format always among them (owner,
+ * 2026-12-28): composeProduct fills its {tokens} from whatever row the paper
+ * has, so it works on every table. A list with no table at all (a money
+ * receipt) stays empty. Cached per list so callers get a stable array.
+ */
 export const lineFieldsFor = (docType: DocType): FieldDef[] => {
+  const list = ownLineFieldsFor(docType);
+  if (!list.length || list.some((field) => field.key === 'own_format')) return list;
+  let out = withOwnFormatCache.get(list);
+  if (!out) withOwnFormatCache.set(list, (out = [...list, OWN_FORMAT_FIELD]));
+  return out;
+};
+
+const ownLineFieldsFor = (docType: DocType): FieldDef[] => {
   // Its own list, not the challan's: a ledger row is a voucher, not a product,
   // and offering product name, unit and bag on it would be four fields the
   // adapter has nothing to put in.
@@ -6661,7 +6678,16 @@ export const SCREEN_LINE_COLORS: { key: string; name: string; className: string 
 ];
 
 /** The papers whose composed columns offer a colour per line. */
-export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger', 'ledger', 'ledger_details', 'cash_book']);
+// Every paper a screen draws its table from (paperToScreenColumns); the rest are print-only.
+export const LINE_COLOR_DOC_TYPES = new Set<string>([
+  'order_list', 'sales_ledger', 'purchase_ledger', 'ledger', 'ledger_details', 'cash_book',
+  'bank_book', 'cash_book_two_column', 'daily_account_book', 'due_list', 'general_ledger',
+  'return_ledger', 'sales_summary', 'voucher_register',
+  'delivery_report', 'delivery_history', 'pending_deliveries',
+  'product_list', 'low_stock', 'stock_alert',
+  'quotation_register', 'quotation_conversion', 'quotation_expiring',
+  'customer_list', 'loan_ledger', 'due_installment', 'buyer_dues',
+]);
 
 const lineColorsOf = (value: any): string[] | undefined => {
   if (!Array.isArray(value)) return undefined;
