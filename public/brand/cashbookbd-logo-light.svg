@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 160" width="672" height="160">
+  <title>CashBookBD</title>
+  <rect width="160" height="160" rx="32.5" fill="#1D5379"/>
+  <g transform="translate(80 80) scale(0.390625) translate(-256 -256) translate(256 256) scale(1.25) translate(-256 -256)" fill="#fff">
+    <rect x="116" y="116" width="80" height="80" rx="16"/>
+    <rect x="216" y="116" width="80" height="80" rx="16"/>
+    <rect x="316" y="116" width="80" height="80" rx="16"/>
+    <rect x="116" y="216" width="80" height="80" rx="16"/>
+    <rect x="116" y="316" width="80" height="80" rx="16"/>
+    <rect x="216" y="316" width="80" height="80" rx="16"/>
+    <rect x="316" y="316" width="80" height="80" rx="16"/>
+    <circle cx="336" cy="256" r="45" fill="#E56A35"/>
+  </g>
+  <text x="192" y="107" font-family="'Segoe UI', 'Hind Siliguri', Arial, sans-serif" font-size="78" font-weight="700" fill="#1D5379">CashBook<tspan fill="#E56A35">BD</tspan></text>
+</svg>
