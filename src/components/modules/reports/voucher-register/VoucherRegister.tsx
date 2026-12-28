@@ -30,6 +30,7 @@ import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import VoucherRegisterPrint from './VoucherRegisterPrint';
 import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
 import { toVoucherRegisterDocumentData } from '../../../utils/print-designer/papers/voucherRegisterPapers';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 
 /**
  * Tally's Voucher Monthly Register: every voucher type together, or one, month
@@ -294,6 +295,37 @@ const VoucherRegister = ({ user }: any) => {
     right('cancelled', t('reportUiB.cancelledParen'), (row) => count(row.cancelled)),
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Voucher Register
+   * layout, the month table shows its columns, names, lines and Own format --
+   * the cells the print writes (paperScreenColumns.tsx) -- and its foot the
+   * year's figures under the paper's own figure columns. A month still opens
+   * its vouchers on a click. No layout: the screen's own columns, as before.
+   */
+  const registerPaper = usePaperTemplate('voucher_register', branchId || undefined);
+  const registerRows = registerPaper
+    ? toVoucherRegisterDocumentData({ months: [...months, report?.grand ?? {}] }, '', '').products
+    : null;
+  const registerRowOf = new Map<any, any>(months.map((row: any, index: number) => [row, registerRows?.[index]]));
+  const shownColumns: any[] = registerPaper
+    ? paperToScreenColumns(registerPaper, {
+        rowOf: (data) => registerRowOf.get(data),
+        serialOf: (data, index) => Number(data?.sl) || index + 1,
+      })
+    : columns;
+  const grandRow: any = registerRows?.[months.length] ?? {};
+  const registerFoot = registerPaper
+    ? paperFootRow(
+        registerPaper,
+        Object.fromEntries(
+          ['vreg_total', 'vreg_purchase_qty', 'vreg_sales_qty', 'vreg_received', 'vreg_payment', 'vreg_amount', 'vreg_cancelled'].map(
+            (field) => [field, field === 'vreg_total' || field === 'vreg_cancelled' ? count(grandRow[field]) : money(grandRow[field])],
+          ),
+        ),
+        t('uiLabel.Total'),
+      )
+    : null;
+
   const voucherColumns = [
     {
       key: 'vr_date',
@@ -347,15 +379,17 @@ const VoucherRegister = ({ user }: any) => {
                 </div>
               </div>
             ),
-            colSpan: columns.length,
+            colSpan: shownColumns.length,
           },
         ],
         // The column headings, in the columns' own order.
-        columns.map((c) => ({ label: c.header, className: c.headerClass })),
+        shownColumns.map((c) => ({ label: c.header, className: c.headerClass })),
       ]
     : [];
 
-  const footerRows = report
+  const footerRows = report && registerFoot
+    ? [registerFoot]
+    : report
     ? [
         [
           { label: t('uiLabel.Total'), className: 'text-right font-semibold', colSpan: 2 },
@@ -462,8 +496,8 @@ const VoucherRegister = ({ user }: any) => {
         {loading ? <Loader /> : null}
 
         <Table
-          tableClassName="min-w-[1200px]"
-          columns={columns}
+          tableClassName={registerPaper ? PAPER_TABLE_CLASS : 'min-w-[1200px]'}
+          columns={shownColumns}
           data={months}
           headerRows={headerRows}
           footerRows={footerRows}

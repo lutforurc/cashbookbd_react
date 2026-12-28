@@ -2643,6 +2643,7 @@ export const LEDGER_DETAILS_LINE_FIELDS: FieldDef[] = [
   { key: 'debit', name: 'Debit', group: 'line', numeric: true },
   { key: 'credit', name: 'Credit', group: 'line', numeric: true },
   { key: 'running_balance', name: 'Balance', group: 'line', numeric: true },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /**

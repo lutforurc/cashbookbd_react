@@ -83,6 +83,7 @@ export const LOAN_LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'll_received', name: 'Received', group: 'line', numeric: true, format: 'money' },
   { key: 'll_payment', name: 'Payment', group: 'line', numeric: true, format: 'money' },
   { key: 'll_installment', name: 'Installment', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const loanLedgerPaper = (): PrintTemplate =>
@@ -304,6 +305,7 @@ export const EMPLOYEE_LIST_LINE_FIELDS: FieldDef[] = [
   { key: 'emp_grade', name: 'Grade', group: 'line' },
   { key: 'emp_mobile', name: 'Mobile', group: 'line' },
   { key: 'emp_project', name: 'Project / Section', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const employeeListPaper = (): PrintTemplate =>

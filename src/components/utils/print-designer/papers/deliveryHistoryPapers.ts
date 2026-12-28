@@ -55,6 +55,7 @@ export const DELIVERY_HISTORY_LINE_FIELDS: FieldDef[] = [
   { key: 'amount', name: 'Amount', group: 'line', numeric: true },
   { key: 'freight', name: 'Freight', group: 'line', numeric: true },
   { key: 'delivery_due', name: 'Due Amount (running)', group: 'line', numeric: true },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /** Today's OrdersDeliveryHistoryPrint: pad, title, two info lines, eight ruled columns, total. */

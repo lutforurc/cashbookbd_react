@@ -30,6 +30,7 @@ import { useReactToPrint } from 'react-to-print';
 import DueInstallmentsPrint, { InstallmentRow } from './DueInstallmentsPrint';
 import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
 import { toDueInstallmentData } from '../../utils/print-designer/papers/inventoryPapers';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 import { formatBdShortDate } from '../../utils/utils-functions/formatDate';
 import { set } from 'react-datepicker/dist/date_utils';
 import { FiFileText } from 'react-icons/fi';
@@ -344,6 +345,37 @@ const DueInstallment = (user: any) => {
     return acc + (isNaN(value) ? 0 : value);
   }, 0);
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Due Installment
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Receive column. An installment number with payments still opens them.
+   * No layout: the screen's own columns, as before.
+   */
+  const duePaper = usePaperTemplate('due_installment', undefined);
+  const dueRows = tableData || [];
+  const dueProducts: any[] = duePaper
+    ? toDueInstallmentData({
+        rows: dueRows,
+        from: '',
+        to: '',
+        dateText: (value) => formatBdShortDate(value),
+        mobileText: (value) => formatMobile(value, mobileFormat),
+      }).products ?? []
+    : [];
+  const dueRowOf = new Map<any, any>(dueRows.map((row: any, index: number) => [row, dueProducts[index]]));
+  const shownColumns: any[] = duePaper
+    ? [
+        ...paperToScreenColumns(duePaper, {
+          rowOf: (data) => dueRowOf.get(data),
+          serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+          linkFor: (data, _row, _line, column) =>
+            column.field === 'di_installment_no' && data?.payments?.length > 0 ? () => handleInstallments(data.payments) : undefined,
+        }),
+        ...columns.filter((column: any) => column.key === 'action'),
+      ]
+    : columns;
+
   // Cash Book's label, so the two screens read alike.
   const filterLabel = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
@@ -457,7 +489,7 @@ const DueInstallment = (user: any) => {
             <Loader />
           ) : (
             <div>
-              <Table columns={columns} data={tableData || []} />
+              <Table columns={shownColumns} tableClassName={duePaper ? PAPER_TABLE_CLASS : undefined} data={tableData || []} />
               <div className="text-right font-semibold mt-2">
                 {t('stockUi.installment.totalDueAmount')}:{' '}
                 {totalSum ? thousandSeparator(totalSum) : 0}

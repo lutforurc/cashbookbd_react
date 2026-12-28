@@ -84,6 +84,7 @@ export const CASH_BOOK_TWO_COLUMN_LINE_FIELDS: FieldDef[] = [
   { key: 'cb_description', name: 'Description', group: 'line' },
   { key: 'cb_bank', name: 'Transaction Bank', group: 'line' },
   ...FOUR_MONEY_LINES,
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const DAILY_ACCOUNT_BOOK_LINE_FIELDS: FieldDef[] = [
@@ -92,6 +93,7 @@ export const DAILY_ACCOUNT_BOOK_LINE_FIELDS: FieldDef[] = [
   { key: 'cb_amount', name: 'Amount', group: 'line', numeric: true },
   { key: 'cb_side', name: 'Receipt or Payment', group: 'line' },
   { key: 'cb_section', name: 'Section', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const CASH_BANK_RECEIVED_PAYMENT_LINE_FIELDS: FieldDef[] = [
@@ -401,6 +403,15 @@ export const toCashBookTwoColumnDocumentData = (opts: {
  * The day book down one column. Empty sections and empty balance tables are
  * left out, as the old sheet leaves them out.
  */
+/** One entry of a Daily Account Book section as a paper row -- the print's and the screen's. */
+export const dailyAccountBookLine = (row: any, side: string, section: string, local?: boolean) => ({
+  cb_sl: row?.sl ?? '',
+  cb_description: lines((local && row?.description_local) || row?.description, row?.bank_name),
+  cb_amount: orBlank(row?.amount),
+  cb_side: side,
+  cb_section: section,
+});
+
 export const toDailyAccountBookDocumentData = (opts: {
   report: any;
   /** The app is in a local language: Product In/Out rows read their `description_local`. */
@@ -417,15 +428,7 @@ export const toDailyAccountBookDocumentData = (opts: {
     products.push({ __heading: heading });
     filled.forEach((section: any) => {
       products.push({ __heading: section.title, __depth: 1 });
-      section.rows.forEach((row: any) =>
-        products.push({
-          cb_sl: row?.sl ?? '',
-          cb_description: lines((opts.local && row?.description_local) || row?.description, row?.bank_name),
-          cb_amount: orBlank(row?.amount),
-          cb_side: heading,
-          cb_section: section.title,
-        }),
-      );
+      section.rows.forEach((row: any) => products.push(dailyAccountBookLine(row, heading, section.title, opts.local)));
       products.push({ __bold: true, cb_description: labels.total, cb_amount: orBlank(section.total) });
     });
   };

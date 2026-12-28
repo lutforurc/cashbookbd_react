@@ -32,6 +32,7 @@ import {
 } from './ledgerWithProductSlice';
 import LedgerWithProductPrint from './LedgerWithProductPrint';
 import { toLedgerDetailsDocumentData } from './ledgerDetailsDocumentData';
+import { paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
@@ -1180,6 +1181,44 @@ const LedgerWithProduct = (user: any) => {
     },
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Ledger Details
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Action. The voucher number still opens the voucher (not on Opening), the
+   * remarks keep their Highlight Rule box, and the summary foot spans the
+   * paper's columns. No layout: the screen's own columns, as before.
+   */
+  const detailsPaper = usePaperTemplate('ledger_details', undefined);
+  const detailsRows = useMemo(() => {
+    if (!detailsPaper) return null;
+    const list = Array.isArray(numberedRows) ? numberedRows : [];
+    const adapted = toLedgerDetailsDocumentData({ rows: list }).products ?? [];
+    return new Map<any, any>(list.map((row: any, index: number) => [row, adapted[index]]));
+  }, [detailsPaper, numberedRows]);
+  const shownColumns: any[] =
+    detailsPaper && detailsRows
+      ? [
+          ...paperToScreenColumns(detailsPaper, {
+            rowOf: (data) => detailsRows.get(data),
+            serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+            linkFor: (data, row, line) =>
+              line && line === String(row?.voucher_no ?? '') && line.toLowerCase() !== 'opening'
+                ? () =>
+                    handleVoucherPrint({
+                      ...data,
+                      mtm_id: data?.mtm_id ?? data?.mtmid ?? data?.mtmId ?? data?.mid ?? data?.id,
+                    })
+                : undefined,
+            lineClass: (data, _row, line) => {
+              const remarks = String(data?.remarks ?? '').trim();
+              return remarks && line.includes(remarks) ? highlightLineClass(matchHighlightRule(remarks, highlightRules)) : '';
+            },
+          }),
+          ...columns.filter((column: any) => column.key === 'action'),
+        ]
+      : columns;
+
   const footerRows = [
     [
       {
@@ -1267,7 +1306,7 @@ const LedgerWithProduct = (user: any) => {
             </div>
           </div>
         ),
-        colSpan: columns.length,
+        colSpan: shownColumns.length,
         className: 'text-right',
       },
     ],
@@ -1620,7 +1659,7 @@ const LedgerWithProduct = (user: any) => {
         {!statementState?.loading && hasLoaded ? (
           <div className={`overflow-hidden rounded-sm ${CARD} shadow-default`}>
             <Table
-              columns={columns}
+              columns={shownColumns}
               data={numberedRows}
               // Auto layout, and only as wide as its columns: every column is as
               // wide as its content, Description wraps at its own measure.

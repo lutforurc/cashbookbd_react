@@ -30,6 +30,7 @@ import { getProductGroupDdl } from '../productgroup/productGroupSlice';
 import ProductPrint from './ProductPrint';
 import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
 import { toProductListData } from '../../utils/print-designer/papers/inventoryPapers';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 import { useReactToPrint } from 'react-to-print';
 import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { Textarea } from '../../utils/fields/FormControls';
@@ -1177,6 +1178,33 @@ const Product = (user: any) => {
     // one. Cost me a walk-through to see it.
   }, [settings, editedRows, fieldEdits, unitSelectOptions, inlineEditOn, openingDeleteRow, openingDeleteLoading, canDeleteVoucher, openingOn, location, localCode, t]);
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Product List
+   * layout, the screen shows its columns, names and lines -- the cells the print
+   * writes (paperScreenColumns.tsx) -- then the screen's own P./S. Price and
+   * Action, which the paper has no field for. A category band keeps its heading
+   * in the first column. Inline edit and opening keep their work sheet: their
+   * input boxes are no paper's. No layout: as before.
+   */
+  const listPaper = usePaperTemplate('product_list', undefined);
+  const listPaperRows = useMemo(() => {
+    if (!listPaper) return null;
+    const items = (tableData || []).filter((r: any) => !isGroupRow(r));
+    const adapted = toProductListData({ rows: items }).products;
+    return new Map<any, any>(items.map((row: any, index: number) => [row, adapted?.[index]]));
+  }, [listPaper, tableData]);
+  const shownColumns = (() => {
+    if (!listPaper || !listPaperRows || inlineEditOn || openingOn) return columns;
+    const nameColumn: any = columns.find((column: any) => column.key === 'name');
+    const drawn = paperToScreenColumns(listPaper, {
+      rowOf: (data) => listPaperRows.get(data),
+      serialOf: (data, index) => Number(data?.serial) || index + 1,
+    }).map((column: any, index: number) =>
+      index === 0 ? { ...column, render: (row: any, at: number) => (isGroupRow(row) ? nameColumn.render(row) : column.render(row, at)) } : column,
+    );
+    return [...drawn, ...columns.filter((column: any) => ['purchase', 'sales', 'action'].includes(column.key))];
+  })();
+
   /* ================= RENDER ================= */
   const optionsWithAll = [
     { id: '', name: t('uiLabel.All Categories') },
@@ -1454,7 +1482,8 @@ const Product = (user: any) => {
             with nothing to show is a real "no match" and says so. Same rows,
             two different things, so the message is picked by that. */}
         <Table
-          columns={columns}
+          columns={shownColumns}
+          tableClassName={shownColumns !== columns ? PAPER_TABLE_CLASS : undefined}
           data={tableData}
           // ⚠️ Both, or neither. The order is the API's to decide (the list is
           // paged there, so a sort of the page in hand would be a sort of ten

@@ -35,6 +35,8 @@ export const LOW_STOCK_LINE_FIELDS: FieldDef[] = [
   { key: 'ls_stock_out', name: 'Stock Out', group: 'line', numeric: true, format: 'money' },
   { key: 'ls_current', name: 'Current Stock', group: 'line', numeric: true, format: 'money' },
   { key: 'ls_status', name: 'Status', group: 'line' },
+  { key: 'ls_code', name: 'Product Code', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const lowStockPaper = (): PrintTemplate =>
@@ -61,8 +63,8 @@ export const LOW_STOCK_PRESETS: PresetDef[] = [listPreset('Standard Low Stock', 
 export const LOW_STOCK_SAMPLE: DocumentData = {
   basic: { ls_count: 2, branch_name: 'Head Office' },
   products: [
-    { sl: 1, ls_product: 'Cement (Shah)', ls_category: 'Construction', ls_brand: 'Shah', ls_unit: 'Bag', ls_minimum: 200, ls_stock_in: 600, ls_stock_out: 440, ls_current: 160, ls_status: 'Low' },
-    { sl: 2, ls_product: 'Rod 12mm', ls_category: 'Construction', ls_brand: 'BSRM', ls_unit: 'Kg', ls_minimum: 2000, ls_stock_in: 4000, ls_stock_out: 2300, ls_current: 1700, ls_status: 'Low' },
+    { sl: 1, ls_code: 'CM-01', ls_product: 'Cement (Shah)', ls_category: 'Construction', ls_brand: 'Shah', ls_unit: 'Bag', ls_minimum: 200, ls_stock_in: 600, ls_stock_out: 440, ls_current: 160, ls_status: 'Low' },
+    { sl: 2, ls_code: 'RD-12', ls_product: 'Rod 12mm', ls_category: 'Construction', ls_brand: 'BSRM', ls_unit: 'Kg', ls_minimum: 2000, ls_stock_in: 4000, ls_stock_out: 2300, ls_current: 1700, ls_status: 'Low' },
   ],
 };
 
@@ -91,6 +93,8 @@ export const STOCK_ALERT_LINE_FIELDS: FieldDef[] = [
   { key: 'sa_last_movement', name: 'Last Movement', group: 'line' },
   { key: 'sa_days_idle', name: 'Days Idle', group: 'line', numeric: true },
   { key: 'sa_status', name: 'Status', group: 'line' },
+  { key: 'sa_code', name: 'Product Code', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const stockAlertPaper = (): PrintTemplate =>
@@ -121,8 +125,8 @@ export const STOCK_ALERT_PRESETS: PresetDef[] = [listPreset('Standard Stock Aler
 export const STOCK_ALERT_SAMPLE: DocumentData = {
   basic: { sa_alert_type: 'Slow Moving', sa_count: 2, branch_name: 'Head Office' },
   products: [
-    { sl: 1, sa_product: 'LED Television 43"', sa_brand: 'Walton', sa_category: 'Electronics', sa_unit: 'Pcs', sa_stock_in: 15, sa_stock_out: 3, sa_current: 12, sa_last_movement: '02/08/2026', sa_days_idle: 131, sa_status: 'Slow' },
-    { sl: 2, sa_product: 'Rice Cooker 2.8 Ltr', sa_brand: 'Singer', sa_category: 'Home Appliance', sa_unit: 'Pcs', sa_stock_in: 40, sa_stock_out: 6, sa_current: 34, sa_last_movement: '15/07/2026', sa_days_idle: 149, sa_status: 'Slow' },
+    { sl: 1, sa_code: 'TV-43', sa_product: 'LED Television 43"', sa_brand: 'Walton', sa_category: 'Electronics', sa_unit: 'Pcs', sa_stock_in: 15, sa_stock_out: 3, sa_current: 12, sa_last_movement: '02/08/2026', sa_days_idle: 131, sa_status: 'Slow' },
+    { sl: 2, sa_code: 'RC-28', sa_product: 'Rice Cooker 2.8 Ltr', sa_brand: 'Singer', sa_category: 'Home Appliance', sa_unit: 'Pcs', sa_stock_in: 40, sa_stock_out: 6, sa_current: 34, sa_last_movement: '15/07/2026', sa_days_idle: 149, sa_status: 'Slow' },
   ],
 };
 
@@ -145,6 +149,9 @@ export const PRODUCT_LIST_LINE_FIELDS: FieldDef[] = [
   { key: 'plist_stock', name: 'Stock Quantity', group: 'line', numeric: true, format: 'money' },
   { key: 'plist_current', name: 'Current Stock', group: 'line', numeric: true, format: 'money' },
   { key: 'plist_rate', name: 'Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'plist_code', name: 'Product Code', group: 'line' },
+  { key: 'plist_item_brand', name: 'Brand', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const productListPaper = (): PrintTemplate =>
@@ -174,8 +181,8 @@ export const PRODUCT_LIST_PRESETS: PresetDef[] = [listPreset('Standard Product L
 export const PRODUCT_LIST_SAMPLE: DocumentData = {
   basic: { plist_brand: 'Walton', plist_category: 'Electronics', plist_count: 2, branch_name: 'Head Office' },
   products: [
-    { sl: 1, plist_product: 'Refrigerator 316 Ltr', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 20, plist_current: 20 },
-    { sl: 2, plist_product: 'LED Television 43"', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 17, plist_current: 17 },
+    { sl: 1, plist_code: 'RF-316', plist_item_brand: 'Walton', plist_product: 'Refrigerator 316 Ltr', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 20, plist_current: 20 },
+    { sl: 2, plist_code: 'TV-43', plist_item_brand: 'Walton', plist_product: 'LED Television 43"', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 17, plist_current: 17 },
   ],
 };
 
@@ -265,6 +272,7 @@ export const DUE_INSTALLMENT_LINE_FIELDS: FieldDef[] = [
   { key: 'di_paid_amount', name: 'Received Amount', group: 'line', numeric: true, format: 'money' },
   { key: 'di_received_date', name: 'Received Date', group: 'line' },
   { key: 'di_status', name: 'Status', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const dueInstallmentPaper = (): PrintTemplate =>
@@ -312,6 +320,7 @@ export const toLowStockData = (opts: { rows: any[]; period: string; status?: (ro
   products: (opts.rows ?? []).map((row, index) => ({
     sl: index + 1,
     ls_product: row?.name || row?.product_name || '-',
+    ls_code: row?.code || row?.product_code || '',
     ls_category: nameOf(row?.category) || row?.category_name || '',
     ls_brand: nameOf(row?.brand) || row?.brand_name || '',
     ls_unit: nameOf(row?.unit) || row?.unit_name || '',
@@ -334,6 +343,7 @@ export const toStockAlertData = (opts: {
   products: (opts.rows ?? []).map((row, index) => ({
     sl: index + 1,
     sa_product: row?.name || row?.product_name || '-',
+    sa_code: row?.code || row?.product_code || '',
     sa_brand: nameOf(row?.brand) || row?.brand_name || '',
     sa_category: nameOf(row?.category) || row?.category_name || '',
     sa_unit: nameOf(row?.unit) || row?.unit_name || '',
@@ -355,6 +365,8 @@ export const toProductListData = (opts: { rows: any[]; brand?: string; category?
   products: (opts.rows ?? []).map((row, index) => ({
     sl: index + 1,
     plist_product: row?.name || '',
+    plist_code: row?.code || '',
+    plist_item_brand: row?.brand || '',
     plist_category: row?.category || row?.category_name || '',
     plist_unit: row?.unit || row?.unit_name || '',
     // The list sends the unit NAMES as measurement_unit / package_unit; the _id columns are ids.

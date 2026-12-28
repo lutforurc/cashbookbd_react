@@ -20,6 +20,7 @@ import { fetchLowStockProducts } from './lowStockSlice';
 import StockAlertPrint from './StockAlertPrint';
 import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
 import { toLowStockData } from '../../utils/print-designer/papers/inventoryPapers';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -277,6 +278,34 @@ const LowStockProducts = () => {
     [page, perPage, t],
   );
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Low Stock layout,
+   * the screen shows its columns, names, lines and Own format -- the cells the
+   * print writes (paperScreenColumns.tsx). The Status line keeps its badge
+   * colour. No layout: the screen's own columns, as before.
+   */
+  const statusText = (row: any) =>
+    String(row?.stock_status || '').toLowerCase() === 'out_of_stock' ? t('uiLabel.Out of Stock') : t('stockUi.lowStock.statusLow');
+  const listPaper = usePaperTemplate('low_stock', undefined);
+  const listPaperRows = useMemo(() => {
+    if (!listPaper) return null;
+    const adapted = toLowStockData({ rows, period: '', status: statusText }).products;
+    return new Map<any, any>(rows.map((row: any, index: number) => [row, adapted?.[index]]));
+  }, [listPaper, rows, t]);
+  const shownColumns =
+    listPaper && listPaperRows
+      ? paperToScreenColumns(listPaper, {
+          rowOf: (data) => listPaperRows.get(data),
+          serialOf: (_data, index) => (page - 1) * perPage + index + 1,
+          lineClass: (data, _row, _line, column) =>
+            column.field === 'ls_status'
+              ? String(data?.stock_status || '').toLowerCase() === 'out_of_stock'
+                ? 'inline-flex rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-200'
+                : 'inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
+              : '',
+        })
+      : columns;
+
   return (
     <div>
       <HelmetTitle title={t('uiLabel.Low Stock Products')} />
@@ -394,7 +423,8 @@ const LowStockProducts = () => {
 
         <div className="hidden md:block">
           <Table
-            columns={columns}
+            columns={shownColumns}
+            tableClassName={shownColumns !== columns ? PAPER_TABLE_CLASS : undefined}
             data={rows}
             noDataMessage={t('stockUi.lowStock.empty')}
             rowClassName={(row: any) =>

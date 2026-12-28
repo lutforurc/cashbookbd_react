@@ -43,6 +43,7 @@ export const VOUCHER_REGISTER_LINE_FIELDS: FieldDef[] = [
   { key: 'vreg_payment', name: 'Total Payment', group: 'line', numeric: true },
   { key: 'vreg_amount', name: 'Total Amount', group: 'line', numeric: true },
   { key: 'vreg_cancelled', name: 'Cancelled', group: 'line', numeric: true, format: 'count' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 const QTY_COLUMNS: TableColumn[] = [

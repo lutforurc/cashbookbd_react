@@ -24,6 +24,7 @@ import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
 import { toDeliveryHistoryDocumentData } from './deliveryHistoryDocumentData';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 
 /**
  * Delivery History Report.
@@ -387,6 +388,35 @@ const OrdersDeliveryHistory: React.FC = () => {
       ]
     : [];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Delivery History
+   * layout, the challan table shows its columns, names, lines and Own format --
+   * the cells the print writes (paperScreenColumns.tsx) -- and the qty, amount
+   * and freight totals under the paper's own columns. No layout: as before.
+   */
+  const historyPaper = usePaperTemplate('delivery_history', undefined);
+  const historyRows = useMemo(() => {
+    if (!historyPaper || !history) return null;
+    const adapted = toDeliveryHistoryDocumentData(history, t).products;
+    return new Map<any, any>(history.lines.map((line: any, index: number) => [line, adapted?.[index]]));
+  }, [historyPaper, history, t]);
+  const shownColumns: any[] =
+    historyPaper && historyRows ? paperToScreenColumns(historyPaper, { rowOf: (data) => historyRows.get(data) }) : columns;
+  const shownFooterRows: TableFooterCell[][] =
+    historyPaper && historyRows && history?.lines.length
+      ? [
+          paperFootRow(
+            historyPaper,
+            {
+              qty: `${formatNumber(totals.qty)}${history.unit ? ` ${history.unit}` : ''}`,
+              amount: formatNumber(totals.amount),
+              freight: formatNumber(totals.freight),
+            },
+            t('deliveryUi.totalDeliveries', { n: history.lines.length }),
+          ),
+        ]
+      : footerRows;
+
   return (
     <div>
       <HelmetTitle title={t('tabLabel.Delivery History')} />
@@ -501,9 +531,10 @@ const OrdersDeliveryHistory: React.FC = () => {
 
           <div className="relative overflow-x-auto">
             <Table
-              columns={columns}
+              columns={shownColumns}
+              tableClassName={shownColumns !== columns ? PAPER_TABLE_CLASS : undefined}
               data={history.lines}
-              footerRows={footerRows}
+              footerRows={shownFooterRows}
               noDataMessage="No delivery has been made against this order yet."
             />
           </div>

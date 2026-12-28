@@ -8,7 +8,7 @@
     "intro": "শাখার সব পণ্য ক্যাটাগরি ধরে দেখা যায়। এখান থেকেই পণ্যের opening stock (শুরুর স্টক) সারিতে সারিতে লেখা বা ঠিক করা হয়।",
     "sections": [
       { "heading": "তালিকা দেখা", "menu": "Products → Products → Product List", "steps": ["Brand, Category ও Group নির্বাচন করুন, নাহলে All Brand / All Categories / All Groups রাখুন।", "Search বক্সে নাম, কোড, বারকোড, ক্যাটাগরি, ইউনিট বা ব্র্যান্ড লিখে Enter চাপুন। কয়েকটা শব্দ লিখলে প্রতিটা শব্দ যেকোনো ক্রমে মিলিয়ে খোঁজে — যেমন \"tiles 12x16\" — ঠিক Sales Invoice-এর Select Product-এর মতো।", "#, Product, Category, Unit ও স্টকের ঘরগুলো দেখা যায়; Category: নাম (সংখ্যা) দলে ভাগ থাকে।"] },
-      { "heading": "Opening stock ও বাটন", "steps": ["Stock Qty, IMEI/Serial, Qty ও Rate ঘরে শুরুর স্টক লিখে সারির Save চাপুন; ভুল হলে Cancel বা Delete opening stock।", "New দিয়ে নতুন পণ্য, Edit/Delete দিয়ে সারির পণ্য, Change log দিয়ে বদলের ইতিহাস দেখা যায়।", "Print দিয়ে Product List ছাপা হয়; Excel দিয়ে পুরো তালিকা opening import শিট হিসেবে নামে।", "Excel শিটে Product Name (Bangla) কলামও থাকে — সেখানে বাংলা নাম লিখে বা ঠিক করে Opening Import স্ক্রিনে ফাইলটি ফেরত দিলে বাংলা নাম সেভ হয়।"] },
+      { "heading": "Opening stock ও বাটন", "steps": ["Stock Qty, IMEI/Serial, Qty ও Rate ঘরে শুরুর স্টক লিখে সারির Save চাপুন; ভুল হলে Cancel বা Delete opening stock।", "New দিয়ে নতুন পণ্য, Edit/Delete দিয়ে সারির পণ্য, Change log দিয়ে বদলের ইতিহাস দেখা যায়।", "Print দিয়ে Product List ছাপা হয়; Excel দিয়ে পুরো তালিকা opening import শিট হিসেবে নামে।", "Admin → Company & Branch → Paper Layout-এ “Product List” নকশা সেভ থাকলে স্ক্রিনের তালিকাও সেই কলাম, নাম ও Own format-এ দেখায় (Own format-এ Product Code ও Brand-ও লেখা যায়); P. Price, S. Price ও Action স্ক্রিনের নিজের থাকে। Inline edit বা Opening চালু থাকলে স্ক্রিন আগের মতো থাকে।","Excel শিটে Product Name (Bangla) কলামও থাকে — সেখানে বাংলা নাম লিখে বা ঠিক করে Opening Import স্ক্রিনে ফাইলটি ফেরত দিলে বাংলা নাম সেভ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Qty ও Rate ঋণাত্মক হতে পারে না। Opening stock মুছলে ওই ভাউচার Recycle Bin-এ যায়, পণ্য মোছে না; বিক্রি হয়ে যাওয়া স্টক এভাবে সরানো যায় না।" }
     ]
   },
@@ -34,7 +34,7 @@
     "intro": "যে পণ্য ন্যূনতম স্টকে নেমেছে বা শেষ হয়ে গেছে, তার তালিকা।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ low.stock permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Products → Stock Alerts → Low Stock", "steps": ["Category ও Brand নির্বাচন করুন, Search দিয়ে খুঁজুন।", "#, Product, Category, Brand, Unit, Minimum Stock, Stock In, Stock Out, Current Stock ও Status দেখা যায়।", "Low Stock বা Out of Stock ব্যাজে অবস্থা বোঝা যায়।", "Print দিয়ে তালিকা ছাপা হয়।"] },
+      { "heading": "তালিকা", "menu": "Products → Stock Alerts → Low Stock", "steps": ["Category ও Brand নির্বাচন করুন, Search দিয়ে খুঁজুন।", "#, Product, Category, Brand, Unit, Minimum Stock, Stock In, Stock Out, Current Stock ও Status দেখা যায়।", "Low Stock বা Out of Stock ব্যাজে অবস্থা বোঝা যায়।", "Print দিয়ে তালিকা ছাপা হয়।", "Admin → Company & Branch → Paper Layout-এ “Low Stock” নকশা সেভ থাকলে স্ক্রিনের তালিকাও সেই কলাম, নাম ও Own format-এ দেখায় (Own format-এ Product Code-ও লেখা যায়); Status-এর রং আগের মতোই থাকে।"] },
       { "heading": "সতর্কতা", "warning": "ন্যূনতম স্টক পণ্যের Order Level থেকে আসে — সেটি ঠিক না থাকলে এই তালিকা ভুল দেখাবে।" }
     ]
   },
@@ -47,7 +47,7 @@
     "intro": "তিনটি আলাদা তালিকা একই ধরনের — Negative Stock (বাইরে যাওয়া বেশি), Slow Moving (কম চলাচল) ও Warehouse Stock Difference (গুদামে অসম)।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ negative.stock permission থাকলে।"] },
-      { "heading": "Negative Stock Products", "menu": "Products → Stock Alerts → Negative Stock", "steps": ["Category ও Brand নির্বাচন করুন, Search করুন।", "Stock In, Stock Out ও Current Stock-এ ঋণাত্মক ব্যালেন্স দেখা যায়; Print আছে।"] },
+      { "heading": "Negative Stock Products", "menu": "Products → Stock Alerts → Negative Stock", "steps": ["Category ও Brand নির্বাচন করুন, Search করুন।", "Stock In, Stock Out ও Current Stock-এ ঋণাত্মক ব্যালেন্স দেখা যায়; Print আছে।", "Paper Layout-এ “Stock Alert” নকশা সেভ থাকলে Negative Stock ও Slow Moving-এর স্ক্রিন তালিকাও সেই কলাম, নাম ও Own format-এ দেখায়; Warehouse Difference আগের মতো থাকে।"] },
       { "heading": "Slow Moving ও Warehouse Difference", "steps": ["Slow Moving-এ Days ঘরে দিন; Last Movement ও Days Idle দেখা যায়; Print আছে।", "Warehouse Stock Difference-এ Warehouses, Min, Max ও Difference দেখা যায়; এই স্ক্রিনে Print নেই।"] },
       { "heading": "সতর্কতা", "warning": "Negative stock মানে বইয়ে বাইরে যাওয়া বেশি — বিক্রি বা নষ্টের এন্ট্রি মিলিয়ে দেখুন।" }
     ]

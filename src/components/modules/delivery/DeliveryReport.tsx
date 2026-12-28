@@ -23,6 +23,7 @@ import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
 import { toDeliveryReportDocumentData } from './deliveryReportDocumentData';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 
 /** 'YYYY-MM-DD' <-> Date, the translation the rest of the app makes. */
 const asDate = (value: string) => (value ? new Date(value) : null);
@@ -285,6 +286,40 @@ const DeliveryReport = () => {
     },
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Delivery Report
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- with the Status line in
+   * its colour and the four totals under the paper's own figure columns.
+   * No layout: the screen's own columns, as before.
+   */
+  const reportPaper = usePaperTemplate('delivery_report', undefined);
+  const reportRows = useMemo(() => {
+    if (!reportPaper) return null;
+    const adapted = toDeliveryReportDocumentData({ rows, statusFilter: '', invoiceFilter: '', t }).products;
+    return new Map<any, any>(rows.map((row: any, index: number) => [row, adapted?.[index]]));
+  }, [reportPaper, rows, t]);
+  const shownColumns: any[] =
+    reportPaper && reportRows
+      ? paperToScreenColumns(reportPaper, {
+          rowOf: (data) => reportRows.get(data),
+          lineClass: (data, _row, _line, column) => (column.field === 'delivery_status' ? statusMeta(data?.status, t).cls : ''),
+        })
+      : columns;
+  const reportFoot =
+    reportPaper && reportRows
+      ? paperFootRow(
+          reportPaper,
+          {
+            ordered: thousandSeparator(totals.ordered),
+            delivered: thousandSeparator(totals.delivered),
+            cancelled: thousandSeparator(totals.cancelled),
+            pending: thousandSeparator(totals.pending),
+          },
+          t('delivery.report.total'),
+        )
+      : null;
+
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
@@ -400,12 +435,15 @@ const DeliveryReport = () => {
       </div>
 
       <Table
-        columns={columns}
+        columns={shownColumns}
+        tableClassName={reportFoot ? PAPER_TABLE_CLASS : undefined}
         data={rows}
         getRowKey={(row) => row.mtm_id}
         noDataMessage={loading ? t('delivery.loading') : t('delivery.report.noInvoices')}
         footerRows={
-          rows.length
+          rows.length && reportFoot
+            ? [reportFoot]
+            : rows.length
             ? [
                 [
                   { label: t('delivery.report.total'), colSpan: 4, className: 'text-right' },

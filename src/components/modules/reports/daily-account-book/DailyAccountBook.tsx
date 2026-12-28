@@ -26,7 +26,10 @@ import { useVoucherPrint } from '../../vouchers/useVoucherPrint';
 import DailyAccountBookPrint from './DailyAccountBookPrint';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useCashBankPaper } from '../cashbook/useCashBankPaper';
-import { toDailyAccountBookDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
+import { dailyAccountBookLine, toDailyAccountBookDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
+import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
+import Table from '../../../utils/others/Table';
 import { isBranchSettingOn } from '../../../utils/userFeatureSettings';
 
 /**
@@ -106,7 +109,19 @@ const VoucherDescription = ({ row, onPrint }: { row: any; onPrint: (row: any) =>
   );
 };
 
-const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) => void }) => {
+const SectionTable = ({
+  section,
+  onPrint,
+  paper,
+  side = '',
+  local,
+}: {
+  section: any;
+  onPrint: (row: any) => void;
+  paper?: PrintTemplate | null;
+  side?: string;
+  local?: boolean;
+}) => {
   const { t } = useTranslation();
   const rows: any[] = section?.rows ?? [];
 
@@ -114,6 +129,35 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
   // headers, Total and the "No entry" line all go with it. The parent keeps
   // this out of the grid too, so no empty frame is left behind.
   if (!rows.length) return null;
+
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE SECTION. Where the branch has a Daily Account
+   * Book layout, the section's table shows its columns, names, lines and Own
+   * format -- the cells the print writes (dailyAccountBookLine) -- and its
+   * Total under the paper's Amount. The first description line still prints
+   * the voucher. No layout: the table below, as before.
+   */
+  if (paper) {
+    return (
+      <div className="mb-4">
+        <div className={`border-b border-[rgb(var(--c-border-strong))] ${TABLE_HEAD} px-2 py-1 text-xs font-bold tracking-wide`}>
+          {section.title}
+        </div>
+        <Table
+          tableClassName={PAPER_TABLE_CLASS}
+          columns={paperToScreenColumns(paper, {
+            rowOf: (data) => dailyAccountBookLine(data, side, section.title, local),
+            serialOf: (data, index) => Number(data?.sl) || index + 1,
+            linkFor: (data, row, line) =>
+              line && Array.isArray(row?.cb_description) && line === row.cb_description[0] ? () => onPrint(data) : undefined,
+          })}
+          data={rows}
+          getRowKey={(row: any) => row.mtm_id}
+          footerRows={[paperFootRow(paper, { cb_amount: money(section.total) }, t('uiLabel.Total'))]}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mb-4">
@@ -226,6 +270,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
 
 const DailyAccountBook = ({ user }: any) => {
   const { t, i18n } = useTranslation();
+  const dayPaper = usePaperTemplate('daily_account_book', undefined);
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -597,7 +642,7 @@ const DailyAccountBook = ({ user }: any) => {
                     {t('uiLabel.RECEIPT')}
                   </div>
                   {receiptSections.map((section: any) => (
-                    <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} />
+                    <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} paper={dayPaper} side={t('uiLabel.RECEIPT')} local={i18n.language !== 'en'} />
                   ))}
                 </div>
               ) : null}
@@ -608,7 +653,7 @@ const DailyAccountBook = ({ user }: any) => {
                     {t('reportUiA.dailyAccountBook.paymentCaps')}
                   </div>
                   {paymentSections.map((section: any) => (
-                    <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} />
+                    <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} paper={dayPaper} side={t('reportUiA.dailyAccountBook.paymentCaps')} local={i18n.language !== 'en'} />
                   ))}
                 </div>
               ) : null}

@@ -88,7 +88,7 @@
     "video": "",
     "intro": "একজন কর্মচারীর ঋণের লেনদেন নির্দিষ্ট সময়ে দেখা ও ছাপা হয়।",
     "sections": [
-      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "#, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে। কিস্তি দেওয়া ঋণের Received অঙ্কের নিচে Installment লেখা থাকে।"] },
+      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "#, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে। কিস্তি দেওয়া ঋণের Received অঙ্কের নিচে Installment লেখা থাকে।", "Paper Layout-এ “Loan Ledger” নকশা সেভ থাকলে স্ক্রিনের তালিকাও সেই নকশার কলাম, নাম ও Own format-এ দেখায়; নিচে Received ও Payment-এর মোট বসে।"] },
       { "heading": "সতর্কতা", "warning": "কর্মচারী না বাছলে রিপোর্ট আসে না; তারিখের বাইরের লেনদেন বাদ পড়বে।" }
     ]
   },
@@ -283,7 +283,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ order.transaction.view permission থাকলে।"] },
       { "heading": "রিপোর্ট", "menu": "Admin → Orders → Order With Transaction", "steps": ["Select Branch ও Select Order নির্বাচন করুন; Apply চাপুন।", "Rows ও Font ঠিক করুন।", "#, CHAL. NO. & DATE, PRODUCT & DETAILS, VEHICLE, QUANTITY, RATE, TOTAL, DISCOUNT, RECEIVED/PAYMENT ও BALANCE দেখা যায়।", "প্রিন্ট আইকনে ছাপা হয়।"] },
-      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Orders → Delivery History", "steps": ["Select Order-এ অর্ডার নির্বাচন করুন; Apply চাপুন। অর্ডারের পরিমাণ, প্রতিটি ডেলিভারি ও বাকি পরিমাণ দেখা যায়।", "Rows ও Font ঠিক করে Print চাপুন। Paper Layout-এ Delivery History-র নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Orders → Delivery History", "steps": ["Select Order-এ অর্ডার নির্বাচন করুন; Apply চাপুন। অর্ডারের পরিমাণ, প্রতিটি ডেলিভারি ও বাকি পরিমাণ দেখা যায়।", "Rows ও Font ঠিক করে Print চাপুন। Paper Layout-এ Delivery History-র নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।", "Paper Layout-এ “Delivery History” নকশা সেভ থাকলে স্ক্রিনের তালিকাও সেই নকশার কলাম, নাম ও Own format-এ দেখায়; Qty, Amount ও Freight-এর মোট সেই কলামগুলোর নিচে বসে।"] },
       { "heading": "সতর্কতা", "warning": "লেনদেন না থাকলে No order transaction data found দেখায়; ভুল অর্ডার বাছলে Reset করে আবার নির্বাচন করুন।" }
     ]
   },

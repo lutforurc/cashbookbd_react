@@ -13,6 +13,7 @@ import httpService from '../../../services/httpService';
 import { API_QUOTATION_REPORT_CONVERSION_URL } from '../../../services/apiRoutes';
 import { asText, money, reportError, unwrap } from './quotationReportShared';
 import { toConversionDocumentData, useDesignedPrint } from './quotationReportPrint';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 
 const count = (n: any) => (Number(n) || 0).toLocaleString('en-IN');
 const percent = (n: any) => `${(Number(n) || 0).toFixed(1)}%`;
@@ -65,6 +66,21 @@ export default function ConversionSummary() {
   ];
 
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE BY-USER TABLE. Where the branch has a
+   * Conversion Summary layout, it shows the paper's columns, names, lines and
+   * Own format -- the cells the print writes (paperScreenColumns.tsx). The
+   * tiles stay the screen's. No layout: the screen's own columns, as before.
+   */
+  const conversionPaper = usePaperTemplate('quotation_conversion', undefined);
+  const conversionProducts: any[] = conversionPaper
+    ? toConversionDocumentData({ data, startDate, endDate, count, percent }).products ?? []
+    : [];
+  const conversionRowOf = new Map<any, any>(byUser.map((row: any, index: number) => [row, conversionProducts[index]]));
+  const shownColumns: any[] = conversionPaper
+    ? paperToScreenColumns(conversionPaper, { rowOf: (data) => conversionRowOf.get(data) })
+    : columns;
+
   return (
     <div>
       <HelmetTitle title={t('quotationReport.conversion.title')} />
@@ -110,7 +126,7 @@ export default function ConversionSummary() {
           </div>
 
           <h2 className="mb-2 text-base font-semibold">{t('quotationReport.conversion.byUser')}</h2>
-          <Table columns={columns} data={byUser} getRowKey={(r: any) => r.user_id ?? r.name} noDataMessage={t('quotationReport.noData')} />
+          <Table columns={shownColumns} tableClassName={conversionPaper ? PAPER_TABLE_CLASS : undefined} data={byUser} getRowKey={(r: any) => r.user_id ?? r.name} noDataMessage={t('quotationReport.noData')} />
         </>
       ) : (
         <p className="text-sm text-slate-500">{t('quotationReport.pressApply')}</p>

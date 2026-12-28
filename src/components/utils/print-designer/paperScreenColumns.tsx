@@ -44,6 +44,31 @@ export const usePaperTemplate = (docType: DocType, branchId: unknown): PrintTemp
   return paper;
 };
 
+/**
+ * The foot of a paper-drawn table: `label` across the columns before the first
+ * one `totals` has a figure for, then each column's figure (blank where none),
+ * then a blank cell for each of the screen's own trailing columns.
+ */
+export const paperFootRow = (
+  paper: PrintTemplate,
+  totals: Record<string, React.ReactNode>,
+  label: React.ReactNode,
+  trailing = 0,
+): { label: React.ReactNode; colSpan?: number; className?: string }[] => {
+  const columns = paperTableColumns(paper) ?? [];
+  const first = columns.findIndex((column) => column.field in totals);
+  const blanks = Array.from({ length: trailing }, () => ({ label: '' }));
+  if (first < 0) return [{ label, colSpan: columns.length, className: 'text-left' }, ...blanks];
+  return [
+    ...(first > 0 ? [{ label, colSpan: first, className: 'text-right font-semibold' }] : []),
+    ...columns.slice(first).map((column) => ({
+      label: column.field in totals ? totals[column.field] : '',
+      className: 'text-right font-semibold',
+    })),
+    ...blanks,
+  ];
+};
+
 /** The paper's table columns, or null where it has none. */
 export const paperTableColumns = (paper: PrintTemplate | null): TableColumn[] | null => {
   const table: any = paper?.bands.find((band: any) => band?.type === 'table' && band?.show !== false);
@@ -106,7 +131,7 @@ type Options = {
   /** The number the `sl` column prints (the screen's own serial, which pages on the server). */
   serialOf?: (data: any, index: number) => number;
   /** A line that opens something on the screen (order number, challan): its handler, or undefined. */
-  linkFor?: (data: any, row: any, line: string) => (() => void) | undefined;
+  linkFor?: (data: any, row: any, line: string, column: TableColumn) => (() => void) | undefined;
   /**
    * A class for a line's text -- a Highlight Rule box on the notes, an order's
    * green figures -- or ''. `last` says the line is the cell's bottom one.
@@ -153,7 +178,7 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
         // Only where the cell's lines ARE the composed lines (sub-lines come after).
         const colorOf = composed && ruledLines === composed ? lineColorList(row, column) : null;
         const lineNode = (line: string, key: React.Key, className = '', at = 0) => {
-          const open = options.linkFor?.(data, row, line);
+          const open = options.linkFor?.(data, row, line, column);
           const boxed = [colorOf?.[Number(at)], options.lineClass?.(data, row, line, column, at === lineCount - 1)]
             .filter(Boolean)
             .join(' ');

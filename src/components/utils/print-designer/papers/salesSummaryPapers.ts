@@ -34,6 +34,7 @@ export const SALES_SUMMARY_LINE_FIELDS: FieldDef[] = [
   { key: 'ss_sales', name: 'Sales Amount', group: 'line', numeric: true },
   { key: 'ss_received', name: 'Received Amount', group: 'line', numeric: true },
   { key: 'ss_due', name: 'Due Amount', group: 'line', numeric: true },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /** Today's SalesSummaryPrint: pad, title, filter line, five ruled columns, Grand Total. */

@@ -50,6 +50,7 @@ export const GENERAL_LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'gl_group2_name', name: 'Account Sub-type', group: 'line' },
   { key: 'gl_group_name', name: 'Account Group', group: 'line' },
   { key: 'gl_month', name: 'Month', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /** Today's GeneralLedgerPrint, flattened: pad, title, four facts, one ruled table, the grand totals. */

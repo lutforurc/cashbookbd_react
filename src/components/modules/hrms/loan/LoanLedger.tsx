@@ -22,6 +22,7 @@ import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
 import { toLoanLedgerData } from '../../../utils/print-designer/papers/hrmsPapers';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 
 const LoanLedger = (user: any) => {
   const { t } = useTranslation();
@@ -224,6 +225,42 @@ const LoanLedger = (user: any) => {
     );
   };
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Loan Ledger
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Voucher image, with the two totals under the paper's own columns. The
+   * opening row has no Sl. No., as on the paper. No layout: as before.
+   */
+  const loanPaper = usePaperTemplate('loan_ledger', undefined);
+  const loanList: any[] = tableData || [];
+  const loanData = loanPaper
+    ? toLoanLedgerData({ rows: loanList, from: '', to: '', dateText: (value) => dayjs(value).format(appDayjsFormat()) })
+    : null;
+  const loanRowOf = new Map<any, any>(loanList.map((row: any, index: number) => [row, loanData?.products?.[index]]));
+  const shownColumns: any[] = loanPaper
+    ? [
+        ...paperToScreenColumns(loanPaper, { rowOf: (data) => loanRowOf.get(data) }).map((column: any) =>
+          column.key.endsWith('_sl')
+            ? { ...column, render: (data: any, at: number) => (loanRowOf.get(data)?.sl === '' ? null : column.render(data, at)) }
+            : column,
+        ),
+        ...columns.filter((column: any) => column.key === 'voucher_image'),
+      ]
+    : columns;
+  const loanFoot = (loanData?.basic as any)?.__foot ?? {};
+  const loanFooterRows =
+    loanPaper && loanList.length
+      ? [
+          paperFootRow(
+            loanPaper,
+            { ll_received: thousandSeparator(loanFoot.ll_received || 0), ll_payment: thousandSeparator(loanFoot.ll_payment || 0) },
+            t('uiLabel.Total'),
+            1,
+          ),
+        ]
+      : undefined;
+
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     if (!isNaN(value)) {
@@ -353,7 +390,12 @@ const LoanLedger = (user: any) => {
       </div>
       <div className="overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         {ledgerData.isLoading && <Loader />}
-        <Table columns={columns} data={tableData || []} />{' '}
+        <Table
+          columns={shownColumns}
+          tableClassName={loanPaper ? PAPER_TABLE_CLASS : undefined}
+          data={tableData || []}
+          footerRows={loanFooterRows}
+        />{' '}
 
         <div className="hidden">
           <LoanLedgerPrint
