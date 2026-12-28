@@ -111,7 +111,7 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
                 <table className="w-full table-fixed border-collapse">
                   <thead className="bg-gray-100">
                     <tr>
-                      <th style={{ fontSize: fs }} className={`${th} w-8 text-center`}>{t('delivery.col.sl')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-[2.5rem] whitespace-nowrap text-center`}>#</th>
                       <th style={{ fontSize: fs }} className={`${th} w-28 text-center`}>{t('delivery.col.invoiceNo')}</th>
                       <th style={{ fontSize: fs }} className={`${th} w-20 text-center`}>{t('delivery.col.date')}</th>
                       <th style={{ fontSize: fs }} className={th}>{t('delivery.col.customer')}</th>
@@ -127,7 +127,7 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
                     {pageRows.length ? (
                       pageRows.map((row, idx) => (
                         <tr key={row.mtm_id ?? idx} className="avoid-break align-top">
-                          <td style={{ fontSize: fs }} className={`${td} text-center`}>
+                          <td style={{ fontSize: fs }} className={`${td} whitespace-nowrap text-center`}>
                             {offset + idx + 1}
                           </td>
                           <td style={{ fontSize: fs }} className={`${td} text-center`}>{row.vr_no}</td>

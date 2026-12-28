@@ -116,7 +116,7 @@ const EmployeeCollectionPrint = forwardRef<HTMLDivElement, Props>(({ rows, start
             <table className="mt-2 w-full border-collapse" style={{ fontSize: fs }}>
               <thead>
                 <tr>
-                  <th rowSpan={2} style={{ ...styles.header, width: '1%', whiteSpace: 'nowrap' }}>{t('employeeCollection.sl')}</th>
+                  <th rowSpan={2} style={{ ...styles.header, width: '1%', whiteSpace: 'nowrap', padding: '5px 0.5rem' }}>#</th>
                   <th rowSpan={2} style={{ ...styles.header, textAlign: 'left' }}>{t('employeeCollection.employee')}</th>
                   <th colSpan={3} style={styles.header}>{t('employeeCollection.collection')}</th>
                   <th colSpan={2} style={styles.header}>{t('employeeCollection.sales')}</th>
@@ -136,7 +136,7 @@ const EmployeeCollectionPrint = forwardRef<HTMLDivElement, Props>(({ rows, start
                   const percent = collectionPercent(row);
                   return (
                     <tr key={`${row.asign_officer}-${index}`} className="avoid-break">
-                      <td style={styles.center}>{pageIndex * size + index + 1}</td>
+                      <td style={{ ...styles.center, width: '1%', padding: '5px 0.5rem' }}>{pageIndex * size + index + 1}</td>
                       <td style={styles.left}>{row.asign_officer}</td>
                       <td style={styles.right}>{money(row.collection)}</td>
                       <td style={styles.center}>{formatPercent(percent)}</td>

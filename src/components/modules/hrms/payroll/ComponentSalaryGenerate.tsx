@@ -22,6 +22,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { useTranslation } from 'react-i18next';
+import { AttendanceGapNotice, useAttendanceGaps } from '../salary/AttendanceGapNotice';
 
 /**
  * Salary Generate, priced by the component engine.
@@ -98,6 +99,14 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
   }, [dispatch]);
 
   const rows: any[] = preview?.rows || [];
+
+  // Overtime sheets do not dock absence, so only the monthly sheet is checked.
+  const gapEmployeeIds = useMemo(
+    () => (salarySheetType === 'monthly' ? rows.map((row: any) => Number(row.employee_id)) : []),
+    [salarySheetType, rows]
+  );
+  const { gaps: attendanceGaps, recordedThrough } = useAttendanceGaps(branchId, monthId, gapEmployeeIds);
+  const employeeName = (id: number) => rows.find((row: any) => Number(row.employee_id) === id)?.employee_name ?? String(id);
 
   /**
    * The earning columns, in the order the server priced them.
@@ -468,6 +477,8 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     {
       key: 'actions',
       header: rl('Action'),
+      // One trash icon: as wide as the heading, not a full share of the table.
+      width: 72,
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -566,6 +577,8 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
 
       {isLoading && <Loader />}
 
+      <AttendanceGapNotice gaps={attendanceGaps} recordedThrough={recordedThrough} nameOf={employeeName} />
+
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <Table columns={columns} data={payableRows} getRowKey={(row: any) => row.employee_id} />
 
@@ -607,6 +620,11 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
             <span className="mt-2 block text-sm">
               {t('hrmPayroll.willBePaid', { count: payableRows.length })}
             </span>
+            {attendanceGaps.length > 0 && (
+              <span className="mt-2 block text-sm font-semibold text-amber-700 dark:text-amber-300">
+                {t('hrmSalaryForm.gapConfirm', { count: attendanceGaps.length })}
+              </span>
+            )}
           </>
         }
         loading={saveLoading}

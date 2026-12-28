@@ -15,6 +15,8 @@ import BuyerDuesReportPrint from './BuyerDuesReportPrint';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
 import { toBuyerDuesData } from '../../../utils/print-designer/papers/realEstatePapers';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
+import Table from '../../../utils/others/Table';
 
 /**
  * Buyer Dues & Installments (real estate step 6). One row per live unit sale:
@@ -84,6 +86,20 @@ const BuyerDuesReport = () => {
       fontSize,
     });
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Buyer Dues
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- an overdue buyer's row
+   * still tinted, and the totals under the paper's own figure columns. The
+   * cards above stay the screen's. No layout: the old table.
+   */
+  const duesPaper = usePaperTemplate('buyer_dues', undefined);
+  const duesData = duesPaper ? toBuyerDuesData({ rows, totals, asOf: '' }) : null;
+  const duesRowOf = new Map<any, any>(rows.map((row: any, index: number) => [row, duesData?.products?.[index]]));
+  const duesFoot: Record<string, string> = Object.fromEntries(
+    Object.entries((duesData?.basic as any)?.__foot ?? {}).map(([field, value]) => [field, money(value)]),
+  );
+
   const card = (label: string, value: string, tone: string) => (
     <div className={`rounded-lg border border-[rgb(var(--c-border))] border-l-4 p-3 ${tone}`}>
       <div className="text-xs text-gray-600 dark:text-gray-300">{label}</div>
@@ -137,6 +153,17 @@ const BuyerDuesReport = () => {
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-lg border border-[rgb(var(--c-border))]">
+        {duesPaper ? (
+          <Table
+            tableClassName={PAPER_TABLE_CLASS}
+            columns={paperToScreenColumns(duesPaper, { rowOf: (data) => duesRowOf.get(data) })}
+            data={rows}
+            getRowKey={(row: any) => row.sale_id}
+            rowClassName={(row: any) => (Number(row.overdue_amount) > 0 ? 'bg-rose-50/60 dark:bg-rose-500/10' : '')}
+            noDataMessage={loading ? '…' : t('buyerDues.empty')}
+            footerRows={rows.length ? [paperFootRow(duesPaper, duesFoot, t('handover.total'))] : []}
+          />
+        ) : (
         <table className="w-full text-sm">
           <thead>
             <tr className={`${TABLE_HEAD} text-left`}>
@@ -209,6 +236,7 @@ const BuyerDuesReport = () => {
             </tfoot>
           )}
         </table>
+        )}
       </div>
 
       <div className="hidden">

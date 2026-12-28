@@ -7,6 +7,8 @@ import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 
 type Align = 'left' | 'center' | 'right';
+const SERIAL = ' w-[1%] whitespace-nowrap';
+
 export type PrintCell = { value: React.ReactNode; align?: Align; span?: number };
 
 type Props = {
@@ -33,6 +35,8 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
 // Same page model as CashBookPrint: one block per sheet, header repeated, footer on each.
 const AreaReportPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ title, periodLine, head, rows, totals, rowsPerPage = 0, fontSize }, ref) => {
+    // The serial column, headed "#", is only as wide as its numbers.
+    const serialAt = head.findIndex((c) => c.value === '#');
     const { t } = useTranslation();
     const pages = chunkRows(Array.isArray(rows) ? rows : [], rowsPerPage);
     const fs = Number.isFinite(fontSize) ? fontSize! : 10;
@@ -55,7 +59,7 @@ const AreaReportPrint = React.forwardRef<HTMLDivElement, Props>(
                   <thead className="bg-gray-100">
                     <tr>
                       {head.map((c, i) => (
-                        <th key={i} style={{ fontSize: fs }} className={`${cls(c)} py-2`}>{c.value}</th>
+                        <th key={i} style={{ fontSize: fs }} className={`${cls(c)} py-2${i === serialAt ? SERIAL : ''}`}>{c.value}</th>
                       ))}
                     </tr>
                   </thead>
@@ -63,7 +67,7 @@ const AreaReportPrint = React.forwardRef<HTMLDivElement, Props>(
                     {pageRows.length ? pageRows.map((r, idx) => (
                       <tr key={idx} className="avoid-break align-top">
                         {r.map((c, i) => (
-                          <td key={i} colSpan={c.span} style={{ fontSize: fs }} className={cls(c)}>{c.value}</td>
+                          <td key={i} colSpan={c.span} style={{ fontSize: fs }} className={`${cls(c)}${i === serialAt && !c.span ? SERIAL : ''}`}>{c.value}</td>
                         ))}
                       </tr>
                     )) : (
@@ -76,7 +80,7 @@ const AreaReportPrint = React.forwardRef<HTMLDivElement, Props>(
                     {last && totals && pageRows.length ? (
                       <tr className="font-bold">
                         {totals.map((c, i) => (
-                          <td key={i} colSpan={c.span} style={{ fontSize: fs }} className={cls(c)}>{c.value}</td>
+                          <td key={i} colSpan={c.span} style={{ fontSize: fs }} className={`${cls(c)}${i === serialAt && !c.span ? SERIAL : ''}`}>{c.value}</td>
                         ))}
                       </tr>
                     ) : null}

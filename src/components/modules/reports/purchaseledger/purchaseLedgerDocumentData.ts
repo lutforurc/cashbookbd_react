@@ -127,6 +127,10 @@ export const toPurchaseLedgerDocumentData = ({
       challan_date: row?.challan_date ?? '',
       coa_name: coaName,
       vehicle_no: vehicleNo,
+      // The purchase order this bill was raised against, where there is one.
+      order_number: String(row?.purchase_master?.purchase_order?.order_number ?? ''),
+      // That order's own note -- not the bill's (`notes`).
+      order_notes: String(row?.purchase_master?.purchase_order?.notes ?? '').trim(),
       // The products alone, for the composed column's {products} token.
       products: productLines,
 

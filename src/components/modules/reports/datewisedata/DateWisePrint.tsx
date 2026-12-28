@@ -69,7 +69,7 @@ const DateWisePrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse table-fixed">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2">{t('uiLabel.Sl')}</th>
+                  <th style={{ fontSize: fs }} className="w-10 whitespace-nowrap border px-2 py-2 text-center">#</th>
                   <th style={{ fontSize: fs }} className="border px-2 py-2">{t('reportUiA.datewisedata.vrDate')}</th>
                   <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Debit')}</th>
                   <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Credit')}</th>
@@ -82,7 +82,7 @@ const DateWisePrint = React.forwardRef<HTMLDivElement, Props>(
               <tbody>
                 {pageRows.map((row, idx) => (
                   <tr key={idx} className="align-middle">
-                    <td style={{ fontSize: fs }} className="border px-2 py-1 text-center align-middle">
+                    <td style={{ fontSize: fs }} className="whitespace-nowrap border px-2 py-1 text-center align-middle">
                       {row.sl_number}
                     </td>
                     <td style={{ fontSize: fs }} className="border px-2 py-1 text-center align-middle">

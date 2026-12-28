@@ -61,7 +61,7 @@ const FittingTemplatePrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th className={`${cell} w-8 text-center`}>{labels.slNo}</th>
+                  <th className={`${cell} w-[1%] whitespace-nowrap text-center`}>{labels.slNo}</th>
                   <th className={`${cell} text-left`}>{labels.itemName}</th>
                   <th className={`${cell} text-left`}>{labels.brands}</th>
                   <th className={`${cell} text-right`}>{labels.qty}</th>
@@ -72,7 +72,7 @@ const FittingTemplatePrint = React.forwardRef<HTMLDivElement, Props>(
               <tbody>
                 {pageLines.map((l: any, index: number) => (
                   <tr key={index}>
-                    <td className={`${cell} text-center`}>{page * rows + index + 1}</td>
+                    <td className={`${cell} w-[1%] whitespace-nowrap text-center`}>{page * rows + index + 1}</td>
                     <td className={cell}>{l.product_name}</td>
                     <td className={cell}>{l.brands || '-'}</td>
                     <td className={`${cell} text-right`}>

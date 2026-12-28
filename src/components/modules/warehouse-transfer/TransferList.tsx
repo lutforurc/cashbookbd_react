@@ -25,6 +25,8 @@ import Pagination from '../../utils/utils-functions/Pagination';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getBranchTransfers, getBranchTransferDetails } from './warehouseTransferSlice';
 import ChallanPrint from './ChallanPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toBranchChallanData } from '../../utils/print-designer/papers/branchChallanPaper';
 import ComparisonPanel from './ComparisonPanel';
 import ROUTES from '../../services/appRoutes';
 import dayjs from 'dayjs';
@@ -180,6 +182,8 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     contentRef: printRef,
     documentTitle: t('uiLabel.Delivery Challan'),
   });
+  // The branch's saved branch_challan Paper Layout where there is one; ChallanPrint where not.
+  const paper = useCashBankPaper('branch_challan', t('uiLabel.Delivery Challan'));
 
   // Fetch the transfer's lines by id, then print once the hidden component has
   // re-rendered with them. The small delay mirrors the voucher print registry.
@@ -188,7 +192,26 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     setPrintingId(id);
     dispatch(getBranchTransferDetails(id))
       .unwrap()
-      .then(() => setTimeout(() => printChallan(), 300))
+      .then((payload: any) =>
+        setTimeout(
+          () =>
+            void paper.print(
+              () =>
+                toBranchChallanData({
+                  master: payload?.master,
+                  details: payload?.details || [],
+                  heading:
+                    Number(payload?.master?.transfer_type) === 2
+                      ? t('stockUi.challan.receivedChallan')
+                      : t('uiLabel.Delivery Challan'),
+                  dateText: (value) => dayjs(value).format(appDayjsFormat()),
+                }),
+              () => printChallan(),
+              { rowsPerPage: Number(printRows), fontSize: Number(printFont) },
+            ),
+          300,
+        ),
+      )
       .catch(() => {})
       .finally(() => setTimeout(() => setPrintingId(null), 400));
   };
@@ -537,6 +560,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
           fontSize={printFont}
         />
       </div>
+      {paper.node}
     </div>
   );
 };

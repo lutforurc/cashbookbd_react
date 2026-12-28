@@ -118,7 +118,7 @@ const UnitHandoverPrint = React.forwardRef<HTMLDivElement, Props>(({ data, label
         <table className="w-full border-collapse">
           <thead className="bg-gray-100">
             <tr>
-              <th className={`${cell} w-8 text-center`}>{labels.slNo}</th>
+              <th className={`${cell} w-[1%] whitespace-nowrap text-center`}>{labels.slNo}</th>
               <th className={`${cell} text-left`}>{labels.unit}</th>
               <th className={`${cell} text-left`}>{labels.customer}</th>
               <th className={`${cell} text-right`}>{labels.salePrice}</th>
@@ -135,7 +135,7 @@ const UnitHandoverPrint = React.forwardRef<HTMLDivElement, Props>(({ data, label
               const state = stateOf(row);
               return (
                 <tr key={row.unit_id}>
-                  <td className={`${cell} text-center`}>{pageIndex * size + index + 1}</td>
+                  <td className={`${cell} w-[1%] whitespace-nowrap text-center`}>{pageIndex * size + index + 1}</td>
                   <td className={cell}>
                     {row.unit_no}
                     {row.parking_no ? ` + ${row.parking_no}` : ''}

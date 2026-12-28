@@ -45,6 +45,7 @@ import {
 } from '../../vouchers';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import CashBookTwoColumnPrint from './CashBookTwoColumnPrint';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { useCashBankPaper } from '../cashbook/useCashBankPaper';
 import { toCashBookTwoColumnDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
 
@@ -664,6 +665,59 @@ const CashBookTwoColumn = ({ user }: any) => {
       ]
     : [];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Cash Book Two
+   * Column layout, the screen shows its columns, names, lines and Own format --
+   * the cells the print writes (paperScreenColumns.tsx), under the paper's own
+   * one-row heading -- then the screen's own Action, with Balance C/D and Total
+   * under the paper's four money columns. The voucher number still opens the
+   * voucher. No layout: the two-row book, as before.
+   */
+  const twoPaper = usePaperTemplate('cash_book_two_column', undefined);
+  const twoProducts: any[] =
+    twoPaper && report
+      ? toCashBookTwoColumnDocumentData({
+          report,
+          period: '',
+          dateText: (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : ''),
+          labels: { balanceBd: t('uiLabel.Balance B/D'), balanceCd: t('uiLabel.Balance C/D'), total: t('uiLabel.Total') },
+        }).products ?? []
+      : [];
+  const twoRowOf = new Map<any, any>(bodyRows.map((row: any, index: number) => [row, twoProducts[index]]));
+  const twoColumns: any[] | null = twoPaper
+    ? [
+        ...paperToScreenColumns(twoPaper, {
+          rowOf: (data) => twoRowOf.get(data),
+          linkFor: (data, row, line) =>
+            line && !data?.is_opening && line === String(row?.cb_vr_no ?? '') ? () => handleVoucherPrint({ ...data, mtm_id: data?.mtm_id }) : undefined,
+        }),
+        ...columns.filter((column: any) => column.key === 'action'),
+      ]
+    : null;
+  const fourOf = (cr: any, br: any, cp: any, bp: any) => ({
+    cb_cash_received: money(cr),
+    cb_bank_received: money(br),
+    cb_cash_payment: money(cp),
+    cb_bank_payment: money(bp),
+  });
+  const twoFooterRows =
+    twoPaper && report
+      ? [
+          paperFootRow(
+            twoPaper,
+            fourOf(report.closing?.cash_debit, report.closing?.bank_debit, report.closing?.cash_credit, report.closing?.bank_credit),
+            t('uiLabel.Balance C/D'),
+            1,
+          ),
+          paperFootRow(
+            twoPaper,
+            fourOf(report.totals?.debit_cash, report.totals?.debit_bank, report.totals?.credit_cash, report.totals?.credit_bank),
+            t('uiLabel.Total'),
+            1,
+          ),
+        ]
+      : footerRows;
+
   if (!dropdownData.length) return <Loader />;
 
   return (
@@ -802,11 +856,11 @@ const CashBookTwoColumn = ({ user }: any) => {
             reports: the same type, the same heading and row colours, the same
             row of buttons at the end of the line. */}
         <Table
-          tableClassName="min-w-[1150px]"
-          columns={columns}
+          tableClassName={twoColumns ? PAPER_TABLE_CLASS : 'min-w-[1150px]'}
+          columns={twoColumns ?? columns}
           data={bodyRows}
-          headerRows={headerRows}
-          footerRows={footerRows}
+          headerRows={twoColumns ? undefined : headerRows}
+          footerRows={twoFooterRows}
           getRowKey={(row: any) => row.row_key ?? row.mtm_id}
           rowClassName={(row: any) => (row.is_opening ? 'font-semibold' : 'align-top')}
           noDataMessage={t('reportUiA.cashBookTwoColumn.choosePeriod')}

@@ -19,6 +19,8 @@ import { rl } from '../../../../i18n/reportLabel';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { useTranslation } from 'react-i18next';
+import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
+import { toDepartmentSalaryData } from '../../../utils/print-designer/papers/hrmsPapers';
 
 type Row = {
   department_id: number | null;
@@ -57,6 +59,13 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
   // Type size of the printed table; empty keeps the table's own size.
   const [fontSize, setFontSize] = useState(0);
   const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: rl('Department Salary Cost') });
+  // The branch's saved dept_salary_cost Paper Layout where there is one; the sheet below where not.
+  const paper = useCashBankPaper('dept_salary_cost', rl('Department Salary Cost'));
+  const printWithPaper = () => {
+    const [m, y] = monthId.split('-').map(Number);
+    const monthLabel = m && y ? new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }) : '';
+    void paper.print(() => toDepartmentSalaryData({ rows, monthLabel, nameOf }), () => handlePrint(), { rowsPerPage: 0, fontSize });
+  };
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
@@ -152,7 +161,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
               }}
               className="font-medium text-sm w-20! text-center"
             />
-            <PrintButton onClick={() => handlePrint()} label={t('uiLabel.Print')} className="whitespace-nowrap" />
+            <PrintButton onClick={printWithPaper} label={t('uiLabel.Print')} className="whitespace-nowrap" />
           </>
         )}
       </div>
@@ -171,6 +180,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
           <Table columns={columns} data={data} />
         </div>
       </div>
+      {paper.node}
     </div>
   );
 };

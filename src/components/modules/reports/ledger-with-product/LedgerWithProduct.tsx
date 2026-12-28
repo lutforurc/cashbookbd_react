@@ -32,6 +32,7 @@ import {
 } from './ledgerWithProductSlice';
 import LedgerWithProductPrint from './LedgerWithProductPrint';
 import { toLedgerDetailsDocumentData } from './ledgerDetailsDocumentData';
+import { paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
@@ -749,9 +750,8 @@ const LedgerWithProduct = (user: any) => {
       return;
     }
 
-    const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${
-      endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
-    }`;
+    const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
+      }`;
     const tableRows = numberedRows
       .map((row) => {
         const description = [
@@ -902,8 +902,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'vr_date',
       header: t('reportUiB.vrNoAndDate'),
-      headerClass: 'text-center',
-      cellClass: 'text-center',
+      headerClass: 'w-[1%] whitespace-nowrap text-center',
+      cellClass: 'w-[1%] whitespace-nowrap text-center',
       render: (row: any) => {
         const isOpening = String(row?.vr_no || '').toLowerCase() === 'opening';
 
@@ -934,17 +934,18 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'description',
       header: t('uiLabel.Description'),
-      headerClass: 'w-[13%]',
-      cellClass: 'w-[13%]',
+      // Wraps instead of being cut, between 12rem and 18rem: the inner box sets
+      // the measure, because a table squeezes a wrapping cell before any other.
+      cellClass: 'whitespace-normal! break-words',
       render: (row: any) => (
-        <div>
+        <div className="min-w-48 max-w-72">
           <div className="whitespace-normal">
             {getTransactionTypeLabel(
               row.cash_transaction_type || row.transaction_name,
             )}
-            { row.sales_item_name && (
-            <span className="mt-1 text-xs text-green-400"> &nbsp;({row.sales_item_name})</span>
-          )}
+            {row.sales_item_name && (
+              <span className="mt-1 text-xs text-green-400"> &nbsp;({row.sales_item_name})</span>
+            )}
           </div>
           {row.remarks ? (
             <div className="mt-1 text-xs text-slate-500 dark:text-slate-300">
@@ -953,25 +954,25 @@ const LedgerWithProduct = (user: any) => {
               </span>
             </div>
           ) : null}
-          { row.order_number && (
+          {row.order_number && (
             <div className="mt-1 text-xs text-slate-500 dark:text-slate-300">{row.order_number}</div>
           )}
-          
+
         </div>
       ),
     },
     {
       key: 'truck_no',
       header: t('uiLabel.Vehicle No'),
-      headerClass: 'w-[9%]',
-      cellClass: 'w-[9%]',
-      render: (row: any) => <div>{ formatTransportationNumber(row.truck_no || '')}</div>,
+      headerClass: 'w-[1%] whitespace-nowrap',
+      cellClass: 'w-[1%] whitespace-nowrap',
+      render: (row: any) => <div>{formatTransportationNumber(row.truck_no || '')}</div>,
     },
     {
       key: 'purchase_qty',
       header: t('uiLabel.Pur. Qty.'),
-      headerClass: 'w-[10.5%] text-right',
-      cellClass: 'w-[10.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const purchaseQty = getPurchaseQty(row);
 
@@ -985,8 +986,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'sales_qty',
       header: t('uiLabel.Sal. Qty.'),
-      headerClass: 'w-[10.5%] text-right',
-      cellClass: 'w-[10.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const salesQty = getSalesQty(row);
 
@@ -1000,8 +1001,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'rate',
       header: t('uiLabel.Rate'),
-      headerClass: 'w-[7%] text-right',
-      cellClass: 'w-[7%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const rate = Number(row.rate || 0);
         const purchaseTotal = Number(row.purchase_total || 0);
@@ -1031,8 +1032,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'purchase_total',
       header: t('uiLabel.Pur. Total'),
-      headerClass: 'w-[7.5%] text-right',
-      cellClass: 'w-[7.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const rate = Number(row.rate || 0);
         const purchaseTotal = Number(row.purchase_total || 0);
@@ -1062,8 +1063,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'sales_total',
       header: t('uiLabel.Sal. Total'),
-      headerClass: 'w-[7.5%] text-right',
-      cellClass: 'w-[7.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const rate = Number(row.rate || 0);
         const purchaseTotal = Number(row.purchase_total || 0);
@@ -1093,8 +1094,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'inv_amount',
       header: t('uiLabel.Inv. Amt'),
-      headerClass: 'w-[7.5%] text-right',
-      cellClass: 'w-[7.5%] text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const invoiceAmount = getInvoiceAmountValue(row);
 
@@ -1108,8 +1109,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'debit',
       header: t('uiLabel.Debit'),
-      headerClass: 'text-right',
-      cellClass: 'text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const debitValue = getDebitColumnValue(row);
 
@@ -1123,8 +1124,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'credit',
       header: t('uiLabel.Credit'),
-      headerClass: 'text-right',
-      cellClass: 'text-right',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right',
       render: (row: any) => {
         const creditValue = getCreditColumnValue(row);
 
@@ -1138,8 +1139,8 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'balance',
       header: t('uiLabel.Balance'),
-      headerClass: 'text-right',
-      cellClass: 'text-right font-semibold',
+      headerClass: 'w-[1%] whitespace-nowrap text-right',
+      cellClass: 'w-[1%] whitespace-nowrap text-right font-semibold',
       render: (row: any) => (
         <div>{thousandSeparator(row.running_balance ?? row.balance)}</div>
       ),
@@ -1179,6 +1180,44 @@ const LedgerWithProduct = (user: any) => {
       },
     },
   ];
+
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Ledger Details
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Action. The voucher number still opens the voucher (not on Opening), the
+   * remarks keep their Highlight Rule box, and the summary foot spans the
+   * paper's columns. No layout: the screen's own columns, as before.
+   */
+  const detailsPaper = usePaperTemplate('ledger_details', undefined);
+  const detailsRows = useMemo(() => {
+    if (!detailsPaper) return null;
+    const list = Array.isArray(numberedRows) ? numberedRows : [];
+    const adapted = toLedgerDetailsDocumentData({ rows: list }).products ?? [];
+    return new Map<any, any>(list.map((row: any, index: number) => [row, adapted[index]]));
+  }, [detailsPaper, numberedRows]);
+  const shownColumns: any[] =
+    detailsPaper && detailsRows
+      ? [
+          ...paperToScreenColumns(detailsPaper, {
+            rowOf: (data) => detailsRows.get(data),
+            serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+            linkFor: (data, row, line) =>
+              line && line === String(row?.voucher_no ?? '') && line.toLowerCase() !== 'opening'
+                ? () =>
+                    handleVoucherPrint({
+                      ...data,
+                      mtm_id: data?.mtm_id ?? data?.mtmid ?? data?.mtmId ?? data?.mid ?? data?.id,
+                    })
+                : undefined,
+            lineClass: (data, _row, line) => {
+              const remarks = String(data?.remarks ?? '').trim();
+              return remarks && line.includes(remarks) ? highlightLineClass(matchHighlightRule(remarks, highlightRules)) : '';
+            },
+          }),
+          ...columns.filter((column: any) => column.key === 'action'),
+        ]
+      : columns;
 
   const footerRows = [
     [
@@ -1267,7 +1306,7 @@ const LedgerWithProduct = (user: any) => {
             </div>
           </div>
         ),
-        colSpan: columns.length,
+        colSpan: shownColumns.length,
         className: 'text-right',
       },
     ],
@@ -1313,8 +1352,8 @@ const LedgerWithProduct = (user: any) => {
                       useFilterMenuEnabled
                         ? 'space-y-3'
                         : 'contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1'
-                      }
-                    >
+                    }
+                  >
                     <div>
                       <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                         {t('uiLabel.Select Branch')}
@@ -1381,11 +1420,11 @@ const LedgerWithProduct = (user: any) => {
                         title={t('uiLabel.Clear selected product')}
                       ></div>
                       <ProductDropdown
- id="product"
- name="product"
- onSelect={selectedProduct}
- value={selectedProductOption}
- className="appearance-none "
+                        id="product"
+                        name="product"
+                        onSelect={selectedProduct}
+                        value={selectedProductOption}
+                        className="appearance-none "
                       />
                     </div>
 
@@ -1397,14 +1436,14 @@ const LedgerWithProduct = (user: any) => {
                           {t('uiLabel.Start Date')}
                         </label>
                         <InputDatePicker
-   onRange={(from, to) => {
-     setStartDate(from);
-     setEndDate(to);
-   }}
-   selectedDate={startDate}
-   setSelectedDate={setStartDate}
-   setCurrentDate={setStartDate}
-   className="font-medium text-sm w-full "
+                          onRange={(from, to) => {
+                            setStartDate(from);
+                            setEndDate(to);
+                          }}
+                          selectedDate={startDate}
+                          setSelectedDate={setStartDate}
+                          setCurrentDate={setStartDate}
+                          className="font-medium text-sm w-full "
                         />
                       </div>
 
@@ -1413,10 +1452,10 @@ const LedgerWithProduct = (user: any) => {
                           {t('uiLabel.End Date')}
                         </label>
                         <InputDatePicker
-   selectedDate={endDate}
-   setSelectedDate={setEndDate}
-   setCurrentDate={setEndDate}
-   className="font-medium text-sm w-full "
+                          selectedDate={endDate}
+                          setSelectedDate={setEndDate}
+                          setCurrentDate={setEndDate}
+                          className="font-medium text-sm w-full "
                         />
                       </div>
                     </div>
@@ -1439,8 +1478,8 @@ const LedgerWithProduct = (user: any) => {
 
                     <div
                       className={`flex gap-2 pt-1 ${useFilterMenuEnabled
-                          ? 'justify-end'
-                          : 'hidden'
+                        ? 'justify-end'
+                        : 'hidden'
                         } ${useFilterMenuEnabled ? '' : 'md:col-span-2 xl:col-span-1'}`}
                     >
                       <ButtonLoading
@@ -1465,8 +1504,8 @@ const LedgerWithProduct = (user: any) => {
 
             <div
               className={`${useFilterMenuEnabled
-                  ? 'hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300'
-                  : 'hidden'
+                ? 'hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300'
+                : 'hidden'
                 }`}
             >
               {t('uiLabel.Use the filter')}
@@ -1620,8 +1659,12 @@ const LedgerWithProduct = (user: any) => {
         {!statementState?.loading && hasLoaded ? (
           <div className={`overflow-hidden rounded-sm ${CARD} shadow-default`}>
             <Table
-              columns={columns}
+              columns={shownColumns}
               data={numberedRows}
+              // Auto layout, and only as wide as its columns: every column is as
+              // wide as its content, Description wraps at its own measure.
+              tableClassName="lg:table-auto min-w-0! w-auto!"
+
               noDataMessage={
                 search.trim()
                   ? t('reportUiB.noResults')

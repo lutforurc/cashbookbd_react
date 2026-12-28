@@ -56,6 +56,7 @@ export const RETURN_LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'rl_discount', name: 'Discount', group: 'line', numeric: true },
   { key: 'rl_cash', name: 'Cash', group: 'line', numeric: true },
   { key: 'rl_balance', name: 'Balance', group: 'line', numeric: true },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /** Today's ReturnLedgerPrint: pad, title, report date, ten ruled columns, Grand Total. */

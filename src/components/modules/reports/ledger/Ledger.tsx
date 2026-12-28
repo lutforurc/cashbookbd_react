@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CARD } from '../../../../theme/surfaceStyles';
 import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -27,7 +27,8 @@ import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
-import { toLedgerDocumentData } from './ledgerDocumentData';
+import { toLedgerDocumentData, toLedgerScreenRows } from './ledgerDocumentData';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { getCoal4ById } from '../../chartofaccounts/levelfour/coal4Sliders';
@@ -611,6 +612,47 @@ const Ledger = (user: any) => {
   ];
 
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Ledger layout,
+   * the screen shows its columns, names, lines and Description (own format) --
+   * the cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Voucher image and Action. The summary rows the paper never lists (Opening,
+   * Range Total, Total, Balance) sit in the same columns with no Sl. No. The
+   * voucher number still opens the voucher; the remarks keep their Highlight
+   * Rule box and the branch its colour. No layout: as before.
+   */
+  const ledgerPaper = usePaperTemplate('ledger', undefined);
+  const ledgerRows = useMemo(() => {
+    if (!ledgerPaper) return null;
+    const list = Array.isArray(tableData) ? tableData : [];
+    const adapted = toLedgerScreenRows(list, branchId === null);
+    return new Map<any, any>(list.map((row: any, index: number) => [row, adapted[index]]));
+  }, [ledgerPaper, tableData, branchId]);
+  const shownColumns: any[] =
+    ledgerPaper && ledgerRows
+      ? [
+          ...paperToScreenColumns(ledgerPaper, {
+            rowOf: (data) => ledgerRows.get(data),
+            serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+            linkFor: (data, row, line) =>
+              line && !row?.summary && line === String(row?.voucher_no ?? '')
+                ? () => handleVoucherPrint({ ...data, mtm_id: data.mid })
+                : undefined,
+            lineClass: (_data, row, line) => {
+              if (row?.remarks && line.includes(row.remarks)) return highlightLineClass(matchHighlightRule(row.remarks, highlightRules));
+              if (row?.branch_name && line === row.branch_name) return `font-bold ${branchColorClass(row.branch_name)}`;
+              return '';
+            },
+          }).map((column: any) =>
+            // A summary row is no voucher: no number of its own.
+            column.key.endsWith('_sl')
+              ? { ...column, render: (data: any, at: number) => (ledgerRows.get(data)?.summary ? null : column.render(data, at)) }
+              : column,
+          ),
+          ...columns.filter((column: any) => ['voucher_image', 'action'].includes(column.key)),
+        ]
+      : columns;
+
   const COLOR_CLASSES = [
     'text-red-700 dark:text-red-400',
     'text-blue-700 dark:text-blue-400',
@@ -961,7 +1003,7 @@ const Ledger = (user: any) => {
       </div>
       <div className="overflow-y-auto">
         {ledgerData.isLoading && <Loader />}
-        <Table columns={columns} data={tableData || []} />{' '}
+        <Table columns={shownColumns} tableClassName={ledgerPaper ? PAPER_TABLE_CLASS : undefined} data={tableData || []} />{' '}
         {/* Ensure data is always an array */}
 
         <div className="hidden">

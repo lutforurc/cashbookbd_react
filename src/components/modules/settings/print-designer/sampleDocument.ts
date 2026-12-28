@@ -9,6 +9,7 @@ import { isLpgDocType, lpgSample } from '../../../utils/print-designer/papers/lp
 import { isProductReportDocType, productReportSample } from '../../../utils/print-designer/papers/productReportPapers';
 import { DELIVERY_REPORT_SAMPLE } from '../../../utils/print-designer/papers/deliveryReportPapers';
 import { CUSTOMER_LIST_SAMPLE } from '../../../utils/print-designer/papers/customerListPapers';
+import { ORDER_LIST_SAMPLE } from '../../../utils/print-designer/papers/orderListPapers';
 import { BUSINESS_SUMMARY_SAMPLE } from '../../../utils/print-designer/papers/businessSummaryPapers';
 import { MONTHLY_STATEMENT_SAMPLE } from '../../../utils/print-designer/papers/monthlyStatementPapers';
 import { EXPENSE_REPORT_SAMPLE } from '../../../utils/print-designer/papers/expenseReportPapers';
@@ -592,6 +593,8 @@ export const LEDGER_SAMPLE: DocumentData = {
       sl: 1,
       challan_no: 'CH-10041',
       vehicle_no: 'DHAKA METRO-TA 11-2345',
+      order_number: 'PO-260900012',
+      order_notes: 'Deliver to the Bogura depot',
       challan_date: '05/09/2026',
       coa_name: 'Sample Traders',
       products: ['Xiaomi Redmi Note 15 6/128GB Variant', 'Screen Guard (Pack of 10)'],
@@ -605,6 +608,7 @@ export const LEDGER_SAMPLE: DocumentData = {
       product_details_flat:
         'Sample Traders Xiaomi Redmi Note 15 6/128GB Variant Screen Guard (Pack of 10) Vehicle No: DHAKA METRO-TA 11-2345 Delivered by hand.',
       qty_lines: ['3', '10'],
+      unit_lines: ['pcs', 'pcs'],
       rate_lines: ['24,000', '60'],
       amount_lines: ['72,000', '600'],
       qty: 13,
@@ -618,12 +622,14 @@ export const LEDGER_SAMPLE: DocumentData = {
       sl: 2,
       challan_no: 'CH-10058',
       vehicle_no: 'DHAKA METRO-HA 14-0987',
+      order_number: 'PO-260900015',
       challan_date: '12/09/2026',
       coa_name: 'Sample Traders',
       products: ['Samsung Galaxy A26 8/256GB'],
       product_details_lines: ['Sample Traders', 'Samsung Galaxy A26 8/256GB', 'Vehicle No: DHAKA METRO-HA 14-0987'],
       product_details_flat: 'Sample Traders Samsung Galaxy A26 8/256GB Vehicle No: DHAKA METRO-HA 14-0987',
       qty_lines: ['2'],
+      unit_lines: ['pcs'],
       rate_lines: ['32,500'],
       amount_lines: ['65,000'],
       qty: 2,
@@ -642,6 +648,7 @@ export const LEDGER_SAMPLE: DocumentData = {
       product_details_lines: ['Another Party', 'Realme C75 6/128GB', 'Back Cover'],
       product_details_flat: 'Another Party Realme C75 6/128GB Back Cover',
       qty_lines: ['1', '4'],
+      unit_lines: ['pcs', 'pcs'],
       rate_lines: ['18,900', '250'],
       amount_lines: ['18,900', '1,000'],
       qty: 5,
@@ -1495,6 +1502,7 @@ export const sampleFor = (docType: string): DocumentData => {
   const cashBank = cashBankSample(docType);
   if (cashBank) return cashBank;
   if (docType === 'customer_list') return CUSTOMER_LIST_SAMPLE;
+  if (docType === 'order_list') return ORDER_LIST_SAMPLE;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_SAMPLE;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_SAMPLE;
   if (docType === 'expense_report') return EXPENSE_REPORT_SAMPLE;

@@ -50,6 +50,12 @@ import {
   customerListPaper,
 } from './papers/customerListPapers';
 import {
+  ORDER_LIST_INFO_FIELDS,
+  ORDER_LIST_LINE_FIELDS,
+  ORDER_LIST_PRESETS,
+  orderListPaper,
+} from './papers/orderListPapers';
+import {
   BUSINESS_SUMMARY_INFO_FIELDS,
   BUSINESS_SUMMARY_LINE_FIELDS,
   BUSINESS_SUMMARY_PRESETS,
@@ -431,6 +437,7 @@ export type DocType =
   | 'quotation'
   | 'delivery_report'
   | 'customer_list'
+  | 'order_list'
   | 'business_summary'
   | 'monthly_statement'
   | 'expense_report'
@@ -709,6 +716,12 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     name: 'Customer List',
     hint: 'The Customer list screen: every party under its filters, with the balance total.',
   },
+  // See papers/orderListPapers.ts. The Orders screen draws its table from it too.
+  {
+    id: 'order_list',
+    name: 'Order List',
+    hint: 'The Orders screen and its list print: every fact a field, any cell any facts, one per line.',
+  },
   // The six financial / profit reports, papers/<name>Papers.ts. No saved layout = their own print.
   { id: 'business_summary', name: 'Business Summary', hint: 'Assets, Liabilities and Equity month by month, each with its total, then the Difference.' },
   { id: 'monthly_statement', name: 'Monthly Statement', hint: 'Cash receipts beside cash payments, credit transactions, bank totals and the profit summary.' },
@@ -956,6 +969,15 @@ export type TableColumn = {
   /** Draw the second line in brackets, the way a note under a name reads. */
   subInBrackets?: boolean;
   /**
+   * A composed column's colour per pattern line (index = line of the pattern),
+   * a SCREEN_LINE_COLORS key or '' for none.
+   *
+   * ⚠️ SCREEN ONLY (owner, 2026-12-27): the web table paints these lines; the
+   * paper never reads this and stays black. Offered on the Order List and the
+   * Sales / Purchase Ledger (LINE_COLOR_DOC_TYPES).
+   */
+  lineColors?: string[];
+  /**
    * A heading over a run of columns -- "Deduction" over Loan, Stamp and
    * Other. Neighbouring columns with the same text share one cell above.
    */
@@ -1082,6 +1104,8 @@ export const LEDGER_PRODUCT_TOKENS: { key: string; name: string }[] = [
   { key: 'coa_name', name: 'Account' },
   { key: 'products', name: 'Products (one per line)' },
   { key: 'vehicle_no', name: 'Vehicle No.' },
+  { key: 'order_number', name: 'Order No.' },
+  { key: 'order_notes', name: 'Order Note' },
   { key: 'notes', name: 'Notes' },
 ];
 
@@ -2474,6 +2498,8 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'coa_name', name: 'Account', group: 'line' },
   // The challan's own key, reused: DocumentPrint already writes it as a plate.
   { key: 'vehicle_no', name: 'Vehicle No.', group: 'line' },
+  { key: 'order_number', name: 'Order No.', group: 'line' },
+  { key: 'order_notes', name: 'Order Note', group: 'line' },
   { key: 'product_details_lines', name: 'Product & Details (multi line)', group: 'line' },
   { key: 'product_details_flat', name: 'Product & Details (one line)', group: 'line' },
   { key: 'product_details_format', name: 'Product & Details (own format)', group: 'line' },
@@ -2486,11 +2512,20 @@ export const LEDGER_LINE_FIELDS: FieldDef[] = [
   { key: 'discount', name: 'Discount', group: 'line', numeric: true },
   { key: 'received', name: 'Received', group: 'line', numeric: true },
   { key: 'balance', name: 'Balance', group: 'line', numeric: true },
+  // Any facts, on as many lines as wanted -- "{challan_no}\n{challan_date}" -- the
+  // screen draws it too (paperScreenColumns.tsx).
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
-/** The sales ledger's own list: the shared ledger fields plus the bill charges. */
+/**
+ * The sales ledger's own list: the shared ledger fields, each product's unit
+ * beside its quantity, and the bill charges. Unit is the sales side's only:
+ * the purchase rows carry no unit, so the column would print blank there.
+ */
 export const SALES_LEDGER_LINE_FIELDS: FieldDef[] = [
-  ...LEDGER_LINE_FIELDS.filter((f) => f.key !== 'discount'),
+  ...LEDGER_LINE_FIELDS.filter((f) => f.key !== 'discount').flatMap((f) =>
+    f.key === 'qty_lines' ? [f, { key: 'unit_lines', name: 'Unit (one per line)', group: 'line' }] : [f],
+  ),
   { key: 'service_charge', name: 'Service Charge', group: 'line', numeric: true },
   { key: 'transportation', name: 'Transportation', group: 'line', numeric: true },
   { key: 'tds_vat', name: 'TDS / VAT', group: 'line', numeric: true },
@@ -2608,6 +2643,7 @@ export const LEDGER_DETAILS_LINE_FIELDS: FieldDef[] = [
   { key: 'debit', name: 'Debit', group: 'line', numeric: true },
   { key: 'credit', name: 'Credit', group: 'line', numeric: true },
   { key: 'running_balance', name: 'Balance', group: 'line', numeric: true },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /**
@@ -3290,6 +3326,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_INFO_FIELDS;
   if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_INFO_FIELDS;
   if (docType === 'customer_list') return CUSTOMER_LIST_INFO_FIELDS;
+  if (docType === 'order_list') return ORDER_LIST_INFO_FIELDS;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_INFO_FIELDS;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_INFO_FIELDS;
   if (docType === 'expense_report') return EXPENSE_REPORT_INFO_FIELDS;
@@ -3418,6 +3455,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_LINE_FIELDS;
   if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_LINE_FIELDS;
   if (docType === 'customer_list') return CUSTOMER_LIST_LINE_FIELDS;
+  if (docType === 'order_list') return ORDER_LIST_LINE_FIELDS;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_LINE_FIELDS;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_LINE_FIELDS;
   if (docType === 'expense_report') return EXPENSE_REPORT_LINE_FIELDS;
@@ -3571,6 +3609,7 @@ const ALL_INFO_BY_KEY = byKey([
   ...DELIVERY_REPORT_INFO_FIELDS,
   // Customer List first, for the same reason.
   ...CUSTOMER_LIST_INFO_FIELDS,
+  ...ORDER_LIST_INFO_FIELDS,
   ...BUSINESS_SUMMARY_INFO_FIELDS,
   ...MONTHLY_STATEMENT_INFO_FIELDS,
   ...EXPENSE_REPORT_INFO_FIELDS,
@@ -3678,6 +3717,7 @@ const ALL_LINE_BY_KEY = byKey([
   ...IMPORT_REPORT_LINE_FIELDS,
   ...DELIVERY_REPORT_LINE_FIELDS,
   ...CUSTOMER_LIST_LINE_FIELDS,
+  ...ORDER_LIST_LINE_FIELDS,
   ...BUSINESS_SUMMARY_LINE_FIELDS,
   ...MONTHLY_STATEMENT_LINE_FIELDS,
   ...EXPENSE_REPORT_LINE_FIELDS,
@@ -6335,6 +6375,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_PRESETS;
   if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_PRESETS;
   if (docType === 'customer_list') return CUSTOMER_LIST_PRESETS;
+  if (docType === 'order_list') return ORDER_LIST_PRESETS;
   if (docType === 'business_summary') return BUSINESS_SUMMARY_PRESETS;
   if (docType === 'monthly_statement') return MONTHLY_STATEMENT_PRESETS;
   if (docType === 'expense_report') return EXPENSE_REPORT_PRESETS;
@@ -6430,6 +6471,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'daily_account_book') return dailyAccountBookPaper();
   if (docType === 'cash_bank_received_payment') return cashBankReceivedPaymentPaper();
   if (docType === 'customer_list') return customerListPaper();
+  if (docType === 'order_list') return orderListPaper();
   if (docType === 'business_summary') return businessSummaryPaper();
   if (docType === 'monthly_statement') return monthlyStatementPaper();
   if (docType === 'expense_report') return expenseReportPaper();
@@ -6588,6 +6630,26 @@ const OPTIONAL_LINE_KEYS = new Set<string>([
   'packaging_text',
 ]);
 
+/** The colours a composed column's line may take on the screen (never on paper). */
+export const SCREEN_LINE_COLORS: { key: string; name: string; className: string }[] = [
+  { key: 'green', name: 'Green', className: 'text-green-600 dark:text-green-400' },
+  { key: 'red', name: 'Red', className: 'text-red-600 dark:text-red-400' },
+  { key: 'blue', name: 'Blue', className: 'text-blue-600 dark:text-blue-400' },
+  { key: 'amber', name: 'Amber', className: 'text-amber-600 dark:text-amber-400' },
+  { key: 'purple', name: 'Purple', className: 'text-purple-600 dark:text-purple-400' },
+  { key: 'gray', name: 'Gray', className: 'text-slate-500 dark:text-slate-400' },
+];
+
+/** The papers whose composed columns offer a colour per line. */
+export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger']);
+
+const lineColorsOf = (value: any): string[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const keys = new Set(SCREEN_LINE_COLORS.map((color) => color.key));
+  const colors = value.map((entry) => (keys.has(String(entry)) ? String(entry) : ''));
+  return colors.some(Boolean) ? colors : undefined;
+};
+
 const tableColumns = (value: any): TableColumn[] =>
   (Array.isArray(value) ? value : [])
     .filter((item) => item && typeof item.field === 'string' && item.field)
@@ -6603,6 +6665,7 @@ const tableColumns = (value: any): TableColumn[] =>
       // no paper gains a second line it did not ask for.
       subField: typeof item.subField === 'string' && item.subField ? item.subField : undefined,
       subInBrackets: item.subInBrackets === true,
+      lineColors: lineColorsOf(item.lineColors),
       group: typeof item.group === 'string' && item.group.trim() ? item.group : undefined,
       vertical: item.vertical === true ? true : undefined,
       verticalText: item.verticalText === true ? true : undefined,

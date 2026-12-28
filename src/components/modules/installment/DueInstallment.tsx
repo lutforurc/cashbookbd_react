@@ -28,6 +28,10 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
 import DueInstallmentsPrint, { InstallmentRow } from './DueInstallmentsPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toDueInstallmentData } from '../../utils/print-designer/papers/inventoryPapers';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
+import { formatBdShortDate } from '../../utils/utils-functions/formatDate';
 import { set } from 'react-datepicker/dist/date_utils';
 import { FiFileText } from 'react-icons/fi';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
@@ -69,6 +73,24 @@ const DueInstallment = (user: any) => {
     documentTitle: 'Due Report',
     // onAfterPrint: () => alert('Printed successfully!'),
   });
+
+  // The branch's saved due_installment Paper Layout where there is one; DueInstallmentsPrint where not.
+  const paper = useCashBankPaper('due_installment', 'Due Report');
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toDueInstallmentData({
+          rows: tableData || [],
+          from: startDate ? dayjs(startDate).format(appDayjsFormat()) : '',
+          to: endDate ? dayjs(endDate).format(appDayjsFormat()) : '',
+          statusLabel: dueOnly ? t('stockUi.installment.dueOnly') : t('uiLabel.All'),
+          dateText: (value) => formatBdShortDate(value),
+          mobileText: (value) => formatMobile(value, mobileFormat),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(pageSize), fontSize: Number(fontSize) },
+    );
+  };
 
   useEffect(() => {
     if (
@@ -323,6 +345,37 @@ const DueInstallment = (user: any) => {
     return acc + (isNaN(value) ? 0 : value);
   }, 0);
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Due Installment
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Receive column. An installment number with payments still opens them.
+   * No layout: the screen's own columns, as before.
+   */
+  const duePaper = usePaperTemplate('due_installment', undefined);
+  const dueRows = tableData || [];
+  const dueProducts: any[] = duePaper
+    ? toDueInstallmentData({
+        rows: dueRows,
+        from: '',
+        to: '',
+        dateText: (value) => formatBdShortDate(value),
+        mobileText: (value) => formatMobile(value, mobileFormat),
+      }).products ?? []
+    : [];
+  const dueRowOf = new Map<any, any>(dueRows.map((row: any, index: number) => [row, dueProducts[index]]));
+  const shownColumns: any[] = duePaper
+    ? [
+        ...paperToScreenColumns(duePaper, {
+          rowOf: (data) => dueRowOf.get(data),
+          serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+          linkFor: (data, _row, _line, column) =>
+            column.field === 'di_installment_no' && data?.payments?.length > 0 ? () => handleInstallments(data.payments) : undefined,
+        }),
+        ...columns.filter((column: any) => column.key === 'action'),
+      ]
+    : columns;
+
   // Cash Book's label, so the two screens read alike.
   const filterLabel = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
@@ -424,7 +477,7 @@ const DueInstallment = (user: any) => {
                   className="font-medium text-sm w-20! text-center"
                 />
               </div>
-              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6 max-md:col-span-2" />
+              <PrintButton onClick={printWithPaper} label={t('uiLabel.Print')} className="px-6 max-md:col-span-2" />
               <div className={`flex items-center ${FIELD_HEIGHT}`}>
                 <ToggleSwitch label={t('uiLabel.Show All')} checked={!dueOnly} onChange={handleDueToggle} />
               </div>
@@ -436,7 +489,7 @@ const DueInstallment = (user: any) => {
             <Loader />
           ) : (
             <div>
-              <Table columns={columns} data={tableData || []} />
+              <Table columns={shownColumns} tableClassName={duePaper ? PAPER_TABLE_CLASS : undefined} data={tableData || []} />
               <div className="text-right font-semibold mt-2">
                 {t('stockUi.installment.totalDueAmount')}:{' '}
                 {totalSum ? thousandSeparator(totalSum) : 0}
@@ -455,6 +508,7 @@ const DueInstallment = (user: any) => {
                   fontSize={Number(fontSize)}
                 />
               </div>
+              {paper.node}
             </div>
           )}
           <InstallmentModal

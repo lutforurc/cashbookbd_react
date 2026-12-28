@@ -23,6 +23,8 @@ import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
 import { toPendingDeliveriesDocumentData } from '../../utils/print-designer/papers/pendingDeliveriesPapers';
 import { undeliveryTotals } from './undeliveryTotals';
+import Table, { TableFooterCell } from '../../utils/others/Table';
+import { PAPER_TABLE_CLASS, paperTableColumns, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 
 /**
  * Pending Deliveries Report.
@@ -342,6 +344,48 @@ const OrdersUndelivery: React.FC = () => {
 
   const lineCount = groups.reduce((sum, group) => sum + group.lines.length, 0);
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE (owner, 2026-12-27). Where the branch has
+   * a Pending Deliveries layout, the screen shows its columns, names and lines --
+   * the same rows the print gets (one per product line, the order written on its
+   * first) through the same cells (paperScreenColumns.tsx) -- and under them In
+   * Total and the DO / PO totals across the paper's figure columns. No layout:
+   * the screen's own table, as before.
+   */
+  const pendingPaper = usePaperTemplate('pending_deliveries', undefined);
+  const pendingPaperColumns = paperTableColumns(pendingPaper);
+  const pendingPaperRows = useMemo(
+    () => (pendingPaper ? toPendingDeliveriesDocumentData(groups, '', '', (value) => formatAppDate(value)).products ?? [] : []),
+    [pendingPaper, groups],
+  );
+  const pendingScreenColumns = pendingPaper ? paperToScreenColumns(pendingPaper, { rowOf: (data) => data }) : [];
+  const pendingFooterRows: TableFooterCell[][] = (() => {
+    if (!pendingPaperColumns || !groups.length) return [];
+    const figure: Record<string, (totals: any) => string> = {
+      pd_order_qty: (totals) => formatQty(totals.orderQty),
+      pd_delivered_qty: (totals) => formatQty(totals.deliveredQty),
+      pd_remaining_qty: (totals) => formatQty(totals.remainingQty),
+      pd_remaining_amount: (totals) => formatMoney(totals.remainingAmount),
+    };
+    const first = pendingPaperColumns.findIndex((column) => column.field in figure);
+    const footRow = (label: string, totals: any, bold: boolean): TableFooterCell[] => {
+      const weight = bold ? 'font-bold' : 'font-semibold';
+      if (first < 0) return [{ label, colSpan: pendingPaperColumns.length, className: `text-right ${weight}` }];
+      return [
+        ...(first > 0 ? [{ label, colSpan: first, className: `text-right ${weight}` }] : []),
+        ...pendingPaperColumns.slice(first).map((column) =>
+          column.field in figure
+            ? { label: figure[column.field](totals), className: `text-right ${weight}` }
+            : { label: '' },
+        ),
+      ];
+    };
+    return [
+      footRow(t('uiLabel.In Total'), grandTotal, true),
+      ...kindTotals.map((row) => footRow(t(row.label), row.totals, false)),
+    ];
+  })();
+
   /**
    * Print: the branch's saved `pending_deliveries` layout where there is one,
    * and OrdersUndeliveryPrint where there is not. Any failure -- none saved,
@@ -532,9 +576,18 @@ const OrdersUndelivery: React.FC = () => {
       <div className="relative overflow-x-auto bg-[rgb(var(--c-table-body))]">
         {isLoading ? <Loader /> : ''}
 
+        {pendingPaper && pendingPaperColumns ? (
+          <Table
+            columns={pendingScreenColumns}
+            data={pendingPaperRows}
+            footerRows={pendingFooterRows}
+            tableClassName={PAPER_TABLE_CLASS}
+            noDataMessage={applied.onlyUndelivered ? t('deliveryUi.allDelivered') : t('deliveryUi.noLineMatched')}
+          />
+        ) : (
         <table className="w-full min-w-[680px] lg:min-w-0 table-fixed border-collapse text-sm text-gray-700 dark:text-gray-300">
           <colgroup>
-            <col style={{ width: '5%' }} />
+            <col style={{ width: '3.5rem' }} />
             <col style={{ width: '12%' }} />
             <col style={{ width: '14%' }} />
             <col style={{ width: '23%' }} />
@@ -547,7 +600,7 @@ const OrdersUndelivery: React.FC = () => {
 
           <thead>
             <tr>
-              <th className={`${headCell} text-center`}>SL. NO.</th>
+              <th className={`${headCell} whitespace-nowrap px-2! text-center`}>#</th>
               {/* The order's date is read on its number rather than in a
                   column of its own -- one fewer column between the reader and
                   the products. */}
@@ -600,7 +653,7 @@ const OrdersUndelivery: React.FC = () => {
                                   counts orders rather than product lines. */}
                               <td
                                 rowSpan={identitySpan}
-                                className={`${cell} text-center align-middle`}
+                                className={`${cell} whitespace-nowrap px-2! text-center align-middle`}
                               >
                                 {groupIndex + 1}
                               </td>
@@ -714,6 +767,7 @@ const OrdersUndelivery: React.FC = () => {
             </tfoot>
           ) : null}
         </table>
+        )}
       </div>
 
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">

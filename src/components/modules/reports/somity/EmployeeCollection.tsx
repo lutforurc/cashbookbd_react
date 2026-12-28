@@ -28,6 +28,8 @@ import EmployeeCollectionPrint, {
   salesGrade,
   summarizeEmployeeCollection,
 } from './EmployeeCollectionPrint';
+import { useCashBankPaper } from '../cashbook/useCashBankPaper';
+import { toEmployeeCollectionData } from '../../../utils/print-designer/papers/accountsPapers';
 
 // The branch's working date arrives as d/m/Y.
 const parseTransactionDate = (value?: string | null) => {
@@ -111,6 +113,24 @@ const EmployeeCollection = (user: any) => {
     documentTitle: t('employeeCollection.title'),
   });
 
+  // The branch's saved somity_employee_collection Paper Layout where there is one; EmployeeCollectionPrint where not.
+  const paper = useCashBankPaper('somity_employee_collection', t('employeeCollection.title'));
+  const printWithPaper = () =>
+    void paper.print(
+      () =>
+        toEmployeeCollectionData({
+          rows,
+          total,
+          from: startDate ? dayjs(startDate).format(appDayjsFormat()) : '-',
+          to: endDate ? dayjs(endDate).format(appDayjsFormat()) : '-',
+          percentOf: (row) => formatPercent(collectionPercent(row)),
+          collectionGrade: (row) => collectionGrade(collectionPercent(row)),
+          salesGrade: (row) => salesGrade(row.sales),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(rowsPerPage), fontSize: Number(fontSize) },
+    );
+
   const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
 
   return (
@@ -185,7 +205,7 @@ const EmployeeCollection = (user: any) => {
                 className="font-medium text-sm w-20! text-center"
               />
             </div>
-            <PrintButton onClick={() => handlePrint()} label={t('employeeCollection.print')} className="px-6" disabled={rows.length === 0} />
+            <PrintButton onClick={printWithPaper} label={t('employeeCollection.print')} className="px-6" disabled={rows.length === 0} />
           </div>
         </div>
       </div>
@@ -197,7 +217,7 @@ const EmployeeCollection = (user: any) => {
           <table className="w-full min-w-[860px] border-collapse text-sm" style={{ fontSize }}>
             <thead>
               <tr className={`${TABLE_HEAD} text-sm font-bold`}>
-                <th className="w-10 px-2 py-3 text-center">{t('employeeCollection.sl')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-3 text-center">#</th>
                 <th className="px-3 py-3 text-left">{t('employeeCollection.name')}</th>
                 <th className="px-3 py-3 text-right whitespace-nowrap">{t('employeeCollection.collection')}</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">{t('employeeCollection.collPercent')}</th>
@@ -214,7 +234,7 @@ const EmployeeCollection = (user: any) => {
                   const percent = collectionPercent(row);
                   return (
                     <tr key={`${row.asign_officer}-${index}`} className={TABLE_BODY}>
-                      <td className="px-2 py-3 text-center">{index + 1}</td>
+                      <td className="w-[1%] whitespace-nowrap px-2 py-3 text-center">{index + 1}</td>
                       <td className="px-3 py-3">{row.asign_officer}</td>
                       <td className="px-3 py-3 text-right whitespace-nowrap">{money(row.collection)}</td>
                       <td className="px-3 py-3 text-center whitespace-nowrap">{formatPercent(percent)}</td>
@@ -260,6 +280,7 @@ const EmployeeCollection = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper.node}
     </div>
   );
 };

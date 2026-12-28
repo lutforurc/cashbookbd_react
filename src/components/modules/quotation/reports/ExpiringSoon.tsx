@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { useTranslation } from 'react-i18next';
 
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
@@ -81,6 +82,26 @@ export default function ExpiringSoon() {
     { key: 'total', header: t('quotationReport.col.total'), headerClass: 'text-right', cellClass: 'text-right', render: (r: any) => money(r.total) },
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS BOTH TABLES. Where the branch has an Expiring Soon
+   * layout, each table shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- and the quotation number
+   * still opens the quotation. No layout: the screen's own columns, as before.
+   */
+  const navigate = useNavigate();
+  const expiringPaper = usePaperTemplate('quotation_expiring', undefined);
+  const expiringProducts: any[] = expiringPaper
+    ? (toExpiringDocumentData({ soon, expired, days, t }).products ?? []).filter((line: any) => !line.__heading)
+    : [];
+  const expiringRowOf = new Map<any, any>([...soon, ...expired].map((row: any, index: number) => [row, expiringProducts[index]]));
+  const shownColumns: any[] = expiringPaper
+    ? paperToScreenColumns(expiringPaper, {
+        rowOf: (data) => expiringRowOf.get(data),
+        linkFor: (data, row, line) => (line && line === row.qt_no ? () => navigate(`/quotation/view/${data.id}`) : undefined),
+      })
+    : columns;
+  const tableClassName = expiringPaper ? PAPER_TABLE_CLASS : undefined;
+
   return (
     <div>
       <HelmetTitle title={t('quotationReport.expiring.title')} />
@@ -108,10 +129,10 @@ export default function ExpiringSoon() {
       {loading ? <Loader /> : null}
 
       <h2 className="mb-2 text-base font-semibold">{t('quotationReport.expiring.soon')}</h2>
-      <Table columns={columns} data={soon} getRowKey={(r: any) => r.id} noDataMessage={t('quotationReport.noData')} />
+      <Table columns={shownColumns} tableClassName={tableClassName} data={soon} getRowKey={(r: any) => r.id} noDataMessage={t('quotationReport.noData')} />
 
       <h2 className="mb-2 mt-5 text-base font-semibold text-red-600">{t('quotationReport.expiring.already')}</h2>
-      <Table columns={columns} data={expired} getRowKey={(r: any) => r.id} noDataMessage={t('quotationReport.noData')} />
+      <Table columns={shownColumns} tableClassName={tableClassName} data={expired} getRowKey={(r: any) => r.id} noDataMessage={t('quotationReport.noData')} />
       {designed.node}
     </div>
   );

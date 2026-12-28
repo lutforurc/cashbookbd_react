@@ -36,6 +36,9 @@ import { placeOf, unitOf } from "./salesSummaryLines";
 import SalesSummaryPrint from "./SalesSummaryPrint";
 import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import { toSalesSummaryDocumentData } from "../../../utils/print-designer/papers/salesSummaryPapers";
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from "../../../utils/print-designer/paperScreenColumns";
+import Table from "../../../utils/others/Table";
+import { RowAction, RowActions, rowActionsWidth } from "../../../utils/fields/RowActions";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 const cell = `border ${TABLE_LINE} px-3 py-2`;
@@ -294,6 +297,44 @@ const SalesSummaryReport: React.FC = () => {
         `&customer_name=${encodeURIComponent(customer.customer_name || "")}`
     );
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Sales Summary
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Payment Ledger button, and the Grand Total under the paper's figure
+   * columns. A due above nought still reads red. No layout: the old table.
+   */
+  const summaryPaper = usePaperTemplate('sales_summary', undefined);
+  const summaryRows = useMemo(() => {
+    if (!summaryPaper) return null;
+    const adapted = toSalesSummaryDocumentData(customers, '', customers.length, placeOf, unitOf, (mobile) =>
+      formatMobile(mobile, mobileFormat),
+    ).products;
+    return new Map<any, any>(customers.map((customer, index) => [customer, adapted?.[index]]));
+  }, [summaryPaper, customers, mobileFormat]);
+  const summaryColumns: any[] =
+    summaryPaper && summaryRows
+      ? [
+          ...paperToScreenColumns(summaryPaper, {
+            rowOf: (data) => summaryRows.get(data),
+            lineClass: (data, _row, _line, column) =>
+              column.field === 'ss_due' && Number(data?.due_amount) > 0 ? 'font-semibold text-red-600 dark:text-red-400' : '',
+          }),
+          {
+            key: 'action',
+            header: t('uiLabel.Action'),
+            width: rowActionsWidth(1),
+            headerClass: 'text-center',
+            cellClass: 'text-center',
+            render: (customer: SalesSummaryCustomer) => (
+              <RowActions>
+                <RowAction icon={FiClipboard} tone="success" title={t('uiLabel.Payment Ledger')} onClick={() => setLedgerOf(customer)} />
+              </RowActions>
+            ),
+          },
+        ]
+      : [];
+
   const nameOf = (id: string, options: { id: any; name: string }[]) =>
     options.find((option) => String(option.id) === String(id))?.name || "";
 
@@ -374,10 +415,23 @@ const SalesSummaryReport: React.FC = () => {
       </div>
 
       <div className="overflow-x-auto">
+        {summaryPaper && summaryRows ? (
+          <Table
+            tableClassName={PAPER_TABLE_CLASS}
+            columns={summaryColumns}
+            data={customers}
+            getRowKey={(customer: any) => customer.customer_id}
+            footerRows={
+              customers.length
+                ? [paperFootRow(summaryPaper, { ss_sales: money(totals.total), ss_received: money(totals.received), ss_due: money(totals.due) }, t('uiLabel.Grand Total'), 1)]
+                : []
+            }
+          />
+        ) : (
         <table className="min-w-full border-collapse text-left text-sm text-[rgb(var(--c-text))]">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
             <tr>
-              <th className={`${cell} w-20 text-center`}>{t('uiLabel.Sl. No')}</th>
+              <th className={`border ${TABLE_LINE} w-[1%] whitespace-nowrap px-2 py-2 text-center`}>#</th>
               <th className={cell}>{t('uiLabel.Customer Name')}</th>
               <th className={`${cell} w-40 text-right`}>{t('uiLabel.Sales Amount')}</th>
               <th className={`${cell} w-40 text-right`}>{t('uiLabel.Received Amt')}</th>
@@ -389,7 +443,7 @@ const SalesSummaryReport: React.FC = () => {
             {customers.length ? (
               customers.map((customer, index) => (
                 <tr key={customer.customer_id} className="hover:bg-indigo-50 dark:hover:bg-gray-700">
-                  <td className={`${cell} text-center align-middle`}>{index + 1}</td>
+                  <td className={`border ${TABLE_LINE} w-[1%] whitespace-nowrap px-2 py-2 text-center align-middle`}>{index + 1}</td>
                   <td className={`${cell} align-middle`}>
                     <CustomerCell customer={customer} />
                   </td>
@@ -437,6 +491,7 @@ const SalesSummaryReport: React.FC = () => {
             </tfoot>
           ) : null}
         </table>
+        )}
       </div>
 
       {ledgerOf ? (

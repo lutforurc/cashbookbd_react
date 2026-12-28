@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
@@ -117,6 +118,28 @@ export default function QuotationRegister() {
       ]]
     : [];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Quotation
+   * Register layout, the screen shows its columns, names, lines and Own format
+   * -- the cells the print writes (paperScreenColumns.tsx) -- the quotation
+   * number still opens the quotation, and the Total sits under the paper's own
+   * Total column. No layout: the screen's own columns, as before.
+   */
+  const navigate = useNavigate();
+  const registerPaper = usePaperTemplate('quotation_register', undefined);
+  const registerProducts: any[] = registerPaper
+    ? toRegisterDocumentData({ rows: list, grandTotal: 0, startDate, endDate, customerLabel: '', statusLabel: '', t }).products ?? []
+    : [];
+  const registerRowOf = new Map<any, any>(list.map((row: any, index: number) => [row, registerProducts[index]]));
+  const shownColumns: any[] = registerPaper
+    ? paperToScreenColumns(registerPaper, {
+        rowOf: (data) => registerRowOf.get(data),
+        linkFor: (data, row, line) => (line && line === row.qt_no ? () => navigate(`/quotation/view/${data.id}`) : undefined),
+      })
+    : columns;
+  const shownFooterRows =
+    registerPaper && list.length ? [paperFootRow(registerPaper, { amount: money(grand) }, t('quotationReport.total'))] : footerRows;
+
   // The same label the date pickers and the status dropdown draw.
   const label = `${FIELD_LABEL} block text-sm`;
 
@@ -185,9 +208,10 @@ export default function QuotationRegister() {
       {loading ? <Loader /> : null}
 
       <Table
-        columns={columns}
+        columns={shownColumns}
+        tableClassName={registerPaper ? PAPER_TABLE_CLASS : undefined}
         data={list}
-        footerRows={footerRows}
+        footerRows={shownFooterRows}
         getRowKey={(r: any) => r.id}
         noDataMessage={rows ? t('quotationReport.noData') : t('quotationReport.pressApply')}
       />

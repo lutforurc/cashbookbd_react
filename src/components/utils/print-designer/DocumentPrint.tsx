@@ -42,6 +42,7 @@ import {
   unitFittingsColumns,
 } from './printTemplate';
 import { LPG_FOOTED_KEYS } from './papers/lpgPapers';
+import { headingLines } from './papers/orderListPapers';
 import { BANK_INFORMATION_FOOTED_KEYS } from './papers/bankInformationPapers';
 import { VOUCHER_REGISTER_FOOTED_KEYS } from './papers/voucherRegisterPapers';
 import { GROUP_REPORT_MONTH_KEYS } from './papers/groupReportPapers';
@@ -97,7 +98,7 @@ const blank = (value: any) =>
  * these three hold its figures as a LIST. The rules below have to know which
  * cells they may pad, hence the list.
  */
-const LEDGER_LINE_LIST_FIELDS = new Set(['qty_lines', 'rate_lines', 'amount_lines']);
+const LEDGER_LINE_LIST_FIELDS = new Set(['qty_lines', 'unit_lines', 'rate_lines', 'amount_lines']);
 
 /**
  * A registration number as it should appear on paper.
@@ -258,6 +259,183 @@ const declared = (key: string, raw: any, source: any): string => {
  * assuming one.
  */
 const MONEY_ROW_MERGE_FIELDS = ['vehicle_no', 'qty', 'unit', 'qty_unit', 'price', 'amount'];
+
+/**
+ * One cell of a product table, as text -- the paper's and, for the papers whose
+ * screen follows them (Order List, the two ledgers), the screen's too.
+ *
+ * `docType` is the paper's; `localPaper` says whether a `<key>_local` value
+ * prints in place of the English one (template.language, or a Bangla screen).
+ */
+export const paperCellText = (
+  row: any,
+  index: number,
+  key: string,
+  docType?: string,
+  localPaper = false,
+): string => {
+  const localOf = (source: any, field: string): any => {
+if (!localPaper || !source) return undefined;
+const local = source[`${field}_local`];
+return blank(local) ? undefined : local;
+  };
+  const lineAmount = (line: any) => num(line?.amount) || num(line?.qty) * num(line?.price);
+
+  // Any column the line has a local version of prints that one -- a
+  // product_name cell reads product_name_local on a Bangla paper.
+  const localValue = localOf(row, key);
+  if (localValue !== undefined) return String(localValue);
+
+  switch (key) {
+    case 'sl':
+      return String(index + 1);
+    case 'qty_unit': {
+      const quantity = thousandSeparator(num(row?.qty));
+      return blank(row?.unit) ? quantity : `${quantity} ${row.unit}`;
+    }
+    /**
+     * ⚠️ THE "Meas." COLUMN: the measured figure and the unit it is measured
+     * in, in ONE cell -- "256.06 sqf".
+     *
+     * Two decimals, which is the precision the server works the figure out
+     * at. The unit is the line's own MEASUREMENT unit (the snapshot's
+     * `measurement_unit`), never the product's base unit and never the
+     * package type: a product sold by the piece but measured by area reads
+     * "256.06 sqf" here and "20 Pcs" in the quantity column.
+     *
+     * Empty when the line carries no measurement at all -- a product nobody
+     * measured leaves the cell blank rather than printing "0.00" or the
+     * word undefined. The figure is the DELIVERED quantity's on a delivery
+     * slip, because the server computed `measurement_qty` from that.
+     */
+    case 'measurement_qty_unit': {
+      if (blank(row?.measurement_qty)) return '';
+      const measured = Number(row.measurement_qty);
+      if (!Number.isFinite(measured)) return '';
+
+      const figure = measured.toFixed(2);
+      return blank(row?.measurement_unit) ? figure : `${figure} ${row.measurement_unit}`;
+    }
+    case 'amount':
+      return thousandSeparator(lineAmount(row));
+    /**
+     * ⚠️ ON THE DELIVERY CHALLAN THE QUANTITY CARRIES ITS OWN UNIT.
+     *
+     * "20 Bag", not a bare 20 in one column and the unit in another. The
+     * figure is formatted exactly as it always was and the unit is appended
+     * only when the row actually carries one, so a product with no unit
+     * still prints the bare quantity and nothing is ever repeated inside
+     * the cell.
+     *
+     * EVERY OTHER PAPER KEEPS THE PLAIN NUMBER. This was asked of the
+     * challan alone, and `qty` is shared with the invoice, the purchase and
+     * the order sheet -- changing it everywhere would put units on three
+     * papers nobody asked about. Scoping by the template's own docType also
+     * means a clerk's saved challan layout naming `qty` prints this way
+     * without being migrated.
+     */
+    case 'qty': {
+      const quantity = thousandSeparator(num(row?.qty));
+      // The Delivery History prints its unit too, as its old sheet did.
+      return (docType === 'sales_challan' || docType === 'delivery_history') &&
+        !blank(row?.unit)
+        ? `${quantity} ${row.unit}`
+        : quantity;
+    }
+    case 'bag':
+    case 'price':
+      return thousandSeparator(num(row?.[key]));
+    case 'warranty_days':
+      return num(row?.warranty_days) ? `${num(row.warranty_days)} days` : '';
+    case 'vehicle_no':
+      // ⚠️ Named here rather than left to the default below, which returns
+      // String(raw) -- the stored text exactly as typed. That is what put
+      // "dmt-13-1641" in a column of "DMT-11-7226" on a delivered order
+      // sheet: down a column of registration numbers, which is the only
+      // reason they are printed, a case difference reads as a different
+      // lorry rather than the same one typed in a hurry.
+      return plate(row?.vehicle_no);
+    default: {
+      // The same union as the info band above: a declared format first,
+      // then the plain numeric columns.
+      // A field offered under an alias (`product_description`) reads the
+      // one row key that holds the fact -- see sourceKeyFor.
+      const source = sourceKeyFor(key);
+      if (fieldFormat(key)?.format) return declared(key, row?.[source], row);
+
+      const raw = row?.[source];
+
+      if (blank(raw)) return '';
+
+      // Any other column the catalogue calls a number -- an order's
+      // Received and Due among them. Listing them above by name would have
+      // meant editing this switch for every paper added.
+      return isNumericLineField(key) ? thousandSeparator(num(raw)) : String(raw);
+    }
+  }
+};
+
+/**
+ * The LINES a cell holds, where it holds lines rather than a value: a ledger
+ * row's per-product figures arrive as an array of ready strings. Null for any
+ * other value. Blank entries are dropped -- an empty line box would step the
+ * row up and down the page for nothing.
+ */
+export const paperListLines = (row: any, key: string): string[] | null => {
+  const raw = row?.[key];
+  if (!Array.isArray(raw)) return null;
+  return raw.map((entry) => String(entry ?? '').trim()).filter((entry) => entry !== '');
+};
+
+export type PaperCellParts = {
+  /** The "Under it" lines, blank ones dropped. */
+  subLines: string[];
+  /** An Own format / composed column's lines, or null. */
+  composed: string[] | null;
+  /** The cell as lines (a stacked pattern or a list field), or null for one value. */
+  stacked: string[] | null;
+  /** `stacked`, with null stand-ins on a ledger so the rules line up across the row. */
+  ruledLines: Array<string | null> | null;
+  ledgerProductCount: number;
+  singleItem: boolean;
+  singleItemFigure: boolean;
+};
+
+/**
+ * Everything one table cell says, as DocumentPrint draws it -- and the screens
+ * that follow their paper (Order List, the two ledgers) draw it from this too,
+ * so the paper and the screen cannot drift. The rules are explained where the
+ * table renderer uses them.
+ */
+/** How a composed column writes each fact: a figure with its separators, anything else as it is. */
+export const paperComposeWrite = (key: string, raw: any): string =>
+  isNumericLineField(key) && !blank(raw) ? thousandSeparator(num(raw)) : String(raw ?? '');
+
+export const paperCellParts = (
+  row: any,
+  index: number,
+  column: TableColumn,
+  docType?: string,
+  localPaper = false,
+): PaperCellParts => {
+  const isLedgerPaper = docType === 'sales_ledger' || docType === 'purchase_ledger';
+  const subLines = (column.subField ? column.subField.split(',') : [])
+    .map((key) => String(paperCellText(row, index, key.trim(), docType, localPaper) ?? '').trim())
+    .filter(Boolean);
+  const composed = composeProduct(row, column, paperComposeWrite);
+  const stacked =
+    composed && composed.length ? (isStackedComposed(column) ? composed : null) : paperListLines(row, column.field);
+  const ledgerProductCount = isLedgerPaper && Array.isArray(row?.products) ? row.products.length : 0;
+  const singleItem = isLedgerPaper && ledgerProductCount === 1;
+  const singleItemFigure = singleItem && LEDGER_LINE_LIST_FIELDS.has(String(column.field));
+  const ruledLines: Array<string | null> | null =
+    stacked && ledgerProductCount > 0 && !singleItem
+      ? LEDGER_LINE_LIST_FIELDS.has(String(column.field))
+        ? [...(blank(row?.coa_name) ? [] : [null]), ...stacked, ...(blank(row?.notes) ? [] : [null])]
+        : stacked
+      : stacked;
+  return { subLines, composed, stacked, ruledLines, ledgerProductCount, singleItem, singleItemFigure };
+};
 
 const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ template, data, preview = false }, ref) => {
@@ -821,102 +999,10 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         .trim();
     };
 
-    /** One cell of the product table. */
-    const cell = (row: any, index: number, key: string): string => {
-      // Any column the line has a local version of prints that one -- a
-      // product_name cell reads product_name_local on a Bangla paper.
-      const localValue = localOf(row, key);
-      if (localValue !== undefined) return String(localValue);
-
-      switch (key) {
-        case 'sl':
-          return String(index + 1);
-        case 'qty_unit': {
-          const quantity = thousandSeparator(num(row?.qty));
-          return blank(row?.unit) ? quantity : `${quantity} ${row.unit}`;
-        }
-        /**
-         * ⚠️ THE "Meas." COLUMN: the measured figure and the unit it is measured
-         * in, in ONE cell -- "256.06 sqf".
-         *
-         * Two decimals, which is the precision the server works the figure out
-         * at. The unit is the line's own MEASUREMENT unit (the snapshot's
-         * `measurement_unit`), never the product's base unit and never the
-         * package type: a product sold by the piece but measured by area reads
-         * "256.06 sqf" here and "20 Pcs" in the quantity column.
-         *
-         * Empty when the line carries no measurement at all -- a product nobody
-         * measured leaves the cell blank rather than printing "0.00" or the
-         * word undefined. The figure is the DELIVERED quantity's on a delivery
-         * slip, because the server computed `measurement_qty` from that.
-         */
-        case 'measurement_qty_unit': {
-          if (blank(row?.measurement_qty)) return '';
-          const measured = Number(row.measurement_qty);
-          if (!Number.isFinite(measured)) return '';
-
-          const figure = measured.toFixed(2);
-          return blank(row?.measurement_unit) ? figure : `${figure} ${row.measurement_unit}`;
-        }
-        case 'amount':
-          return thousandSeparator(lineAmount(row));
-        /**
-         * ⚠️ ON THE DELIVERY CHALLAN THE QUANTITY CARRIES ITS OWN UNIT.
-         *
-         * "20 Bag", not a bare 20 in one column and the unit in another. The
-         * figure is formatted exactly as it always was and the unit is appended
-         * only when the row actually carries one, so a product with no unit
-         * still prints the bare quantity and nothing is ever repeated inside
-         * the cell.
-         *
-         * EVERY OTHER PAPER KEEPS THE PLAIN NUMBER. This was asked of the
-         * challan alone, and `qty` is shared with the invoice, the purchase and
-         * the order sheet -- changing it everywhere would put units on three
-         * papers nobody asked about. Scoping by the template's own docType also
-         * means a clerk's saved challan layout naming `qty` prints this way
-         * without being migrated.
-         */
-        case 'qty': {
-          const quantity = thousandSeparator(num(row?.qty));
-          // The Delivery History prints its unit too, as its old sheet did.
-          return (template?.docType === 'sales_challan' || template?.docType === 'delivery_history') &&
-            !blank(row?.unit)
-            ? `${quantity} ${row.unit}`
-            : quantity;
-        }
-        case 'bag':
-        case 'price':
-          return thousandSeparator(num(row?.[key]));
-        case 'warranty_days':
-          return num(row?.warranty_days) ? `${num(row.warranty_days)} days` : '';
-        case 'vehicle_no':
-          // ⚠️ Named here rather than left to the default below, which returns
-          // String(raw) -- the stored text exactly as typed. That is what put
-          // "dmt-13-1641" in a column of "DMT-11-7226" on a delivered order
-          // sheet: down a column of registration numbers, which is the only
-          // reason they are printed, a case difference reads as a different
-          // lorry rather than the same one typed in a hurry.
-          return plate(row?.vehicle_no);
-        default: {
-          // The same union as the info band above: a declared format first,
-          // then the plain numeric columns.
-          // A field offered under an alias (`product_description`) reads the
-          // one row key that holds the fact -- see sourceKeyFor.
-          const source = sourceKeyFor(key);
-          if (fieldFormat(key)?.format) return declared(key, row?.[source], row);
-
-          const raw = row?.[source];
-
-          if (blank(raw)) return '';
-
-          // Any other column the catalogue calls a number -- an order's
-          // Received and Due among them. Listing them above by name would have
-          // meant editing this switch for every paper added.
-          return isNumericLineField(key) ? thousandSeparator(num(raw)) : String(raw);
-        }
-      }
-    };
-
+    /** One cell of the product table -- see paperCellText. */
+    const localPaper = template?.language === 'local' || getCurrentLanguage() !== 'en';
+    const cell = (row: any, index: number, key: string): string =>
+      paperCellText(row, index, key, template?.docType, localPaper);
     /**
      * The LINES a cell holds, where it holds lines rather than a value.
      *
@@ -931,14 +1017,6 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
      * empty line box would step the row up and down the page for nothing, and
      * the same rule already governs a column's subField.
      */
-    const lines = (row: any, key: string): string[] | null => {
-      const raw = row?.[key];
-      if (!Array.isArray(raw)) return null;
-
-      return raw
-        .map((entry) => String(entry ?? '').trim())
-        .filter((entry) => entry !== '');
-    };
 
     /* -------------------------------------------------------------- */
     /* Bands                                                          */
@@ -1826,6 +1904,15 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
             <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', whiteSpace: 'nowrap', display: 'inline-block' }}>
               {caption(column.label, fieldName(column.field))}
             </span>
+          ) : ['order_list', 'sales_ledger', 'purchase_ledger'].includes(String(template.docType)) ? (
+            // The papers whose screen follows them: a heading names every fact
+            // stacked in its cells -- "Order No.|Order Rate|Order Date" is three
+            // lines, as on the screen (paperScreenColumns.tsx).
+            headingLines(caption(column.label, fieldName(column.field))).map((line, lineIndex) => (
+              <span key={lineIndex} className="block">
+                {line}
+              </span>
+            ))
           ) : (
             caption(column.label, fieldName(column.field))
           )}
@@ -1979,93 +2066,21 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                    * wants its second line quiet again would need an option of
                    * its own; there is none.
                    */
-                  // One field, or several -- "card_no,designation" -- each on a line of its own;
-                  // a field with nothing to say on this row adds no line.
-                  const subLines = (column.subField ? column.subField.split(',') : [])
-                    .map((key) => String(cell(row, startIndex + rowIndex, key.trim()) ?? '').trim())
-                    .filter(Boolean);
+                  // Everything the cell says, worked out once for the paper and the screen alike.
+                  const {
+                    subLines,
+                    composed,
+                    stacked,
+                    ruledLines,
+                    ledgerProductCount,
+                    singleItem,
+                    singleItemFigure,
+                  } = paperCellParts(row, startIndex + rowIndex, column, template?.docType, localPaper);
 
                   // ⚠️ The rate column only, and only where it disagrees with
                   // the order. Marked in the paper's own black -- bold, with an
-                  // asterisk -- and not in colour: these sheets go out on a
-                  // laser printer, which renders red as a grey no darker than
-                  // the figures around it, and go on to be photocopied. Both
-                  // markings survive both.
+                  // asterisk -- and not in colour (see offRate).
                   const marked = column.field === 'price' && offRate(row);
-
-                  // A column WRITTEN from the row's product facts the way the
-                  // column's own pattern says -- one line of them or a stack.
-                  // A figure token is written as the column of that name
-                  // would write it -- thousands separated -- and any other
-                  // token as its text.
-                  const composed = composeProduct(row, column, (key, raw) =>
-                    isNumericLineField(key) && !blank(raw) ? thousandSeparator(num(raw)) : String(raw ?? ''),
-                  );
-
-                  /**
-                   * A column of lines, on a ledger -- see `lines` above.
-                   *
-                   * ⚠️ THE ROW'S OWN LINES WIN WHERE THE PATTERN WROTE NOTHING.
-                   * A layout saved before the ledger got its own composed column
-                   * still points at `product_lines`, whose pattern names the
-                   * invoice's product facts (brand, category, serial) -- facts a
-                   * ledger row does not carry, so the pattern composes to
-                   * nothing and the cell printed blank. The adapter DOES put a
-                   * block of ready-made lines on the row, so where the composed
-                   * pattern came up empty the row's own lines are drawn instead.
-                   * A pattern that wrote something is never overridden, so this
-                   * is a floor rather than a preference.
-                   */
-                  const stacked =
-                    composed && composed.length
-                      ? isStackedComposed(column)
-                        ? composed
-                        : null
-                      : lines(row, column.field);
-
-                  /**
-                   * A ledger row's rules, carried across the cells that stack
-                   * products.
-                   *
-                   * ⚠️ THE PRODUCT CELL HAS LINES ITS NEIGHBOURS HAVE NOT: the
-                   * account above the products and the note below them. Every
-                   * other stacked cell is exactly one line per product, so
-                   * without standing those lines in -- a blank line of the same
-                   * height -- a rule under the products sits half a line off in
-                   * the figures beside it. With the cells holding the same
-                   * number of lines, every cell draws its rule in the same
-                   * place: under every line but the last.
-                   *
-                   * Scoped to the two ledgers, and to a row that carries
-                   * products: no other paper stacks per-product figures, and a
-                   * branch that has switched product information off has
-                   * nothing to rule.
-                   */
-                  const ledgerProductCount =
-                    isLedgerPaper && Array.isArray(row?.products)
-                      ? row.products.length
-                      : 0;
-
-                  // ⚠️ ONE ITEM, ONE CELL -- the Purchase Ledger screen's rule.
-                  // A single product has no lines to keep level, so its figures
-                  // print without stand-ins or rules, centred in the row, the
-                  // way the screen shows them. Purchase only: the Sales Ledger
-                  // screen still rules its single lines, and its paper follows.
-                  const singleItem =
-                    template.docType === 'purchase_ledger' && ledgerProductCount === 1;
-                  const singleItemFigure =
-                    singleItem && LEDGER_LINE_LIST_FIELDS.has(String(column.field));
-
-                  const ruledLines: Array<string | null> | null =
-                    stacked && ledgerProductCount > 0 && !singleItem
-                      ? LEDGER_LINE_LIST_FIELDS.has(String(column.field))
-                        ? [
-                            ...(blank(row?.coa_name) ? [] : [null]),
-                            ...stacked,
-                            ...(blank(row?.notes) ? [] : [null]),
-                          ]
-                        : stacked
-                      : stacked;
 
                   return (
                     <td
@@ -2400,9 +2415,16 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
               {isLast ? closingBands.map(renderBand) : null}
 
               {template.showFooter ? (
+                /* ⚠️ PINNED WHEN THE PAPER DID NOT CUT ITS OWN PAGES (Rows 0): the
+                   whole report is one block and the browser breaks the sheets, so
+                   a line left in the flow printed once, right under the last row
+                   on the last sheet. Pinned, it stands at the foot of every sheet
+                   -- CashBookPrint's rule. A numbered run keeps the in-flow line,
+                   held at each sheet's foot by mt-auto, and says which page. */
                 <PrintFooter
-                  page={pageIndex + 1}
-                  total={pages.length}
+                  fixed={pages.length === 1 && !preview}
+                  page={pages.length === 1 && !preview ? undefined : pageIndex + 1}
+                  total={pages.length === 1 && !preview ? undefined : pages.length}
                   fontSize={template.fontSize}
                   hidePrintedAt={printsADateAlready}
                 />

@@ -15,7 +15,7 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiRefreshCw, FiX, FiPlus, FiShoppingBag } from 'react-icons/fi';
+import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiRefreshCw, FiX, FiPlus, FiShoppingBag, FiLock, FiUnlock } from 'react-icons/fi';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
@@ -46,9 +46,11 @@ import { ORDER_LIST_SUCCESS } from '../../constant/constant/constant';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import { render } from 'react-dom';
 import { isUserFeatureEnabled } from '../../utils/userFeatureSettings';
-import ActionButtons from '../../utils/fields/ActionButton';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import { RowAction, RowActions, rowActionsWidth } from '../../utils/fields/RowActions';
+import { orderListPaperCards, paperToOrderColumns } from './orderListPaperColumns';
+import { PAPER_TABLE_CLASS, paperTableColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
+import { orderListCardValues, toOrderListDocumentData } from '../../utils/print-designer/papers/orderListPapers';
 
 const ORDERS_LIST_STATE_KEY = 'orders-list-state';
 
@@ -955,6 +957,16 @@ const Orders = () => {
     ];
   }, [summary]);
 
+  // The branch's saved Order List paper (Paper Layout), when there is one: the
+  // table, its summary cards and the list print are drawn from it. None saved:
+  // the screen's own columns, cards and OrdersPrint, as before.
+  const orderListTemplate = usePaperTemplate('order_list', settings?.data?.branch?.id);
+  const orderListPaper = paperTableColumns(orderListTemplate);
+  const cardItems = useMemo(
+    () => (orderListTemplate ? orderListPaperCards(orderListTemplate, orderListCardValues(summary)) : summaryItems),
+    [orderListTemplate, summary, summaryItems],
+  );
+
   const footerRows = useMemo(
     () => [
       [
@@ -969,7 +981,7 @@ const Orders = () => {
               reader has to reach for.
             */
             <div className="flex flex-nowrap items-stretch justify-center gap-1 overflow-x-auto xl:gap-2">
-              {summaryItems.filter((item) => item.value !== '-').map((item) => (
+              {cardItems.filter((item) => item.value !== '-').map((item) => (
                 <div
                   key={item.key}
                   className={`shrink-0 rounded border px-1.5 py-1 text-left shadow-sm sm:px-2 xl:min-w-[140px] xl:px-3 xl:py-2 ${
@@ -993,7 +1005,7 @@ const Orders = () => {
         },
       ],
     ],
-    [summaryItems],
+    [cardItems],
   );
 
   const orderTypeLabel = useMemo(() => {
@@ -1010,6 +1022,21 @@ const Orders = () => {
       setPrintRows([]);
     },
   });
+
+  const [listDoc, setListDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const listDocRef = useRef<HTMLDivElement>(null);
+  const printListDoc = useReactToPrint({
+    contentRef: listDocRef,
+    documentTitle: 'Order List',
+    onAfterPrint: () => setListDoc(null),
+  });
+  useEffect(() => {
+    if (!listDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printListDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listDoc]);
 
   const handleTransactionPrint = useReactToPrint({
     contentRef: transactionPrintRef,
@@ -1197,15 +1224,50 @@ const Orders = () => {
       clearPendingListPrint();
 
       const response = await httpService.get(
-        `${API_ORDERS_LIST_URL}?page=1&per_page=${Math.max(totalRows, perPage, 1)}&search=${encodeURIComponent(searchFilter)}&order_type=${encodeURIComponent(orderType)}&order_for=${encodeURIComponent(selectedLedger?.value ?? '')}&product_id=${encodeURIComponent(selectedProductOption?.value ?? '')}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}`,
+        `${API_ORDERS_LIST_URL}?page=1&per_page=${Math.max(totalRows, perPage, 1)}&search=${encodeURIComponent(searchFilter)}&order_type=${encodeURIComponent(orderType)}&order_for=${encodeURIComponent(selectedLedger?.value ?? '')}&product_id=${encodeURIComponent(selectedProductOption?.value ?? '')}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&status=${encodeURIComponent(String(orderStatus ?? ''))}`,
       );
 
-      const payload =
-        response?.data?.data?.data ??
-        response?.data?.data ??
-        [];
+      // ⚠️ The list answers { data: { data: <paginator>, summary } }, and the rows
+      // are the PAGINATOR's `data` -- one level further down than this read. It
+      // took the paginator object, found it was not an array, and printed an
+      // empty table under the cards (the slice reads the same shape correctly).
+      const root = response?.data?.data ?? {};
+      const paginator = root?.data ?? root;
+      const rows = Array.isArray(paginator) ? paginator : Array.isArray(paginator?.data) ? paginator.data : [];
 
-      setPrintRows(Array.isArray(payload) ? payload : []);
+      // The saved Order List paper where there is one; any failure falls
+      // through to the built-in sheet. Rows and Font are the toolbar's.
+      let layout: any = null;
+      try {
+        const layoutResponse = await httpService.get(`${API_PRINT_TEMPLATE_URL}/order_list`, {
+          params: { branch_id: settings?.data?.branch?.id },
+        });
+        layout = layoutResponse?.data?.data?.data?.layout ?? null;
+      } catch {
+        layout = null;
+      }
+
+      if (layout) {
+        const template = normalizeTemplate(layout, 'order_list');
+        const filterLine = [
+          orderTypeLabel && orderTypeLabel !== 'All' ? `Order Type: ${orderTypeLabel}` : null,
+          startDate || endDate ? `${formatAppDate(startDate) || startDate || ''} to ${formatAppDate(endDate) || endDate || ''}` : null,
+          searchFilter ? `Search: ${searchFilter}` : null,
+        ]
+          .filter(Boolean)
+          .join('  |  ');
+        setListDoc({
+          template: {
+            ...template,
+            ...(Number(printRowsPerPage) > 0 ? { rowsPerPage: Number(printRowsPerPage) } : {}),
+            ...(Number(printFontSize) > 0 ? { fontSize: Number(printFontSize) } : {}),
+          },
+          data: toOrderListDocumentData(rows, filterLine, summary),
+        });
+        return;
+      }
+
+      setPrintRows(rows);
       listPrintTimeoutRef.current = window.setTimeout(() => {
         listPrintTimeoutRef.current = null;
         handlePrint();
@@ -1227,13 +1289,15 @@ const Orders = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: '#',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'order_for',
       header: 'Order for',
+      // The whole name and address, wrapped: the Table truncates by default.
+      cellClass: 'whitespace-normal! break-words',
       render: (data: any) => (
         <>
         <span className='block'>{data.order_for}</span>
@@ -1440,20 +1504,20 @@ const Orders = () => {
     {
       key: 'action',
       header: 'Action',
-      // At most: one "start from this order" chip, print, edit, the switch.
-      width: rowActionsWidth(4, { toggle: true }),
+      // One ⋮ on every row; everything is in its list: Print, start an invoice or
+      // project purchase where the order allows it, Edit, Close / Reopen (owner, 2026-12-27).
+      width: rowActionsWidth(1),
       headerClass: 'text-center',
       render: (data: any) => (
         <RowActions>
-          {/* Only a sales order with something still to deliver can start an
-              invoice; a purchase order or a fully delivered one gets no button. */}
+          <RowAction
+            kind="print"
+            disabled={printingOrderId === data?.id}
+            onClick={() => void handleOrderTransactionPrint(data)}
+          />
+          {/* Only a sales order with something still to deliver can start an invoice. */}
           {Number(data?.order_type) === 2 && getOrderRemainingQuantity(data) > 0 ? (
-            <RowAction
-              icon={FiFilePlus}
-              tone="success"
-              title="Create sales invoice from this order"
-              onClick={() => handleCreateInvoice(data)}
-            />
+            <RowAction icon={FiFilePlus} tone="success" title={t('uiLabel.Create sales')} onClick={() => handleCreateInvoice(data)} />
           ) : null}
           {canProjectPurchaseFromOrder && Number(data?.order_type) === 1 && getOrderRemainingQuantity(data) > 0 ? (
             <RowAction
@@ -1463,24 +1527,33 @@ const Orders = () => {
               onClick={() => handleCreateProjectPurchase(data)}
             />
           ) : null}
-          <RowAction
-            kind="print"
-            title="Open print page"
-            disabled={printingOrderId === data?.id}
-            onClick={() => void handleOrderTransactionPrint(data)}
-          />
-          <ActionButtons
-            row={data}
-            showEdit={true}
-            handleEdit={handleOrderEdit}
-            showDelete={false}
-            showToggle={true}
-            handleToggle={() => setOrderToToggle(data)}
-          />
+          <RowAction kind="edit" onClick={() => handleOrderEdit(data)} />
+          {/* The old on/off switch: an open order (status 1) can be closed, a closed one reopened. */}
+          {Number(data?.status) === 1 ? (
+            <RowAction icon={FiLock} tone="danger" title={t('uiLabel.Close order')} onClick={() => setOrderToToggle(data)} />
+          ) : (
+            <RowAction icon={FiUnlock} tone="success" title={t('uiLabel.Reopen order')} onClick={() => setOrderToToggle(data)} />
+          )}
         </RowActions>
       ),
     },
   ];
+
+  // A saved Order List paper decides the table: its columns, then Action. The
+  // summary cards below span the paper's columns instead of the screen's seven.
+  const tableColumns = orderListPaper
+    ? [
+        ...paperToOrderColumns(orderListTemplate!, (data: any) =>
+          navigate(
+            `/orders/delivery-history?order=${encodeURIComponent(data.id ?? '')}` +
+              `&order_no=${encodeURIComponent(data.order_number ?? '')}`,
+          ),
+        ),
+        ...columns.filter((column) => column.key === 'action'),
+      ]
+    : columns;
+  // The cards span the whole table, Action column included.
+  const tableFooterRows = footerRows.map((row) => row.map((cell) => ({ ...cell, colSpan: tableColumns.length })));
 
 
   return (
@@ -1782,7 +1855,13 @@ const Orders = () => {
 
       <div className="relative overflow-x-auto">
         {orders.isLoading == true ? <Loader /> : ''}
-        <Table columns={columns} data={tableData} className="" footerRows={footerRows} />
+        <Table
+          columns={tableColumns}
+          data={tableData}
+          className=""
+          tableClassName={orderListTemplate ? PAPER_TABLE_CLASS : undefined}
+          footerRows={tableFooterRows}
+        />
 
         {/* Pagination Controls */}
         {totalPages > 1 ? (
@@ -1795,6 +1874,12 @@ const Orders = () => {
           ''
         )}
       </div>
+
+      {listDoc ? (
+        <div className="hidden">
+          <DocumentPrint ref={listDocRef} template={listDoc.template} data={listDoc.data} />
+        </div>
+      ) : null}
 
       <div className="hidden">
         <OrdersPrint
@@ -1890,7 +1975,7 @@ const Orders = () => {
                 <table className="w-full text-sm text-left text-gray-700 dark:text-gray-300">
                   <thead className={`${TABLE_HEAD} text-xs uppercase`}>
                     <tr>
-                      <th className="px-3 py-2 text-center">Sl. No.</th>
+                      <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                       <th className="px-3 py-2">Company Name</th>
                       <th className="px-3 py-2 text-right">Order Qty</th>
                       <th className="px-3 py-2 text-right">Order Rate</th>
@@ -1906,7 +1991,7 @@ const Orders = () => {
                           key={item.id ?? index}
                           className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                         >
-                          <td className="px-3 py-2 text-center">
+                          <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">
                             {item.serial ?? index + 1}
                           </td>
                           <td className="px-3 py-2">
@@ -1948,7 +2033,7 @@ const Orders = () => {
         show={orderToToggle !== null}
         title="Confirm Action"
         message={`Are you sure you want to ${Number(orderToToggle?.status) === 1 ? 'close' : 'reopen'} the order ${orderToToggle?.order_number ?? ''}?`}
-        confirmLabel={Number(orderToToggle?.status) === 1 ? 'Close' : 'Reopen'}
+        confirmLabel={t('uiLabel.Yes')}
         className={Number(orderToToggle?.status) === 1 ? '' : 'bg-success hover:opacity-90'}
         onCancel={() => setOrderToToggle(null)}
         onConfirm={() => {

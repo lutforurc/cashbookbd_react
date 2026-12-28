@@ -42,6 +42,8 @@ import {
   LEDGER_PRODUCT_TOKENS,
   composedPattern,
   isComposedField,
+  SCREEN_LINE_COLORS,
+  LINE_COLOR_DOC_TYPES,
   DEFAULT_ORDER_ITEM_COLUMNS,
   unitFittingsColumns,
 } from '../../../utils/print-designer/printTemplate';
@@ -357,7 +359,10 @@ const ComposedPattern: React.FC<{
   /** The facts the buttons offer -- the product's, or the paper's whole line catalogue. */
   tokens: { key: string; name: string }[];
   onChange: (pattern: string) => void;
-}> = ({ stacked, pattern, tokens, onChange }) => {
+  /** A colour per pattern line, for the web table only; left out where the paper offers none. */
+  colors?: string[];
+  onColors?: (colors: string[] | undefined) => void;
+}> = ({ stacked, pattern, tokens, onChange, colors, onColors }) => {
   const boxRef = React.useRef<HTMLTextAreaElement & HTMLInputElement>(null);
 
   const insert = (token: string) => {
@@ -416,6 +421,37 @@ const ComposedPattern: React.FC<{
       <span className="text-[0.65rem] text-slate-400">
         Anything in [ ] prints only when a token inside it has a value: [({'{code}'})] gives (A-17) or nothing.
       </span>
+      {/* ⚠️ SCREEN ONLY: the web table paints a line in its colour; the paper
+          stays black (owner, 2026-12-27). One choice per line of the box above. */}
+      {stacked && onColors ? (
+        <div className="flex flex-col gap-1">
+          <span className="text-[0.65rem] uppercase tracking-wide text-slate-400">
+            Line colour — on the web table only, not on paper
+          </span>
+          {pattern.split('\n').map((line, index) =>
+            line.trim() ? (
+              <div key={index} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate font-mono text-[0.65rem]">{line}</span>
+                <Select
+                  value={colors?.[index] ?? ''}
+                  onChange={(event) => {
+                    const next = pattern.split('\n').map((_, at) => (at === index ? event.target.value : colors?.[at] ?? ''));
+                    onColors(next.some(Boolean) ? next : undefined);
+                  }}
+                  className={`${CONTROL} w-28!`}
+                >
+                  <option value="">Default</option>
+                  {SCREEN_LINE_COLORS.map((color) => (
+                    <option key={color.key} value={color.key}>
+                      {color.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ) : null,
+          )}
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -1220,6 +1256,9 @@ export const TableBandEditor: React.FC<{
                         : PRODUCT_TOKENS
                 }
                 onChange={(pattern) => update(index, { pattern })}
+                {...(LINE_COLOR_DOC_TYPES.has(docType)
+                  ? { colors: column.lineColors, onColors: (lineColors) => update(index, { lineColors }) }
+                  : {})}
               />
             ) : null}
             </>

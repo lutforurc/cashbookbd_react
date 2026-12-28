@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiBook, FiSearch, FiPlus } from 'react-icons/fi';
+import { FiSearch, FiPlus } from 'react-icons/fi';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -14,7 +14,6 @@ import { useLanguage } from '../../../../i18n/useLanguage';
 import { displayName } from '../../../../i18n/displayName';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { RowAction, RowActions } from '../../../utils/fields/RowActions';
 
 const CoaL1 = () => {
     const { t } = useTranslation();
@@ -91,20 +90,8 @@ const CoaL1 = () => {
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (data: any) => (
-                <RowActions>
-                    <>
-                        {1 === 2 ? (
-                            <>
-                                <RowAction icon={FiBook} tone="primary" onClick={() => { }} />
-                                <RowAction kind="edit" onClick={() => { }} />
-                                <RowAction kind="delete" onClick={() => { }} />
-                            </>
-                        ) : 
-                        <>
-                        {t("uiLabel.Don't have permission")}
-                        </>}
-                    </>
-                </RowActions>
+                // Level 1 heads are fixed: nothing to edit or delete, only this note.
+                <span className="text-xs">{t("uiLabel.Don't have permission")}</span>
             ),
         },
     ];

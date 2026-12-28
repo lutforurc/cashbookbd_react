@@ -220,3 +220,34 @@ export const toLedgerDocumentData = ({
     products,
   };
 };
+
+/**
+ * Every screen row as a `ledger` paper row, for the screen drawn from its saved
+ * paper (paperScreenColumns.tsx). Index for index with `rows`.
+ *
+ * A voucher row is the row the print gets (toLedgerDocumentData's own). A
+ * summary row -- Opening, Range Total, Total, Balance -- which the paper never
+ * lists, is written with the same keys: its name as the description, its
+ * figures in debit, credit and the balance, the rest blank. `summary` marks it,
+ * so the screen can leave the Sl. No. empty on it.
+ */
+export const toLedgerScreenRows = (rows: any[], showBranchName: boolean): any[] => {
+  const all = Array.isArray(rows) ? rows : [];
+  const vouchers = toLedgerDocumentData({ rows: all, showBranchName }).products ?? [];
+  let next = 0;
+  return all.map((row) => {
+    if (!NON_VOUCHER_NAMES.has(String(row?.name || '').trim())) return vouchers[next++];
+    const name = getLedgerRowName(row);
+    return {
+      summary: true,
+      name,
+      remarks: '',
+      branch_name: '',
+      description_lines: [name],
+      description_flat: name,
+      debit: num(row?.debit),
+      credit: num(row?.credit),
+      running_balance: row?.running_balance === '' || row?.running_balance === undefined ? row?.running_balance : num(row.running_balance),
+    };
+  });
+};

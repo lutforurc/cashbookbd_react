@@ -32,6 +32,7 @@ import { fetchGeneralLedger } from "./generalLedgerSlice";
 import GeneralLedgerPrint from "./GeneralLedgerPrint";
 import { useSavedPaper } from "../../../utils/print-designer/useSavedPaper";
 import { toGeneralLedgerDocumentData } from "../../../utils/print-designer/papers/generalLedgerPapers";
+import { PAPER_TABLE_CLASS, paperFootRow, paperToScreenColumns, usePaperTemplate } from "../../../utils/print-designer/paperScreenColumns";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import httpService from "../../../services/httpService";
 import {
@@ -558,6 +559,37 @@ const GeneralLedger = (user: any) => {
     },
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS EVERY ACCOUNT'S TABLE. Where the branch has a
+   * General Ledger layout, each table shows its columns, names, lines and Own
+   * format -- the cells the print writes (paperScreenColumns.tsx) -- with the
+   * Opening row first and the Total and Closing lines under the paper's own
+   * figure columns. Each row carries its paper row as `__paper`. The voucher
+   * number still opens the voucher. No layout: the screen's own columns.
+   */
+  const glPaper = usePaperTemplate("general_ledger", undefined);
+  const glColumns: any[] | null = glPaper
+    ? paperToScreenColumns(glPaper, {
+        rowOf: (data) => data?.__paper,
+        linkFor: (data, row, line) =>
+          !data?.__opening && data?.vr_no && line === String(row?.gl_vr_no ?? "") ? () => openVoucher(data) : undefined,
+      })
+    : null;
+  const glPaperRows = (account: any): any[] =>
+    (toGeneralLedgerDocumentData(
+      [account],
+      {},
+      { branch: "", period: "", accountsHead: "", basis: "" },
+      {
+        opening: t("uiLabel.Opening Balance"),
+        total: t("uiLabel.Total"),
+        closing: t("uiLabel.Closing Balance"),
+        codeLine: (code) => code,
+        balanceText: (value, type) => balanceText(Number(value), type),
+        dateText: (value) => (value ? formatDayMonthYear(value) : "-"),
+      },
+    ).products ?? []).filter((row: any) => !row.__heading);
+
   return (
     <>
       <HelmetTitle title={t("tabLabel.General Ledger")} />
@@ -825,11 +857,13 @@ const GeneralLedger = (user: any) => {
                 balance_type: Number(account.opening_balance) >= 0 ? "Dr" : "Cr",
               };
 
+              const paperRows = glPaper ? glPaperRows(account) : [];
               const tableRows = [
-                openingRow,
-                ...(account.rows || []).map((row: any) => ({
+                { ...openingRow, __paper: paperRows[0] },
+                ...(account.rows || []).map((row: any, index: number) => ({
                   ...row,
                   key: `${account.coa4_id}-${row.atd_id}`,
+                  __paper: paperRows[index + 1],
                 })),
               ];
 
@@ -858,10 +892,22 @@ const GeneralLedger = (user: any) => {
 
                   <div className="space-y-3 p-5" style={{ fontSize: `${fontSize}px` }}>
                     <Table
-                      columns={columns}
+                      columns={glColumns ?? columns}
+                      tableClassName={glColumns ? PAPER_TABLE_CLASS : undefined}
                       data={tableRows}
                       noDataMessage={t("reportUiA.generalLedger.noTxPeriod")}
-                      footerRows={[
+                      footerRows={glPaper ? [
+                        paperFootRow(
+                          glPaper,
+                          {
+                            gl_debit: amount(Number(account.debit || 0)),
+                            gl_credit: amount(Number(account.credit || 0)),
+                            gl_balance: balanceText(Number(account.closing_balance || 0)),
+                          },
+                          t("uiLabel.Total"),
+                        ),
+                        paperFootRow(glPaper, { gl_balance: balanceText(Number(account.closing_balance || 0)) }, t("uiLabel.Closing Balance")),
+                      ] : [
                         [
                           { label: t("uiLabel.Total"), colSpan: 3, className: "text-right" },
                           {

@@ -675,7 +675,7 @@ const ProductIn = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+              <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
               <th className="px-2 py-2">{t('uiLabel.Product')}</th>
               <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
               <th className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
@@ -694,7 +694,7 @@ const ProductIn = () => {
 
               return (
                 <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
-                  <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
+                  <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
                     {index + 1}
                   </td>
                   <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">

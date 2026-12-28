@@ -19,6 +19,9 @@ import { fetchBrandDdl } from './brand/brandSlice';
 import { fetchStockAlertProducts, StockAlertType } from './stockAlertSlice';
 import { formatDayMonthYear, formatDaySpan } from '../../utils/utils-functions/formatDate';
 import StockAlertPrint from './StockAlertPrint';
+import { useCashBankPaper } from '../reports/cashbook/useCashBankPaper';
+import { toStockAlertData } from '../../utils/print-designer/papers/inventoryPapers';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../utils/print-designer/paperScreenColumns';
 import { FIELD_BASE } from '../../../theme/fieldStyles';
 import { Input } from '../../utils/fields/FormControls';
 import { useTranslation } from 'react-i18next';
@@ -371,6 +374,53 @@ const StockAlertProducts = ({ alertType }: Props) => {
     documentTitle: meta.title,
   });
 
+  // The branch's saved stock_alert Paper Layout where there is one; StockAlertPrint where not.
+  const paper = useCashBankPaper('stock_alert', meta.title);
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toStockAlertData({
+          rows,
+          // StockAlertPrint heads the slow-moving sheet with its Days Idle; the negative one has none.
+          period: alertType === 'slowMoving' ? `${t('uiLabel.Days Idle')}: ${formatQuantity(days || 0)}` : '',
+          alertType: meta.title,
+          status: () => meta.statusLabel,
+          dateText: (value) => formatDayMonthYear(value),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(printRowsPerPage), fontSize: Number(printFontSize) },
+    );
+  };
+
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE -- on the two alerts that print
+   * (Negative, Slow Moving), the only ones the stock_alert paper is laid out
+   * for. Its columns, names, lines and Own format are the cells the print
+   * writes (paperScreenColumns.tsx); the Status line keeps its badge colour.
+   * The other alerts, or no layout: the screen's own columns, as before.
+   */
+  const listPaper = usePaperTemplate('stock_alert', undefined);
+  const listPaperRows = useMemo(() => {
+    if (!listPaper || !canPrint) return null;
+    const adapted = toStockAlertData({
+      rows,
+      period: '',
+      alertType: meta.title,
+      status: () => meta.statusLabel,
+      dateText: (value) => formatDayMonthYear(value),
+    }).products;
+    return new Map<any, any>(rows.map((row: any, index: number) => [row, adapted?.[index]]));
+  }, [listPaper, canPrint, rows, meta.title, meta.statusLabel]);
+  const shownColumns =
+    listPaper && listPaperRows
+      ? paperToScreenColumns(listPaper, {
+          rowOf: (data) => listPaperRows.get(data),
+          serialOf: (_data, index) => (page - 1) * perPage + index + 1,
+          lineClass: (_data, _row, _line, column) =>
+            column.field === 'sa_status' ? `inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${meta.statusClass}` : '',
+        })
+      : columns;
+
   const handlePrintRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = Number(event.target.value);
     setPrintRowsPerPage(Number.isFinite(value) && value > 0 ? value : 0); // cleared box = All
@@ -503,7 +553,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
                 />
                 <PrintButton
                   label={t('uiLabel.Print')}
-                  onClick={handlePrint}
+                  onClick={printWithPaper}
                   className="flex-1 sm:flex-none"
                   disabled={rows.length === 0}
                 />
@@ -524,7 +574,8 @@ const StockAlertProducts = ({ alertType }: Props) => {
 
         <div className="hidden md:block">
           <Table
-            columns={columns}
+            columns={shownColumns}
+            tableClassName={shownColumns !== columns ? PAPER_TABLE_CLASS : undefined}
             data={rows}
             noDataMessage={meta.empty}
             rowClassName={(row: any) => (isHighlighted(row) ? meta.highlightClass : '')}
@@ -647,6 +698,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             />
           </div>
         ) : null}
+        {paper.node}
       </div>
     </div>
   );

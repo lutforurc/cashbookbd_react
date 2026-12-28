@@ -466,7 +466,7 @@ const CustomerSalesReport = (user: any) => {
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
             <tr>
-              <th className={`${cell} w-[60px] text-center font-semibold`}>{t('uiLabel.SL')}</th>
+              <th className={`${cell} w-14 whitespace-nowrap text-center font-semibold`}>#</th>
               <th className={`${cell} w-[130px] text-left font-semibold`}>{t('uiLabel.Brand')}</th>
               <th className={`${cell} w-[130px] text-left font-semibold`}>{t('uiLabel.Group')}</th>
               <th className={`${cell} w-[130px] text-left font-semibold`}>{t('uiLabel.Category')}</th>
@@ -525,7 +525,7 @@ const CustomerSalesReport = (user: any) => {
 
                 return (
                   <tr key={row.key} className="hover:bg-indigo-50 dark:hover:bg-gray-700">
-                    <td className={`${cell} text-center`}>{row.sl}</td>
+                    <td className={`${cell} whitespace-nowrap text-center`}>{row.sl}</td>
                     <td className={cell}>{line.brand_name || '-'}</td>
                     <td className={cell}>{line.group_name || '-'}</td>
                     <td className={cell}>{line.category_name || '-'}</td>

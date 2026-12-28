@@ -125,7 +125,7 @@ const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
               <table className="mt-3">
                 <thead>
                   <tr>
-                    <th style={{ fontSize: fs }}>{t('uiLabel.SL')}</th>
+                    <th style={{ fontSize: fs, width: "1%", whiteSpace: "nowrap", textAlign: "center" }}>#</th>
                     <th style={{ fontSize: fs }} className="text-left">{t('uiLabel.Employee')}</th>
                     <th style={{ fontSize: fs }}>{t('uiLabel.Basic Salary')}</th>
                     <th style={{ fontSize: fs }}>{t('uiLabel.Bonus %')}</th>
@@ -142,7 +142,7 @@ const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
                     const dueAmount = Number(row.bonus_amount || 0) - Number(row.payment_amount || 0);
                     return (
                       <tr key={idx}>
-                        <td style={{ fontSize: fs, textAlign: "center" }}>{history.serial_no ?? idx + 1}</td>
+                        <td style={{ fontSize: fs, width: "1%", whiteSpace: "nowrap", textAlign: "center" }}>{history.serial_no ?? idx + 1}</td>
                         <td style={{ fontSize: fs }}>
                           <span className="block leading-tight">{history.name || "-"}</span>
                           <span className="block leading-tight">{history.designation_name || "-"}</span>

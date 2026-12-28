@@ -458,7 +458,7 @@ const ProductionSalesReturn = () => {
               <table className={`w-full text-sm text-[rgb(var(--c-text))] ${TABLE_BODY}`}>
                 <thead className={TABLE_HEAD}>
                   <tr className="text-[13px]">
-                    <th className="w-12 px-3 py-2 text-center font-semibold">{t('production.salesReturn.sl')}</th>
+                    <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center font-semibold">#</th>
                     <th className="px-3 py-2 text-left font-semibold">{t('production.salesReturn.product')}</th>
                     <th className="px-3 py-2 text-right font-semibold">{t('production.salesReturn.qty')}</th>
                     <th className="px-3 py-2 text-right font-semibold">{t('production.salesReturn.refundPrice')}</th>
@@ -473,7 +473,7 @@ const ProductionSalesReturn = () => {
                       key={row.id}
                       className={`border-t border-[rgb(var(--c-border))] ${editingLineId === row.id ? 'bg-primary/5 dark:bg-white/5' : ''}`}
                     >
-                      <td className="px-3 py-1.5 text-center text-[rgb(var(--c-text-muted))]">{index + 1}</td>
+                      <td className="w-[1%] whitespace-nowrap px-2 py-1.5 text-center text-[rgb(var(--c-text-muted))]">{index + 1}</td>
                       <td className="px-3 py-1.5 font-medium">
                         {row.name}
                         {/* Price 0 IS the free row -- the server reads it the same

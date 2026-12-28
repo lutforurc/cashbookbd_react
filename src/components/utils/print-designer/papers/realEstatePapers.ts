@@ -44,6 +44,7 @@ export const BUYER_DUES_LINE_FIELDS: FieldDef[] = [
   { key: 'bd_next_date', name: 'Next Due Date', group: 'line' },
   { key: 'bd_next_amount', name: 'Next Due Amount', group: 'line', numeric: true, format: 'money' },
   { key: 'bd_overdue', name: 'Overdue', group: 'line', numeric: true, format: 'money' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const buyerDuesPaper = (): PrintTemplate =>
@@ -94,6 +95,7 @@ export const SOLD_UNIT_LINE_FIELDS: FieldDef[] = [
   { key: 'su_total', name: 'Total', group: 'line', numeric: true, format: 'money' },
   { key: 'su_received', name: 'Received', group: 'line', numeric: true, format: 'money' },
   { key: 'su_due', name: 'Due', group: 'line', numeric: true, format: 'money' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const soldUnitPaper = (): PrintTemplate =>
@@ -300,6 +302,7 @@ export const INSTALLMENT_STATEMENT_LINE_FIELDS: FieldDef[] = [
   { key: 'ist_mode', name: 'Mode', group: 'line' },
   { key: 'ist_covers', name: 'Covers', group: 'line' },
   { key: 'ist_allocations', name: 'Allocations', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const installmentStatementPaper = (): PrintTemplate =>

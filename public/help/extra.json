@@ -88,7 +88,7 @@
     "video": "",
     "intro": "একজন কর্মচারীর ঋণের লেনদেন নির্দিষ্ট সময়ে দেখা ও ছাপা হয়।",
     "sections": [
-      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "Sl. No, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে। কিস্তি দেওয়া ঋণের Received অঙ্কের নিচে Installment লেখা থাকে।"] },
+      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "#, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে। কিস্তি দেওয়া ঋণের Received অঙ্কের নিচে Installment লেখা থাকে।", "Paper Layout-এ “Loan Ledger” নকশা সেভ থাকলে স্ক্রিনের তালিকাও সেই নকশার কলাম, নাম ও Own format-এ দেখায়; নিচে Received ও Payment-এর মোট বসে।"] },
       { "heading": "সতর্কতা", "warning": "কর্মচারী না বাছলে রিপোর্ট আসে না; তারিখের বাইরের লেনদেন বাদ পড়বে।" }
     ]
   },
@@ -176,7 +176,7 @@
     "video": "",
     "intro": "সরবরাহকারীর শ্রমিকের কাজের বিল — আইটেম, পরিমাণ, দর, পেমেন্ট ও ডিসকাউন্ট।",
     "sections": [
-      { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Sl. No., Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
+      { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "#, Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "Payment Amount ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
@@ -215,7 +215,7 @@
     "intro": "একই স্ক্রিনে টাইলস/স্যানিটারির ক্রয় ও বিক্রি — আলাদা পেমেন্ট ও রিসিভের ঘরসহ।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.combined.create permission থাকলে।"] },
-      { "heading": "চালান", "menu": "Invoices → Tiles Combined", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Payment Tk. ও Received Tk. দিন।", "Date, Purchase Discount, Sales Discount ও Notes দিন।", "Purchase ও Sales অংশে Memo/Challan নম্বর-তারিখ দিন।", "Select Product, Select Warehouse, Quantity, Purchase Rate ও Sales Rate দিয়ে Update Item করুন।", "SL. NO. · PRODUCT NAME · QUANTITY · PURCHASE RATE · PURCHASE · SALES RATE · TOTAL মিলিয়ে Save করুন।"] },
+      { "heading": "চালান", "menu": "Invoices → Tiles Combined", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Payment Tk. ও Received Tk. দিন।", "Date, Purchase Discount, Sales Discount ও Notes দিন।", "Purchase ও Sales অংশে Memo/Challan নম্বর-তারিখ দিন।", "Select Product, Select Warehouse, Quantity, Purchase Rate ও Sales Rate দিয়ে Update Item করুন।", "# · PRODUCT NAME · QUANTITY · PURCHASE RATE · PURCHASE · SALES RATE · TOTAL মিলিয়ে Save করুন।"] },
       { "heading": "সতর্কতা", "warning": "Payment Tk., Received Tk., Purchase Discount ও Sales Discount ফাঁকা রাখলে 0 ধরে সেভ হয়। Purchase Rate বা Sales Rate বাদ দিলে মোট ভুল হবে; স্টক কম থাকলে সেভের আগে সতর্কতা আসবে।" }
     ]
   },
@@ -235,16 +235,17 @@
   "order-list": {
     "title": "অর্ডার তালিকা",
     "module": "Orders",
-    "updated": "23/12/2026",
+    "updated": "27/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ক্রয় ও বিক্রয় অর্ডার, তাদের লেনদেন, লিংক ও বাকি পরিমাণ দেখা যায়।",
     "sections": [
       { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Order Type, Order Status, Account, Product ও Order Start/End Date দিন; Apply চাপুন।", "Order for, Product / Trx. Qty, Order No./Rate/Date, Contract/Order/Remaining Qty ও Order Amount দেখা যায়।", "Linked Orders-এ ক্লিক করলে সংযুক্ত অর্ডারের তালিকা খোলে।", "Print বা New Order ব্যবহার করুন।"] },
-      { "heading": "ক্রয় অর্ডার থেকে Project Purchase", "menu": "Admin → Orders → Orders", "steps": ["ক্রয় অর্ডারের কিছু পরিমাণ বাকি থাকলে Action ঘরে ব্যাগ আইকন (Create Project Purchase from this order) দেখায়।", "আইকনটি দেখা যায় শুধু Roles-এ দুটি permission চালু থাকলে: Create Project Purchase from Order এবং Project Purchase দেখার permission।", "আইকনে চাপলে Project Purchase স্ক্রিন খোলে — সরবরাহকারী, অর্ডার নম্বর, Notes ও অর্ডারের বাকি পণ্যগুলো পরিমাণ ও দর সহ নিজে থেকে বসে যায়।", "সেখানে প্রকল্প ও বিল্ডিং নির্বাচন করে সব লাইনে প্রয়োগ করুন, সব দেখে নিয়ে Save চাপুন।"] },
-      { "heading": "বিক্রয় অর্ডার থেকে চালান", "menu": "Admin → Orders → Orders", "steps": ["বিক্রয় অর্ডারের কিছু পরিমাণ বাকি থাকলে Action ঘরের সবুজ বোতামে চাপলে বিক্রয় চালানের ফর্ম খোলে, অর্ডারের গ্রাহক ও বাকি পণ্য সহ।", "টাইলস ও স্যানিটারি শাখায় টাইলসের ফর্ম খোলে, ট্রেডিং শাখায় ট্রেডিং ফর্ম।"] },
+      { "heading": "ক্রয় অর্ডার থেকে Project Purchase", "menu": "Admin → Orders → Orders", "steps": ["ক্রয় অর্ডারের কিছু পরিমাণ বাকি থাকলে Action ঘরের ⋮ বোতামে চাপলে তালিকায় Create Project Purchase from this order দেখায়।", "লাইনটি দেখা যায় শুধু Roles-এ দুটি permission চালু থাকলে: Create Project Purchase from Order এবং Project Purchase দেখার permission।", "এতে চাপলে Project Purchase স্ক্রিন খোলে — সরবরাহকারী, অর্ডার নম্বর, Notes ও অর্ডারের বাকি পণ্যগুলো পরিমাণ ও দর সহ নিজে থেকে বসে যায়।", "সেখানে প্রকল্প ও বিল্ডিং নির্বাচন করে সব লাইনে প্রয়োগ করুন, সব দেখে নিয়ে Save চাপুন।"] },
+      { "heading": "বিক্রয় অর্ডার থেকে চালান", "menu": "Admin → Orders → Orders", "steps": ["Action ঘরে একটি ⋮ বোতাম; চাপলে তালিকা খোলে: Print, Edit, আর খোলা অর্ডারে Close order বা বন্ধ অর্ডারে Reopen order (আগের চালু/বন্ধ সুইচের কাজ)।", "বিক্রয় অর্ডারের কিছু পরিমাণ বাকি থাকলে ⋮ তালিকায় Create sales চাপলে বিক্রয় চালানের ফর্ম খোলে, অর্ডারের গ্রাহক ও বাকি পণ্য সহ।", "টাইলস ও স্যানিটারি শাখায় টাইলসের ফর্ম খোলে, ট্রেডিং শাখায় ট্রেডিং ফর্ম।"] },
       { "heading": "একাধিক পণ্যের অর্ডারের প্রিন্ট", "menu": "Admin → Orders → Orders → প্রিন্ট আইকন", "steps": ["অর্ডারে একটিই পণ্য থাকলে প্রিন্ট আগের মতোই আসে।", "একাধিক পণ্য থাকলে (যেমন টাইলস-স্যানিটারি) উপরে চারটি ঘরে Order, Delivered, Received ও Due-এর টাকা দেখায়।", "এরপর পণ্য অনুযায়ী অর্ডার ও ডেলিভারি টেবিল: প্রতিটি পণ্যের Unit, Order, Delivered, Remaining, Rate ও Amount।", "অর্ডারের চেয়ে বেশি ডেলিভারি হলে সেই সংখ্যা বোল্ড হয়ে পাশে * বসে, টেবিলের নিচে তার মানে লেখা থাকে।", "শেষে ইনভয়েস তালিকা: প্রতিটি ইনভয়েসের Items (কয়টি পণ্য), Amount, Received ও Due। আলাদা পণ্যের পরিমাণ যোগ করা বা গড় দর এখানে দেখায় না।"] },
-      { "heading": "Pending Deliveries Report", "menu": "Admin → Orders → Pending Deliveries", "steps": ["প্রতিটি অর্ডারের পণ্যগুলো 1, 2, 3 নম্বরে আসে; অর্ডারে একটিই পণ্য থাকলে নম্বর দেখায় না।", "টেবিলের নিচে In Total সবসময় থাকে; DO Total ও PO Total সারি তখনই দেখায় যখন সেই ধরনের অর্ডারে কোনো সংখ্যা আছে — যেমন কোনো ক্রয় অর্ডার না থাকলে PO Total দেখায় না। প্রিন্টেও একই নিয়ম।", "Paper Layout-এ Pending Deliveries Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "Pending Deliveries Report", "menu": "Admin → Orders → Pending Deliveries", "steps": ["প্রতিটি অর্ডারের পণ্যগুলো 1, 2, 3 নম্বরে আসে; অর্ডারে একটিই পণ্য থাকলে নম্বর দেখায় না।", "টেবিলের নিচে In Total সবসময় থাকে; DO Total ও PO Total সারি তখনই দেখায় যখন সেই ধরনের অর্ডারে কোনো সংখ্যা আছে — যেমন কোনো ক্রয় অর্ডার না থাকলে PO Total দেখায় না। প্রিন্টেও একই নিয়ম।", "Paper Layout-এ Pending Deliveries Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।", "Paper Layout-এ Pending Deliveries কাগজ সেভ করা থাকলে স্ক্রিনের টেবিলও সেই নকশা মেনে চলে: একই কলাম, একই নাম, প্রতিটি ঘরে একই তথ্য — প্রতিটি পণ্য এক সারিতে, অর্ডারের তথ্য তার প্রথম সারিতে; নিচে In Total এবং DO Total / PO Total। নকশা না থাকলে টেবিল আগের মতো।"] },
+      {"heading": "কাগজের নকশা অনুযায়ী তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Paper Layout-এ Order List কাগজ সাজিয়ে Save করলে Order List-এর টেবিল সেই নকশা অনুযায়ী দেখায়: একই কলাম, একই নাম, একই চওড়ার অনুপাত, আর প্রতিটি ঘরে একই তথ্য একই ক্রমে।", "কলামের নামে | দিলে নাম কয়েক লাইনে ভাঙে, যেমন Order No.|Order Rate|Order Date।", "অর্ডার নম্বরে চাপলে আগের মতোই সেই অর্ডারের Delivery History খোলে; Action কলাম সবসময় শেষে থাকে।", "টেবিলের নিচের কার্ডগুলোও নকশা মেনে চলে: কাগজে টেবিলের নিচে যে কার্ড যে ক্রমে আর যে নামে রাখা আছে, পর্দায় সেগুলোই দেখায়; কাগজ থেকে সরালে পর্দা থেকেও সরে যায়।", "Print চাপলে ফিল্টার করা সব অর্ডার একই নকশায় ছাপে, নিচের কার্ডসহ। নকশা সেভ করা না থাকলে টেবিল, কার্ড ও প্রিন্ট আগের মতোই থাকে।"]},
       { "heading": "সতর্কতা", "warning": "Remaining Qty শূন্য হলে অর্ডার শেষ; নতুন লেনদেন যোগ করলে সীমা ছাড়িয়ে যাবে না।" }
     ]
   },
@@ -281,8 +282,8 @@
     "intro": "একটি অর্ডারের চালান, পণ্য, গাড়ি, টাকা ও বাকি একসাথে দেখা ও ছাপা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ order.transaction.view permission থাকলে।"] },
-      { "heading": "রিপোর্ট", "menu": "Admin → Orders → Order With Transaction", "steps": ["Select Branch ও Select Order নির্বাচন করুন; Apply চাপুন।", "Rows ও Font ঠিক করুন।", "SL. NO., CHAL. NO. & DATE, PRODUCT & DETAILS, VEHICLE, QUANTITY, RATE, TOTAL, DISCOUNT, RECEIVED/PAYMENT ও BALANCE দেখা যায়।", "প্রিন্ট আইকনে ছাপা হয়।"] },
-      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Orders → Delivery History", "steps": ["Select Order-এ অর্ডার নির্বাচন করুন; Apply চাপুন। অর্ডারের পরিমাণ, প্রতিটি ডেলিভারি ও বাকি পরিমাণ দেখা যায়।", "Rows ও Font ঠিক করে Print চাপুন। Paper Layout-এ Delivery History-র নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "রিপোর্ট", "menu": "Admin → Orders → Order With Transaction", "steps": ["Select Branch ও Select Order নির্বাচন করুন; Apply চাপুন।", "Rows ও Font ঠিক করুন।", "#, CHAL. NO. & DATE, PRODUCT & DETAILS, VEHICLE, QUANTITY, RATE, TOTAL, DISCOUNT, RECEIVED/PAYMENT ও BALANCE দেখা যায়।", "প্রিন্ট আইকনে ছাপা হয়।"] },
+      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Orders → Delivery History", "steps": ["Select Order-এ অর্ডার নির্বাচন করুন; Apply চাপুন। অর্ডারের পরিমাণ, প্রতিটি ডেলিভারি ও বাকি পরিমাণ দেখা যায়।", "Rows ও Font ঠিক করে Print চাপুন। Paper Layout-এ Delivery History-র নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।", "Paper Layout-এ “Delivery History” নকশা সেভ থাকলে স্ক্রিনের তালিকাও সেই নকশার কলাম, নাম ও Own format-এ দেখায়; Qty, Amount ও Freight-এর মোট সেই কলামগুলোর নিচে বসে।"] },
       { "heading": "সতর্কতা", "warning": "লেনদেন না থাকলে No order transaction data found দেখায়; ভুল অর্ডার বাছলে Reset করে আবার নির্বাচন করুন।" }
     ]
   },
@@ -380,7 +381,7 @@
     "intro": "নির্বাচিত সময়ে কী বের হয়েছে ও কী এখনো বাকি — ডেলিভারির সারসংক্ষেপ।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.dashboard.view permission থাকলে এবং শাখায় Deduct stock on delivery চালু থাকলে।"] },
-      { "heading": "সারসংক্ষেপ", "menu": "Dashboard → Delivery System", "steps": ["হেড অফিস থেকে শাখা নির্বাচন করলে শুধু সেই শাখার ইনভয়েস দেখায়।", "This month মানে শাখার লেনদেনের তারিখের (উপরে Trx. Dt.) মাস, কম্পিউটারের আজকের তারিখের মাস নয়। Last month তার আগের মাস।", "প্রথম সারিতে Invoices, Complete, Partial, Not delivered এবং (থাকলে) Closed (rest cancelled) টাইল — শেষের টাইলগুলোর যোগফল Invoices-এর সমান। দ্বিতীয় সারিতে Ordered, Delivered, (থাকলে) Cancelled ও Pending।", "Partial Deliveries ও Due for Delivery কার্ডে বাকি চালান দেখুন; Invoice No. চাপলে Delivery পাতায় সেই ইনভয়েস খোলে।", "Sl., Invoice No., Date, Customer, Ordered, Delivered, Cancelled, Pending ও Status তালিকা দেখুন। Cancelled মানে কাস্টমার না নেওয়ায় যে পরিমাণ বাতিল হয়েছে; বাকি সব বাতিল হলে Status-এ Closed (rest cancelled) দেখায়।"] },
+      { "heading": "সারসংক্ষেপ", "menu": "Dashboard → Delivery System", "steps": ["হেড অফিস থেকে শাখা নির্বাচন করলে শুধু সেই শাখার ইনভয়েস দেখায়।", "This month মানে শাখার লেনদেনের তারিখের (উপরে Trx. Dt.) মাস, কম্পিউটারের আজকের তারিখের মাস নয়। Last month তার আগের মাস।", "প্রথম সারিতে Invoices, Complete, Partial, Not delivered এবং (থাকলে) Closed (rest cancelled) টাইল — শেষের টাইলগুলোর যোগফল Invoices-এর সমান। দ্বিতীয় সারিতে Ordered, Delivered, (থাকলে) Cancelled ও Pending।", "Partial Deliveries ও Due for Delivery কার্ডে বাকি চালান দেখুন; Invoice No. চাপলে Delivery পাতায় সেই ইনভয়েস খোলে।", "#, Invoice No., Date, Customer, Ordered, Delivered, Cancelled, Pending ও Status তালিকা দেখুন। Cancelled মানে কাস্টমার না নেওয়ায় যে পরিমাণ বাতিল হয়েছে; বাকি সব বাতিল হলে Status-এ Closed (rest cancelled) দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "একবারে প্রথম ৫০০টি ইনভয়েস পড়া হয়; তার বেশি হলে নোট দেখাবে — তারিখের পরিসর ছোট করুন। তথ্য আনা না গেলে কারণসহ বার্তা আসবে। Open Delivery দিয়ে ডেলিভারি পাতায় যান।" }
     ]
   },

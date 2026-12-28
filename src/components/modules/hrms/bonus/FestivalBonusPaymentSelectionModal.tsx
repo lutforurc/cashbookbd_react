@@ -222,7 +222,7 @@ const FestivalBonusPaymentSelectionModal = ({
             <thead className={TABLE_HEAD}>
               <tr>
                 <th className="w-6 px-3 py-3 text-center">{t('uiLabel.Mark')}</th>
-                <th className="w-6 px-3 py-3 text-center">{t('uiLabel.SL')}</th>
+                <th className="w-[1%] whitespace-nowrap px-2 py-3 text-center">#</th>
                 <th className="px-3 py-3 text-left">{t('uiLabel.Employee')}</th>
                 <th className="px-3 py-3 text-right">{t('uiLabel.Bonus')}</th>
                 <th className="px-3 py-3 text-right">{t('uiLabel.Paid')}</th>
@@ -254,7 +254,7 @@ const FestivalBonusPaymentSelectionModal = ({
                         className={dueAmount <= 0 ? "opacity-50" : ""}
                       />
                     </td>
-                    <td className="px-3 py-2 align-top">{row.serial_no}</td>
+                    <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center align-top">{row.serial_no}</td>
                     <td className="px-3 py-2 align-top">
                       <div className="font-medium text-slate-900 dark:text-slate-100">
                         {history.name || "-"}

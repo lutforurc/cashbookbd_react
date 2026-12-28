@@ -52,12 +52,18 @@ const VOUCHER_LINES: FieldDef[] = [
   { key: 'cb_party', name: 'Party', group: 'line' },
   { key: 'cb_account', name: 'Account Head', group: 'line' },
   { key: 'cb_branch', name: 'Paying Branch', group: 'line' },
+  { key: 'cb_remarks', name: 'Remarks', group: 'line' },
+  { key: 'cb_order_number', name: 'Order No.', group: 'line' },
+  { key: 'cb_somity', name: 'Somity', group: 'line' },
 ];
 
 export const CASH_BOOK_LINE_FIELDS: FieldDef[] = [
   ...VOUCHER_LINES,
   { key: 'cb_received', name: 'Received', group: 'line', numeric: true },
   { key: 'cb_payment', name: 'Payment', group: 'line', numeric: true },
+  // Any facts, on as many lines as wanted -- "{cb_party}\n{cb_account}\n{cb_remarks}"
+  // -- and the Cash Book screen draws it too (paperScreenColumns.tsx).
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const BANK_BOOK_LINE_FIELDS: FieldDef[] = [
@@ -78,6 +84,7 @@ export const CASH_BOOK_TWO_COLUMN_LINE_FIELDS: FieldDef[] = [
   { key: 'cb_description', name: 'Description', group: 'line' },
   { key: 'cb_bank', name: 'Transaction Bank', group: 'line' },
   ...FOUR_MONEY_LINES,
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const DAILY_ACCOUNT_BOOK_LINE_FIELDS: FieldDef[] = [
@@ -86,6 +93,7 @@ export const DAILY_ACCOUNT_BOOK_LINE_FIELDS: FieldDef[] = [
   { key: 'cb_amount', name: 'Amount', group: 'line', numeric: true },
   { key: 'cb_side', name: 'Receipt or Payment', group: 'line' },
   { key: 'cb_section', name: 'Section', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const CASH_BANK_RECEIVED_PAYMENT_LINE_FIELDS: FieldDef[] = [
@@ -326,6 +334,9 @@ export const toCashBookDocumentData = (opts: {
       cb_party: party,
       cb_account: account,
       cb_branch: row?.pay_branch_name || '',
+      cb_remarks: String(row?.remarks ?? '').trim(),
+      cb_order_number: row?.order_number || '',
+      cb_somity: somity?.somity_name && somity?.somity_id ? `${somity.somity_name} (${somity.somity_id})` : '',
       cb_bank: row?.from_bank || '',
       // The report's own Range Total / Total / Balance rows carry no voucher.
       __bold: !row?.mtm_id && !row?.vr_no ? true : undefined,
@@ -392,6 +403,15 @@ export const toCashBookTwoColumnDocumentData = (opts: {
  * The day book down one column. Empty sections and empty balance tables are
  * left out, as the old sheet leaves them out.
  */
+/** One entry of a Daily Account Book section as a paper row -- the print's and the screen's. */
+export const dailyAccountBookLine = (row: any, side: string, section: string, local?: boolean) => ({
+  cb_sl: row?.sl ?? '',
+  cb_description: lines((local && row?.description_local) || row?.description, row?.bank_name),
+  cb_amount: orBlank(row?.amount),
+  cb_side: side,
+  cb_section: section,
+});
+
 export const toDailyAccountBookDocumentData = (opts: {
   report: any;
   /** The app is in a local language: Product In/Out rows read their `description_local`. */
@@ -408,15 +428,7 @@ export const toDailyAccountBookDocumentData = (opts: {
     products.push({ __heading: heading });
     filled.forEach((section: any) => {
       products.push({ __heading: section.title, __depth: 1 });
-      section.rows.forEach((row: any) =>
-        products.push({
-          cb_sl: row?.sl ?? '',
-          cb_description: lines((opts.local && row?.description_local) || row?.description, row?.bank_name),
-          cb_amount: orBlank(row?.amount),
-          cb_side: heading,
-          cb_section: section.title,
-        }),
-      );
+      section.rows.forEach((row: any) => products.push(dailyAccountBookLine(row, heading, section.title, opts.local)));
       products.push({ __bold: true, cb_description: labels.total, cb_amount: orBlank(section.total) });
     });
   };

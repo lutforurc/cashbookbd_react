@@ -1,6 +1,6 @@
 import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { FiBook, FiCheckSquare, FiClock, FiEdit2, FiEye, FiList, FiPlus, FiPlusSquare, FiPrinter, FiRefreshCcw, FiSearch, FiSquare, FiTrash2, FiUsers, FiX } from "react-icons/fi";
@@ -32,6 +32,7 @@ import type { DocumentData } from "../../utils/print-designer/DocumentPrint";
 import { normalizeTemplate } from "../../utils/print-designer/printTemplate";
 import type { PrintTemplate } from "../../utils/print-designer/printTemplate";
 import { toCustomerListDocumentData } from "../../utils/print-designer/papers/customerListPapers";
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from "../../utils/print-designer/paperScreenColumns";
 import PartyLedgerModal from "./PartyLedgerModal";
 import ReceiveDueModal from "./ReceiveDueModal";
 import BalanceRangeMenu, { balanceRangeExpression, useBalanceRanges } from "./BalanceRangeMenu";
@@ -1326,6 +1327,34 @@ const CustomerSupplier = () => {
       },
     );
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Customer List
+   * layout, the screen shows its columns, names and lines -- the cells the print
+   * writes (paperScreenColumns.tsx) -- then the screen's own Status and Action.
+   * The Balance line opens Receive where the old column offered it. Opening on
+   * keeps the work sheet: its input boxes are no paper's. No layout: as before.
+   */
+  const listPaper = usePaperTemplate('customer_list', undefined);
+  const listPaperRows = useMemo(() => {
+    if (!listPaper) return null;
+    const adapted = toCustomerListDocumentData(tableData, '', (mobile) => formatMobile(mobile, mobileFormat)).products;
+    return new Map<any, any>(tableData.map((row: any, index: number) => [row, adapted?.[index]]));
+  }, [listPaper, tableData, mobileFormat]);
+  const shownColumns =
+    listPaper && listPaperRows && !openingOn
+      ? [
+          ...paperToScreenColumns(listPaper, {
+            rowOf: (data) => listPaperRows.get(data),
+            serialOf: (_data, index) => (perPage > 0 ? (page - 1) * perPage : 0) + index + 1,
+            linkFor: (data, _row, _line, column) =>
+              column.field === 'balance' && canReceive && data?.coa4_id && Number(data?.balance) > 0
+                ? () => setReceiveParty(data)
+                : undefined,
+          }),
+          ...columns.filter((column: any) => ['active_status', 'action'].includes(column.key)),
+        ]
+      : columns;
+
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
@@ -1493,7 +1522,8 @@ const CustomerSupplier = () => {
         {customers.loading && <Loader />}
 
         <Table
-          columns={columns}
+          columns={shownColumns}
+          tableClassName={shownColumns !== columns ? PAPER_TABLE_CLASS : undefined}
           data={tableData}
           // Named, so an empty table under a chosen classification says which
           // one it is empty for rather than looking like a branch with no

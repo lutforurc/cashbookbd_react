@@ -8,7 +8,7 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiBook, FiSearch, FiPlus } from 'react-icons/fi';
+import { FiSearch, FiPlus } from 'react-icons/fi';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import RequisitionTypes from '../../utils/utils-functions/RequisitionTypes';
@@ -181,7 +181,6 @@ const Requisitions = (user: any) => {
       cellClass: '',
       render: (data: any) => (
         <RowActions>
-          <RowAction icon={FiBook} tone="primary" onClick={() => { }} />
           <RowAction kind="edit" onClick={() => { }} />
           <RowAction kind="delete" onClick={() => { }} />
         </RowActions>

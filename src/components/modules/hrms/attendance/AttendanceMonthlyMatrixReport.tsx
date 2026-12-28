@@ -20,6 +20,10 @@ import { fetchAttendanceReport, fetchLeaveApplications, fetchMonthlyAttendanceSu
 import AttendanceMonthlyMatrixPrint from './AttendanceMonthlyMatrixPrint';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import { exportExcel } from '../../../utils/utils-functions/exportExcel';
+import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
+import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
+import { toAttendanceMonthlyData } from '../../../utils/print-designer/papers/hrmsPapers';
 
 const monthNames = [
   'January',
@@ -572,6 +576,27 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: t('hrmUi.amr_printTitle', { month: monthName, year }),
   });
+  // On the Summary tab the branch's saved attendance_monthly Paper Layout
+  // prints the summary rows; with none saved -- and always on the Matrix tab --
+  // Print prints the matrix, as before.
+  const paper = useCashBankPaper('attendance_monthly', t('uiLabel.Monthly Attendance Summary'));
+  const printWithPaper = () => {
+    if (activeTab !== 'summary') {
+      handlePrint();
+      return;
+    }
+    const day = (d: number) => dayjs(toDateString(year, monthIndex, d)).format(appDayjsFormat());
+    void paper.print(
+      () =>
+        toAttendanceMonthlyData({
+          rows: summaryRows,
+          monthLabel: `${monthName} ${year}`,
+          period: `${day(1)} ${t('reportLabel.to')} ${day(daysInMonth)}`,
+        }),
+      () => handlePrint(),
+      { rowsPerPage: 0, fontSize: 0 },
+    );
+  };
 
   // The tab on screen is the one downloaded: the summary as its numbers, the
   // matrix as the same marks the cells show, with a legend for them.
@@ -696,7 +721,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             icon={<FiCheckSquare />}
             className="px-6"
           />
-          <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={attendance.loading} />
+          <PrintButton label={t('uiLabel.Print')} onClick={printWithPaper} className="px-6" disabled={attendance.loading} />
           <ButtonLoading
             label={t('uiLabel.Excel')}
             onClick={handleExcel}
@@ -1022,6 +1047,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           grandTotal={grandTotal}
         />
       </div>
+      {paper.node}
     </div>
   );
 };

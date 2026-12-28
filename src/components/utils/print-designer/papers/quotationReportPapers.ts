@@ -52,6 +52,7 @@ export const QUOTATION_REGISTER_INFO_FIELDS: FieldDef[] = [
 export const QUOTATION_REGISTER_LINE_FIELDS: FieldDef[] = [
   ...QUOTE_LINES,
   { key: 'qt_invoices', name: 'Sales Invoice No.', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const QUOTATION_EXPIRING_INFO_FIELDS: FieldDef[] = [
@@ -65,6 +66,7 @@ export const QUOTATION_EXPIRING_INFO_FIELDS: FieldDef[] = [
 export const QUOTATION_EXPIRING_LINE_FIELDS: FieldDef[] = [
   ...QUOTE_LINES,
   { key: 'qt_days_left', name: 'Days Left', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const QUOTATION_CONVERSION_INFO_FIELDS: FieldDef[] = [
@@ -89,6 +91,7 @@ export const QUOTATION_CONVERSION_LINE_FIELDS: FieldDef[] = [
   { key: 'qt_user_converted', name: 'Converted', group: 'line' },
   { key: 'qt_user_rate', name: 'Conversion Rate', group: 'line' },
   { key: 'amount', name: 'Total', group: 'line', numeric: true },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /** Every key here, for the flat maps in printTemplate.ts. */

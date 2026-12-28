@@ -31,6 +31,9 @@ import { toLocalDigits } from '../../../../i18n/mapper';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ASSIGN_DEPARTMENT_URL } from '../../../services/apiRoutes';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
+import { toEmployeeListData } from '../../../utils/print-designer/papers/hrmsPapers';
+import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 
 const Employees = ({ user }: any) => {
   const employees = useSelector((state) => state.employees);
@@ -469,6 +472,21 @@ const Employees = ({ user }: any) => {
     documentTitle: t('uiLabel.Employee List'),
     // onAfterPrint: () => alert('Printed successfully!'),
   });
+  // The branch's saved employee_list Paper Layout where there is one; EmployeePrint where not.
+  const paper = useCashBankPaper('employee_list', t('uiLabel.Employee List'));
+  const mobileFormat = useMobileFormat();
+  const printWithPaper = () => {
+    void paper.print(
+      () =>
+        toEmployeeListData({
+          rows: tableData,
+          branchName: dropdownData?.find((b) => b.id == branchId)?.name,
+          mobileText: (value) => formatMobile(value, mobileFormat),
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+    );
+  };
 
   const designationLevelAll = [
     { id: '', name: t('uiLabel.All levels') },
@@ -582,7 +600,7 @@ const Employees = ({ user }: any) => {
             />
           </div>
           <PrintButton
-            onClick={handlePrint}
+            onClick={printWithPaper}
             label=""
           />
         </div>
@@ -671,6 +689,7 @@ const Employees = ({ user }: any) => {
             branchName={dropdownData?.find(b => b.id == branchId)?.name}
           />
         </div>
+        {paper.node}
       </div>
     </div>
   );

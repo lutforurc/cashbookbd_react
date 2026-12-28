@@ -531,7 +531,7 @@ const TradingSalesImport = () => {
                   <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
                     <tr>
                       {importColumns.map((column) => (
-                        <th key={column} className="px-3 py-2">
+                        <th key={column} className={column === importColumns[0] ? 'w-[1%] whitespace-nowrap px-2 py-2 text-center' : 'px-3 py-2'}>
                           {column}
                         </th>
                       ))}
@@ -541,7 +541,7 @@ const TradingSalesImport = () => {
                     {importedRows.length > 0 ? (
                       importedRows.map((row, index) => (
                         <tr key={`${row.slNo || index}-${row.customer}-${row.product}`} className="dark:text-[rgb(var(--c-text))]">
-                          <td className="px-3 py-2 text-center">{row.slNo || index + 1}</td>
+                          <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{row.slNo || index + 1}</td>
                           <td className="px-3 py-2">{row.customer}</td>
                           <td className="px-3 py-2">{row.product}</td>
                           <td className="px-3 py-2 text-right">{ thousandSeparator(row.qty) || '-'}</td>
@@ -639,7 +639,7 @@ const TradingSalesImport = () => {
               <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
                 <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
                   <tr>
-                    <th className="px-2 py-2">{t('uiLabel.Sl')}</th>
+                    <th className="w-[1%] whitespace-nowrap px-2 py-2 text-center">#</th>
                     <th className="px-2 py-2">{t('uiLabel.Customer')}</th>
                     <th className="px-2 py-2">{t('uiLabel.Product')}</th>
                     <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
@@ -659,7 +659,7 @@ const TradingSalesImport = () => {
                       key={`${row.product}-${index}`}
                       className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                     >
-                      <td className="px-2 py-2">{row.slNo || index + 1}</td>
+                      <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center">{row.slNo || index + 1}</td>
                       <td className="px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                         {row.customerName}
                       </td>

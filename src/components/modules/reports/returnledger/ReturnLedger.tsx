@@ -37,6 +37,7 @@ import { VoucherActionButtons } from '../../vouchers';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
 import ReturnLedgerPrint from './ReturnLedgerPrint';
+import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { forReturnMode, toReturnLedgerDocumentData } from '../../../utils/print-designer/papers/returnLedgerPapers';
 import {
@@ -189,23 +190,25 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
   // The branch's `return_ledger` layout from Paper Layout where one is saved
   // (one paper for both returns); none saved = ReturnLedgerPrint, as before.
   const designed = useDesignedPrint('return_ledger', cfg.title);
+  // How a return becomes a paper row -- one for the print and the screen alike.
+  const returnAdapter: Parameters<typeof toReturnLedgerDocumentData>[2] = {
+    lines: (row) => returnLines(row, cfg),
+    rowTotal: (row) => returnRowTotal(row, cfg),
+    rowDiscount: (row) => returnRowDiscount(row, cfg),
+    rowCash: (row) => returnRowCash(row, cfg),
+    rowBalance: (row) => returnRowBalance(row, cfg),
+    coaName: (row) => getRelevantCoaName(row),
+    productLabel: (line) => ledgerProductLabel(line, String(stockReportType) === '1'),
+    notes: (row) => row?.[cfg.partyRelation]?.notes || '',
+    formatDate: (date) => formatAppDate(date),
+    formatVehicle: (vehicle) => formatTransportationNumber(vehicle),
+    money: thousandSeparator,
+    showProductDetails,
+  };
   const printReport = () => {
     const day = (date: Date | null) => (date ? dayjs(date).format(appDayjsFormat()) : '-');
     designed.print(
-      toReturnLedgerDocumentData(rows, `${day(startDate)}${endDate ? ` to ${day(endDate)}` : ''}`, {
-        lines: (row) => returnLines(row, cfg),
-        rowTotal: (row) => returnRowTotal(row, cfg),
-        rowDiscount: (row) => returnRowDiscount(row, cfg),
-        rowCash: (row) => returnRowCash(row, cfg),
-        rowBalance: (row) => returnRowBalance(row, cfg),
-        coaName: (row) => getRelevantCoaName(row),
-        productLabel: (line) => ledgerProductLabel(line, String(stockReportType) === '1'),
-        notes: (row) => row?.[cfg.partyRelation]?.notes || '',
-        formatDate: (date) => formatAppDate(date),
-        formatVehicle: (vehicle) => formatTransportationNumber(vehicle),
-        money: thousandSeparator,
-        showProductDetails,
-      }),
+      toReturnLedgerDocumentData(rows, `${day(startDate)}${endDate ? ` to ${day(endDate)}` : ''}`, returnAdapter),
       printSheet,
       (template) =>
         forReturnMode(template, {
@@ -575,6 +578,30 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
   ];
 
+  /*
+   * ⚠️ THE SAVED PAPER DRAWS THE TABLE. Where the branch has a Return Ledger
+   * layout, the screen shows its columns, names, lines and Own format -- the
+   * cells the print writes (paperScreenColumns.tsx) -- then the screen's own
+   * Action, and the Grand Total line across it. No layout: as before.
+   */
+  const returnPaper = usePaperTemplate('return_ledger', undefined);
+  const returnRows = useMemo(() => {
+    if (!returnPaper) return null;
+    const adapted = toReturnLedgerDocumentData(rows, '', returnAdapter).products ?? [];
+    return new Map<any, any>(rows.map((row: any, index: number) => [row, adapted[index]]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returnPaper, rows, cfg, stockReportType, showProductDetails]);
+  const shownColumns: any[] =
+    returnPaper && returnRows
+      ? [
+          ...paperToScreenColumns(returnPaper, {
+            rowOf: (data) => returnRows.get(data),
+            serialOf: (data, index) => Number(data?.sl_number) || index + 1,
+          }),
+          ...columns.filter((column: any) => column.key === 'action'),
+        ]
+      : columns;
+
   return (
     <div>
       <HelmetTitle title={cfg.title} />
@@ -713,14 +740,15 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             PurchaseLedger.tsx, where a footer outside the table ruled itself in
             the browser's default border colour with no sides. */}
         <Table
-          columns={columns}
+          columns={shownColumns}
+          tableClassName={returnPaper ? PAPER_TABLE_CLASS : undefined}
           data={rows}
           footerRows={
             rows.length > 0
               ? [
                   [
                     {
-                      colSpan: columns.length,
+                      colSpan: shownColumns.length,
                       label: (
                         <div className="flex items-center justify-end space-x-8 whitespace-nowrap font-bold">
                           <div>{t('uiLabel.Grand Total')}</div>

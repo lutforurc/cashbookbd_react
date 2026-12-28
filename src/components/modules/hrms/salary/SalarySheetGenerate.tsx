@@ -28,6 +28,7 @@ import ComponentSalaryGenerate from '../payroll/ComponentSalaryGenerate';
 import ProjectTagPicker, { NO_PROJECT_TAG } from './ProjectTagPicker';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useTranslation } from 'react-i18next';
+import { AttendanceGapNotice, useAttendanceGaps } from './AttendanceGapNotice';
 
 /* ================= TYPES ================= */
 interface SalaryRow {
@@ -669,13 +670,19 @@ const SalarySheetGenerate = ({ user }: any) => {
     return roundToNearestTen(days * perDaySalary);
   };
 
+  /**
+   * The loan the sheet will really take: never more than the pay can carry.
+   * The server cuts it the same way (SalaryController::cappedLoanDeduction),
+   * so the totals here are the voucher's, not a figure that only looks right.
+   */
+  const loanTaken = (emp: SalaryRow) =>
+    Math.min(Number(emp.loan_balance) || 0, Math.max(0, totalSalary(emp) - attendanceDeduction(emp)));
+
   const netSalary = (emp: SalaryRow) => {
     const days = Number(emp.working_days) || 0;
     const monthDays = selectedMonthDays > 0 ? selectedMonthDays : 30;
     if (days <= 0 || monthDays <= 0) return 0;
-    const roundedGross = totalSalary(emp);
-    const loanDed = Number(emp.loan_balance) || 0;
-    return Math.max(0, roundedGross - loanDed - attendanceDeduction(emp));
+    return Math.max(0, totalSalary(emp) - loanTaken(emp) - attendanceDeduction(emp));
   };
 
   const grandTotals = useMemo(() => {
@@ -685,7 +692,7 @@ const SalarySheetGenerate = ({ user }: any) => {
         acc.others_allowance += includeMobileBill ? proratedOtherAllowance(emp) : 0;
         acc.total_salary += totalSalary(emp);
         acc.overtime_amount += includeOvertime ? Number(emp.overtime_amount) || 0 : 0;
-        acc.loan_deduction += Number(emp.loan_balance) || 0; // ✅ total loan ded = sum loan_balance
+        acc.loan_deduction += loanTaken(emp);
         acc.attendance_deduction += attendanceDeduction(emp);
         acc.net_deduction += Number(emp.net_deduction) || 0;
         acc.net_salary += netSalary(emp);
@@ -887,7 +894,9 @@ const SalarySheetGenerate = ({ user }: any) => {
     {
       key: "actions",
       header: t('uiLabel.Action'),
-      headerClass: "text-center max-w-10",
+      // One trash icon: as wide as the heading, not a full share of the table.
+      width: 72,
+      headerClass: "text-center",
       cellClass: "text-center",
       render: (row: SalaryRow) => (
         <Button
@@ -901,6 +910,14 @@ const SalarySheetGenerate = ({ user }: any) => {
       ),
     },
   ];
+
+  // Overtime sheets do not dock absence, so only the monthly sheet is checked.
+  const gapEmployeeIds = useMemo(
+    () => (searched && salarySheetType === "monthly" ? employees.map((e) => Number(e.id)) : []),
+    [searched, salarySheetType, employees]
+  );
+  const { gaps: attendanceGaps, recordedThrough } = useAttendanceGaps(branchId, monthId, gapEmployeeIds);
+  const employeeName = (id: number) => employees.find((e) => Number(e.id) === id)?.name ?? String(id);
 
   /* ================= GENERATE ================= */
   const handleSalaryGenerate = async () => {
@@ -1174,6 +1191,8 @@ const SalarySheetGenerate = ({ user }: any) => {
 
       {loading && <Loader />}
 
+      <AttendanceGapNotice gaps={attendanceGaps} recordedThrough={recordedThrough} nameOf={employeeName} />
+
       {/* ===== TABLE ===== */}
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
       <Table
@@ -1242,6 +1261,11 @@ const SalarySheetGenerate = ({ user }: any) => {
         message={
           <>
             {t('hrmSalaryForm.confirmGenerateMsg')} <span className="font-bold mt-1">{monthText}</span>
+            {attendanceGaps.length > 0 && (
+              <span className="mt-2 block text-sm font-semibold text-amber-700 dark:text-amber-300">
+                {t('hrmSalaryForm.gapConfirm', { count: attendanceGaps.length })}
+              </span>
+            )}
           </>
         }
         loading={saveButtonLoading}

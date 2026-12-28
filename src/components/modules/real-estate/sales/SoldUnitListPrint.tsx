@@ -69,7 +69,7 @@ const SoldUnitListPrint = React.forwardRef<HTMLDivElement, Props>(
           <table className="w-full border-collapse">
             <thead className="bg-gray-100">
               <tr>
-                <th style={{ fontSize: fs }} className={`${cell} w-10 text-center`}>Sl</th>
+                <th style={{ fontSize: fs }} className={`${cell} w-[1%] whitespace-nowrap text-center`}>#</th>
                 <th style={{ fontSize: fs }} className={`${cell} w-56`}>Customer</th>
                 <th style={{ fontSize: fs }} className={cell}>Unit / Parking</th>
                 <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>Amount</th>
@@ -125,7 +125,7 @@ const SoldUnitListPrint = React.forwardRef<HTMLDivElement, Props>(
                                       backgroundColor: tint,
                                       color,
                                     }}
-                                    className={`${cell} text-center align-middle font-semibold`}
+                                    className={`${cell} w-[1%] whitespace-nowrap text-center align-middle font-semibold`}
                                   >
                                     {customerIndex + 1}
                                   </td>

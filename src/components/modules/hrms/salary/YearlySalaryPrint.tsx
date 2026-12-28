@@ -62,7 +62,7 @@ const EmployeeSheet = ({ year, fontSize, branch, employees }: Props) => {
       <table>
         <thead>
           <tr>
-            <th style={{ fontSize }}>{rl('Sl')}</th>
+            <th style={{ fontSize, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>#</th>
             <th style={{ fontSize, textAlign: 'left' }}>{rl('Name and Designation')}</th>
             {MONTHS.map((month) => (
               <th key={month} style={{ fontSize }}>
@@ -75,7 +75,7 @@ const EmployeeSheet = ({ year, fontSize, branch, employees }: Props) => {
         <tbody>
           {employees.map((person, index) => (
             <tr key={person.key}>
-              <td style={{ fontSize, textAlign: 'center' }}>{index + 1}</td>
+              <td style={{ fontSize, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>{index + 1}</td>
               <td style={{ fontSize }}>
                 <span className="block leading-tight">{nameOf(person)}</span>
                 {person.mobile ? <span className="block leading-tight">{person.mobile}</span> : null}

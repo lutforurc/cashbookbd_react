@@ -35,6 +35,8 @@ export const LOW_STOCK_LINE_FIELDS: FieldDef[] = [
   { key: 'ls_stock_out', name: 'Stock Out', group: 'line', numeric: true, format: 'money' },
   { key: 'ls_current', name: 'Current Stock', group: 'line', numeric: true, format: 'money' },
   { key: 'ls_status', name: 'Status', group: 'line' },
+  { key: 'ls_code', name: 'Product Code', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const lowStockPaper = (): PrintTemplate =>
@@ -61,8 +63,8 @@ export const LOW_STOCK_PRESETS: PresetDef[] = [listPreset('Standard Low Stock', 
 export const LOW_STOCK_SAMPLE: DocumentData = {
   basic: { ls_count: 2, branch_name: 'Head Office' },
   products: [
-    { sl: 1, ls_product: 'Cement (Shah)', ls_category: 'Construction', ls_brand: 'Shah', ls_unit: 'Bag', ls_minimum: 200, ls_stock_in: 600, ls_stock_out: 440, ls_current: 160, ls_status: 'Low' },
-    { sl: 2, ls_product: 'Rod 12mm', ls_category: 'Construction', ls_brand: 'BSRM', ls_unit: 'Kg', ls_minimum: 2000, ls_stock_in: 4000, ls_stock_out: 2300, ls_current: 1700, ls_status: 'Low' },
+    { sl: 1, ls_code: 'CM-01', ls_product: 'Cement (Shah)', ls_category: 'Construction', ls_brand: 'Shah', ls_unit: 'Bag', ls_minimum: 200, ls_stock_in: 600, ls_stock_out: 440, ls_current: 160, ls_status: 'Low' },
+    { sl: 2, ls_code: 'RD-12', ls_product: 'Rod 12mm', ls_category: 'Construction', ls_brand: 'BSRM', ls_unit: 'Kg', ls_minimum: 2000, ls_stock_in: 4000, ls_stock_out: 2300, ls_current: 1700, ls_status: 'Low' },
   ],
 };
 
@@ -91,6 +93,8 @@ export const STOCK_ALERT_LINE_FIELDS: FieldDef[] = [
   { key: 'sa_last_movement', name: 'Last Movement', group: 'line' },
   { key: 'sa_days_idle', name: 'Days Idle', group: 'line', numeric: true },
   { key: 'sa_status', name: 'Status', group: 'line' },
+  { key: 'sa_code', name: 'Product Code', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const stockAlertPaper = (): PrintTemplate =>
@@ -121,8 +125,8 @@ export const STOCK_ALERT_PRESETS: PresetDef[] = [listPreset('Standard Stock Aler
 export const STOCK_ALERT_SAMPLE: DocumentData = {
   basic: { sa_alert_type: 'Slow Moving', sa_count: 2, branch_name: 'Head Office' },
   products: [
-    { sl: 1, sa_product: 'LED Television 43"', sa_brand: 'Walton', sa_category: 'Electronics', sa_unit: 'Pcs', sa_stock_in: 15, sa_stock_out: 3, sa_current: 12, sa_last_movement: '02/08/2026', sa_days_idle: 131, sa_status: 'Slow' },
-    { sl: 2, sa_product: 'Rice Cooker 2.8 Ltr', sa_brand: 'Singer', sa_category: 'Home Appliance', sa_unit: 'Pcs', sa_stock_in: 40, sa_stock_out: 6, sa_current: 34, sa_last_movement: '15/07/2026', sa_days_idle: 149, sa_status: 'Slow' },
+    { sl: 1, sa_code: 'TV-43', sa_product: 'LED Television 43"', sa_brand: 'Walton', sa_category: 'Electronics', sa_unit: 'Pcs', sa_stock_in: 15, sa_stock_out: 3, sa_current: 12, sa_last_movement: '02/08/2026', sa_days_idle: 131, sa_status: 'Slow' },
+    { sl: 2, sa_code: 'RC-28', sa_product: 'Rice Cooker 2.8 Ltr', sa_brand: 'Singer', sa_category: 'Home Appliance', sa_unit: 'Pcs', sa_stock_in: 40, sa_stock_out: 6, sa_current: 34, sa_last_movement: '15/07/2026', sa_days_idle: 149, sa_status: 'Slow' },
   ],
 };
 
@@ -145,6 +149,9 @@ export const PRODUCT_LIST_LINE_FIELDS: FieldDef[] = [
   { key: 'plist_stock', name: 'Stock Quantity', group: 'line', numeric: true, format: 'money' },
   { key: 'plist_current', name: 'Current Stock', group: 'line', numeric: true, format: 'money' },
   { key: 'plist_rate', name: 'Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'plist_code', name: 'Product Code', group: 'line' },
+  { key: 'plist_item_brand', name: 'Brand', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const productListPaper = (): PrintTemplate =>
@@ -174,8 +181,8 @@ export const PRODUCT_LIST_PRESETS: PresetDef[] = [listPreset('Standard Product L
 export const PRODUCT_LIST_SAMPLE: DocumentData = {
   basic: { plist_brand: 'Walton', plist_category: 'Electronics', plist_count: 2, branch_name: 'Head Office' },
   products: [
-    { sl: 1, plist_product: 'Refrigerator 316 Ltr', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 20, plist_current: 20 },
-    { sl: 2, plist_product: 'LED Television 43"', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 17, plist_current: 17 },
+    { sl: 1, plist_code: 'RF-316', plist_item_brand: 'Walton', plist_product: 'Refrigerator 316 Ltr', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 20, plist_current: 20 },
+    { sl: 2, plist_code: 'TV-43', plist_item_brand: 'Walton', plist_product: 'LED Television 43"', plist_category: 'Electronics', plist_unit: 'Pcs', plist_measurement: '—', plist_package: '1 Box', plist_stock: 17, plist_current: 17 },
   ],
 };
 
@@ -265,6 +272,7 @@ export const DUE_INSTALLMENT_LINE_FIELDS: FieldDef[] = [
   { key: 'di_paid_amount', name: 'Received Amount', group: 'line', numeric: true, format: 'money' },
   { key: 'di_received_date', name: 'Received Date', group: 'line' },
   { key: 'di_status', name: 'Status', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 export const dueInstallmentPaper = (): PrintTemplate =>
@@ -304,30 +312,41 @@ export const DUE_INSTALLMENT_SAMPLE: DocumentData = {
 
 const period = (from: string, to: string) => (from && to ? `${from} to ${to}` : from || to || '');
 
-export const toLowStockData = (opts: { rows: any[]; period: string }): DocumentData => ({
+// The stock reports send category / brand / unit as plain names; an object is read for its name.
+const nameOf = (value: any): string => (value && typeof value === 'object' ? value.name : value) || '';
+
+export const toLowStockData = (opts: { rows: any[]; period: string; status?: (row: any) => string }): DocumentData => ({
   basic: { report_period: opts.period, ls_count: (opts.rows ?? []).length },
   products: (opts.rows ?? []).map((row, index) => ({
     sl: index + 1,
     ls_product: row?.name || row?.product_name || '-',
-    ls_category: row?.category?.name || row?.category_name || '',
-    ls_brand: row?.brand?.name || row?.brand_name || '',
-    ls_unit: row?.unit?.name || row?.unit_name || '',
+    ls_code: row?.code || row?.product_code || '',
+    ls_category: nameOf(row?.category) || row?.category_name || '',
+    ls_brand: nameOf(row?.brand) || row?.brand_name || '',
+    ls_unit: nameOf(row?.unit) || row?.unit_name || '',
     ls_minimum: Number(row?.order_level) || 0,
     ls_stock_in: Number(row?.stock_in) || 0,
     ls_stock_out: Number(row?.stock_out) || 0,
     ls_current: Number(row?.current_stock ?? row?.balance) || 0,
-    ls_status: row?.stock_status || '',
+    ls_status: opts.status ? opts.status(row) : row?.stock_status || '',
   })),
 });
 
-export const toStockAlertData = (opts: { rows: any[]; period: string; alertType: string }): DocumentData => ({
+export const toStockAlertData = (opts: {
+  rows: any[];
+  period: string;
+  alertType: string;
+  status?: (row: any) => string;
+  dateText?: (value: any) => string;
+}): DocumentData => ({
   basic: { report_period: opts.period, sa_alert_type: opts.alertType, sa_count: (opts.rows ?? []).length },
   products: (opts.rows ?? []).map((row, index) => ({
     sl: index + 1,
     sa_product: row?.name || row?.product_name || '-',
-    sa_brand: row?.brand?.name || row?.brand_name || '',
-    sa_category: row?.category?.name || row?.category_name || '',
-    sa_unit: row?.unit?.name || row?.unit_name || '',
+    sa_code: row?.code || row?.product_code || '',
+    sa_brand: nameOf(row?.brand) || row?.brand_name || '',
+    sa_category: nameOf(row?.category) || row?.category_name || '',
+    sa_unit: nameOf(row?.unit) || row?.unit_name || '',
     sa_stock_in: Number(row?.stock_in) || 0,
     sa_stock_out: Number(row?.stock_out) || 0,
     sa_current: Number(row?.current_stock ?? row?.balance) || 0,
@@ -335,9 +354,9 @@ export const toStockAlertData = (opts: { rows: any[]; period: string; alertType:
     sa_minimum: Number(row?.min_stock) || 0,
     sa_maximum: Number(row?.max_stock) || 0,
     sa_difference: Number(row?.stock_difference) || 0,
-    sa_last_movement: row?.last_movement_date || '',
+    sa_last_movement: opts.dateText ? opts.dateText(row?.last_movement_date) : row?.last_movement_date || '',
     sa_days_idle: Number(row?.days_without_movement) || 0,
-    sa_status: row?.stock_status || '',
+    sa_status: opts.status ? opts.status(row) : row?.stock_status || '',
   })),
 });
 
@@ -346,10 +365,13 @@ export const toProductListData = (opts: { rows: any[]; brand?: string; category?
   products: (opts.rows ?? []).map((row, index) => ({
     sl: index + 1,
     plist_product: row?.name || '',
+    plist_code: row?.code || '',
+    plist_item_brand: row?.brand || '',
     plist_category: row?.category || row?.category_name || '',
     plist_unit: row?.unit || row?.unit_name || '',
-    plist_measurement: [row?.measurement, row?.measurement_unit_id].filter(Boolean).join(' '),
-    plist_package: [row?.package_size, row?.package_unit_id].filter(Boolean).join(' '),
+    // The list sends the unit NAMES as measurement_unit / package_unit; the _id columns are ids.
+    plist_measurement: [row?.measurement, row?.measurement_unit].filter(Boolean).join(' '),
+    plist_package: [row?.package_size, row?.package_unit].filter(Boolean).join(' '),
     plist_stock: Number(row?.qty ?? row?.current_stock) || 0,
     plist_current: Number(row?.current_stock ?? row?.balance) || 0,
     plist_rate: Number(row?.rate) || 0,
@@ -398,6 +420,8 @@ export const toDueInstallmentData = (opts: {
   to: string;
   statusLabel?: string;
   totalDue?: number;
+  dateText?: (value: any) => string;
+  mobileText?: (value: any) => string;
 }): DocumentData => {
   const rows = opts.rows ?? [];
   const total = opts.totalDue ?? rows.reduce((sum, row) => sum + (Number(row?.due_amount) || 0), 0);
@@ -415,10 +439,10 @@ export const toDueInstallmentData = (opts: {
       di_customer: row?.customer_name || '-',
       di_guardian: row?.father || '',
       di_address: row?.customer_address || '',
-      di_mobile: row?.customer_mobile || '',
+      di_mobile: opts.mobileText ? opts.mobileText(row?.customer_mobile) : row?.customer_mobile || '',
       di_employee: row?.employee || '',
       di_installment_no: row?.installment_no ?? '',
-      di_due_date: row?.due_date || '',
+      di_due_date: opts.dateText ? opts.dateText(row?.due_date) : row?.due_date || '',
       di_amount: Number(row?.amount) || 0,
       di_due_amount: Number(row?.due_amount) || 0,
       di_paid_amount: Number(row?.paid_amount) || 0,

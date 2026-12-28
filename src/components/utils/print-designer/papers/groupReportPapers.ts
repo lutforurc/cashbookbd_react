@@ -48,6 +48,7 @@ export const GROUP_REPORT_LINE_FIELDS: FieldDef[] = [
   ]),
   { key: 'gr_total_l', name: 'Line Total: first figure', group: 'line' },
   { key: 'gr_total_r', name: 'Line Total: second figure', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
 ];
 
 /** Today's GroupReportPrint: pad, title, report date, Description + two cells per month + Line Total. */

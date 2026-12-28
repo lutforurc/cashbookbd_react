@@ -283,7 +283,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
           <th rowSpan={2} style={{ ...th, width: 80 }}>{rl('Signature')}</th>
         </tr>
         <tr>
-          <th style={th}>{rl('Sl. No.')}</th>
+          <th style={{ ...th, width: '1%', whiteSpace: 'nowrap', padding: '2px 0.5rem' }}>#</th>
           <th style={th}>{rl('Name and Designation')}</th>
           <th style={th}>{rl('Card No')}</th>
           <th style={vth}>{rl('Grade')}</th>
@@ -316,7 +316,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
           const days = h.day_counts || {};
           return (
             <tr key={idx}>
-              <td style={td}>{h.serial_no ?? idx + 1}</td>
+              <td style={{ ...td, width: '1%', whiteSpace: 'nowrap', padding: '2px 0.5rem' }}>{h.serial_no ?? idx + 1}</td>
               <td style={{ ...td, textAlign: 'left' }}>
                 <div style={{ fontWeight: 600 }}>{(local && (row as any).employee?.name_local) || h.name || '-'}</div>
                 <div>{(local && h.designation_name_local) || h.designation_name || ''}</div>
@@ -580,7 +580,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                        priced, in its own order, then the totals the old sheet
                        also carried. */
                     <tr>
-                      <th style={{ fontSize: fs }}>{rl('Sl')}</th>
+                      <th style={{ fontSize: fs, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>#</th>
                       <th className='text-left' style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Card No')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
@@ -598,7 +598,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     </tr>
                   ) : (
                     <tr>
-                      <th style={{ fontSize: fs }}>{rl('Sl')}</th>
+                      <th style={{ fontSize: fs, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>#</th>
                       <th className='text-left' style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Card No')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
@@ -623,7 +623,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     const monthlyBasicSalary = resolveMonthlyBasicSalary(row, h, monthDays);
                     return (
                       <tr key={idx}>
-                        <td style={{ fontSize: fs, textAlign: 'center' }}>
+                        <td style={{ fontSize: fs, width: '1%', whiteSpace: 'nowrap', textAlign: 'center' }}>
                           {h.serial_no ?? idx + 1}
                         </td>
                         <td style={{ fontSize: fs }}>
