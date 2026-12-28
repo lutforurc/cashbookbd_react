@@ -39,6 +39,7 @@ import {
   useVoucherPrint,
   VoucherActionButtons,
 } from '../../vouchers';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 import { FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import { toast } from 'react-toastify';
@@ -865,7 +866,7 @@ const PurchaseLedger = (user: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '120px',
+      width: rowActionsWidth(4),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -895,8 +896,8 @@ const PurchaseLedger = (user: any) => {
             canShowEditAction={canEditVoucher && !isApproved}
             canEditVoucher={canEditVoucher}
             stopPropagation
-            printTitle="Print Invoice"
             confirmInline
+            asMenu
             onApprove={handleApproveClick}
             onRemoveApproval={handleRemoveApprovalClick}
             onPrint={handlePrintVoucher}

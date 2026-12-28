@@ -39,6 +39,7 @@ import {
   useVoucherPrint,
   VoucherActionButtons,
 } from '../../vouchers';
+import { rowActionsWidth } from '../../../utils/fields/RowActions';
 import { FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import { toast } from 'react-toastify';
@@ -1160,7 +1161,7 @@ const SalesLedger = (user: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: '150px',
+      width: rowActionsWidth(5),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -1191,9 +1192,8 @@ const SalesLedger = (user: any) => {
             canShowEditAction={canEditVoucher && !isApproved && !row?.is_credit_note}
             canEditVoucher={canEditVoucher}
             stopPropagation
-            printTitle="Print Invoice"
-            editTitle="Edit Invoice"
             confirmInline
+            asMenu
             onApprove={handleApproveClick}
             onRemoveApproval={handleRemoveApprovalClick}
             onPrint={handlePrintVoucher}

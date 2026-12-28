@@ -164,7 +164,7 @@ const UserList = () => {
         <RowActions>
           <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
-          <RowAction icon={FiKey} tone="primary" title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
+          <RowAction icon={FiKey} tone="primary" title={t('uiLabel.Temp Pass')} disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
         </RowActions>
       ),
     },
@@ -467,7 +467,7 @@ const UserList = () => {
             <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
             {isSaasOwnerList && (
-              <RowAction icon={FiKey} tone="primary" title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
+              <RowAction icon={FiKey} tone="primary" title={t('uiLabel.Temp Pass')} disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
             )}
           </RowActions>
         );

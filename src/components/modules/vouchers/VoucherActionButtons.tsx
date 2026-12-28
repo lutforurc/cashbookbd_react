@@ -11,6 +11,7 @@ import {
 import { useSelector } from 'react-redux';
 import { booksLockedUntil, inClosedYear, lockedUntilLabel } from '../../utils/userFeatureSettings';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import { RowActions, RowMenuItem } from '../../utils/fields/RowActions';
 import useTooltip from '../../utils/others/useTooltip';
 import { useTranslation } from 'react-i18next';
 
@@ -80,6 +81,8 @@ interface VoucherActionButtonsProps {
   challanTitle?: string;
   /** Show a compact confirm right beside the button instead of a centered modal. */
   confirmInline?: boolean;
+  /** One ⋮ button that opens the actions as a named list, so the column stays narrow. */
+  asMenu?: boolean;
 }
 
 const VoucherActionButtons = ({
@@ -104,6 +107,7 @@ const VoucherActionButtons = ({
   editTitle,
   challanTitle,
   confirmInline = false,
+  asMenu = false,
 }: VoucherActionButtonsProps) => {
   const { t } = useTranslation('common');
   const printHint = printTitle ?? t('trxUi.printVoucher');
@@ -217,17 +221,57 @@ const VoucherActionButtons = ({
   const showClosedYearLock = closedYear
     && (canEditVoucher || canShowEditAction || canShowRemoveApprovalAction);
 
-  return (
-    <div className="flex items-center justify-center gap-2">
+  const approveClick = confirmInline
+    ? openConfirm('approve')
+    : withEventGuard(onApprove, () => !isApproved && approvingId !== voucherId);
+  const removeClick = confirmInline
+    ? openConfirm('remove')
+    : withEventGuard(onRemoveApproval, () => removingApprovalId !== voucherId);
+
+  // The ⋮ list's lines. The locks are not among them: they say what state the
+  // row is in, so they stay in the cell beside the ⋮.
+  const menu = (
+    <RowActions>
       {canShowApproveAction && !showApprovedLock ? (
+        <RowMenuItem
+          icon={isApproved ? FiCheckCircle : FiLogIn}
+          tone={isApproved ? 'success' : 'danger'}
+          label={isApproved ? approvedBy : t('uiLabel.Approve')}
+          disabled={isApproved || approvingId === voucherId}
+          onClick={approveClick}
+        />
+      ) : null}
+      {canShowPrintAction ? (
+        <RowMenuItem icon={FiPrinter} tone="primary" label={t('uiLabel.Print')} onClick={withEventGuard(onPrint)} />
+      ) : null}
+      {canShowChallanAction ? (
+        <RowMenuItem icon={FiTruck} tone="success" label={challanHint} onClick={withEventGuard(onChallan)} />
+      ) : null}
+      {canShowEditAction && !closedYear ? (
+        <RowMenuItem icon={FiEdit} tone="primary" label={t('uiLabel.Edit')} onClick={withEventGuard(onEdit)} />
+      ) : null}
+      {canShowRemoveApprovalAction && !closedYear ? (
+        <RowMenuItem
+          icon={FiXCircle}
+          tone="warning"
+          label={t('uiLabel.Remove Approval')}
+          title={approvedBy}
+          disabled={removingApprovalId === voucherId}
+          onClick={removeClick}
+        />
+      ) : null}
+    </RowActions>
+  );
+
+  return (
+    <div className={`flex items-center justify-center ${asMenu ? 'gap-1' : 'gap-2'}`}>
+      {asMenu ? menu : null}
+
+      {!asMenu && canShowApproveAction && !showApprovedLock ? (
         <Hint label={isApproved ? approvedBy : t('uiLabel.Approve voucher')}>
           <Button
             type="button"
-            onClick={
-              confirmInline
-                ? openConfirm('approve')
-                : withEventGuard(onApprove, () => !isApproved && approvingId !== voucherId)
-            }
+            onClick={approveClick}
             className={`cursor-pointer ${isApproved ? 'cursor-default' : ''}`}
             disabled={isApproved || approvingId === voucherId}
           >
@@ -242,15 +286,11 @@ const VoucherActionButtons = ({
         </Hint>
       ) : null}
 
-      {canShowRemoveApprovalAction && !closedYear ? (
+      {!asMenu && canShowRemoveApprovalAction && !closedYear ? (
         <Hint label={approvedBy}>
           <Button
             type="button"
-            onClick={
-              confirmInline
-                ? openConfirm('remove')
-                : withEventGuard(onRemoveApproval, () => removingApprovalId !== voucherId)
-            }
+            onClick={removeClick}
             className="text-amber-600"
             disabled={removingApprovalId === voucherId}
           >
@@ -259,7 +299,7 @@ const VoucherActionButtons = ({
         </Hint>
       ) : null}
 
-      {canShowPrintAction ? (
+      {!asMenu && canShowPrintAction ? (
         <Hint label={printHint}>
           <Button
             type="button"
@@ -275,7 +315,7 @@ const VoucherActionButtons = ({
           two papers off one sale, and a driver leaving the gate needs the one
           the printer icon does not give him. A lorry, not a second printer --
           two printers side by side say nothing about which prints what. */}
-      {canShowChallanAction ? (
+      {!asMenu && canShowChallanAction ? (
         <Hint label={challanHint}>
           <Button
             type="button"
@@ -287,7 +327,7 @@ const VoucherActionButtons = ({
         </Hint>
       ) : null}
 
-      {canShowEditAction && !closedYear ? (
+      {!asMenu && canShowEditAction && !closedYear ? (
         <Hint label={editHint}>
           <Button
             type="button"

@@ -44,6 +44,7 @@ import {
   isComposedField,
   SCREEN_LINE_COLORS,
   LINE_COLOR_DOC_TYPES,
+  OWN_FORMAT_DEFAULTS,
   DEFAULT_ORDER_ITEM_COLUMNS,
   unitFittingsColumns,
 } from '../../../utils/print-designer/printTemplate';
@@ -1277,6 +1278,7 @@ export const TableBandEditor: React.FC<{
               field,
               width: 15,
               align: isNumericField(field) ? 'right' : 'left',
+              ...(field === 'own_format' && OWN_FORMAT_DEFAULTS[docType] ? { pattern: OWN_FORMAT_DEFAULTS[docType] } : {}),
             },
           ])
         }

@@ -371,7 +371,7 @@ const UserList = () => {
             <RowAction kind="edit" title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
             {settings?.data?.user?.id === 1 && (
-              <RowAction icon={FiKey} tone="primary" title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
+              <RowAction icon={FiKey} tone="primary" title={t('uiLabel.Temp Pass')} disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
             )}
           </RowActions>
         );

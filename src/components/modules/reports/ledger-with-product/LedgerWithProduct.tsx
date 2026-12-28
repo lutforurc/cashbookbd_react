@@ -934,11 +934,11 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'description',
       header: t('uiLabel.Description'),
-      // Wraps instead of being cut, between 12rem and 18rem: the inner box sets
-      // the measure, because a table squeezes a wrapping cell before any other.
+      // Wraps instead of being cut, never under 12rem: the inner box sets the
+      // floor, because a table squeezes a wrapping cell before any other.
       cellClass: 'whitespace-normal! break-words',
       render: (row: any) => (
-        <div className="min-w-48 max-w-72">
+        <div className="min-w-48">
           <div className="whitespace-normal">
             {getTransactionTypeLabel(
               row.cash_transaction_type || row.transaction_name,
@@ -1661,9 +1661,10 @@ const LedgerWithProduct = (user: any) => {
             <Table
               columns={shownColumns}
               data={numberedRows}
-              // Auto layout, and only as wide as its columns: every column is as
-              // wide as its content, Description wraps at its own measure.
-              tableClassName="lg:table-auto min-w-0! w-auto!"
+              // Auto layout over the whole card. From a saved paper the columns
+              // share the room by the paper's widths; without one every column is
+              // as wide as its content and Description takes what is left.
+              tableClassName="lg:table-auto w-full!"
 
               noDataMessage={
                 search.trim()

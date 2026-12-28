@@ -165,6 +165,13 @@ export const toLedgerDocumentData = ({
       remarks,
       branch_name: branch,
 
+      // The same parts as columns and Own format facts of their own. The account
+      // is the server's name even where the entry reads "Cash Received".
+      lg_name: name,
+      lg_account: row?.name ?? '',
+      lg_remarks: remarks,
+      lg_branch: String(row?.branch_name ?? '').trim(),
+
       description_lines: descriptionLines,
       description_flat: [name, remarks, branch].filter(Boolean).join(' '),
 
@@ -243,6 +250,7 @@ export const toLedgerScreenRows = (rows: any[], showBranchName: boolean): any[] 
       name,
       remarks: '',
       branch_name: '',
+      lg_name: name,
       description_lines: [name],
       description_flat: name,
       debit: num(row?.debit),

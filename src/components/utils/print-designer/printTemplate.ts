@@ -974,7 +974,7 @@ export type TableColumn = {
    *
    * ⚠️ SCREEN ONLY (owner, 2026-12-27): the web table paints these lines; the
    * paper never reads this and stays black. Offered on the Order List and the
-   * Sales / Purchase Ledger (LINE_COLOR_DOC_TYPES).
+   * Sales / Purchase Ledger, Ledger and Cash Book (LINE_COLOR_DOC_TYPES).
    */
   lineColors?: string[];
   /**
@@ -1130,6 +1130,25 @@ export const COMPOSED_DEFAULTS: Record<string, string> = {
   description_format: DEFAULT_DESCRIPTION_PATTERN,
   product_details_format: DEFAULT_LEDGER_PRODUCT_PATTERN,
 };
+
+/**
+ * What a new Own format column starts with on a paper whose rows are vouchers.
+ * The general "{qty} {unit}" names nothing a voucher row has, so the column
+ * printed blank until somebody rewrote it.
+ */
+export const OWN_FORMAT_DEFAULTS: Record<string, string> = {
+  ledger: '{voucher_no}\n{voucher_date}\n{lg_name}\n{lg_remarks}',
+  cash_book: '{cb_vr_no}\n{cb_vr_date}\n{cb_party}\n{cb_account}\n{cb_remarks}',
+  bank_book: '{cb_vr_no}\n{cb_vr_date}\n{cb_party}\n{cb_account}\n{cb_remarks}',
+};
+
+/** An Own format column with nothing written takes its paper's own start, where it has one. */
+const withOwnFormatDefault = (columns: TableColumn[], docType: DocType): TableColumn[] =>
+  columns.map((column) =>
+    column.field === 'own_format' && !column.pattern?.trim() && OWN_FORMAT_DEFAULTS[docType]
+      ? { ...column, pattern: OWN_FORMAT_DEFAULTS[docType] }
+      : column,
+  );
 
 /** The pattern a composed column actually prints: its own, or its paper's default. */
 export const composedPattern = (column: TableColumn): string =>
@@ -2740,21 +2759,22 @@ export const LEDGER_REPORT_LINE_FIELDS: FieldDef[] = [
   { key: 'description_flat', name: 'Description (one line)', group: 'line' },
   /**
    * The description written to order -- which of its parts appear, in what
-   * order, and whether they stack.
-   *
-   * ⚠️ THE LEDGER'S OWN COMPOSED COLUMN, NOT `own_format`. That one offers
-   * every line field of the paper as a token, which here means the voucher
-   * number, the two figures and the description itself -- a column built out of
-   * the columns. What a shop arranging this cell wants is its PARTS (see
-   * DESCRIPTION_TOKENS), and its parts are what these tokens are. It is the
-   * same idea as the product patterns on the invoices, over the description
-   * rather than over a product.
+   * order, and whether they stack (see DESCRIPTION_TOKENS). `own_format` below
+   * is the wider one: any fact of the row, the voucher number and date included.
    */
   { key: 'description_format', name: 'Description (own format)', group: 'line' },
+  // Any facts, on as many lines as wanted (owner, 2026-12-28).
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
+  // The description's parts one at a time. ⚠️ `lg_` keys: `name` and `remarks`
+  // belong to other papers' catalogues, and the flat maps would rename them.
+  { key: 'lg_name', name: 'Entry Name', group: 'line' },
+  { key: 'lg_account', name: 'Account (other side)', group: 'line' },
+  { key: 'lg_remarks', name: 'Remarks', group: 'line' },
+  { key: 'lg_branch', name: 'Branch', group: 'line' },
 
   // ⚠️ NO PRODUCT, BRAND, CATEGORY, CODE, QUANTITY, UNIT, RATE OR AMOUNT
   // COLUMN, and none of the PRODUCT composed ones either (`product_flat` /
-  // `product_lines` / `own_format`). Not an oversight -- see the note on the
+  // `product_lines`). Not an oversight -- see the note on the
   // catalogue above: a ledger row carries none of those facts, so every one of
   // them would print an empty cell. A product composed column is the worst of
   // them, because its default pattern names brand, category, group and serial,
@@ -6641,7 +6661,7 @@ export const SCREEN_LINE_COLORS: { key: string; name: string; className: string 
 ];
 
 /** The papers whose composed columns offer a colour per line. */
-export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger']);
+export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger', 'ledger', 'cash_book']);
 
 const lineColorsOf = (value: any): string[] | undefined => {
   if (!Array.isArray(value)) return undefined;
@@ -7006,7 +7026,7 @@ export const normalizeTemplate = (raw: any, docType: DocType = 'sales_challan'):
           return {
             ...base,
             type: 'table',
-            columns: tableColumns(item.columns),
+            columns: withOwnFormatDefault(tableColumns(item.columns), docType),
             bordered: item.bordered !== false,
             repeatHeader: item.repeatHeader !== false,
             fillerRows: bounded(item.fillerRows, 0, 30, 0),

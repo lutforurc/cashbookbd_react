@@ -2,7 +2,7 @@
   "cash-book": {
     "title": "ক্যাশ বই",
     "module": "Cash Book",
-    "updated": "08/12/2026",
+    "updated": "28/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত শাখার নগদ আয়-ব্যয় তারিখ ধরে এই রিপোর্টে দেখা যায়, সাথে ব্যালেন্স। নগদে কেনাকাটার সারির Description-এ যে হিসাবে খরচ হয়েছে তার নাম আসে (যেমন Food Management A/c); সাপ্লায়ার থাকলে সাপ্লায়ারের নামের নিচে Purchase লেখা থাকে।",
@@ -20,7 +20,7 @@
         "steps": [
           "Select Branch থেকে শাখা নির্বাচন করুন।",
           "Start Date ও End Date দিন।",
-          "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Cash Book কাগজ সেভ করা থাকলে স্ক্রিনের টেবিল সেই নকশা মেনে চলে: একই কলাম, একই নাম, প্রতিটি ঘরে একই তথ্য; ভাউচার নম্বরে চাপলে আগের মতো ভাউচার খোলে, Action কলাম শেষে থাকে।", "Own format (any facts) কলামে প্রতিটি লাইনে কোন তথ্য বসবে নিজে লিখুন, যেমন {cb_party}, পরের লাইনে {cb_account}, পরের লাইনে {cb_remarks}; [Order: {cb_order_number}] লিখলে অর্ডার ছাড়া ভাউচারে লাইনটি ছাপে না।"
+          "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Cash Book কাগজ সেভ করা থাকলে স্ক্রিনের টেবিল সেই নকশা মেনে চলে: একই কলাম, একই নাম, প্রতিটি ঘরে একই তথ্য; ভাউচার নম্বরে চাপলে আগের মতো ভাউচার খোলে, Action কলাম শেষে থাকে।", "Own format (any facts) কলাম যোগ করলে শুরুতেই Voucher No., Voucher Date, Party, Account Head ও Remarks লাইনে লাইনে বসে; প্রতিটি লাইনে কোন তথ্য বসবে নিজে বদলাতে পারেন, যেমন {cb_party}, পরের লাইনে {cb_account}। কোনো তথ্য না থাকলে সেই লাইন ছাপে না, আর Line colour-এ স্ক্রিনের টেবিলে লাইনের রং দেওয়া যায়। [Order: {cb_order_number}] লিখলে অর্ডার ছাড়া ভাউচারে লাইনটি ছাপে না।"
         ]
       },
       {

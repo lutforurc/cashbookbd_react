@@ -533,9 +533,9 @@ const PERIOD_SAMPLE = '01/12/2026 to 06/12/2026';
 const CASH_BOOK_SAMPLE: DocumentData = {
   basic: { report_period: PERIOD_SAMPLE, branch_name: 'Main Branch' },
   products: [
-    { cb_sl: '', cb_voucher: [], cb_description: ['Opening Balance'], cb_received: 25000, cb_payment: 0 },
-    { cb_sl: 1, cb_vr_no: '1-1021', cb_vr_date: '01/12/2026', cb_voucher: ['1-1021', '01/12/2026'], cb_description: ['Rahim Traders', 'Cash', 'Paid against invoice SI-1021'], cb_bank: 'City Bank', cb_received: 15000, cb_payment: 0 },
-    { cb_sl: 2, cb_vr_no: '2-0412', cb_vr_date: '02/12/2026', cb_voucher: ['2-0412', '02/12/2026'], cb_description: ['Office Rent', 'December rent'], cb_bank: 'City Bank', cb_received: 0, cb_payment: 8000 },
+    { cb_sl: '', cb_voucher: [], cb_description: ['Opening Balance'], cb_account: 'Opening Balance', cb_received: 25000, cb_payment: 0 },
+    { cb_sl: 1, cb_vr_no: '1-1021', cb_vr_date: '01/12/2026', cb_voucher: ['1-1021', '01/12/2026'], cb_description: ['Rahim Traders', 'Cash', 'Paid against invoice SI-1021'], cb_party: 'Rahim Traders', cb_account: 'Cash', cb_remarks: 'Paid against invoice SI-1021', cb_bank: 'City Bank', cb_received: 15000, cb_payment: 0 },
+    { cb_sl: 2, cb_vr_no: '2-0412', cb_vr_date: '02/12/2026', cb_voucher: ['2-0412', '02/12/2026'], cb_description: ['Office Rent', 'December rent'], cb_account: 'Office Rent', cb_remarks: 'December rent', cb_bank: 'City Bank', cb_received: 0, cb_payment: 8000 },
   ],
 };
 
