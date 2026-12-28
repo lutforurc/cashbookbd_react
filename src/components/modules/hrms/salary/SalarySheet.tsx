@@ -358,7 +358,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "gross_salary",
-      width: "120px",
+      width: "150px",
       header: rl("Gross Salary"),
       headerClass: "text-right",
       cellClass: "text-right font-medium text-slate-700 dark:text-slate-200",
@@ -397,7 +397,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "payment_amount",
-      width: "130px",
+      width: "160px",
       header: rl("Payment Amount"),
       headerClass: "text-right",
       cellClass: "text-right",

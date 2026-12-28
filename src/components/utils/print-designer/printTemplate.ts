@@ -974,7 +974,7 @@ export type TableColumn = {
    *
    * ⚠️ SCREEN ONLY (owner, 2026-12-27): the web table paints these lines; the
    * paper never reads this and stays black. Offered on the Order List and the
-   * Sales / Purchase Ledger, Ledger and Cash Book (LINE_COLOR_DOC_TYPES).
+   * Sales / Purchase Ledger, Ledger, Ledger Details and Cash Book (LINE_COLOR_DOC_TYPES).
    */
   lineColors?: string[];
   /**
@@ -6661,7 +6661,7 @@ export const SCREEN_LINE_COLORS: { key: string; name: string; className: string 
 ];
 
 /** The papers whose composed columns offer a colour per line. */
-export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger', 'ledger', 'cash_book']);
+export const LINE_COLOR_DOC_TYPES = new Set<string>(['order_list', 'sales_ledger', 'purchase_ledger', 'ledger', 'ledger_details', 'cash_book']);
 
 const lineColorsOf = (value: any): string[] | undefined => {
   if (!Array.isArray(value)) return undefined;

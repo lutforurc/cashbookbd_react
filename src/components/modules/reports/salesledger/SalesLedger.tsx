@@ -39,7 +39,6 @@ import {
   useVoucherPrint,
   VoucherActionButtons,
 } from '../../vouchers';
-import { rowActionsWidth } from '../../../utils/fields/RowActions';
 import { FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import { toast } from 'react-toastify';
@@ -1161,7 +1160,8 @@ const SalesLedger = (user: any) => {
     {
       key: 'action',
       header: t('uiLabel.Action'),
-      width: rowActionsWidth(5),
+      // Icons side by side, not the ⋮ menu: approve/remove, print, challan, edit, lock at 16px + 8px gaps.
+      width: "140px",
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -1193,7 +1193,6 @@ const SalesLedger = (user: any) => {
             canEditVoucher={canEditVoucher}
             stopPropagation
             confirmInline
-            asMenu
             onApprove={handleApproveClick}
             onRemoveApproval={handleRemoveApprovalClick}
             onPrint={handlePrintVoucher}
