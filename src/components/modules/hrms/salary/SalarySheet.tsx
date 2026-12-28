@@ -351,12 +351,14 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "total_employee",
+      width: "90px",
       header: rl("Employees"),
       headerClass: "text-right",
       cellClass: "text-right",
     },
     {
       key: "gross_salary",
+      width: "120px",
       header: rl("Gross Salary"),
       headerClass: "text-right",
       cellClass: "text-right font-medium text-slate-700 dark:text-slate-200",
@@ -364,6 +366,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "overtime_amount",
+      width: "110px",
       header: rl("OT Amount"),
       headerClass: "text-right",
       cellClass: "text-right text-slate-700 dark:text-slate-200",
@@ -371,6 +374,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "net_salary",
+      width: "120px",
       header: rl("Net Salary"),
       headerClass: "text-right",
       cellClass: "text-right font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]",
@@ -378,6 +382,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "total_deduction",
+      width: "110px",
       header: rl("Loan Ded."),
       headerClass: "text-right",
       cellClass: "text-right",
@@ -392,6 +397,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "payment_amount",
+      width: "130px",
       header: rl("Payment Amount"),
       headerClass: "text-right",
       cellClass: "text-right",
@@ -406,6 +412,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "due",
+      width: "110px",
       header: rl("Due"),
       headerClass: "text-right",
       cellClass: "text-right",

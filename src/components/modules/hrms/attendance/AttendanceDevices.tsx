@@ -836,7 +836,8 @@ const AttendanceDevices = ({ user }: any) => {
       ),
     },
     {
-      key: 'serial_no',
+      // Not 'serial_no': Table treats that key as the row-number column and squeezes it to 56px.
+      key: 'device_serial',
       header: t('hrmDevices.serialNo'),
       render: (row: any) => <span className="font-mono text-xs">{row.serial_no || '-'}</span>,
     },

@@ -719,8 +719,8 @@ const SalarySheetGenerate = ({ user }: any) => {
       headerClass: "text-center w-20",
       cellClass: "text-center font-semibold",
       render: (row: SalaryRow) => (
-        <div className="flex items-center justify-center gap-2 w-20">
-          <FiMenu className="h-4 w-4 cursor-grab text-slate-400 active:cursor-grabbing" />
+        <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+          <FiMenu className="h-3 w-3 shrink-0 cursor-grab text-slate-400 active:cursor-grabbing" />
           <span>{row.serial_no}</span>
         </div>
       ),

@@ -735,8 +735,8 @@ const SalarySheetUpdate = (user: any) => {
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
-        <div className="flex items-center justify-center gap-2">
-          <FiMenu className="h-4 w-4 cursor-grab text-slate-400 active:cursor-grabbing" />
+        <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+          <FiMenu className="h-3 w-3 shrink-0 cursor-grab text-slate-400 active:cursor-grabbing" />
           <span>{row.serial_no}</span>
         </div>
       ),

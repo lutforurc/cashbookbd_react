@@ -809,7 +809,8 @@ const Product = (user: any) => {
   /* ================= TABLE ================= */
   const serialQtyRateColumns = [
     {
-      key: 'serial_no',
+      // Not 'serial_no': Table treats that key as the row-number column and squeezes it to 56px.
+      key: 'imei_serial',
       header: t('uiLabel.IMEI / Serial'),
       // A width in cellClass, not headerClass: that is the one the Table puts
       // on the <col>, and a table-fixed takes its column widths from there.
