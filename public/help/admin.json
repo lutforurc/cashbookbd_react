@@ -40,64 +40,64 @@
   "admin-business-types": {
     "title": "ব্যবসার ধরন",
     "module": "Admin",
-    "updated": "11/11/2026",
+    "updated": "28/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখা যোগ করার সময় ও নিবন্ধনে যে ব্যবসার ধরন দেখানো হয়, তার তালিকা।",
+    "intro": "শাখা যোগ করার সময় ও নিবন্ধনে যে ব্যবসার ধরন দেখানো হয়, তার তালিকা। মালিকের অ্যাডমিন সাইটের Server Management → Business Types থেকে my.cashbookbd.com-এর ব্যবসার ধরনের তালিকাই সামলানো যায়, অ্যাডমিন সাইটের নিজের নয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ business.create permission থাকলে।"] },
-      { "heading": "ধরন যোগ ও বদল", "menu": "Admin → Platform → Business Types", "steps": ["Name, Status (Enabled/Disabled) ও Description লিখে Add করুন।", "তালিকায় #, Name, Description, Branches ও Offered দেখা যায়; Edit দিয়ে বদলান।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Admin → Platform-এর মেনুটি দেখা যায় শুধু Roles-এ business.create permission থাকলে। Server Management মেনুটি দেখেন শুধু মালিক।"] },
+      { "heading": "ধরন যোগ ও বদল", "menu": "Server Management → Business Types (অথবা Admin → Platform → Business Types)", "steps": ["Name, Status (Enabled/Disabled) ও Description লিখে Add করুন।", "তালিকায় #, Name, Description, Branches ও Offered দেখা যায়; Edit দিয়ে বদলান।"] },
       { "heading": "সতর্কতা", "warning": "Disabled করলে নতুন শাখার তালিকা থেকে সরে যায়, কিন্তু পুরনো শাখা আগের মতোই চলে; কিছু মোছে না।" }
     ]
   },
   "admin-inventory-systems": {
     "title": "ইনভেন্টরি সিস্টেম",
     "module": "Admin",
-    "updated": "11/11/2026",
+    "updated": "28/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখা যে ইনভেন্টরি মডেলে চলে (যেমন সাধারণ, ট্রেডিং) তার তালিকা।",
+    "intro": "শাখা যে ইনভেন্টরি মডেলে চলে (যেমন সাধারণ, ট্রেডিং) তার তালিকা। মালিকের অ্যাডমিন সাইটের Server Management → Inventory Systems থেকে my.cashbookbd.com-এর ইনভেন্টরি সিস্টেমের তালিকাই সামলানো যায়, অ্যাডমিন সাইটের নিজের নয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ inventory.systems.view permission থাকলে।"] },
-      { "heading": "সিস্টেম", "menu": "Admin → Platform → Inventory Systems", "steps": ["Name, Slug, Status ও Description দিয়ে Add করুন।", "তালিকায় #, Name, Slug, Status ও Description দেখা যায়; Edit দিয়ে বদলান।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Admin → Platform-এর মেনুটি দেখা যায় শুধু Roles-এ inventory.systems.view permission থাকলে। Server Management মেনুটি দেখেন শুধু মালিক।"] },
+      { "heading": "সিস্টেম", "menu": "Server Management → Inventory Systems (অথবা Admin → Platform → Inventory Systems)", "steps": ["Name, Slug, Status ও Description দিয়ে Add করুন।", "তালিকায় #, Name, Slug, Status ও Description দেখা যায়; Edit দিয়ে বদলান।"] },
       { "heading": "সতর্কতা", "warning": "Core system-এর Slug লক করা — रাউটিং এর ওপর নির্ভর করে, তাই বদলানো বা মোছা যায় না।" }
     ]
   },
   "admin-tutorial-videos": {
     "title": "টিউটোরিয়াল ভিডিও",
     "module": "Admin",
-    "updated": "11/11/2026",
+    "updated": "28/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক।",
+    "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক। মালিকের অ্যাডমিন সাইটের Server Management → Tutorial Videos থেকে my.cashbookbd.com-এর ভিডিও লিংকের তালিকাই সামলানো যায়, অ্যাডমিন সাইটের নিজের নয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে।"] },
-      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় #, Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Admin → Platform-এর মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে। Server Management মেনুটি দেখেন শুধু মালিক।"] },
+      { "heading": "লিংক বসানো", "menu": "Server Management → Tutorial Videos (অথবা Admin → Platform → Tutorial Videos)", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় #, Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
       { "heading": "সতর্কতা", "warning": "স্ক্রিনটি অ্যাপে থাকলে আবার নিজেই তালিকায় যোগ হয়ে যাবে — Remove স্থায়ী নয়।" }
     ]
   },
   "admin-inapp-list": {
     "title": "ইন-অ্যাপ বার্তা",
     "module": "Admin",
-    "updated": "11/11/2026",
+    "updated": "28/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "অ্যাপের ভেতরে ব্যবহারকারীকে দেখানো প্রচার বার্তার তালিকা।",
+    "intro": "অ্যাপের ভেতরে ব্যবহারকারীকে দেখানো প্রচার বার্তার তালিকা। মালিকের অ্যাডমিন সাইটের Server Management → In-App Messages থেকে my.cashbookbd.com-এর প্রচার বার্তার তালিকাই সামলানো যায়, অ্যাডমিন সাইটের নিজের নয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.in.app.messages.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Platform → In-App Messages", "steps": ["New Campaign দিয়ে নতুন বার্তা; Refresh দিয়ে তালিকা নতুন করে আনুন।", "#, Campaign, Layout / Trigger, Audience / Platform, Frequency, Schedule, Delivery ও Status দেখা যায়।", "Edit বা Delete দিয়ে বার্তা সামলান।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Admin → Platform-এর মেনুটি দেখা যায় শুধু Roles-এ admin.in.app.messages.view permission থাকলে। Server Management মেনুটি দেখেন শুধু মালিক।"] },
+      { "heading": "তালিকা", "menu": "Server Management → In-App Messages (অথবা Admin → Platform → In-App Messages)", "steps": ["New Campaign দিয়ে নতুন বার্তা; Refresh দিয়ে তালিকা নতুন করে আনুন।", "#, Campaign, Layout / Trigger, Audience / Platform, Frequency, Schedule, Delivery ও Status দেখা যায়।", "Edit বা Delete দিয়ে বার্তা সামলান।"] },
       { "heading": "সতর্কতা", "warning": "Status বন্ধ থাকলে বার্তা দেখাবে না; Schedule-এর বাইরে গেলেও দেখাবে না।" }
     ]
   },
   "admin-inapp-form": {
     "title": "ইন-অ্যাপ বার্তা তৈরি",
     "module": "Admin",
-    "updated": "06/11/2026",
+    "updated": "28/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ইন-অ্যাপ বার্তার লেখা, ছবি, বোতাম ও কাকে কখন দেখাবে তা ঠিক করার ফর্ম।",
+    "intro": "একটি ইন-অ্যাপ বার্তার লেখা, ছবি, বোতাম ও কাকে কখন দেখাবে তা ঠিক করার ফর্ম। মালিকের অ্যাডমিন সাইটের Server Management → In-App Messages থেকে my.cashbookbd.com-এর বার্তাই সামলানো যায়, অ্যাডমিন সাইটের নিজের নয়।",
     "sections": [
-      { "heading": "বার্তা", "menu": "Admin → Platform → In-App Messages → New Campaign", "steps": ["Title ও Body লিখুন; Layout, Trigger ও Image দিন।", "Primary এবং Secondary বোতামের লেখা ও কাজ দিন।", "Background, Text ও Button colour নির্বাচন করুন।", "Audience, Platform, Status, Starts at, Ends at, কতবার দেখাবে, Gap ও Priority দিন।"] },
+      { "heading": "বার্তা", "menu": "Server Management → In-App Messages → New Campaign (অথবা Admin → Platform → In-App Messages → New Campaign)", "steps": ["Title ও Body লিখুন; Layout, Trigger ও Image দিন।", "Primary এবং Secondary বোতামের লেখা ও কাজ দিন।", "Background, Text ও Button colour নির্বাচন করুন।", "Audience, Platform, Status, Starts at, Ends at, কতবার দেখাবে, Gap ও Priority দিন।"] },
       { "heading": "সতর্কতা", "warning": "Priority বেশি হলে আগে দেখায়। Starts at ও Ends at-এর বাইরে বার্তা আসবে না; Preview দিয়ে দেখে নিন।" }
     ]
   },

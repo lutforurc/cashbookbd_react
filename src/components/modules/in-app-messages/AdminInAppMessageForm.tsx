@@ -1,6 +1,6 @@
 import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiUpload } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -10,9 +10,9 @@ import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
-import routes from '../../services/appRoutes';
 import InAppMessageView from './InAppMessageView';
 import {
+  adminInAppRoutes,
   getAdminInAppMessage,
   saveAdminInAppMessage,
   uploadInAppMessageImage,
@@ -120,6 +120,7 @@ const audienceField: Record<string, string> = {
 
 const AdminInAppMessageForm: React.FC = () => {
   const navigate = useNavigate();
+  const paths = adminInAppRoutes(useLocation().pathname);
   const { id } = useParams();
   const isEdit = Boolean(id);
 
@@ -235,7 +236,7 @@ const AdminInAppMessageForm: React.FC = () => {
 
       const response = await saveAdminInAppMessage(payload, isEdit ? id : undefined);
       toast.success(response?.message || 'Campaign saved successfully');
-      navigate(routes.admin_in_app_messages);
+      navigate(paths.list);
     } catch (error: any) {
       toast.error(
         error?.response?.data?.message || error?.message || 'Failed to save campaign',
@@ -502,7 +503,7 @@ const AdminInAppMessageForm: React.FC = () => {
               icon={<FiSave className="mr-2 text-lg" />}
             />
             <ButtonLoading
-              onClick={() => navigate(routes.admin_in_app_messages)}
+              onClick={() => navigate(paths.list)}
               buttonLoading={false}
               label="Back"
               className="mr-0 whitespace-nowrap text-center"

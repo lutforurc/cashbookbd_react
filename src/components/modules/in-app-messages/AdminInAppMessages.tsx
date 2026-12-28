@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FiPlus, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
@@ -10,8 +10,7 @@ import Loader from '../../../common/Loader';
 import Table from '../../utils/others/Table';
 import ActionButtons from '../../utils/fields/ActionButton';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
-import routes from '../../services/appRoutes';
-import { deleteAdminInAppMessage, listAdminInAppMessages } from './inAppMessageService';
+import { adminInAppRoutes, deleteAdminInAppMessage, listAdminInAppMessages } from './inAppMessageService';
 import { InAppMessageAdminRow } from './types';
 import { rowActionsWidth } from '../../utils/fields/RowActions';
 
@@ -30,6 +29,7 @@ const audienceLabel = (row: InAppMessageAdminRow) => {
 
 const AdminInAppMessages: React.FC = () => {
   const navigate = useNavigate();
+  const paths = adminInAppRoutes(useLocation().pathname);
   const [rows, setRows] = useState<InAppMessageAdminRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [showConfirmId, setShowConfirmId] = useState<number | null>(null);
@@ -178,7 +178,7 @@ const AdminInAppMessages: React.FC = () => {
           row={row}
           showEdit
           handleEdit={() =>
-            navigate(routes.admin_in_app_message_edit.replace(':id', String(row.id)))
+            navigate(paths.edit.replace(':id', String(row.id)))
           }
           showDelete
           handleDelete={() => handleDelete(row.id)}
@@ -196,7 +196,7 @@ const AdminInAppMessages: React.FC = () => {
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-5">
         <ButtonLoading
-          onClick={() => navigate(routes.admin_in_app_message_create)}
+          onClick={() => navigate(paths.create)}
           buttonLoading={false}
           label="New Campaign"
           className="mr-0 whitespace-nowrap text-center"
