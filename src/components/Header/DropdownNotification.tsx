@@ -73,6 +73,31 @@ const iconForNotification = (id: string) => {
   return <FiAlertTriangle />;
 };
 
+/**
+ * A notice's words as the reader should see them: a blank line or a line
+ * break starts a new paragraph, and a word in quotes ("CashBookBD") is set in
+ * bold -- the name to search for, the button to press. The server sends plain
+ * text, so nothing here can carry markup in.
+ */
+const renderMessage = (message: string) =>
+  String(message || '')
+    .split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map((paragraph, index) => (
+      <span key={index} className={index ? 'mt-2 block' : 'block'}>
+        {paragraph.split(/(["“][^"”]+["”])/).map((part, partIndex) =>
+          /^["“].*["”]$/.test(part) ? (
+            <strong key={partIndex} className="font-semibold text-[rgb(var(--c-text))]">
+              {part.slice(1, -1)}
+            </strong>
+          ) : (
+            part
+          ),
+        )}
+      </span>
+    ));
+
 const readDismissedNotifications = (storageKey: string): Record<string, true> => {
   if (typeof window === 'undefined') return {};
 
@@ -243,7 +268,7 @@ const DropdownNotification = () => {
         </Button>
 
         {dropdownOpen ? (
-          <div className="zone-reset absolute -right-14 mt-2.5 flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-96">
+          <div className="zone-reset absolute -right-14 mt-2.5 flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-[26rem]">
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
               <div>
                 <h5 className="text-sm font-bold text-[rgb(var(--c-text))]">
@@ -265,7 +290,7 @@ const DropdownNotification = () => {
               </Button>
             </div>
 
-            <ul className="max-h-96 overflow-y-auto">
+            <ul className="max-h-[70vh] overflow-y-auto">
               {loading && items.length === 0 ? (
                 <li className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
                   {t('shellUi.notifyLoading')}
@@ -275,16 +300,16 @@ const DropdownNotification = () => {
                   <li key={item.id}>
                     <div className="relative border-b border-[rgb(var(--c-border))] transition hover:bg-gray-2 dark:hover:bg-meta-4">
                       <Link
-                        className="flex items-start gap-3 px-4 py-3 pr-11"
+                        className="flex items-start gap-3 px-4 py-4 pr-11"
                         to={item.to}
                         onClick={() => setDropdownOpen(false)}
                       >
-                        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm ring-1 ${toneClass[item.tone]}`}>
+                        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base ring-1 ${toneClass[item.tone]}`}>
                           {item.icon}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center justify-between gap-3">
-                            <span className="truncate text-sm font-bold text-[rgb(var(--c-text))]">
+                          <span className="flex items-start justify-between gap-3">
+                            <span className="text-[15px] font-bold leading-6 text-[rgb(var(--c-text))]">
                               {item.title}
                             </span>
                             {item.count ? (
@@ -293,8 +318,8 @@ const DropdownNotification = () => {
                               </span>
                             ) : null}
                           </span>
-                          <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
-                            {item.message}
+                          <span className="mt-1.5 block text-sm leading-6 text-slate-700 dark:text-slate-200">
+                            {renderMessage(item.message)}
                           </span>
                           {item.preview?.length ? (
                             <span className="mt-2 block space-y-1">

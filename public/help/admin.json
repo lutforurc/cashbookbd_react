@@ -148,7 +148,7 @@
     "intro": "সবাইকে, একটি শাখাকে বা একটি পদকে অ্যাপের ভেতরে নোটিশ পাঠানো হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.notifications.view permission থাকলে।"] },
-      { "heading": "নোটিশ পাঠানো", "menu": "Admin → Platform → Admin Notifications", "steps": ["Title ও Message লিখুন।", "Tone (Info/Warning/Danger/Success) ও Audience (Global/Branch/Role) নির্বাচন করুন।", "Branch বা Role, Expires at দিন; Send চাপুন।"] },
+      { "heading": "নোটিশ পাঠানো", "menu": "Admin → Platform → Admin Notifications", "steps": ["Title ও Message লিখুন।", "Message-এ Enter চাপলে নতুন অনুচ্ছেদ শুরু হয়; উদ্ধৃতি চিহ্নের ভেতরের শব্দ (যেমন \"CashBookBD\") নোটিফিকেশনে মোটা অক্ষরে দেখায়।", "Tone (Info/Warning/Danger/Success) ও Audience (Global/Branch/Role) নির্বাচন করুন।", "Branch বা Role, Expires at দিন; Send চাপুন।"] },
       { "heading": "পাঠানো তালিকা", "steps": ["Sent Notifications-এ Title, Tone, Audience, Read, Created, Expires ও Action দেখা যায়।", "কেউ পড়েছে কি না Read ঘরে বোঝা যায়।"] },
       { "heading": "সতর্কতা", "warning": "Expires at খালি রাখলে নোটিশের মেয়াদ শেষ হয় না; বন্ধ করতে চাইলে তারিখ দিন।" }
     ]
