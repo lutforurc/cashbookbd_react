@@ -729,13 +729,13 @@ function App() {
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['all.user.view']} loading={permissionsLoading} />}>
                   <Route path={routes.user_list} element={<UserList />} />
                 </Route>
-                <Route element={<RequirePermission permissions={userPermissions} anyOf={['company.user']} loading={permissionsLoading} />}>
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['company.user']} administratorOnly loading={permissionsLoading} />}>
                   <Route path={routes.company_user_list} element={<CompanyUsers />} />
                 </Route>
-                <Route element={<RequirePermission permissions={userPermissions} anyOf={['online.users']} loading={permissionsLoading} />}>
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['online.users']} administratorOnly loading={permissionsLoading} />}>
                   <Route path={routes.online_users} element={<OnlineUsers />} />
                 </Route>
-                <Route element={<RequirePermission permissions={userPermissions} anyOf={['user.login.log']} loading={permissionsLoading} />}>
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['user.login.log']} administratorOnly loading={permissionsLoading} />}>
                   <Route path={routes.user_login_log} element={<LoginLogReport />} />
                 </Route>
               </Route>

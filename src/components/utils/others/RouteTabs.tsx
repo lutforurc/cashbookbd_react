@@ -15,17 +15,31 @@ import { useTabLabel } from '../../../i18n/tabLabel';
 // `businessType`: shown only when the current branch is of that business_type_id.
 export type RouteTab = {
   label: string; path: string; permission: string; also?: string[]; forms?: boolean; platformOnly?: boolean; businessType?: number;
+  /**
+   * Super Admin, Super Administrator and Administrator only -- by role, as the API
+   * decides it (settings `is_administrator`, CompanyRoleScope::isAdministrator),
+   * whatever permissions the user's role was given.
+   */
+  adminOnly?: boolean;
   /** Shown only on a branch with "Deduct stock on delivery" on, as the sidebar's Delivery entries are. */
   deliveryStock?: boolean;
 };
 
-export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = false, businessTypeId?: any, branch?: any) =>
+export const tabsFor = (
+  tabs: RouteTab[],
+  permissions: any,
+  isPlatformAdmin = false,
+  businessTypeId?: any,
+  branch?: any,
+  isAdministrator = false,
+) =>
   tabs.filter(
     (tab) =>
       hasPermission(permissions, tab.permission) &&
       // A tab of a module the branch switched off is not offered.
       !(branch && moduleOffFor(branch, tab.path)) &&
       (!tab.platformOnly || isPlatformAdmin) &&
+      (!tab.adminOnly || isAdministrator) &&
       (!tab.deliveryStock || Number(branch?.deduct_stock_on_delivery) === 1) &&
       (tab.businessType === undefined || Number(businessTypeId) === tab.businessType),
   );
@@ -165,6 +179,7 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
   const { pathname } = useLocation();
   const permissions = useSelector((s: any) => s.settings?.data?.permissions ?? []);
   const isPlatformAdmin = useSelector((s: any) => Boolean(s.settings?.data?.is_platform_admin));
+  const isAdministrator = useSelector((s: any) => Boolean(s.settings?.data?.is_administrator));
   const businessTypeId = useSelector((s: any) => s.branchList?.currentBranch?.business_type_id);
   const branch = useSelector((s: any) => s.settings?.data?.branch);
   const { sort, move, reset, arranged } = useTabOrder();
@@ -178,7 +193,7 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
       {/* Active tab: a glowing pill with a short lit bar on the rule beneath.
           Drag a tab onto another to reorder; the order is the user's own. */}
       <nav className={TAB_BAR}>
-        {tabsFor(sort(tabs), permissions, isPlatformAdmin, businessTypeId, branch).map((tab) => (
+        {tabsFor(sort(tabs), permissions, isPlatformAdmin, businessTypeId, branch, isAdministrator).map((tab) => (
           <NavLink
             key={tab.path}
             to={tab.path}

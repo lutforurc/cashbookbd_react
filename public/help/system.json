@@ -289,12 +289,12 @@
   "user-list": {
     "title": "ব্যবহারকারীর তালিকা",
     "module": "Users",
-    "updated": "28/12/2026",
+    "updated": "29/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কোম্পানির সব ব্যবহারকারী, তাদের শাখা, পদ ও চালু/বন্ধ অবস্থা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ all.user.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ all.user.view permission থাকলে।", "All companies সুইচ এবং Company User, Online Users ও Login History ট্যাব দেখেন শুধু Super Admin বা Administrator রোলের ব্যবহারকারী।"] },
       { "heading": "তালিকা", "menu": "Admin → Users → User List", "steps": ["Search দিয়ে নাম, ইমেইল বা মোবাইল খুঁজুন; All companies দিয়ে সব কোম্পানি দেখুন।", "#, User Name, Company, Working Branch, Email, Mobile ও Role দেখা যায়। একাধিক রোল থাকলে Role ঘরে সবগুলোই দেখায়।", "সুইচ দিয়ে চালু/বন্ধ, Edit user দিয়ে বদল, Temp Pass দিয়ে সাময়িক পাসওয়ার্ড দিন।"] },
       { "heading": "সতর্কতা", "warning": "নিজের অ্যাকাউন্ট বন্ধ করা যায় না। বন্ধ করলে ব্যবহারকারী ঢুকতে পারবে না, কিন্তু তার তথ্য মোছে না।" }
     ]
@@ -315,12 +315,12 @@
   "company-users": {
     "title": "কোম্পানির ব্যবহারকারী",
     "module": "Users",
-    "updated": "11/11/2026",
+    "updated": "29/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কোম্পানির মালিক ও সাধারণ ব্যবহারকারীদের আলাদা করে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.user permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["ট্যাবটি দেখেন শুধু Super Admin বা Administrator রোলের ব্যবহারকারী, যাঁর Roles-এ company.user permission আছে। অন্য রোলে permission থাকলেও দেখা যায় না।"] },
       { "heading": "তালিকা", "menu": "Admin → Users → Company User", "steps": ["Show all users দিয়ে সব দেখুন; Search দিয়ে খুঁজুন।", "#, User Name, Company, Working Branch, Email/Phone, Role ও Action দেখা যায়।", "Add User দিয়ে নতুন ব্যবহারকারী; সীমা পূর্ণ হলে User Limit Full দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "কোম্পানির ব্যবহারকারীর সীমা প্ল্যান অনুযায়ী; সীমা পূর্ণ হলে আগে প্ল্যান বদলাতে হবে।" }
     ]
@@ -328,12 +328,12 @@
   "online-users": {
     "title": "অনলাইন ব্যবহারকারী",
     "module": "Users",
-    "updated": "11/11/2026",
+    "updated": "29/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এখন কে সাইন ইন করে আছে এবং শেষ কখন দেখা গেছে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ online.users permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["ট্যাবটি দেখেন শুধু Super Admin বা Administrator রোলের ব্যবহারকারী, যাঁর Roles-এ online.users permission আছে। অন্য রোলে permission থাকলেও দেখা যায় না।"] },
       { "heading": "তালিকা", "menu": "Admin → Users → Online Users", "steps": ["Refresh চাপুন।", "#, Status (Online), User Name, Working Branch, Email, Role ও Last Seen দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "Last Seen পুরনো হলে ব্যবহারকারী ব্রাউজার বন্ধ করে থাকতে পারেন; এটি লগআউটের প্রমাণ নয়।" }
     ]
@@ -341,11 +341,12 @@
   "login-log": {
     "title": "লগইন ইতিহাস",
     "module": "Users",
-    "updated": "11/11/2026",
+    "updated": "29/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কে কখন ঢুকেছে, কোথা থেকে এবং বেরিয়েছে কি না।",
     "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["ট্যাবটি দেখেন শুধু Super Admin বা Administrator রোলের ব্যবহারকারী, যাঁর Roles-এ user.login.log permission আছে। অন্য রোলে permission থাকলেও দেখা যায় না।"] },
       { "heading": "ইতিহাস", "menu": "Admin → Users → Login History", "steps": ["From ও Result (All/Signed in/Refused) দিন; Search করুন।", "#, User, Result, Company / Branch, Logged In, Logged Out, Duration, IP Address ও Device দেখা যায়।", "Reset দিয়ে ফিল্টার মুছুন।"] },
       { "heading": "Logged Out কলাম", "steps": ["শুধু সময় থাকলে ব্যবহারকারী নিজে Logout করেছেন।", "Last active · logged in again: Logout না করে একই ডিভাইসে আবার Login করেছেন; সময়টি আগের সেশনের শেষ ব্যবহারের।", "Last active · device removed: ডিভাইসটি তালিকা থেকে সরানো হয়েছে; সময়টি শেষ ব্যবহারের।", "নতুন রেজিস্ট্রেশন করে সরাসরি ঢুকলেও একটি Signed in সারি থাকে।"] },
       { "heading": "সতর্কতা", "warning": "Refused মানে ঢুকতে পারেনি; Not signed out মানে সেশন বন্ধ হয়নি — নিরাপত্তার জন্য দেখে নিন।" }
