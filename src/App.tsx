@@ -336,6 +336,7 @@ import HalkhataList from './components/modules/halkhata/HalkhataList';
 import HalkhataForm from './components/modules/halkhata/HalkhataForm';
 import HalkhataInvite from './components/modules/halkhata/HalkhataInvite';
 import HalkhataReport from './components/modules/halkhata/HalkhataReport';
+import ZakatReport from './components/modules/zakat/ZakatReport';
 import LpgDashboard from './components/modules/lpg/LpgDashboard';
 import LpgCylinders from './components/modules/lpg/LpgCylinders';
 import LpgExchangeSettings from './components/modules/lpg/LpgExchangeSettings';
@@ -1283,6 +1284,12 @@ function App() {
               <Route path={routes.import_report_estimate_vs_actual} element={<ImportEstimateVsActualReport />} />
               <Route path={routes.import_report_product_history} element={<ImportProductHistoryReport />} />
               <Route path={routes.import_report_supplier_lead_time} element={<ImportSupplierLeadTimeReport />} />
+            </Route>
+
+            {/* Zakat: its own menu. Gated by the branch's Zakat module switch too
+                (DefaultLayout via MENU_ROUTES; the API refuses it). */}
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['zakat.view']} loading={permissionsLoading} />}>
+              <Route path={routes.zakat_report} element={<ZakatReport />} />
             </Route>
 
             {/* Digital Halkhata: its own menu. Gated by the branch's Halkhata module

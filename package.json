@@ -13,7 +13,8 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "actions:check": "node scripts/check-row-actions.mjs",
     "why:check": "node scripts/check-why-failed.mjs",
-    "i18n:mobile": "node scripts/export-mobile-dictionary.mjs"
+    "i18n:mobile": "node scripts/export-mobile-dictionary.mjs",
+    "zakat:check": "node --experimental-strip-types scripts/check-zakat.mjs"
   },
   "author": {
     "name": "Lutfor Rahman",

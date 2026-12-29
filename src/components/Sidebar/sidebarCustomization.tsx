@@ -519,6 +519,9 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
     'halkhata_list',
     'halkhata_new',
   ],
+  zakat: [
+    'zakat_report',
+  ],
   hrm: [
     'divider:hemp:Employees',
     'hrms/employees',

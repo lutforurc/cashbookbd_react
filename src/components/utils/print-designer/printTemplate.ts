@@ -38,6 +38,16 @@ import {
   type HalkhataDocType,
 } from './papers/halkhataPapers';
 import {
+  ZAKAT_INFO_FIELDS,
+  ZAKAT_LINE_FIELDS,
+  ZAKAT_OWN_FORMAT_DEFAULT,
+  ZAKAT_PAPER_LIST,
+  isZakatDocType,
+  zakatPaper,
+  zakatPresets,
+  type ZakatDocType,
+} from './papers/zakatPaper';
+import {
   ALL_BRANCH_SOMITY_INFO_FIELDS,
   ALL_BRANCH_SOMITY_LINE_FIELDS,
   BRANCH_SOMITY_PAPER_LIST,
@@ -510,6 +520,7 @@ export type DocType =
   | BranchSomityDocType
   | LpgDocType
   | HalkhataDocType
+  | ZakatDocType
   | ProductReportDocType;
 
 /**
@@ -714,6 +725,8 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
   ...LPG_PAPER_LIST,
   // The three Digital Halkhata prints -- see papers/halkhataPapers.ts.
   ...HALKHATA_PAPER_LIST,
+  // The Zakat Calculation -- see papers/zakatPaper.ts.
+  ...ZAKAT_PAPER_LIST,
   // Six product reports -- see papers/productReportPapers.ts.
   ...PRODUCT_REPORT_PAPER_LIST,
   // Branch Transfer/Receive/Stock, Connected Member, Somity -- papers/branchSomityPapers.ts.
@@ -992,6 +1005,11 @@ export type TableColumn = {
    */
   lineColors?: string[];
   /**
+   * A composed column's lines in bold (index = line of the pattern), on every
+   * paper and on the web table alike (owner, 2026-12-29).
+   */
+  lineBold?: boolean[];
+  /**
    * A heading over a run of columns -- "Deduction" over Loan, Stamp and
    * Other. Neighbouring columns with the same text share one cell above.
    */
@@ -1155,6 +1173,7 @@ export const OWN_FORMAT_DEFAULTS: Record<string, string> = {
   cash_book: '{cb_vr_no}\n{cb_vr_date}\n{cb_party}\n{cb_account}\n{cb_remarks}',
   bank_book: '{cb_vr_no}\n{cb_vr_date}\n{cb_party}\n{cb_account}\n{cb_remarks}',
   ...HALKHATA_OWN_FORMAT_DEFAULTS,
+  zakat_report: ZAKAT_OWN_FORMAT_DEFAULT,
 };
 
 /** An Own format column with nothing written takes its paper's own start, where it has one. */
@@ -3342,6 +3361,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (isBranchSomityDocType(docType)) return branchSomityInfoFields(docType);
   if (isLpgDocType(docType)) return LPG_INFO_FIELDS;
   if (isHalkhataDocType(docType)) return HALKHATA_INFO_FIELDS;
+  if (isZakatDocType(docType)) return ZAKAT_INFO_FIELDS;
   if (isProductReportDocType(docType)) return productReportInfoFields(docType);
   // Its own catalogue for the same reason Ledger Details has one: most of the
   // challan's keys resolve on this report to a nought that reads as a figure.
@@ -3490,6 +3510,7 @@ const ownLineFieldsFor = (docType: DocType): FieldDef[] => {
   if (isBranchSomityDocType(docType)) return branchSomityLineFields(docType);
   if (isLpgDocType(docType)) return lpgLineFields(docType);
   if (isHalkhataDocType(docType)) return halkhataLineFields(docType);
+  if (isZakatDocType(docType)) return ZAKAT_LINE_FIELDS;
   if (isProductReportDocType(docType)) return productReportLineFields(docType);
   if (docType === 'ledger') return LEDGER_REPORT_LINE_FIELDS;
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
@@ -3696,6 +3717,7 @@ const ALL_INFO_BY_KEY = byKey([
   // LPG first: its own lpg_ keys, and the shared ones it names are renamed by those below.
   ...LPG_INFO_FIELDS,
   ...HALKHATA_INFO_FIELDS,
+  ...ZAKAT_INFO_FIELDS,
   // The six product reports: own ps_/pl_/gs_/dw_/cw_ keys; shared ones renamed by those below.
   ...ALL_PRODUCT_REPORT_INFO_FIELDS,
   ...ALL_BRANCH_SOMITY_INFO_FIELDS,
@@ -3802,6 +3824,7 @@ const ALL_LINE_BY_KEY = byKey([
   ...PENDING_DELIVERIES_LINE_FIELDS,
   ...ALL_LPG_LINE_FIELDS,
   ...ALL_HALKHATA_LINE_FIELDS,
+  ...ZAKAT_LINE_FIELDS,
   ...ALL_PRODUCT_REPORT_LINE_FIELDS,
   ...ALL_BRANCH_SOMITY_LINE_FIELDS,
   ...QUOTATION_LINE_FIELDS,
@@ -6411,6 +6434,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (isBranchSomityDocType(docType)) return branchSomityPresets(docType);
   if (isLpgDocType(docType)) return lpgPresets(docType);
   if (isHalkhataDocType(docType)) return halkhataPresets(docType);
+  if (isZakatDocType(docType)) return zakatPresets();
   if (isProductReportDocType(docType)) return productReportPresets(docType);
   if (docType === 'ledger') return LEDGER_REPORT_PRESETS;
   if (docType === 'due_list') return DUE_LIST_PRESETS;
@@ -6508,6 +6532,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (isBranchSomityDocType(docType)) return branchSomityPaper(docType);
   if (isLpgDocType(docType)) return lpgPaper(docType);
   if (isHalkhataDocType(docType)) return halkhataPaper(docType);
+  if (isZakatDocType(docType)) return zakatPaper();
   if (isProductReportDocType(docType)) return productReportPaper(docType);
   if (docType === 'ledger') return ledgerReport();
   if (docType === 'due_list') return dueListPaper();
@@ -6713,6 +6738,13 @@ export const LINE_COLOR_DOC_TYPES = new Set<string>([
   'customer_list', 'loan_ledger', 'due_installment', 'buyer_dues',
 ]);
 
+/**
+ * The papers whose composed columns print their line colours and bold ON PAPER
+ * (owner, 2026-12-29). Every other paper keeps the 2026-12-27 rule: colour on
+ * the web table only, the paper black.
+ */
+export const PAPER_LINE_STYLE_DOC_TYPES = new Set<string>(['zakat_report']);
+
 const lineColorsOf = (value: any): string[] | undefined => {
   if (!Array.isArray(value)) return undefined;
   const keys = new Set(SCREEN_LINE_COLORS.map((color) => color.key));
@@ -6736,6 +6768,7 @@ const tableColumns = (value: any): TableColumn[] =>
       subField: typeof item.subField === 'string' && item.subField ? item.subField : undefined,
       subInBrackets: item.subInBrackets === true,
       lineColors: lineColorsOf(item.lineColors),
+      lineBold: Array.isArray(item.lineBold) && item.lineBold.some(Boolean) ? item.lineBold.map(Boolean) : undefined,
       group: typeof item.group === 'string' && item.group.trim() ? item.group : undefined,
       vertical: item.vertical === true ? true : undefined,
       verticalText: item.verticalText === true ? true : undefined,

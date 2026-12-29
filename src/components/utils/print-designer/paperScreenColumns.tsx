@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import httpService from '../../services/httpService';
 import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import { getCurrentLanguage } from '../../../i18n/currentLanguage';
-import { SCREEN_LINE_COLORS, composeProduct, composedPattern, fieldName, normalizeTemplate } from './printTemplate';
+import { SCREEN_LINE_COLORS, fieldName, normalizeTemplate } from './printTemplate';
 import type { DocType, PrintTemplate, TableColumn } from './printTemplate';
-import { paperCellParts, paperCellText, paperComposeWrite } from './DocumentPrint';
+import { composedLineIndexes, paperCellParts, paperCellText } from './DocumentPrint';
 import { headingLines } from './papers/orderListPapers';
 
 /**
@@ -101,21 +101,12 @@ const COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.
  */
 const lineColorList = (row: any, column: TableColumn): string[] | null => {
   const colors = column.lineColors;
-  if (!colors?.some(Boolean)) return null;
-  // The same split composeProduct makes of a [ ] stretch over several lines.
-  const pattern = composedPattern(column).replace(/\[([^\[\]]*\n[^\[\]]*)\]/g, (_all, inner: string) =>
-    inner
-      .split('\n')
-      .map((line) => (line.trim() ? `[${line}]` : line))
-      .join('\n'),
+  const bold = column.lineBold;
+  if (!colors?.some(Boolean) && !bold?.some(Boolean)) return null;
+  // Bold too, the same lines the paper makes bold.
+  return composedLineIndexes(row, column).map((index) =>
+    [COLOR_CLASS.get(colors?.[index] ?? '') ?? '', bold?.[index] ? 'font-bold' : ''].filter(Boolean).join(' '),
   );
-  const out: string[] = [];
-  pattern.split('\n').forEach((line, index) => {
-    const className = COLOR_CLASS.get(colors[index] ?? '') ?? '';
-    const written = composeProduct(row, { ...column, pattern: line }, paperComposeWrite) ?? [];
-    written.forEach(() => out.push(className));
-  });
-  return out;
 };
 
 const alignOf = (column: TableColumn) =>

@@ -163,6 +163,8 @@ const ROUTES = {
   halkhata_edit: '/halkhata/edit/:id',
   halkhata_invite: '/halkhata/invite/:id',
   halkhata_report: '/halkhata/report/:id',
+  // Zakat (own menu; the branch's Zakat module switch hides it).
+  zakat_report: '/zakat/report',
   // LPG Business (own menu; the branch's LPG Business module switch hides it).
   lpg_dashboard: '/lpg/dashboard',
   lpg_cylinders: '/lpg/cylinders',

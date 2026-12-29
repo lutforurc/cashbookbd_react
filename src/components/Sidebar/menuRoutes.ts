@@ -166,6 +166,9 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'halkhata': [
     '/halkhata',
   ],
+  'zakat': [
+    '/zakat',
+  ],
   'requisition': [
     routes.requisition,
     routes.requisition_create,

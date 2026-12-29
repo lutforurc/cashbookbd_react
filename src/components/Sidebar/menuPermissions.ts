@@ -135,6 +135,8 @@ export const MENU_PERMISSIONS = {
   // Digital Halkhata. The group also needs the branch's Halkhata module switch on
   // (halkhata_module) -- see the sidebar.
   halkhata: ['halkhata.view', 'halkhata.manage', 'halkhata.send'],
+  // Zakat. The group also needs the branch's Zakat module switch on (zakat_module).
+  zakat: ['zakat.view'],
   products: [
     'brand.list',
     'category.view',

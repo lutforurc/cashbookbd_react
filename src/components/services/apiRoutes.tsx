@@ -946,6 +946,8 @@ export const API_EMPLOYEE_ID_CARD_SETTINGS_URL = `${API_BASE_URL}/hrms/employee/
 export const API_QUOTATION_LIST_URL = `${API_BASE_URL}/quotation/list`;
 // Digital Halkhata: `${API_HALKHATA_URL}/{id}/candidates`, `/{id}/invite`, `/{id}/report`.
 export const API_HALKHATA_URL = `${API_BASE_URL}/halkhata`;
+// Zakat: `${API_ZAKAT_URL}/report`, `/settings`.
+export const API_ZAKAT_URL = `${API_BASE_URL}/zakat`;
 export const API_QUOTATION_SHOW_URL = `${API_BASE_URL}/quotation/show/`;
 export const API_QUOTATION_STORE_URL = `${API_BASE_URL}/quotation/store`;
 export const API_QUOTATION_UPDATE_URL = `${API_BASE_URL}/quotation/update/`;

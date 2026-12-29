@@ -324,6 +324,7 @@ interface branchItem {
   quotation_module: boolean;
   lpg_business_module: boolean;
   halkhata_module: boolean;
+  zakat_module: boolean;
   somity_module: boolean;
   reseller_dashboard_module: boolean;
   business_insights_module: boolean;
@@ -960,6 +961,7 @@ const AddBranch = () => {
     quotation_module: false,
     lpg_business_module: false,
     halkhata_module: false,
+    zakat_module: false,
     somity_module: false,
     reseller_dashboard_module: true,
     business_insights_module: false,
@@ -1293,6 +1295,7 @@ const AddBranch = () => {
         quotation_module: toBooleanFlag(b.quotation_module),
         lpg_business_module: toBooleanFlag(b.lpg_business_module),
         halkhata_module: toBooleanFlag(b.halkhata_module),
+        zakat_module: toBooleanFlag(b.zakat_module),
         somity_module: toBooleanFlag(b.somity_module),
         reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
         business_insights_module: toBooleanFlag(b.business_insights_module),
@@ -3982,6 +3985,7 @@ const AddBranch = () => {
                         ['quotation_module', 'Quotation'],
                         ['lpg_business_module', 'LPG Business'],
                         ['halkhata_module', 'Halkhata'],
+                        ['zakat_module', 'Zakat'],
                         ['somity_module', 'Somity / Area'],
                         ['requisition_module', 'Requisition'],
                         ['asset_module', 'Assets'],

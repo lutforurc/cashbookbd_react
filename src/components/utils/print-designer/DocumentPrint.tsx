@@ -33,7 +33,10 @@ import {
   TotalsBand,
   Valign,
   composeProduct,
+  composedPattern,
   isStackedComposed,
+  PAPER_LINE_STYLE_DOC_TYPES,
+  SCREEN_LINE_COLORS,
   fieldFormat,
   fieldName,
   isNumericField,
@@ -411,6 +414,50 @@ export type PaperCellParts = {
 /** How a composed column writes each fact: a figure with its separators, anything else as it is. */
 export const paperComposeWrite = (key: string, raw: any): string =>
   isNumericLineField(key) && !blank(raw) ? thousandSeparator(num(raw)) : String(raw ?? '');
+
+/**
+ * For each line a composed cell writes, IN ORDER, the pattern line that wrote
+ * it -- so a per-pattern-line colour or bold lands on the right written line.
+ *
+ * ⚠️ BY POSITION, NOT BY TEXT. Each pattern line is written out for the row on
+ * its own (a list token gives several lines, an empty optional line none) and
+ * its index repeated for each line it gave. Matching by text painted Contract
+ * Qty green because it read 40,000 like the green Order Qty under it.
+ */
+export const composedLineIndexes = (row: any, column: TableColumn): number[] => {
+  // The same split composeProduct makes of a [ ] stretch over several lines.
+  const pattern = composedPattern(column).replace(/\[([^\[\]]*\n[^\[\]]*)\]/g, (_all, inner: string) =>
+    inner
+      .split('\n')
+      .map((line) => (line.trim() ? `[${line}]` : line))
+      .join('\n'),
+  );
+  const out: number[] = [];
+  pattern.split('\n').forEach((line, index) => {
+    const written = composeProduct(row, { ...column, pattern: line }, paperComposeWrite) ?? [];
+    written.forEach(() => out.push(index));
+  });
+  return out;
+};
+
+const PAPER_COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.className]));
+
+/**
+ * The class each written line of a composed cell prints in.
+ *
+ * Bold on every paper (owner, 2026-12-29). Colour only on a paper that prints
+ * it (PAPER_LINE_STYLE_DOC_TYPES); everywhere else the colour stays on the web
+ * table and the paper black, the 2026-12-27 rule. Null when there is neither.
+ */
+export const paperLineClasses = (row: any, column: TableColumn, docType?: string): string[] | null => {
+  const colors = docType && PAPER_LINE_STYLE_DOC_TYPES.has(docType) ? column.lineColors : undefined;
+  if (!colors?.some(Boolean) && !column.lineBold?.some(Boolean)) return null;
+  return composedLineIndexes(row, column).map((at) =>
+    [PAPER_COLOR_CLASS.get(colors?.[at] ?? '') ?? '', column.lineBold?.[at] ? 'font-bold' : '']
+      .filter(Boolean)
+      .join(' '),
+  );
+};
 
 export const paperCellParts = (
   row: any,
@@ -2086,6 +2133,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                   // the order. Marked in the paper's own black -- bold, with an
                   // asterisk -- and not in colour (see offRate).
                   const marked = column.field === 'price' && offRate(row);
+                  // Colour and bold per line, on the papers that print them (Zakat).
+                  const lineClasses = composed ? paperLineClasses(row, column, template?.docType) : null;
 
                   return (
                     <td
@@ -2124,7 +2173,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                                 key={lineIndex}
                                 className={
                                   `leading-snug${spacer ? ' invisible' : ''}` +
-                                  (ruled ? ' -mx-1 border-b border-gray-800 px-1' : '')
+                                  (ruled ? ' -mx-1 border-b border-gray-800 px-1' : '') +
+                                  (lineClasses && ruledLines === composed && lineClasses[lineIndex] ? ` ${lineClasses[lineIndex]}` : '')
                                 }
                               >
                                 {spacer ? '\u00a0' : line}
@@ -2132,7 +2182,14 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                             );
                           })
                         : composed
-                          ? composed.join(' ')
+                          ? lineClasses
+                            ? composed.map((part, at) => (
+                                <span key={at} className={lineClasses[at] || undefined}>
+                                  {at ? ' ' : ''}
+                                  {part}
+                                </span>
+                              ))
+                            : composed.join(' ')
                           : cell(row, startIndex + rowIndex, column.field)}
                       {marked ? ' *' : ''}
 

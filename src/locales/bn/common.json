@@ -164,6 +164,7 @@
       "Invoice": "ইনভয়েস",
       "LPG Business": "এলপিজি ব্যবসা",
       "Halkhata": "ডিজিটাল হালখাতা",
+      "Zakat": "যাকাত হিসাব",
       "Somity / Area": "সমিতি / এলাকা",
       "Business Insights": "ব্যবসার চিত্র"
     },
@@ -184,6 +185,7 @@
       "Invoice": "Invoice মেনু দেখায়: Purchase, Sales, তাদের Return, Delivery, Labour Invoice ও Combined Invoice।",
       "LPG Business": "এলপিজি ব্যবসা মেনু দেখায়: সিলিন্ডার সেটআপ ও দাম, এলপিজি বিক্রয় ও রিফিল ক্রয়, খালি গ্রহণ ও ফেরত, কাস্টমার ও কোম্পানির কাছে পাওনা সিলিন্ডার, আর এলপিজি রিপোর্ট।",
       "Halkhata": "হালখাতা মেনু দেখায়: বাকিদার party-দের বকেয়াসহ SMS বা WhatsApp-এ হালখাতার দাওয়াত পাঠানো, আর আদায়ের সময়সীমায় কে কত দিলেন তা দেখা।",
+      "Zakat": "যাকাত মেনু দেখায়: ব্যালেন্স শিটের নগদ, ব্যাংক, স্টক, পাওনা আর দেনা থেকে ব্যবসার যাকাতযোগ্য সম্পদ, নিসাব আর ২.৫% যাকাতের হিসাব।",
       "Somity / Area": "Customers-এর ভেতরে সমিতি / এলাকার চারটি ট্যাব দেখায়: Area Information, Area-wise Balance, Somity-wise Collection ও Collection Date।",
       "Business Insights": "Dashboard-এর নিচে ব্যবসার চিত্র পেজ দেখায়: বিক্রি, লাভ, নগদ, পাওনা ও স্টকের গ্রাফ।"
     }
@@ -1192,6 +1194,8 @@
     "LPG Business": "এলপিজি ব্যবসা",
     "Halkhata": "হালখাতা",
     "Halkhata List": "হালখাতার তালিকা",
+    "Zakat": "যাকাত",
+    "Zakat Calculation": "যাকাত হিসাব",
     "New Halkhata": "নতুন হালখাতা",
     "Cylinders": "সিলিন্ডার",
     "Exchange Settings": "এক্সচেঞ্জ সেটিংস",

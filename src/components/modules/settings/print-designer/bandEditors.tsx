@@ -44,6 +44,7 @@ import {
   isComposedField,
   SCREEN_LINE_COLORS,
   LINE_COLOR_DOC_TYPES,
+  PAPER_LINE_STYLE_DOC_TYPES,
   OWN_FORMAT_DEFAULTS,
   DEFAULT_ORDER_ITEM_COLUMNS,
   unitFittingsColumns,
@@ -363,7 +364,12 @@ const ComposedPattern: React.FC<{
   /** A colour per pattern line, for the web table only; left out where the paper offers none. */
   colors?: string[];
   onColors?: (colors: string[] | undefined) => void;
-}> = ({ stacked, pattern, tokens, onChange, colors, onColors }) => {
+  /** Bold per pattern line: printed on every paper and shown on the web table. */
+  bold?: boolean[];
+  onBold?: (bold: boolean[] | undefined) => void;
+  /** The colours (and bold) print on the paper too -- PAPER_LINE_STYLE_DOC_TYPES. */
+  onPaper?: boolean;
+}> = ({ stacked, pattern, tokens, onChange, colors, onColors, bold, onBold, onPaper = false }) => {
   const boxRef = React.useRef<HTMLTextAreaElement & HTMLInputElement>(null);
 
   const insert = (token: string) => {
@@ -424,15 +430,20 @@ const ComposedPattern: React.FC<{
       </span>
       {/* ⚠️ SCREEN ONLY: the web table paints a line in its colour; the paper
           stays black (owner, 2026-12-27). One choice per line of the box above. */}
-      {stacked && onColors ? (
+      {stacked && (onColors || onBold) ? (
         <div className="flex flex-col gap-1">
           <span className="text-[0.65rem] uppercase tracking-wide text-slate-400">
-            Line colour — on the web table only, not on paper
+            {!onColors
+              ? 'Bold lines'
+              : onPaper
+                ? 'Line colour and bold — printed on the paper'
+                : 'Line colour (web table only) and bold (paper and web table)'}
           </span>
           {pattern.split('\n').map((line, index) =>
             line.trim() ? (
               <div key={index} className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-mono text-[0.65rem]">{line}</span>
+                {onColors ? (
                 <Select
                   value={colors?.[index] ?? ''}
                   onChange={(event) => {
@@ -448,6 +459,20 @@ const ComposedPattern: React.FC<{
                     </option>
                   ))}
                 </Select>
+                ) : null}
+                {onBold ? (
+                  <label className="flex items-center gap-1 text-[0.65rem]">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(bold?.[index])}
+                      onChange={(event) => {
+                        const next = pattern.split('\n').map((_, at) => (at === index ? event.target.checked : Boolean(bold?.[at])));
+                        onBold(next.some(Boolean) ? next : undefined);
+                      }}
+                    />
+                    <span className="font-bold">Bold</span>
+                  </label>
+                ) : null}
               </div>
             ) : null,
           )}
@@ -1257,9 +1282,12 @@ export const TableBandEditor: React.FC<{
                         : PRODUCT_TOKENS
                 }
                 onChange={(pattern) => update(index, { pattern })}
-                {...(LINE_COLOR_DOC_TYPES.has(docType)
+                {...(LINE_COLOR_DOC_TYPES.has(docType) || PAPER_LINE_STYLE_DOC_TYPES.has(docType)
                   ? { colors: column.lineColors, onColors: (lineColors) => update(index, { lineColors }) }
                   : {})}
+                bold={column.lineBold}
+                onBold={(lineBold) => update(index, { lineBold })}
+                onPaper={PAPER_LINE_STYLE_DOC_TYPES.has(docType)}
               />
             ) : null}
             </>

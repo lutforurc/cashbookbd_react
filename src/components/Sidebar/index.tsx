@@ -159,6 +159,9 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'halkhata_list', title: "Halkhata List" },
     { id: 'halkhata_new', title: "New Halkhata" },
   ],
+  'zakat': [
+    { id: 'zakat_report', title: "Zakat Calculation" },
+  ],
   'lpg': [
     { id: 'lpg_sale', title: "Transactions" },
     { id: 'lpg_report_stock', title: "Reports" },
@@ -251,6 +254,7 @@ export const SIDEBAR_MENUS = [
   { id: 'quotation', title: 'Quotation' },
   { id: 'lpg', title: 'LPG Business' },
   { id: 'halkhata', title: 'Halkhata' },
+  { id: 'zakat', title: 'Zakat' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
   { id: 'import', title: 'Import' },
@@ -294,6 +298,7 @@ import {
   FiUser,
   FiUsers,
   FiBookOpen,
+  FiPercent,
 } from 'react-icons/fi';
 import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/fa6';
 import { FaShip } from 'react-icons/fa6';
@@ -338,6 +343,7 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   quotation: <FiFileText className="text-teal-600" />,
   lpg: <FaFire className="text-orange-500" />,
   halkhata: <FiBookOpen className="text-red-500" />,
+  zakat: <FiPercent className="text-emerald-600" />,
   requisition: <RequisitionMenuIcon className="text-teal-500" />,
   'real-estate': <FaBuilding className="text-rose-500" />,
   hotel: <HotelMenuIcon className="text-pink-500" />,
@@ -1989,6 +1995,55 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               </NavLink>
                             </li>
                           )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* Zakat: its own main menu (29 Dec 2026). Two doors: zakat.view
+                  AND the branch's Zakat module switch. */}
+              {hasMenuPermission(permissions, 'zakat') &&
+                isModuleOn(settings?.data?.branch, 'zakat') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('zakat', pathname)}
+                  menuId="zakat"
+                  style={menuSlot('zakat')}
+                  open={openMenu === 'zakat'}
+                  handleClick={() => handleMenuClick('zakat')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('zakat', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiPercent className="text-emerald-600" />
+                        {ml("Zakat")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          <li style={subSlot('zakat', 'zakat_report')}>
+                            <NavLink to={routes.zakat_report} className={subMenuLinkClass}>
+                              {ml("Zakat Calculation")}
+                            </NavLink>
+                          </li>
                         </ul>
                       </div>
                     </React.Fragment>
