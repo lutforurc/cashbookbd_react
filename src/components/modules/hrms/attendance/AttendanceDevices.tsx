@@ -1,4 +1,4 @@
-import { buttonClass, ICON_BUTTON, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
+import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -33,6 +33,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import AttendanceDeviceAnalytics from './AttendanceDeviceAnalytics';
 import Table from '../../../utils/others/Table';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 import { matchesWords } from '../../../utils/utils-functions/searchText';
 import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -816,6 +817,14 @@ const AttendanceDevices = ({ user }: any) => {
     [rows],
   );
 
+  // ⚠️ NO COLUMN IS CUT (owner, 29 Dec 2026): Table draws every cell with `truncate`,
+  // so each one here is told to wrap -- a long name, branch or date takes more lines
+  // instead of ending in "...". The serial and Action columns hold nothing that wraps.
+  const wrapCell = (column: any) =>
+    column.key === 'sl_no' || column.key === 'actions'
+      ? column
+      : { ...column, cellClass: `whitespace-normal! break-words ${column.cellClass || ''}`.trim() };
+
   const columns = [
     {
       // Not 'serial_no': the device's Serial No. column below has that key.
@@ -828,8 +837,9 @@ const AttendanceDevices = ({ user }: any) => {
     {
       key: 'device_name',
       header: t('hrmDevices.device'),
+      // No width: the columns beside it are sized, so the name gets the room left over.
       render: (row: any) => (
-        <div>
+        <div className="min-w-0">
           <div className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{row.device_name || '-'}</div>
           <div className="text-xs text-slate-500 dark:text-slate-400">{row.device_code || t('hrmDevices.noDeviceCode')}</div>
         </div>
@@ -839,18 +849,28 @@ const AttendanceDevices = ({ user }: any) => {
       // Not 'serial_no': Table treats that key as the row-number column and squeezes it to 56px.
       key: 'device_serial',
       header: t('hrmDevices.serialNo'),
+      width: '150px',
+      // One unbroken code: break it anywhere rather than let it run out of the cell.
+      cellClass: 'break-all',
       render: (row: any) => <span className="font-mono text-xs">{row.serial_no || '-'}</span>,
     },
     {
       key: 'device_type',
       header: t('hrmDevices.type'),
+      width: '110px',
       render: (row: any) =>
         (row.device_type ? t(`hrmDevices.type_${row.device_type}`, { defaultValue: row.device_type }) : '-'),
     },
-    { key: 'branch_name', header: t('hrmDevices.branch'), render: (row: any) => row.branch_name || '-' },
+    {
+      key: 'branch_name',
+      header: t('hrmDevices.branch'),
+      width: '150px',
+      render: (row: any) => <span title={row.branch_name || undefined}>{row.branch_name || '-'}</span>,
+    },
     {
       key: 'mapped_employees',
       header: t('hrmDevices.employees'),
+      width: '110px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => Number(row.mapped_employees || 0),
@@ -858,6 +878,7 @@ const AttendanceDevices = ({ user }: any) => {
     {
       key: 'punch_total',
       header: t('hrmDevices.punches'),
+      width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => Number(row.punch_total || 0),
@@ -865,6 +886,7 @@ const AttendanceDevices = ({ user }: any) => {
     {
       key: 'last_seen_at',
       header: t('hrmDevices.lastContact'),
+      width: '210px',
       render: (row: any) => {
         const skew = clockSkewLabel(row.clock_skew_seconds);
 
@@ -893,6 +915,7 @@ const AttendanceDevices = ({ user }: any) => {
     {
       key: 'status',
       header: t('hrmDevices.status'),
+      width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -910,50 +933,24 @@ const AttendanceDevices = ({ user }: any) => {
     {
       key: 'actions',
       header: t('hrmDevices.actions'),
-      width: '170px',
+      width: rowActionsWidth(4),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex flex-nowrap items-center justify-center gap-1">
-          <button
-            type="button"
-            onClick={() => openPunches(row)}
-            title={t('hrmDevices.punchesTitle')}
-            className={`${ICON_BUTTON} rounded`}
-          >
-            <FiActivity size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => startEdit(row)}
-            title={t('hrmDevices.editDevice')}
-            className={`${ICON_BUTTON} rounded`}
-          >
-            <FiEdit2 size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => openMappings(row)}
-            title={t('hrmDevices.employeesTitle')}
-            className={buttonClass('primary', 'h-8! w-8 shrink-0 rounded')}
-          >
-            <FiUsers size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => toggleStatus(row)}
+        <RowActions>
+          <RowAction icon={FiActivity} tone="primary" title={t('hrmDevices.punchesTitle')} onClick={() => openPunches(row)} />
+          <RowAction icon={FiEdit2} tone="warning" title={t('hrmDevices.editDevice')} onClick={() => startEdit(row)} />
+          <RowAction icon={FiUsers} tone="primary" title={t('hrmDevices.employeesTitle')} onClick={() => openMappings(row)} />
+          <RowAction
+            icon={FiWifi}
+            tone={Number(row.status) === 1 ? 'danger' : 'success'}
             title={Number(row.status) === 1 ? t('hrmDevices.switchOff') : t('hrmDevices.switchOn')}
-            className={buttonClass(
-              Number(row.status) === 1 ? 'danger' : 'success',
-              'h-8! w-8 shrink-0 rounded',
-            )}
-          >
-            <FiWifi size={14} />
-          </button>
-        </div>
+            onClick={() => toggleStatus(row)}
+          />
+        </RowActions>
       ),
     },
-  ];
+  ].map(wrapCell);
 
   return (
     <div>
