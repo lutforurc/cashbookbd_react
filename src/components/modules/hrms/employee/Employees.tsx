@@ -238,31 +238,35 @@ const Employees = ({ user }: any) => {
 
   const columns = [
     {
+      // The tick box and the row number in one column: two narrow columns ran
+      // into each other (owner, 29 Dec 2026). Keyed 'select', not 'serial', so
+      // the Table does not shrink it to the number's width.
       key: 'select',
+      width: '80px',
       header: (
-        <input
-          type="checkbox"
-          className={FIELD_CHECKBOX}
-          style={ROW_CHECKBOX_STYLE}
-          checked={allPageSelected}
-          onChange={() =>
-            setSelectedIds((prev) =>
-              allPageSelected ? prev.filter((id) => !pageIds.includes(id)) : Array.from(new Set([...prev, ...pageIds])),
-            )
-          }
-        />
+        <div className="flex items-center justify-center gap-2">
+          <input
+            type="checkbox"
+            className={FIELD_CHECKBOX}
+            style={ROW_CHECKBOX_STYLE}
+            checked={allPageSelected}
+            onChange={() =>
+              setSelectedIds((prev) =>
+                allPageSelected ? prev.filter((id) => !pageIds.includes(id)) : Array.from(new Set([...prev, ...pageIds])),
+              )
+            }
+          />
+          <span className="min-w-4 text-left">#</span>
+        </div>
       ),
-      headerClass: 'text-center w-8',
-      cellClass: 'text-center',
-      render: (row: any) => (
-        <input type="checkbox" className={FIELD_CHECKBOX} style={ROW_CHECKBOX_STYLE} checked={selectedIds.includes(Number(row.id))} onChange={() => toggleSelected(Number(row.id))} />
-      ),
-    },
-    {
-      key: 'serial',
-      header: t('employeeList.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
+      render: (row: any) => (
+        <div className="flex items-center justify-center gap-2">
+          <input type="checkbox" className={FIELD_CHECKBOX} style={ROW_CHECKBOX_STYLE} checked={selectedIds.includes(Number(row.id))} onChange={() => toggleSelected(Number(row.id))} />
+          <span className="min-w-4 text-left">{row.serial}</span>
+        </div>
+      ),
     },
     {
       key: 'employee_serial',
