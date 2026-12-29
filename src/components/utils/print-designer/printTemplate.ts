@@ -999,9 +999,9 @@ export type TableColumn = {
    * A composed column's colour per pattern line (index = line of the pattern),
    * a SCREEN_LINE_COLORS key or '' for none.
    *
-   * ⚠️ SCREEN ONLY (owner, 2026-12-27): the web table paints these lines; the
-   * paper never reads this and stays black. Offered on the Order List and the
-   * Sales / Purchase Ledger, Ledger, Ledger Details and Cash Book (LINE_COLOR_DOC_TYPES).
+   * On every paper, printed on the paper and painted on the web table alike
+   * (owner, 2026-12-29 -- this replaces the 2026-12-27 rule that kept the
+   * paper black).
    */
   lineColors?: string[];
   /**
@@ -6725,25 +6725,6 @@ export const SCREEN_LINE_COLORS: { key: string; name: string; className: string 
   { key: 'purple', name: 'Purple', className: 'text-purple-600 dark:text-purple-400' },
   { key: 'gray', name: 'Gray', className: 'text-slate-500 dark:text-slate-400' },
 ];
-
-/** The papers whose composed columns offer a colour per line. */
-// Every paper a screen draws its table from (paperToScreenColumns); the rest are print-only.
-export const LINE_COLOR_DOC_TYPES = new Set<string>([
-  'order_list', 'sales_ledger', 'purchase_ledger', 'ledger', 'ledger_details', 'cash_book',
-  'bank_book', 'cash_book_two_column', 'daily_account_book', 'due_list', 'general_ledger',
-  'return_ledger', 'sales_summary', 'voucher_register',
-  'delivery_report', 'delivery_history', 'pending_deliveries',
-  'product_list', 'low_stock', 'stock_alert',
-  'quotation_register', 'quotation_conversion', 'quotation_expiring',
-  'customer_list', 'loan_ledger', 'due_installment', 'buyer_dues',
-]);
-
-/**
- * The papers whose composed columns print their line colours and bold ON PAPER
- * (owner, 2026-12-29). Every other paper keeps the 2026-12-27 rule: colour on
- * the web table only, the paper black.
- */
-export const PAPER_LINE_STYLE_DOC_TYPES = new Set<string>(['zakat_report']);
 
 const lineColorsOf = (value: any): string[] | undefined => {
   if (!Array.isArray(value)) return undefined;

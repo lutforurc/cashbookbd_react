@@ -43,8 +43,6 @@ import {
   composedPattern,
   isComposedField,
   SCREEN_LINE_COLORS,
-  LINE_COLOR_DOC_TYPES,
-  PAPER_LINE_STYLE_DOC_TYPES,
   OWN_FORMAT_DEFAULTS,
   DEFAULT_ORDER_ITEM_COLUMNS,
   unitFittingsColumns,
@@ -367,9 +365,7 @@ const ComposedPattern: React.FC<{
   /** Bold per pattern line: printed on every paper and shown on the web table. */
   bold?: boolean[];
   onBold?: (bold: boolean[] | undefined) => void;
-  /** The colours (and bold) print on the paper too -- PAPER_LINE_STYLE_DOC_TYPES. */
-  onPaper?: boolean;
-}> = ({ stacked, pattern, tokens, onChange, colors, onColors, bold, onBold, onPaper = false }) => {
+}> = ({ stacked, pattern, tokens, onChange, colors, onColors, bold, onBold }) => {
   const boxRef = React.useRef<HTMLTextAreaElement & HTMLInputElement>(null);
 
   const insert = (token: string) => {
@@ -428,59 +424,78 @@ const ComposedPattern: React.FC<{
       <span className="text-[0.65rem] text-slate-400">
         Anything in [ ] prints only when a token inside it has a value: [({'{code}'})] gives (A-17) or nothing.
       </span>
-      {/* ⚠️ SCREEN ONLY: the web table paints a line in its colour; the paper
-          stays black (owner, 2026-12-27). One choice per line of the box above. */}
-      {stacked && (onColors || onBold) ? (
-        <div className="flex flex-col gap-1">
-          <span className="text-[0.65rem] uppercase tracking-wide text-slate-400">
-            {!onColors
-              ? 'Bold lines'
-              : onPaper
-                ? 'Line colour and bold — printed on the paper'
-                : 'Line colour (web table only) and bold (paper and web table)'}
-          </span>
-          {pattern.split('\n').map((line, index) =>
-            line.trim() ? (
-              <div key={index} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate font-mono text-[0.65rem]">{line}</span>
-                {onColors ? (
-                <Select
-                  value={colors?.[index] ?? ''}
-                  onChange={(event) => {
-                    const next = pattern.split('\n').map((_, at) => (at === index ? event.target.value : colors?.[at] ?? ''));
-                    onColors(next.some(Boolean) ? next : undefined);
-                  }}
-                  className={`${CONTROL} w-28!`}
-                >
-                  <option value="">Default</option>
-                  {SCREEN_LINE_COLORS.map((color) => (
-                    <option key={color.key} value={color.key}>
-                      {color.name}
-                    </option>
-                  ))}
-                </Select>
-                ) : null}
-                {onBold ? (
-                  <label className="flex items-center gap-1 text-[0.65rem]">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(bold?.[index])}
-                      onChange={(event) => {
-                        const next = pattern.split('\n').map((_, at) => (at === index ? event.target.checked : Boolean(bold?.[at])));
-                        onBold(next.some(Boolean) ? next : undefined);
-                      }}
-                    />
-                    <span className="font-bold">Bold</span>
-                  </label>
-                ) : null}
-              </div>
-            ) : null,
-          )}
-        </div>
+      {/* A colour and a bold tick per line of the box above, printed on the
+          paper and painted on the web table (owner, 2026-12-29). */}
+      {stacked && onColors && onBold ? (
+        <LineStyleRows
+          lines={pattern.split('\n').map((line) => ({ label: line, mono: true }))}
+          colors={colors}
+          bold={bold}
+          onColors={onColors}
+          onBold={onBold}
+        />
       ) : null}
     </div>
   );
 };
+
+/**
+ * A colour and a Bold switch per line of a cell, printed on the paper and
+ * painted on the web table (owner, 2026-12-29). Index = line: a pattern line
+ * of a written column, or a position in a multi-line list column. A line with
+ * an empty label (a blank pattern line) offers nothing but keeps its index.
+ */
+const LineStyleRows: React.FC<{
+  lines: { label: string; mono?: boolean }[];
+  colors?: string[];
+  bold?: boolean[];
+  onColors: (colors: string[] | undefined) => void;
+  onBold: (bold: boolean[] | undefined) => void;
+  hint?: string;
+}> = ({ lines, colors, bold, onColors, onBold, hint }) => (
+  <div className="flex flex-col gap-1">
+    <span className="text-[0.65rem] uppercase tracking-wide text-slate-400">
+      Line colour and bold — on the paper and the web table
+    </span>
+    {lines.map(({ label, mono }, index) =>
+      label.trim() ? (
+        <div key={index} className="flex items-center gap-2">
+          <span className={`min-w-0 flex-1 truncate text-[0.65rem] ${mono ? 'font-mono' : ''}`}>{label}</span>
+          <Select
+            value={colors?.[index] ?? ''}
+            onChange={(event) => {
+              const next = lines.map((_, at) => (at === index ? event.target.value : colors?.[at] ?? ''));
+              onColors(next.some(Boolean) ? next : undefined);
+            }}
+            className={`${CONTROL} w-28!`}
+          >
+            <option value="">Default</option>
+            {SCREEN_LINE_COLORS.map((color) => (
+              <option key={color.key} value={color.key}>
+                {color.name}
+              </option>
+            ))}
+          </Select>
+          {/* The theme's switch, as every other switch on this page. */}
+          <ToggleSwitch
+            label="Bold"
+            checked={Boolean(bold?.[index])}
+            onChange={(checked) => {
+              const next = lines.map((_, at) => (at === index ? checked : Boolean(bold?.[at])));
+              onBold(next.some(Boolean) ? next : undefined);
+            }}
+          />
+        </div>
+      ) : null,
+    )}
+    {hint ? <span className="text-[0.65rem] text-slate-400">{hint}</span> : null}
+  </div>
+);
+
+/** A column whose cell is a list of lines with no pattern: Description (multi line), Qty (one per line) ... */
+const isListLineField = (key: string) => !isComposedField(key) && (key.endsWith('_lines') || key === 'ss_flats');
+
+const LIST_STYLE_LABELS = ['Line 1', 'Line 2', 'Line 3 and every line after'];
 
 /* ------------------------------------------------------------------ */
 /* Info / totals: a list of label:value fields                         */
@@ -1282,13 +1297,23 @@ export const TableBandEditor: React.FC<{
                         : PRODUCT_TOKENS
                 }
                 onChange={(pattern) => update(index, { pattern })}
-                {...(LINE_COLOR_DOC_TYPES.has(docType) || PAPER_LINE_STYLE_DOC_TYPES.has(docType)
-                  ? { colors: column.lineColors, onColors: (lineColors) => update(index, { lineColors }) }
-                  : {})}
+                colors={column.lineColors}
+                onColors={(lineColors) => update(index, { lineColors })}
                 bold={column.lineBold}
                 onBold={(lineBold) => update(index, { lineBold })}
-                onPaper={PAPER_LINE_STYLE_DOC_TYPES.has(docType)}
               />
+            ) : null}
+            {isListLineField(column.field) ? (
+              <div className="w-full pl-6">
+                <LineStyleRows
+                  lines={LIST_STYLE_LABELS.map((label) => ({ label }))}
+                  colors={column.lineColors}
+                  bold={column.lineBold}
+                  onColors={(lineColors) => update(index, { lineColors })}
+                  onBold={(lineBold) => update(index, { lineBold })}
+                  hint="By position: a blank line is not printed, so the lines below it move up."
+                />
+              </div>
             ) : null}
             </>
             ) : null}

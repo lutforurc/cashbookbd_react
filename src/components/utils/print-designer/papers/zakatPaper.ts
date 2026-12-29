@@ -4,8 +4,8 @@
  * Built the way papers/halkhataPapers.ts is. One table lists the groups that
  * counted -- assets first, then the debts deducted -- and a totals block
  * carries the sum: assets, debts, net, nisab, zakat. Own format (any facts) is
- * offered by lineFieldsFor, and on this paper its lines can be coloured and
- * made bold ON PAPER (PAPER_LINE_STYLE_DOC_TYPES in printTemplate.ts).
+ * offered by lineFieldsFor; its lines can be coloured and made bold, as on
+ * every paper.
  *
  * ⚠️ Every key is `zk_` prefixed, so none renames or foots another paper's
  * column in the flat maps. No Total row: the table holds assets and debts

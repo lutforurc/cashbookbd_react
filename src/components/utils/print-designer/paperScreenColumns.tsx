@@ -4,7 +4,7 @@ import { API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 import { SCREEN_LINE_COLORS, fieldName, normalizeTemplate } from './printTemplate';
 import type { DocType, PrintTemplate, TableColumn } from './printTemplate';
-import { composedLineIndexes, paperCellParts, paperCellText } from './DocumentPrint';
+import { composedLineIndexes, listLineClasses, paperCellParts, paperCellText } from './DocumentPrint';
 import { headingLines } from './papers/orderListPapers';
 
 /**
@@ -92,7 +92,7 @@ const COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.
 /**
  * The colour of each written line of a composed cell, IN ORDER -- index for
  * index with what composeProduct writes -- from the column's per-pattern-line
- * colours (TableColumn.lineColors). Screen only: the paper never reads this.
+ * colours (TableColumn.lineColors) and bold; the paper prints the same (paperLineClasses).
  *
  * ⚠️ BY POSITION, NOT BY TEXT. Each pattern line is written out for the row on
  * its own (a list token gives several lines, an empty optional line none) and
@@ -167,7 +167,13 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
 
         const lineCount = (ruledLines ? ruledLines.length : 1) + subLines.length;
         // Only where the cell's lines ARE the composed lines (sub-lines come after).
-        const colorOf = composed && ruledLines === composed ? lineColorList(row, column) : null;
+        // A multi-line list column (no pattern): by position, as the paper does.
+        const colorOf =
+          composed && ruledLines === composed
+            ? lineColorList(row, column)
+            : !composed && ruledLines
+              ? listLineClasses(column, ruledLines)
+              : null;
         const lineNode = (line: string, key: React.Key, className = '', at = 0) => {
           const open = options.linkFor?.(data, row, line, column);
           const boxed = [colorOf?.[Number(at)], options.lineClass?.(data, row, line, column, at === lineCount - 1)]

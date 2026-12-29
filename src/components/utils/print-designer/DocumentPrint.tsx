@@ -35,7 +35,6 @@ import {
   composeProduct,
   composedPattern,
   isStackedComposed,
-  PAPER_LINE_STYLE_DOC_TYPES,
   SCREEN_LINE_COLORS,
   fieldFormat,
   fieldName,
@@ -443,20 +442,39 @@ export const composedLineIndexes = (row: any, column: TableColumn): number[] => 
 const PAPER_COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.className]));
 
 /**
- * The class each written line of a composed cell prints in.
- *
- * Bold on every paper (owner, 2026-12-29). Colour only on a paper that prints
- * it (PAPER_LINE_STYLE_DOC_TYPES); everywhere else the colour stays on the web
- * table and the paper black, the 2026-12-27 rule. Null when there is neither.
+ * The class each written line of a composed cell prints in: its colour and
+ * bold, on every paper (owner, 2026-12-29). Null when it has neither.
  */
-export const paperLineClasses = (row: any, column: TableColumn, docType?: string): string[] | null => {
-  const colors = docType && PAPER_LINE_STYLE_DOC_TYPES.has(docType) ? column.lineColors : undefined;
+export const paperLineClasses = (row: any, column: TableColumn): string[] | null => {
+  const colors = column.lineColors;
   if (!colors?.some(Boolean) && !column.lineBold?.some(Boolean)) return null;
   return composedLineIndexes(row, column).map((at) =>
     [PAPER_COLOR_CLASS.get(colors?.[at] ?? '') ?? '', column.lineBold?.[at] ? 'font-bold' : '']
       .filter(Boolean)
       .join(' '),
   );
+};
+
+/**
+ * A multi-line LIST column (Description (multi line), Party (name, mobile,
+ * address), Quantity (one per line) ...) has no pattern, so its lines are
+ * styled by position: line 1, line 2, and the last setting for every line
+ * after it (owner, 2026-12-29). A blank part is not written, so the parts
+ * below it move up a line.
+ */
+export const LIST_STYLE_ROWS = 3;
+
+/** The classes of a list cell, index for index with its ruledLines (a stand-in null gets ''). */
+export const listLineClasses = (column: TableColumn, ruledLines: Array<string | null>): string[] | null => {
+  if (!column.lineColors?.some(Boolean) && !column.lineBold?.some(Boolean)) return null;
+  let written = 0;
+  return ruledLines.map((line) => {
+    if (line === null) return '';
+    const at = Math.min(written++, LIST_STYLE_ROWS - 1);
+    return [PAPER_COLOR_CLASS.get(column.lineColors?.[at] ?? '') ?? '', column.lineBold?.[at] ? 'font-bold' : '']
+      .filter(Boolean)
+      .join(' ');
+  });
 };
 
 export const paperCellParts = (
@@ -2133,8 +2151,10 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                   // the order. Marked in the paper's own black -- bold, with an
                   // asterisk -- and not in colour (see offRate).
                   const marked = column.field === 'price' && offRate(row);
-                  // Colour and bold per line, on the papers that print them (Zakat).
-                  const lineClasses = composed ? paperLineClasses(row, column, template?.docType) : null;
+                  // Colour and bold per line, as the layout set them.
+                  const lineClasses = composed ? paperLineClasses(row, column) : null;
+                  // A multi-line list column's lines, by position.
+                  const listClasses = !composed && ruledLines ? listLineClasses(column, ruledLines) : null;
 
                   return (
                     <td
@@ -2174,7 +2194,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                                 className={
                                   `leading-snug${spacer ? ' invisible' : ''}` +
                                   (ruled ? ' -mx-1 border-b border-gray-800 px-1' : '') +
-                                  (lineClasses && ruledLines === composed && lineClasses[lineIndex] ? ` ${lineClasses[lineIndex]}` : '')
+                                  (lineClasses && ruledLines === composed && lineClasses[lineIndex] ? ` ${lineClasses[lineIndex]}` : '') +
+                                  (listClasses?.[lineIndex] ? ` ${listClasses[lineIndex]}` : '')
                                 }
                               >
                                 {spacer ? '\u00a0' : line}
