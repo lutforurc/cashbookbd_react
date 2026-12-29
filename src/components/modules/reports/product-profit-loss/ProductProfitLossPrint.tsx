@@ -161,17 +161,17 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
 
             <table className="w-full table-fixed border-collapse">
               <colgroup>
-                <col style={{ width: "5%" }} />
-                <col style={{ width: "15%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "11%" }} />
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "8%" }} />
+                <col style={{ width: "4%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "9%" }} />
+                <col style={{ width: "6%" }} />
+                <col style={{ width: "7.5%" }} />
+                <col style={{ width: "8.5%" }} />
+                <col style={{ width: "7.5%" }} />
+                <col style={{ width: "8.5%" }} />
+                <col style={{ width: "7%" }} />
               </colgroup>
               <thead className="bg-gray-100">
                 <tr>
@@ -218,34 +218,34 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
                       <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center">
                         {row?.sl ?? pageIndex * rowsPerPage + idx + 1}
                       </td>
-                      <td style={{ fontSize: fs, lineHeight: 1.35 }} className="border border-gray-900 px-2 py-1">
+                      <td style={{ fontSize: fs, lineHeight: 1.35 }} className="border border-gray-900 px-2 py-1 break-words">
                         {row?.product_name || "-"}
                       </td>
-                      <td style={{ fontSize: (fs - 1), lineHeight: 1.35 }} className="border border-gray-900 px-2 py-1">
+                      <td style={{ fontSize: (fs - 1), lineHeight: 1.35 }} className="border border-gray-900 px-2 py-1 break-words">
                         {getPurchaseInvoiceText(row)}
                       </td>
-                      <td style={{ fontSize: (fs - 1) }} className="border border-gray-900 px-2 py-1">
+                      <td style={{ fontSize: (fs - 1) }} className="border border-gray-900 px-2 py-1 break-words">
                         {row?.vr_no || "-"}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 whitespace-nowrap">
                         {formatVoucherDate(row?.vr_date)}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right whitespace-nowrap">
                         {thousandSeparator( Number(row?.sold_qty))}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right whitespace-nowrap">
                         {thousandSeparator( Number(row?.unit_purchase_rate))}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right whitespace-nowrap">
                         {thousandSeparator( Number(row?.purchase_total))}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right whitespace-nowrap">
                         {thousandSeparator( Number(row?.unit_sale_rate))}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right whitespace-nowrap">
                         {thousandSeparator( Number(row?.sale_total))}
                       </td>
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right whitespace-nowrap">
                         {thousandSeparator( Number(row?.profit))}
                       </td>
                       

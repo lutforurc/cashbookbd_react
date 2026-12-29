@@ -397,6 +397,7 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "product_name",
       header: t('uiLabel.Product Name'),
+      cellClass: "whitespace-normal! break-words",
       render: (row: ProductProfitRow) => (
         <div className="font-medium">{row?.product_name || "-"}</div>
       ),
@@ -404,11 +405,13 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "purchase_invoice",
       header: t('reportUiB.purInvoice'),
+      width: 140,
+      cellClass: "whitespace-nowrap",
       render: (row: ProductProfitRow) => {
         const purchaseInvoiceEntries = getPurchaseInvoiceEntries(row);
 
         return (
-          <div className="whitespace-pre-line wrap-break-word">
+          <div>
             {purchaseInvoiceEntries.length ? (
               purchaseInvoiceEntries.map((entry, index) => (
                 <div
@@ -436,6 +439,8 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "vr_no",
       header: t('reportUiB.salInvoice'),
+      width: 140,
+      cellClass: "whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div
           className={row?.vr_no ? "cursor-pointer hover:underline" : undefined}
@@ -455,6 +460,8 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "vr_date",
       header: t('uiLabel.VR Date'),
+      width: 100,
+      cellClass: "whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{formatVoucherDate(row?.vr_date)}</div>
       ),
@@ -462,8 +469,9 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "sold_qty",
       header: t('reportUiB.soldQty'),
+      width: 90,
       headerClass: "text-right",
-      cellClass: "text-right",
+      cellClass: "text-right whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{thousandSeparator(row?.sold_qty)}</div>
       ),
@@ -471,8 +479,9 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "unit_purchase_rate",
       header: t('reportUiB.unitPurchase'),
+      width: 110,
       headerClass: "text-right",
-      cellClass: "text-right",
+      cellClass: "text-right whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{thousandSeparator( Number(row?.unit_purchase_rate))}</div>
       ),
@@ -480,8 +489,9 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "purchase_total",
       header: t('reportUiB.purchaseTotal'),
+      width: 130,
       headerClass: "text-right",
-      cellClass: "text-right",
+      cellClass: "text-right whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{thousandSeparator( Number(row?.purchase_total))}</div>
       ),
@@ -489,8 +499,9 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "unit_sale_rate",
       header: t('uiLabel.Unit Sale'),
+      width: 110,
       headerClass: "text-right",
-      cellClass: "text-right",
+      cellClass: "text-right whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{thousandSeparator( Number(row?.unit_sale_rate))}</div>
       ),
@@ -498,8 +509,9 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "sale_total",
       header: t('reportUiB.saleTotal'),
+      width: 130,
       headerClass: "text-right",
-      cellClass: "text-right",
+      cellClass: "text-right whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{thousandSeparator( Number(row?.sale_total))}</div>
       ),
@@ -507,8 +519,9 @@ const ProductProfitLoss = (user: any) => {
     {
       key: "profit",
       header: t('uiLabel.Effect'),
+      width: 130,
       headerClass: "text-right",
-      cellClass: "text-right",
+      cellClass: "text-right whitespace-nowrap",
       render: (row: ProductProfitRow) => (
         <div>{thousandSeparator( Number(row?.profit))}</div>
       ),
