@@ -48,6 +48,12 @@ export interface Column {
    * the menu it has always had: not one control more.
    */
   sortKey?: string;
+  /**
+   * Put away until the reader turns it on from the Columns menu. Only the
+   * starting state: once this browser has a stored choice for the table
+   * ("Show all" included), that choice wins.
+   */
+  defaultHidden?: boolean;
 }
 
 type SerialMarked = TableHeaderCell & { serial?: boolean };
@@ -185,14 +191,17 @@ export const tableWidthPx = (columns: Column[]): number =>
     return /^\s*\d+(\.\d+)?px\s*$/.test(width) ? sum + parseFloat(width) : sum;
   }, 0);
 
-const readHidden = (key: string): string[] => {
+const readHidden = (key: string, defaults: string[] = []): string[] => {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
+    const stored = window.localStorage.getItem(key);
+    // Nothing stored yet: the screen's defaultHidden columns.
+    if (stored === null) return defaults;
+    const parsed = JSON.parse(stored);
     return Array.isArray(parsed) ? parsed.filter((entry) => typeof entry === 'string') : [];
   } catch {
     // A browser that refuses storage -- private mode, or storage full. A
     // reader who cannot keep the choice still gets to make it.
-    return [];
+    return defaults;
   }
 };
 
@@ -499,7 +508,8 @@ const Table: React.FC<TableProps> = ({
     .map((column) => column.key)
     .join('|')}`;
 
-  const [hiddenColumns, setHiddenColumns] = React.useState<string[]>(() => readHidden(storageKey));
+  const defaultHidden = allColumns.filter((column) => column.defaultHidden).map((column) => column.key);
+  const [hiddenColumns, setHiddenColumns] = React.useState<string[]>(() => readHidden(storageKey, defaultHidden));
   const [menuOpen, setMenuOpen] = React.useState(false);
   /**
    * Where the panel hangs, measured off the button when it opens.
@@ -575,7 +585,8 @@ const Table: React.FC<TableProps> = ({
   // columns from a filter changes this table's key without remounting it, and a
   // stale list would go on hiding columns by a name the table no longer has.
   React.useEffect(() => {
-    setHiddenColumns(readHidden(storageKey));
+    setHiddenColumns(readHidden(storageKey, defaultHidden));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- defaultHidden is keyed in storageKey
   }, [storageKey]);
 
   React.useEffect(() => {

@@ -834,6 +834,7 @@ export const LEDGER_REPORT_SAMPLE: DocumentData = {
       lg_account: 'Payment to Supplier',
       lg_remarks: 'Against PO-2071',
       lg_branch: 'Head Office',
+      lg_voucher_image: 'Attached',
       description_lines: ['Payment to Supplier', 'Against PO-2071'],
       description_flat: 'Payment to Supplier Against PO-2071',
       // The khata numbers a Tiles & Sanitary branch types by hand -- the paper

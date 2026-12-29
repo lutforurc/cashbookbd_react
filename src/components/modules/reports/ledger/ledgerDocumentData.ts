@@ -171,6 +171,7 @@ export const toLedgerDocumentData = ({
       lg_account: row?.name ?? '',
       lg_remarks: remarks,
       lg_branch: String(row?.branch_name ?? '').trim(),
+      lg_voucher_image: row?.voucher_image ? 'Attached' : '',
 
       description_lines: descriptionLines,
       description_flat: [name, remarks, branch].filter(Boolean).join(' '),

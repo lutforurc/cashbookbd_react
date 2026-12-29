@@ -2786,6 +2786,9 @@ export const LEDGER_REPORT_LINE_FIELDS: FieldDef[] = [
   { key: 'lg_account', name: 'Account (other side)', group: 'line' },
   { key: 'lg_remarks', name: 'Remarks', group: 'line' },
   { key: 'lg_branch', name: 'Branch', group: 'line' },
+  // The voucher's attached image: the screen shows its viewer button here; paper
+  // can't, so it prints "Attached" where there is one.
+  { key: 'lg_voucher_image', name: 'Voucher (image)', group: 'line' },
 
   // ⚠️ NO PRODUCT, BRAND, CATEGORY, CODE, QUANTITY, UNIT, RATE OR AMOUNT
   // COLUMN, and none of the PRODUCT composed ones either (`product_flat` /

@@ -28,7 +28,7 @@ import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
 import { toLedgerDocumentData, toLedgerScreenRows } from './ledgerDocumentData';
-import { PAPER_TABLE_CLASS, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
+import { PAPER_TABLE_CLASS, paperTableColumns, paperToScreenColumns, usePaperTemplate } from '../../../utils/print-designer/paperScreenColumns';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { getCoal4ById } from '../../chartofaccounts/levelfour/coal4Sliders';
@@ -565,6 +565,8 @@ const Ledger = (user: any) => {
     {
       key: 'voucher_image',
       header: t('uiLabel.Voucher'),
+      // Empty unless a voucher has an attached image: off until turned on from Columns.
+      defaultHidden: true,
       render: (row: any) => {
         return (
           <ImagePopup
@@ -628,6 +630,9 @@ const Ledger = (user: any) => {
     const adapted = toLedgerScreenRows(list, branchId === null);
     return new Map<any, any>(list.map((row: any, index: number) => [row, adapted[index]]));
   }, [ledgerPaper, tableData, branchId]);
+  const voucherImageColumn: any = columns.find((column: any) => column.key === 'voucher_image');
+  const paperHasVoucherImage = (paper: any) =>
+    (paperTableColumns(paper) ?? []).some((column) => column.field === 'lg_voucher_image');
   const shownColumns: any[] =
     ledgerPaper && ledgerRows
       ? [
@@ -643,13 +648,20 @@ const Ledger = (user: any) => {
               if (row?.branch_name && line === row.branch_name) return `font-bold ${branchColorClass(row.branch_name)}`;
               return '';
             },
-          }).map((column: any) =>
+          }).map((column: any) => {
             // A summary row is no voucher: no number of its own.
-            column.key.endsWith('_sl')
-              ? { ...column, render: (data: any, at: number) => (ledgerRows.get(data)?.summary ? null : column.render(data, at)) }
-              : column,
+            if (column.key.endsWith('_sl'))
+              return { ...column, render: (data: any, at: number) => (ledgerRows.get(data)?.summary ? null : column.render(data, at)) };
+            // The layout's Voucher (image) column: the screen's image viewer, where the layout put it.
+            if (column.key.endsWith('_lg_voucher_image'))
+              return { ...column, render: (data: any, at: number) => (ledgerRows.get(data)?.summary ? null : voucherImageColumn?.render(data, at)) };
+            return column;
+          }),
+          // The screen's own Voucher column only where the layout has none of its own.
+          ...columns.filter((column: any) =>
+            column.key === 'action' ||
+            (column.key === 'voucher_image' && !paperHasVoucherImage(ledgerPaper)),
           ),
-          ...columns.filter((column: any) => ['voucher_image', 'action'].includes(column.key)),
         ]
       : columns;
 
