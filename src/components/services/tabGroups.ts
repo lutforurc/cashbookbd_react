@@ -99,11 +99,13 @@ export const COMPANY_BRANCH_TABS: RouteTab[] = [
   { label: 'Software Information', path: routes.software_info, permission: 'software.information' },
 ];
 
+// Company User, Online Users and Login History: Super Admin and Administrator
+// only (owner, 29 Dec 2026), whatever permissions another role was given.
 export const USER_TABS: RouteTab[] = [
   { label: 'User List', path: routes.user_list, permission: 'all.user.view' },
-  { label: 'Company User', path: routes.company_user_list, permission: 'company.user' },
-  { label: 'Online Users', path: routes.online_users, permission: 'online.users' },
-  { label: 'Login History', path: routes.user_login_log, permission: 'user.login.log' },
+  { label: 'Company User', path: routes.company_user_list, permission: 'company.user', adminOnly: true },
+  { label: 'Online Users', path: routes.online_users, permission: 'online.users', adminOnly: true },
+  { label: 'Login History', path: routes.user_login_log, permission: 'user.login.log', adminOnly: true },
 ];
 
 export const ROLE_TABS: RouteTab[] = [

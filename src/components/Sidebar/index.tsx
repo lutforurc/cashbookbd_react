@@ -369,6 +369,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
   // enforces). The menu reads it instead of guessing from permissions, so a
   // tenant user is never shown a platform screen the API would refuse.
   const isPlatformAdmin = Boolean(settings?.data?.is_platform_admin);
+  // Super Admin / Administrator, by role (see RouteTab.adminOnly).
+  const isAdministrator = Boolean(settings?.data?.is_administrator);
   // Each tab-group link opens the user's first tab, in their own order.
   const { sort: sortTabs } = useTabOrder();
   const currentBranch = useSelector((s: any) => s.branchList.currentBranch);
@@ -3099,10 +3101,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </li>
                           )}
 
-                          {tabsFor(USER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
+                          {tabsFor(USER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch, isAdministrator).length > 0 && (
                             <li style={subSlot('admin', 'user_list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(USER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                to={tabsFor(sortTabs(USER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch, isAdministrator)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(USER_TABS, pathname) })}
                               >
                                 {ml("Users")}

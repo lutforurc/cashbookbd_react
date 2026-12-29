@@ -46,7 +46,10 @@ const UserList = () => {
    * still sees only their own; this only decides whether the switch is worth
    * showing.
    */
-  const canViewAllCompanies = hasPermission(userPermissions, 'all.user.view');
+  // Super Admin and Administrator only (owner, 29 Dec 2026): by role, as the
+  // API decides it, on top of the permission.
+  const canViewAllCompanies =
+    hasPermission(userPermissions, 'all.user.view') && Boolean(settings?.data?.is_administrator);
 
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
@@ -458,7 +461,7 @@ const UserList = () => {
             />
           </div>
 
-          {/* Shown only to whoever holds `all.user.view`. For everybody else
+          {/* Shown only to a Super Admin or Administrator holding `all.user.view`. For everybody else
               there is no switch, because there is nothing behind it: the
               server would hand them their own company either way. */}
           {canViewAllCompanies && (
