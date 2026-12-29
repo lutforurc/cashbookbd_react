@@ -218,3 +218,16 @@ php artisan test --filter=test_the_list_is_scoped_to_the_company_and_ordered_pay
 # নির্দিষ্ট এরর দেখতে
 php artisan test --filter=<TestName>   # এরপর storage/logs/laravel.log-এর শেষ অংশ দেখুন
 ```
+
+---
+
+## ১০. ২০২৬-১২-২৯ — স্যুট সবুজ: **261 passed, 0 failed**
+
+এই রিপোর্টের পরে অবস্থা বদলে গিয়েছিল: **168 failed, 93 passed**। §৩–§৬-এর কারণগুলো (metas, HRMS কলাম, rate limiter, পুরোনো প্রত্যাশা, viewer 403) এর মধ্যেই অন্য কাজে সারানো হয়ে গিয়েছিল। নতুন কারণ ছিল দুটি:
+
+1. **প্রায় সব ফেল ছিল 404, আর এর কারণ টেন্যান্সি।** `1f31aff4` (২০২৬-১২-১০)-এর পরে লোকাল `.env`-এ (আর ক্যাশ করা `bootstrap/cache/config.php`-এ) `TENANCY_ENABLED=true` থাকে। ফলে `ResolveTenant` টেস্টের হোস্টকে অচেনা ধরে `Not found` ফেরত দিত। অ্যাপে কোনো বাগ ছিল না।
+   সমাধান: `tests/TestCase::setUp()`-এ `'database.tenancy' => false` বসানো হয়েছে। `tests/Feature/Tenancy/*` নিজেরাই প্রতিটি টেস্টে এটা চালু করে, তাই সেগুলোর ওপর প্রভাব পড়েনি।
+2. **`AccountDeletionRequestTest`-এর ২টি ফেল ছিল 403।** `f5d7bb08` (২০২৬-১২-২২) signed-in submit-এর আগে `account.deletion.request` অনুমতি চাওয়া শুরু করেছে। এটা ইচ্ছাকৃত পরিবর্তন, কিন্তু টেস্টের `makeOwner()` সেই অনুমতি দিত না।
+   সমাধান: `makeOwner()` এখন `grantThroughRole()` দিয়ে owner-কে অনুমতিটি দেয়। "ordinary user may not" টেস্টটি এখনো পাস করে, অর্থাৎ gate-টা এখনো কাজ করছে।
+
+প্রোডাকশন কোডে কোনো পরিবর্তন করা হয়নি। বদলেছে শুধু `tests/TestCase.php` আর `tests/Feature/Deletion/AccountDeletionRequestTest.php`।
