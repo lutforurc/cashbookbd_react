@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import { fetchSubscriptionPayments } from './subscriptionSlice';
@@ -11,6 +13,16 @@ const BillingHistory: React.FC = () => {
   useEffect(() => {
     dispatch(fetchSubscriptionPayments());
   }, [dispatch]);
+
+  // Back from SSLCommerz: the API has already confirmed (or not) the payment.
+  const location = useLocation();
+  useEffect(() => {
+    const result = new URLSearchParams(location.search).get('payment');
+    if (result === 'approved') toast.success('Payment received. Your subscription is active.');
+    else if (result === 'held') toast.info('Payment received and is being reviewed. It will be activated shortly.');
+    else if (result === 'cancelled') toast.info('Payment was cancelled.');
+    else if (result) toast.error('Payment was not completed.');
+  }, [location.search]);
 
   const columns = [
     {

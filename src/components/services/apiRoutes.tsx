@@ -166,6 +166,7 @@ export const API_SUBSCRIPTION_PLANS_URL = `${API_BASE_URL}/subscription/plans`;
 export const API_SUBSCRIPTION_CURRENT_URL = `${API_BASE_URL}/subscription/current`;
 export const API_SUBSCRIPTION_PAYMENT_HISTORY_URL = `${API_BASE_URL}/subscription/payments`;
 export const API_SUBSCRIPTION_PAYMENT_SUBMIT_URL = `${API_BASE_URL}/subscription/manual-payment`;
+export const API_SUBSCRIPTION_PAY_ONLINE_URL = `${API_BASE_URL}/subscription/pay-online`;
 export const API_SUBSCRIPTION_ADMIN_OVERVIEW_URL = `${API_BASE_URL}/admin/subscription/overview`;
 export const API_SUBSCRIPTION_ADMIN_COMPANIES_URL = `${API_BASE_URL}/admin/subscription/companies`;
 export const API_SUBSCRIPTION_ADMIN_TENANTS_URL = `${API_BASE_URL}/admin/subscription/tenant-subscriptions`;

@@ -4,11 +4,13 @@ import dayjs from 'dayjs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { FiArrowLeft, FiClock, FiList, FiSave } from 'react-icons/fi';
+import { FiArrowLeft, FiClock, FiCreditCard, FiList, FiSave } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import routes from '../../services/appRoutes';
+import httpService from '../../services/httpService';
+import { API_SUBSCRIPTION_PAY_ONLINE_URL } from '../../services/apiRoutes';
 import {
   clearSubscriptionFeedback,
   fetchCurrentSubscription,
@@ -61,6 +63,7 @@ const PaymentSubmit: React.FC = () => {
     customer_note: '',
   });
   const [paymentDateObj, setPaymentDateObj] = useState<Date | null>(new Date());
+  const [payingOnline, setPayingOnline] = useState(false);
 
   useEffect(() => {
     dispatch(fetchSubscriptionPlans());
@@ -143,6 +146,30 @@ const PaymentSubmit: React.FC = () => {
    */
   const payableAmount = Number(form.amount || 0);
   const canSubmit = payableAmount > 0;
+
+  /**
+   * Card, bKash, Nagad and the rest through SSLCommerz. The server prices the
+   * plan itself and activates it once SSLCommerz confirms the money -- no
+   * transaction id to type, no admin to wait for.
+   */
+  const handlePayOnline = async () => {
+    if (!form.plan_id) return toast.error('Please select a plan.');
+    if (!canSubmit) return toast.error('Please select a paid plan. The amount cannot be zero.');
+
+    setPayingOnline(true);
+    try {
+      const res = await httpService.post(API_SUBSCRIPTION_PAY_ONLINE_URL, {
+        plan_id: form.plan_id,
+        billing_months: Number(form.billing_months || 1),
+      });
+      const url = res?.data?.data?.url;
+      if (!url) throw new Error('No payment page was returned.');
+      window.location.href = url;
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || 'Could not open the payment page.');
+      setPayingOnline(false);
+    }
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -390,7 +417,17 @@ const PaymentSubmit: React.FC = () => {
           />
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-5">
+          <ButtonLoading
+            type="button"
+            onClick={handlePayOnline}
+            buttonLoading={payingOnline}
+            disabled={!canSubmit || payingOnline}
+            title={canSubmit ? 'Pay by card, bKash, Nagad or internet banking' : 'Select a paid plan to pay'}
+            label="Pay Online"
+            className="w-full whitespace-nowrap p-2 text-center disabled:cursor-not-allowed disabled:opacity-50"
+            icon={<FiCreditCard className="text-lg mr-2" />}
+          />
           <ButtonLoading
             type="submit"
             buttonLoading={submittingPayment}
