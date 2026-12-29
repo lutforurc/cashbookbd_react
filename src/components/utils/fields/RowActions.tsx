@@ -6,7 +6,7 @@ import {
   FiClock,
   FiEdit2,
   FiEye,
-  FiMoreVertical,
+  FiMoreHorizontal,
   FiPrinter,
   FiRotateCcw,
   FiTrash2,
@@ -53,7 +53,7 @@ const CELL_PADDING_PX = 24;
  */
 export const rowActionsWidth = (
   _buttons: number,
-  // Kept so the screens' calls stand; every row now shows one ⋮ (owner, 2026-12-27).
+  // Kept so the screens' calls stand; every row now shows one ⋯ (owner, 2026-12-27).
   _options: { toggle?: boolean; perLine?: number } = {},
 ): string => `${Math.max(CHIP_PX + CELL_PADDING_PX, ACTION_HEADING_PX)}px`;
 
@@ -64,14 +64,14 @@ const ACTION_HEADING_PX = 80;
 export const ROW_ACTIONS_CLASS = 'flex flex-nowrap items-center justify-center gap-2';
 
 /**
- * Inside a row's ⋮ list: how a RowAction (or ActionButtons) knows to draw itself
+ * Inside a row's ⋯ list: how a RowAction (or ActionButtons) knows to draw itself
  * as a named line instead of a chip, and how it closes the list.
  */
 const RowMenuContext = createContext<{ close: () => void } | null>(null);
 export const useRowMenu = () => useContext(RowMenuContext);
 
 /**
- * ⚠️ EVERY ROW'S ACTIONS ARE ONE ⋮ BUTTON (owner, 2026-12-27). Pressing it opens
+ * ⚠️ EVERY ROW'S ACTIONS ARE ONE ⋯ BUTTON (owner, 2026-12-27). Pressing it opens
  * a list of the row's actions, each its icon and its word; the column stays one
  * chip wide on every screen however many actions a row has.
  *
@@ -120,7 +120,7 @@ export const RowActions: React.FC<{ children: React.ReactNode; className?: strin
     };
   }, [pos]);
 
-  // A row with nothing to do shows no ⋮.
+  // A row with nothing to do shows no ⋯.
   if (!React.Children.toArray(children).length) return null;
 
   const open = (button: HTMLElement) => {
@@ -138,7 +138,7 @@ export const RowActions: React.FC<{ children: React.ReactNode; className?: strin
     <div className={`${ROW_ACTIONS_CLASS} ${className}`.trim()}>
       <span ref={triggerRef} className="inline-flex">
         <IconButton
-          icon={<FiMoreVertical className="h-4 w-4" />}
+          icon={<FiMoreHorizontal className="h-4 w-4" />}
           tone="default"
           title={t('uiLabel.Actions')}
           className={ROW_ICON_CHIP}
@@ -160,7 +160,7 @@ export const RowActions: React.FC<{ children: React.ReactNode; className?: strin
   );
 };
 
-/** A tone's colour for an icon on a ⋮ list line. */
+/** A tone's colour for an icon on a ⋯ list line. */
 const TONE_TEXT: Record<string, string> = {
   primary: 'text-blue-600 dark:text-blue-400',
   success: 'text-green-600 dark:text-green-400',
@@ -169,7 +169,7 @@ const TONE_TEXT: Record<string, string> = {
   default: 'text-slate-500 dark:text-slate-300',
 };
 
-/** One line of a ⋮ list: icon, word, the list closing after the action runs. */
+/** One line of a ⋯ list: icon, word, the list closing after the action runs. */
 export const RowMenuItem: React.FC<{
   icon: React.ComponentType<{ className?: string }>;
   tone?: string;
@@ -229,7 +229,7 @@ export const RowAction: React.FC<RowActionProps> = ({ kind, icon, tone, title, o
   const preset = kind ? KINDS[kind] : undefined;
   const Icon = icon ?? preset?.icon ?? FiEdit2;
 
-  // On a ⋮ list the kind's own short word names the line; a screen's longer title stays the hover.
+  // On a ⋯ list the kind's own short word names the line; a screen's longer title stays the hover.
   if (menu) {
     return (
       <RowMenuItem

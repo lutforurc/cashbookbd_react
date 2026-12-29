@@ -19,7 +19,7 @@
     "video": "",
     "intro": "প্রথম স্তরের নিচের হিসাবের দল; কোন দল কোন প্রথম স্তরের অধীনে তা এখানে দেখা যায়।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L2", "steps": ["All Chart of Accounts L1 নির্বাচন করুন (অথবা সব রাখুন) এবং Search করুন।", "#, Chart of Account L2, Chart of Account L1 ও Action দেখা যায়।", "Action-এর ⋮ বোতামে চাপলে তালিকা খোলে: Edit বা Delete, আর লেজারের লাইনে সেই হিসাবের লেজার খোলে।", "বাংলা চালু থাকলে L2 ও তার L1-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকি নামগুলো খুঁজে পূরণ করুন।"] },
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L2", "steps": ["All Chart of Accounts L1 নির্বাচন করুন (অথবা সব রাখুন) এবং Search করুন।", "#, Chart of Account L2, Chart of Account L1 ও Action দেখা যায়।", "Action-এর ⋯ বোতামে চাপলে তালিকা খোলে: Edit বা Delete, আর লেজারের লাইনে সেই হিসাবের লেজার খোলে।", "বাংলা চালু থাকলে L2 ও তার L1-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকি নামগুলো খুঁজে পূরণ করুন।"] },
       { "heading": "সতর্কতা", "warning": "কোনো L1 বাছলে শুধু তার অধীনের L2 দেখায়; খালি তালিকায় বলে ওই L1-এর কোনো L2 নেই।" }
     ]
   },

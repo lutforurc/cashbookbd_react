@@ -81,7 +81,7 @@ interface VoucherActionButtonsProps {
   challanTitle?: string;
   /** Show a compact confirm right beside the button instead of a centered modal. */
   confirmInline?: boolean;
-  /** One ⋮ button that opens the actions as a named list, so the column stays narrow. */
+  /** One ⋯ button that opens the actions as a named list, so the column stays narrow. */
   asMenu?: boolean;
 }
 
@@ -228,8 +228,8 @@ const VoucherActionButtons = ({
     ? openConfirm('remove')
     : withEventGuard(onRemoveApproval, () => removingApprovalId !== voucherId);
 
-  // The ⋮ list's lines. The locks are not among them: they say what state the
-  // row is in, so they stay in the cell beside the ⋮.
+  // The ⋯ list's lines. The locks are not among them: they say what state the
+  // row is in, so they stay in the cell beside the ⋯.
   const menu = (
     <RowActions>
       {canShowApproveAction && !showApprovedLock ? (

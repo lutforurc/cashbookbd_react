@@ -247,53 +247,58 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
   const totalPages = Number(transfer?.pagination?.lastPage || 1);
   const tableData = Array.isArray(transfer?.data) ? transfer.data : [];
 
+  // Only the destination branch's user can receive, and only while the
+  // transfer is still in transit.
+  const canReceiveRow = (row: any) => {
+    const toBranch = Number(pickFirst(row, ['to_branch', 'to_branch_id']) || 0);
+    const status = Number(pickFirst(row, ['transfer_status', 'status']) || 0);
+    return Boolean(myBranchId) && toBranch === Number(myBranchId) && status === STATUS_IN_TRANSIT;
+  };
+
   const columns = [
     {
       // Ahead of the serial, in the Action icons' blue: what was sent against
       // what arrived is a question about the whole challan, not about a column
       // of it.
       key: 'compare',
-      header: '',
-      headerClass: 'text-center pl-0!',
-      // Table writes px-3 on every cell and appends cellClass after it; the
-      // later stylesheet rule wins rather than the later name, so the padding
-      // has to be marked important to take effect.
-      cellClass: 'text-center w-8 px-1!',
-      render: (row: any) => {
+      // + and the row number in one column: two of them took a wide strip
+      // between them (owner, 29 Dec 2026).
+      header: '#',
+      width: '80px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
+      render: (row: any, index: number) => {
         const id = Number(row?.id || 0);
-        if (!id) return null;
+        if (!id) return <span>{index + 1}</span>;
         const isOpen = comparedTransferId === id;
 
         return (
-          <Button
-            type="button"
-            title={isOpen ? t('stockUi.transferList.hideCompare') : t('stockUi.transferList.showCompare')}
-            onClick={() => toggleComparison(id)}
-            className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
-          >
-            {comparingId === id ? (
-              <LogoLoader size={14} />
-            ) : isOpen ? (
-              <FiMinus className="cursor-pointer w-4 h-4" />
-            ) : (
-              <FiPlus className="cursor-pointer w-4 h-4" />
-            )}
-          </Button>
+          <div className="flex items-center justify-center gap-2">
+            <Button
+              type="button"
+              title={isOpen ? t('stockUi.transferList.hideCompare') : t('stockUi.transferList.showCompare')}
+              onClick={() => toggleComparison(id)}
+              className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
+            >
+              {comparingId === id ? (
+                <LogoLoader size={14} />
+              ) : isOpen ? (
+                <FiMinus className="cursor-pointer w-4 h-4" />
+              ) : (
+                <FiPlus className="cursor-pointer w-4 h-4" />
+              )}
+            </Button>
+            <span className="min-w-4 text-left">{index + 1}</span>
+          </div>
         );
       },
     },
     {
-      key: 'sl',
-      header: t('uiLabel.Sl'),
-      headerClass: 'text-center pl-0!',
-      cellClass: 'text-center w-16 pl-0!',
-      render: (_row: any, index: number) => <span>{index + 1}</span>,
-    },
-    {
       key: 'vr_no',
       header: t('uiLabel.Voucher'),
-      headerClass: 'w-40',
-      cellClass: 'w-40',
+      width: '130px',
+      headerClass: 'whitespace-nowrap',
+      cellClass: 'whitespace-nowrap',
       render: (row: any) => (
         <span>{pickFirst(row, ['vr_no', 'transfer_no', 'voucher_no']) || '-'}</span>
       ),
@@ -301,8 +306,9 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     {
       key: 'transfer_date',
       header: t('uiLabel.Date'),
-      headerClass: 'w-36',
-      cellClass: 'w-36',
+      width: '115px',
+      headerClass: 'whitespace-nowrap',
+      cellClass: 'whitespace-nowrap',
       render: (row: any) => <span>{asDate(pickFirst(row, ['transfer_date', 'date', 'vr_date']))}</span>,
     },
     {
@@ -331,12 +337,22 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
       render: (row: any) => {
         const s = Number(pickFirst(row, ['transfer_status', 'status']) || 0);
         const meta = TRANSFER_STATUS[s];
-        return meta ? (
-          <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.className}`}>
+        if (!meta) return <span>-</span>;
+        const badge = `inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.className}`;
+        // The destination branch receives by pressing In Transit itself, as it
+        // could before the row's buttons went into the ⋯ list (owner, 29 Dec
+        // 2026). The same Receive is still in that list.
+        return canReceiveRow(row) ? (
+          <button
+            type="button"
+            title={t('stockUi.transferList.receiveTip')}
+            className={`${badge} cursor-pointer hover:underline`}
+            onClick={() => navigate(ROUTES.branch_received, { state: { sourceTransferId: row.id } })}
+          >
             {meta.label}
-          </span>
+          </button>
         ) : (
-          <span>-</span>
+          <span className={badge}>{meta.label}</span>
         );
       },
     },
@@ -385,14 +401,8 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
       cellClass: 'text-center',
       render: (row: any) => {
         const fromBranch = Number(pickFirst(row, ['from_branch', 'from_branch_id']) || 0);
-        const toBranch = Number(pickFirst(row, ['to_branch', 'to_branch_id']) || 0);
         const status = Number(pickFirst(row, ['transfer_status', 'status']) || 0);
-        // Only the destination branch's user can receive, and only while the
-        // transfer is still in transit.
-        const canReceive =
-          myBranchId &&
-          toBranch === Number(myBranchId) &&
-          status === STATUS_IN_TRANSIT;
+        const canReceive = canReceiveRow(row);
 
         // The voucher belongs to the branch that raised it -- this list is
         // issues only, so that is the sending branch. The destination sees the

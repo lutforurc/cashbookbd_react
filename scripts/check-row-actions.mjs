@@ -125,7 +125,7 @@ for (const file of files) {
     for (const m of body.matchAll(/<IconButton\b/g)) {
       fail(file, at(m.index), 'Action কলামে IconButton — <RowAction kind="…" /> ব্যবহার করুন');
     }
-    // A row's actions open as a ⋮ list, each line named by its title: a custom
+    // A row's actions open as a ⋯ list, each line named by its title: a custom
     // icon with no title is a line with no word (owner, 2026-12-27).
     for (const m of body.matchAll(/<RowAction\b(?!s)/g)) {
       let depth = 0, i = m.index;
@@ -137,7 +137,7 @@ for (const file of files) {
       }
       const tag = body.slice(m.index, i);
       if (!/\bkind=/.test(tag) && !/\btitle=\s*(\{\s*[^}\s'"`]|\{\s*(['"`])[^'"`]|"[^"])/.test(tag)) {
-        fail(file, at(m.index), 'RowAction-এ নাম নেই — kind="…" বা title দিন, না হলে ⋮ তালিকায় লাইনটি নামহীন দেখায়');
+        fail(file, at(m.index), 'RowAction-এ নাম নেই — kind="…" বা title দিন, না হলে ⋯ তালিকায় লাইনটি নামহীন দেখায়');
       }
     }
     for (const tag of ['Button', 'button']) {

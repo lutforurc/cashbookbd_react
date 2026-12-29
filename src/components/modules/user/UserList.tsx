@@ -365,7 +365,7 @@ const UserList = () => {
 
         return (
           <RowActions>
-            {/* Sign-in on/off, as a line of the ⋮ list. Not on your own row: the
+            {/* Sign-in on/off, as a line of the ⋯ list. Not on your own row: the
                 server refuses it anyway, and an account that can lock itself out is a trap. */}
             {!isSelf && (
               <RowAction

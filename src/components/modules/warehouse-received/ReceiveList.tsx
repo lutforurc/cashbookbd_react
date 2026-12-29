@@ -183,44 +183,44 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
       // Ahead of the serial, in the Action icons' blue -- same place and same
       // look as the Transfer List, so it reads as one feature seen twice.
       key: 'compare',
-      header: '',
-      headerClass: 'text-center pl-0!',
-      cellClass: 'text-center w-8 px-1!',
-      render: (row: any) => {
+      // + and the row number in one column: two of them took a wide strip
+      // between them (owner, 29 Dec 2026).
+      header: '#',
+      width: '80px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
+      render: (row: any, index: number) => {
         const id = Number(row?.id || 0);
-        if (!id) return null;
+        if (!id) return <span>{index + 1}</span>;
         const isOpen = comparedReceiveId === id;
 
         return (
-          <Button
-            type="button"
-            title={isOpen ? t('stockUi.transferList.hideCompare') : t('stockUi.transferList.showCompare')}
-            onClick={() => toggleComparison(id)}
-            className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
-          >
-            {comparingId === id ? (
-              <LogoLoader size={14} />
-            ) : isOpen ? (
-              <FiMinus className="cursor-pointer w-4 h-4" />
-            ) : (
-              <FiPlus className="cursor-pointer w-4 h-4" />
-            )}
-          </Button>
+          <div className="flex items-center justify-center gap-2">
+            <Button
+              type="button"
+              title={isOpen ? t('stockUi.transferList.hideCompare') : t('stockUi.transferList.showCompare')}
+              onClick={() => toggleComparison(id)}
+              className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
+            >
+              {comparingId === id ? (
+                <LogoLoader size={14} />
+              ) : isOpen ? (
+                <FiMinus className="cursor-pointer w-4 h-4" />
+              ) : (
+                <FiPlus className="cursor-pointer w-4 h-4" />
+              )}
+            </Button>
+            <span className="min-w-4 text-left">{index + 1}</span>
+          </div>
         );
       },
     },
     {
-      key: 'sl',
-      header: t('uiLabel.Sl'),
-      headerClass: 'text-center w-16 pl-0!',
-      cellClass: 'text-center w-16 pl-0!',
-      render: (_row: any, index: number) => <span>{index + 1}</span>,
-    },
-    {
       key: 'vr_no',
       header: t('uiLabel.Voucher'),
-      headerClass: 'w-40',
-      cellClass: 'w-40',
+      width: '130px',
+      headerClass: 'whitespace-nowrap',
+      cellClass: 'whitespace-nowrap',
       render: (row: any) => (
         <span>
           {pickFirst(row, ['vr_no', 'receive_no', 'transfer_no', 'voucher_no']) || '-'}
@@ -249,8 +249,9 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     {
       key: 'transfer_date',
       header: t('uiLabel.Date'),
-      headerClass: 'w-36',
-      cellClass: 'w-36',
+      width: '115px',
+      headerClass: 'whitespace-nowrap',
+      cellClass: 'whitespace-nowrap',
       render: (row: any) => (
         <span>{asDate(pickFirst(row, ['receive_date', 'transfer_date', 'date', 'vr_date']))}</span>
       ),
