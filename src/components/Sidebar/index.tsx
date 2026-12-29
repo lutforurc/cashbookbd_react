@@ -311,6 +311,7 @@ import DropdownUser from '../Header/DropdownUser';
 import LanguageSwitcher from '../Header/LanguageSwitcher';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { useVarIsDark } from '../../theme/design';
+import { isOwnSite } from '../services/ownSite';
 
 /**
  * The glyph each menu carries, declared once.
@@ -441,10 +442,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
     settings?.data?.company?.company_logo || currentBranch?.company?.company_logo;
   const darkLogoPath =
     settings?.data?.company?.company_logo_dark || currentBranch?.company?.company_logo_dark;
-  // app.cashbookbd.com is CashBookBD's own software: it always wears the
-  // current CashBookBD mark, whatever logo was uploaded there before.
-  const ownSiteMark =
-    window.location.hostname === 'app.cashbookbd.com' ? '/favicon.svg?v=2' : null;
+  // CashBookBD's own sites (ownSite.ts) always wear the current CashBookBD
+  // mark, whatever logo was uploaded there before.
+  const ownSiteMark = isOwnSite() ? '/favicon.svg?v=2' : null;
   const companyLogo =
     ownSiteMark || resolveAssetUrl(lightLogoPath || darkLogoPath, settings?.data?.env);
   const companyLogoDark =

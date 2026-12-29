@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { API_REMOTE_URL } from '../../services/apiRoutes';
 import { resolveAssetUrl } from '../../services/resolveAssetUrl';
+import { isOwnSite } from '../../services/ownSite';
 
 interface Props {
   companyName?: string;
@@ -65,9 +66,9 @@ const FaviconUpdater = ({ companyName, companyLogo, companyLogoDark }: Props) =>
     // Try the uploaded logo, then the old /public/backend/<slug>.png, then the
     // CashBookBD mark; a candidate is used only once it has actually loaded,
     // so a missing file never leaves the tab blank.
-    // app.cashbookbd.com is CashBookBD's own software: always its own mark.
+    // CashBookBD's own sites (ownSite.ts) always wear its own mark.
     const candidates =
-      window.location.hostname === 'app.cashbookbd.com'
+      isOwnSite()
         ? []
         : [logoFaviconUrl, dynamicFaviconUrl].filter(Boolean);
     // Probes are slow; when the logo arrives (or the branch changes) while one
