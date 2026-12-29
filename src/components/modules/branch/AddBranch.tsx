@@ -1442,7 +1442,7 @@ const AddBranch = () => {
    * live in hrm_attendance_settings and are saved by their own endpoint, one
    * request per branch, not as part of the branch form.
    */
-  const [attendanceDevice, setAttendanceDevice] = useState<any>({ auto_approve: false, retention_days: 0, allow_advance: false });
+  const [attendanceDevice, setAttendanceDevice] = useState<any>({ auto_approve: false, retention_days: 0, allow_advance: false, sandwich_one_side: 'none' });
   const [attendanceDeviceLoading, setAttendanceDeviceLoading] = useState(false);
 
   /** Read this branch's terminal choices when the step is opened. */
@@ -1499,6 +1499,7 @@ const AddBranch = () => {
         auto_approve: attendanceDevice.auto_approve ? 1 : 0,
         retention_days: Number(attendanceDevice.retention_days || 0),
         allow_advance: attendanceDevice.allow_advance ? 1 : 0,
+        sandwich_one_side: attendanceDevice.sandwich_one_side || 'none',
       });
 
       if (response?.data?.success === false) {
@@ -3936,6 +3937,34 @@ const AddBranch = () => {
                               month’s last day, can be entered by hand or filled as a range. Fill every employee, or
                               the ones left out are counted absent for those days. Once the salary sheet is made the
                               month is locked and a day entered by mistake can no longer be corrected.
+                            </p>
+                          </div>
+
+                          <div className="rounded border border-[rgb(var(--c-border))] p-3">
+                            <DropdownCommon
+                              id="sandwich_one_side"
+                              name="sandwich_one_side"
+                              label="Sandwich: absent on one side of a holiday"
+                              value={attendanceDevice.sandwich_one_side || 'none'}
+                              data={[
+                                { id: 'none', name: 'Nothing is cut' },
+                                { id: 'weekly', name: 'Only the weekly holiday next to it' },
+                                { id: 'all', name: 'All the holidays next to it' },
+                              ]}
+                              onChange={(event: any) =>
+                                setAttendanceDevice((prev: any) => ({
+                                  ...prev,
+                                  sandwich_one_side: event.target.value,
+                                }))
+                              }
+                              className="font-medium"
+                            />
+                            <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              Example: absent (or on leave) Thursday, Friday the weekly holiday, Saturday–Sunday
+                              government holidays, present Monday. Nothing: only Thursday is cut. Weekly: Thursday and
+                              Friday. All: Thursday to Sunday. Absent on both sides always cuts every holiday between.
+                              A leave application follows the same rule. Applies only where the attendance policy has
+                              the sandwich rule on.
                             </p>
                           </div>
                         </div>
