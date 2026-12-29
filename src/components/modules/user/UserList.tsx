@@ -69,7 +69,9 @@ const UserList = () => {
   const showEveryCompany = canViewAllCompanies && allCompanies;
 
   // One company open at a time.
-  const [openCompany, setOpenCompany] = useState<{ id: number; users: any[] } | null>(null);
+  // readOnly: the API answered from another database (accounts-admin reading the
+  // platform's companies), so these user ids are not this site's to act on.
+  const [openCompany, setOpenCompany] = useState<{ id: number; users: any[]; readOnly: boolean } | null>(null);
   const [openingCompanyId, setOpeningCompanyId] = useState<number | null>(null);
 
   const toggleCompany = async (companyId: number) => {
@@ -83,7 +85,11 @@ const UserList = () => {
       const response = await httpService.get(
         `${API_USER_LIST_URL}?page=1&per_page=200&search=&company_id=${companyId}`,
       );
-      setOpenCompany({ id: companyId, users: response?.data?.data?.data?.data ?? [] });
+      setOpenCompany({
+        id: companyId,
+        users: response?.data?.data?.data?.data ?? [],
+        readOnly: Boolean(response?.data?.data?.platform_view),
+      });
     } catch {
       toast.error(t('uiLabel.Could not load that company'));
       setOpenCompany(null);
@@ -382,31 +388,36 @@ const UserList = () => {
   const companyColumns = [
     {
       key: 'expander',
-      header: '',
+      // + and the row number in one column: two of them took a fifth of the
+      // table between them (owner, 29 Dec 2026).
+      header: '#',
+      width: '80px',
       headerClass: 'text-center',
-      cellClass: 'text-center w-10',
-      render: (row: any) => {
+      cellClass: 'text-center',
+      render: (row: any, index: number) => {
         const companyId = Number(row?.company_id || 0);
         const isOpen = openCompany?.id === companyId;
         return (
-          <Button
-            type="button"
-            title={t(isOpen ? 'uiLabel.Hide users' : 'uiLabel.Show users')}
-            onClick={() => toggleCompany(companyId)}
-            className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
-          >
-            {openingCompanyId === companyId ? (
-              <LogoLoader size={14} />
-            ) : isOpen ? (
-              <FiMinus className="h-4 w-4" />
-            ) : (
-              <FiPlus className="h-4 w-4" />
-            )}
-          </Button>
+          <div className="flex items-center justify-center gap-2">
+            <Button
+              type="button"
+              title={t(isOpen ? 'uiLabel.Hide users' : 'uiLabel.Show users')}
+              onClick={() => toggleCompany(companyId)}
+              className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
+            >
+              {openingCompanyId === companyId ? (
+                <LogoLoader size={14} />
+              ) : isOpen ? (
+                <FiMinus className="h-4 w-4" />
+              ) : (
+                <FiPlus className="h-4 w-4" />
+              )}
+            </Button>
+            <span className="min-w-4 text-left">{row?.serial ?? index + 1}</span>
+          </div>
         );
       },
     },
-    columns[0],
     { key: 'company', header: 'Company' },
     {
       key: 'last_transaction_date',
@@ -433,7 +444,10 @@ const UserList = () => {
     },
   ];
   // Inside a branch's own table the branch needs no column.
-  const branchUserColumns = columns.filter((column) => column.key !== 'branch');
+  // Read from another database (openCompany.readOnly): no row buttons either.
+  const branchUserColumns = columns.filter(
+    (column) => column.key !== 'branch' && !(openCompany?.readOnly && column.key === 'action'),
+  );
 
   return (
     <div>
