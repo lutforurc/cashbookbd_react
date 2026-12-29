@@ -7,6 +7,7 @@ import { fieldClass } from '../../../theme/fieldStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { Input, Select } from '../../utils/fields/FormControls';
+import InputElement from '../../utils/fields/InputElement';
 import { confirmDialog } from '../../utils/components/confirmDialog';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANT_ANNOUNCEMENTS_URL } from '../../services/apiRoutes';
@@ -96,7 +97,7 @@ const Announcements = () => {
           </label>
           <label>
             <span className="mb-1 block font-medium">Show until (optional)</span>
-            <Input type="date" value={form.expires_at} onChange={change('expires_at')} className={fieldClass(undefined, 'w-44')} />
+            <InputElement type="date" value={form.expires_at} onChange={change('expires_at')} className="w-44" />
           </label>
           <ButtonLoading onClick={send} buttonLoading={sending} label="Send to all" icon={<FiSend />} className="ml-auto px-6" />
         </div>

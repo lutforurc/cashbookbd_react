@@ -6,6 +6,7 @@ import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../theme/b
 import { fieldClass } from '../../../theme/fieldStyles';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { Input, Select } from '../../utils/fields/FormControls';
+import InputElement from '../../utils/fields/InputElement';
 import { confirmDialog } from '../../utils/components/confirmDialog';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANTS_URL } from '../../services/apiRoutes';
@@ -171,11 +172,11 @@ const TenantPlanModal = ({ tenant, companyId: initial, onClose }: Props) => {
                 </div>
                 <div>
                   <label className={label}>Start date</label>
-                  <Input type="date" value={form.start_date} onChange={change('start_date')} className={box} />
+                  <InputElement type="date" value={form.start_date} onChange={change('start_date')} className={box} />
                 </div>
                 <div>
                   <label className={label}>End date</label>
-                  <Input type="date" value={form.end_date} onChange={change('end_date')} className={box} />
+                  <InputElement type="date" value={form.end_date} onChange={change('end_date')} className={box} />
                 </div>
               </div>
               <div>

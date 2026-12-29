@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { toLatinDigits, toLocalDigits } from '../../../i18n/mapper';
 import { Input } from './FormControls';
+import InputDatePicker from './DatePicker';
 import { NEGATIVE_VALUE_MESSAGE, isNegativeNumeric } from '../utils-functions/nonNegative';
 
 interface InputElementProps {
@@ -73,7 +74,7 @@ interface InputElementProps {
   localDigits?: boolean;
 }
 
-const InputElement: React.FC<InputElementProps> = ({
+const TextInputElement: React.FC<InputElementProps> = ({
   id = '',
   name = '',
   label = '',
@@ -290,5 +291,45 @@ const InputElement: React.FC<InputElementProps> = ({
     </div>
   );
 };
+
+/** 'YYYY-MM-DD' (what a date box holds) to a local Date, or null. */
+const parseIsoDate = (value: unknown): Date | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''));
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+};
+
+const isoDate = (date: Date | null): string =>
+  date
+    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    : '';
+
+/**
+ * A `type="date"` box drawn as the app's own calendar, which follows the
+ * screen's language -- the browser's native one is drawn in the browser's own
+ * language whatever the app is set to. Callers keep their 'YYYY-MM-DD' string:
+ * onChange still gets an event whose target carries name and value.
+ */
+const DateInputElement: React.FC<InputElementProps> = ({ id = '', name = '', label = '', value = '', placeholder, onChange, className = '', disabled = false }) => {
+  const change = (date: Date | null) =>
+    onChange({ target: { name, id, value: isoDate(date) }, currentTarget: { name, id, value: isoDate(date) } } as unknown as React.ChangeEvent<HTMLInputElement>);
+
+  return (
+    <InputDatePicker
+      id={id}
+      name={name}
+      label={typeof label === 'string' ? label : undefined}
+      placeholder={placeholder}
+      selectedDate={parseIsoDate(value)}
+      setSelectedDate={change}
+      setCurrentDate={() => undefined}
+      className={className}
+      disabled={disabled}
+      isClearable
+    />
+  );
+};
+
+const InputElement: React.FC<InputElementProps> = (props) =>
+  props.type === 'date' ? <DateInputElement {...props} /> : <TextInputElement {...props} />;
 
 export default InputElement;
