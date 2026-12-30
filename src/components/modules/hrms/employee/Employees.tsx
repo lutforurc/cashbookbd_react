@@ -19,7 +19,7 @@ import EmployeePrint from './EmployeePrint';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
-import { FiCreditCard, FiPlus, FiSearch, FiUpload, FiUserCheck } from 'react-icons/fi';
+import { FiAlertCircle, FiCreditCard, FiPlus, FiSearch, FiUpload, FiUserCheck } from 'react-icons/fi';
 import EmployeeIdCardDialog from './EmployeeIdCardDialog';
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 import { TabLabel, tabPill } from '../../../utils/others/RouteTabs';
@@ -32,6 +32,16 @@ import { toLocalDigits } from '../../../../i18n/mapper';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ASSIGN_DEPARTMENT_URL } from '../../../services/apiRoutes';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
+
+type StatusTab = 1 | 0 | 'incomplete';
+
+/** The API's missing_info column names, as the list says them. */
+const MISSING_LABEL: Record<string, string> = {
+  father_name: 'employeeList.missingFatherName',
+  father_name_local: 'employeeList.missingFatherNameLocal',
+  mobile: 'employeeList.missingMobile',
+  date_of_birth: 'employeeList.missingDob',
+};
 import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
 import { toEmployeeListData } from '../../../utils/print-designer/papers/hrmsPapers';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
@@ -74,15 +84,18 @@ const Employees = ({ user }: any) => {
   const [fontSize, setFontSize] = useState<number>(12);
   // Active (1) or turned off (0): a turned-off employee leaves the main list
   // and waits in its own tab, where Turn on brings them back.
-  const [statusTab, setStatusTab] = useState<1 | 0>(1);
+  // A third tab, "information incomplete": active employees an import saved
+  // without a father's name, mobile or date of birth (owner, 30 Dec 2026).
+  const [statusTab, setStatusTab] = useState<StatusTab>(1);
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   // What every list request sends: Search, the pager, a status toggle and a
   // department move all ask for the same filters, only the page differs.
-  const listParams = (pageNo: number, status: 1 | 0 = statusTab) => ({
+  const listParams = (pageNo: number, tab: StatusTab = statusTab) => ({
     page: pageNo,
-    status,
+    status: tab === 'incomplete' ? 1 : tab,
+    incomplete: tab === 'incomplete' ? 1 : undefined,
     per_page: perPage,
     search,
     branch_id: branchId,
@@ -164,7 +177,7 @@ const Employees = ({ user }: any) => {
   };
 
 
-  const handleStatusTab = (status: 1 | 0) => {
+  const handleStatusTab = (status: StatusTab) => {
     if (status === statusTab) return;
     setStatusTab(status);
     setSelectedIds([]);
@@ -322,7 +335,18 @@ const Employees = ({ user }: any) => {
       render: (row: any) => (
         <>
           {/* In Bangla the employee's own Bangla name, where one is saved; the English name otherwise. */}
-          <p className="">{(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}</p>
+          <p className="flex items-center gap-1">
+            {(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}
+            {/* Worked out by the API from the row itself, so it goes once the details are filled in. */}
+            {Array.isArray(row.missing_info) && row.missing_info.length > 0 && (
+              <FiAlertCircle
+                className="shrink-0 text-warning"
+                role="img"
+                aria-label={t('employeeList.incompleteTitle', { fields: row.missing_info.map((f: string) => t(MISSING_LABEL[f] ?? f)).join(', ') })}
+                title={t('employeeList.incompleteTitle', { fields: row.missing_info.map((f: string) => t(MISSING_LABEL[f] ?? f)).join(', ') })}
+              />
+            )}
+          </p>
         </>
       ),
     },
@@ -681,7 +705,7 @@ const Employees = ({ user }: any) => {
       )}
 
       <div className="mb-1 flex flex-wrap gap-2" role="tablist">
-        {([1, 0] as const).map((status) => (
+        {([1, 0, 'incomplete'] as const).map((status) => (
           <button
             key={status}
             type="button"
@@ -690,7 +714,13 @@ const Employees = ({ user }: any) => {
             className={tabPill(statusTab === status)}
             onClick={() => handleStatusTab(status)}
           >
-            <TabLabel>{status === 1 ? t('employeeList.tabActive') : t('employeeList.tabTurnedOff')}</TabLabel>
+            <TabLabel>
+              {status === 1
+                ? t('employeeList.tabActive')
+                : status === 0
+                  ? t('employeeList.tabTurnedOff')
+                  : t('employeeList.tabIncomplete')}
+            </TabLabel>
           </button>
         ))}
       </div>
@@ -716,7 +746,7 @@ const Employees = ({ user }: any) => {
           onClose={() => setIdCardOpen(false)}
           selectedIds={selectedIds}
           single={idCardSingle}
-          filters={{ status: statusTab, branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
+          filters={{ status: statusTab === 'incomplete' ? 1 : statusTab, branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
         />
 
         {/* === Hidden Print Component === */}

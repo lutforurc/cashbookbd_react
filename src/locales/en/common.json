@@ -9231,7 +9231,30 @@
     "selfSignup": "Open new registration?",
     "selfSignupHint": "On by default. On: the Register page asks for a mobile number and password, sends one code, then the company form. Off (switched off here): the old long form runs, and nobody new can come in through Google.",
     "googleClientId": "Google Client ID",
-    "googleClientIdHint": "From Google Cloud Console (type: Web application). Left empty, the Continue with Google button is not shown."
+    "googleClientIdHint": "From Google Cloud Console (type: Web application). Left empty, the Continue with Google button is not shown.",
+    "purge": {
+      "title": "HRM Data — Permanent Delete",
+      "description": "Designations, designation levels, departments and grades of this company are deleted from the database for good. Optionally, this branch's employees, salary sheets, festival bonus, attendance and loans too — nothing of any other branch is deleted. It cannot be undone.",
+      "button": "Delete HRM Data",
+      "modalTitle": "Delete HRM Data",
+      "modalMessage": "The ticked data is deleted permanently. Type DELETE to confirm.",
+      "typeToConfirm": "Type DELETE to confirm",
+      "optSetup": "Delete designations, designation levels, departments and grades (this company)",
+      "optEmployees": "Delete this branch's employees too (all HRM records; salary, bonus, attendance and loans go too)",
+      "optSalary": "Delete this branch's salary sheets too (with salary vouchers and journal entries)",
+      "optBonus": "Delete this branch's festival bonus too (with bonus vouchers and journal entries)",
+      "optAttendance": "Delete this branch's attendance too (attendance, punches, approvals, monthly summaries)",
+      "optLoans": "Delete this branch's loans too (with loan given and repaid vouchers)",
+      "confirm": "Delete Permanently",
+      "deleted": "Deleted: {{summary}}",
+      "failed": "Could not delete.",
+      "cntSetup": "{{designations}} designations, {{levels}} levels, {{departments}} departments, {{grades}} grades",
+      "cntEmployees": "{{n}} employees (+{{v}} related rows)",
+      "cntSalary": "{{n}} salary rows ({{v}} vouchers)",
+      "cntBonus": "{{n}} bonus rows ({{v}} vouchers)",
+      "cntAttendance": "{{n}} attendance rows",
+      "cntLoans": "{{n}} loan rows ({{v}} vouchers)"
+    }
   },
   "mobileSignup": {
     "title": "Create your account",
@@ -10424,6 +10447,12 @@
     "import": "Import",
     "tabActive": "Active",
     "tabTurnedOff": "Turned off",
+    "tabIncomplete": "Information incomplete",
+    "incompleteTitle": "Not given yet: {{fields}}",
+    "missingFatherName": "Father's name",
+    "missingFatherNameLocal": "Father's name (Bangla)",
+    "missingMobile": "Mobile",
+    "missingDob": "Date of birth",
     "action": "Action",
     "rowsPerPage": "Rows per page",
     "slNo": "Sl. No.",
@@ -16013,7 +16042,8 @@
       "notInList": "{{field}} \"{{value}}\" is not in the list. Make it first, or pick one from the dropdown.",
       "joinBeforeBirth": "Joining Date must be after the Date of Birth.",
       "taken": "{{field}} already belongs to {{value}}.",
-      "repeatInFile": "{{field}} is the same as in row {{row}}."
+      "repeatInFile": "{{field}} is the same as in row {{row}}.",
+      "willCreate": "{{field}} \"{{value}}\" is new: it will be made when this row is saved."
     }
   }
 }

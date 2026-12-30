@@ -54,6 +54,8 @@ export interface EmployeeListParams {
   department_id?: number | string;
   /** 1 active, 0 turned off; left out, both. */
   status?: number;
+  /** 1: only those still missing a father's name, mobile or date of birth. */
+  incomplete?: number;
 }
 
 /* ---------- Employee Settings (Dropdown) ---------- */
@@ -191,7 +193,8 @@ export const fetchEmployees = createAsyncThunk<EmployeeListResponse, EmployeeLis
         level_ids: params.level_ids ?? [],
         designation_id: params.designation_id ?? "",
         department_id: params.department_id ?? "",
-        status: params.status ?? ""
+        status: params.status ?? "",
+        incomplete: params.incomplete ?? ""
       },
     });
     return response.data as EmployeeListResponse;

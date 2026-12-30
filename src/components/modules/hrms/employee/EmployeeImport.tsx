@@ -40,7 +40,7 @@ interface GridRow {
   id: number;
   data: Record<string, string>;
   /** What Check said. Cleared by any edit to the row. */
-  check?: { status: 'ok' | 'error'; errors: RowError[] };
+  check?: { status: 'ok' | 'error'; errors: RowError[]; notes?: RowError[] };
   saved?: boolean;
   saveError?: string;
 }
@@ -246,7 +246,19 @@ const EmployeeImport = ({ user }: any) => {
         </ul>
       );
     }
-    return <span className="text-blue-600 dark:text-blue-400">{t('hrmImport.ready')}</span>;
+    return (
+      <>
+        <span className="text-blue-600 dark:text-blue-400">{t('hrmImport.ready')}</span>
+        {/* A department or designation the company does not have yet: made when the row is saved. */}
+        {!!row.check.notes?.length && (
+          <ul className="list-disc pl-4 text-warning">
+            {row.check.notes.map((note, at) => (
+              <li key={at}>{errorText(note)}</li>
+            ))}
+          </ul>
+        )}
+      </>
+    );
   };
 
   const fieldHasError = (row: GridRow, key: string) => !!row.check?.errors?.some((error) => error.field === key);

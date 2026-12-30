@@ -33,6 +33,7 @@ import {
   API_BRANCH_CLEAR_TRANSACTION_URL,
   API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL,
   API_HRMS_SALARY_ENGINE_URL,
+  API_HRMS_SETUP_PURGE_URL,
   API_REMOTE_URL,
 } from '../../services/apiRoutes';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
@@ -62,6 +63,7 @@ import { resolveAssetUrl } from '../../services/resolveAssetUrl';
 import LanguageSettings from '../settings/LanguageSettings';
 import EmployeeIdCardSettings from '../hrms/employee/EmployeeIdCardSettings';
 import { isModuleOn } from './branchModules';
+import { toLocalDigits } from '../../../i18n/mapper';
 import { DATE_FORMATS, DEFAULT_DATE_FORMAT, formatDateAs, normalizeDateFormat } from '../../utils/utils-functions/appDateCore';
 
 const shouldStripPublicPrefix = /^(https?:\/\/)?(localhost|127\.0\.0\.1|cashbook_api\.test)(:\d+)?$/i.test(
@@ -733,7 +735,7 @@ const HOTEL_VAT_MODES = [
 ];
 
 const AddBranch = () => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const navigate = useNavigate();
   const branchEditData = useSelector((state: any) => state.branchList);
   const settings = useSelector((state: any) => state.settings);
@@ -1103,6 +1105,60 @@ const AddBranch = () => {
 
       // Long enough for the bar to visibly reach the end before it disappears.
       clearProgressHide.current = setTimeout(() => setClearProgress(null), 700);
+    }
+  };
+
+  // SaaS Setup -> hard-delete all designations, levels, departments and grades.
+  // One owner account only; the API decides it, this only hides the button.
+  const canPurgeHrmSetup = Boolean(settings?.data?.can_purge_hrm_setup);
+  const [confirmPurgeHrm, setConfirmPurgeHrm] = useState(false);
+  const [purgeHrmText, setPurgeHrmText] = useState('');
+  const [purgingHrm, setPurgingHrm] = useState(false);
+  const [purgeEmployees, setPurgeEmployees] = useState(false);
+  const [purgeSalary, setPurgeSalary] = useState(false);
+  const [purgeBonus, setPurgeBonus] = useState(false);
+  const [purgeSetup, setPurgeSetup] = useState(true);
+  const [purgeAttendance, setPurgeAttendance] = useState(false);
+  const [purgeLoans, setPurgeLoans] = useState(false);
+
+  const handlePurgeHrmSetup = async () => {
+    if (purgingHrm || purgeHrmText !== 'DELETE' || !id) return;
+    setPurgingHrm(true);
+    try {
+      const response = await httpService.post(API_HRMS_SETUP_PURGE_URL, {
+        confirm: 'DELETE',
+        branch_id: id,
+        include_employees: purgeEmployees,
+        include_salary: purgeSalary || purgeEmployees,
+        include_bonus: purgeBonus || purgeEmployees,
+        include_setup: purgeSetup,
+        include_attendance: purgeAttendance || purgeEmployees,
+        include_loans: purgeLoans || purgeEmployees,
+      });
+      const c = response?.data?.data || {};
+      const parts = [
+        c.employees != null && t('saasSetup.purge.cntEmployees', { n: c.employees, v: c.employee_related_rows ?? 0 }),
+        c.salary_rows != null && t('saasSetup.purge.cntSalary', { n: c.salary_rows, v: c.salary_vouchers ?? 0 }),
+        c.bonus_rows != null && t('saasSetup.purge.cntBonus', { n: c.bonus_rows, v: c.bonus_vouchers ?? 0 }),
+        c.attendance_rows != null && t('saasSetup.purge.cntAttendance', { n: c.attendance_rows }),
+        c.loan_rows != null && t('saasSetup.purge.cntLoans', { n: c.loan_rows, v: c.loan_vouchers ?? 0 }),
+        c.designations != null &&
+          t('saasSetup.purge.cntSetup', {
+            designations: c.designations,
+            levels: c.designation_levels ?? 0,
+            departments: c.departments ?? 0,
+            grades: c.grades ?? 0,
+          }),
+      ].filter(Boolean);
+      toast.success(toLocalDigits(t('saasSetup.purge.deleted', { summary: parts.join(', ') }), i18n.language));
+      setConfirmPurgeHrm(false);
+      setPurgeHrmText('');
+    } catch (error: any) {
+      if (!error?.toastReported) {
+        toast.error(error?.response?.data?.message || error?.message || t('saasSetup.purge.failed'));
+      }
+    } finally {
+      setPurgingHrm(false);
     }
   };
 
@@ -4499,6 +4555,23 @@ const AddBranch = () => {
                       </div>
                     </div>
 
+                    {canPurgeHrmSetup && id && (
+                      <div className="mt-4 rounded border border-danger/40 p-3">
+                        <h4 className="mb-1 text-sm font-semibold text-danger">
+                          {t('saasSetup.purge.title')}
+                        </h4>
+                        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.purge.description')}
+                        </p>
+                        <ButtonLoading
+                          onClick={() => setConfirmPurgeHrm(true)}
+                          buttonLoading={purgingHrm}
+                          label={t('saasSetup.purge.button')}
+                          className="whitespace-nowrap rounded bg-danger px-4 py-1.5 text-white hover:bg-danger/90"
+                        />
+                      </div>
+                    )}
+
                   </>
                 )}
               </div>
@@ -4625,6 +4698,90 @@ const AddBranch = () => {
             loading={clearingTransactions}
             onCancel={() => setConfirmClearTransactions(false)}
             onConfirm={handleClearTransactions}
+          />
+
+          <ConfirmModal
+            show={confirmPurgeHrm}
+            title={t('saasSetup.purge.modalTitle')}
+            message={
+              <>
+                {t('saasSetup.purge.modalMessage')}
+                <input
+                  className="mt-2 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm"
+                  value={purgeHrmText}
+                  onChange={(e) => setPurgeHrmText(e.target.value)}
+                  placeholder="DELETE"
+                  aria-label={t('saasSetup.purge.typeToConfirm')}
+                />
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={purgeSetup}
+                    onChange={(e) => setPurgeSetup(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optSetup')}
+                </label>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={purgeEmployees}
+                    onChange={(e) => setPurgeEmployees(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optEmployees')}
+                </label>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={purgeSalary || purgeEmployees}
+                    disabled={purgeEmployees}
+                    onChange={(e) => setPurgeSalary(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optSalary')}
+                </label>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={purgeBonus || purgeEmployees}
+                    disabled={purgeEmployees}
+                    onChange={(e) => setPurgeBonus(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optBonus')}
+                </label>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={purgeAttendance || purgeEmployees}
+                    disabled={purgeEmployees}
+                    onChange={(e) => setPurgeAttendance(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optAttendance')}
+                </label>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={purgeLoans || purgeEmployees}
+                    disabled={purgeEmployees}
+                    onChange={(e) => setPurgeLoans(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optLoans')}
+                </label>
+              </>
+            }
+            confirmLabel={t('saasSetup.purge.confirm')}
+            className="bg-danger hover:bg-danger/90"
+            loading={purgingHrm}
+            disabled={purgeHrmText !== 'DELETE' || !(purgeSetup || purgeEmployees || purgeSalary || purgeBonus || purgeAttendance || purgeLoans)}
+            onCancel={() => {
+              setConfirmPurgeHrm(false);
+              setPurgeHrmText('');
+              setPurgeEmployees(false);
+              setPurgeSalary(false);
+              setPurgeBonus(false);
+              setPurgeSetup(true);
+              setPurgeAttendance(false);
+              setPurgeLoans(false);
+            }}
+            onConfirm={handlePurgeHrmSetup}
           />
         </>
       </>
