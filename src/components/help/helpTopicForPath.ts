@@ -39,6 +39,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   // HRM employees, designations and designation levels
   '/hrms/employees': 'employee-list',
   '/hrms/employee/add': 'employee-form',
+  '/hrms/employee/import': 'employee-import',
   '/hrms/employee/edit/:id': 'employee-form',
   '/hrms/designations': 'designation-list',
   '/hrms/designations/create': 'designation-form',

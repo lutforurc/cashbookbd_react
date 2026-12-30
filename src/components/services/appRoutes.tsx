@@ -504,6 +504,7 @@ const ROUTES = {
   // HRM
   hrms_employee_list: '/hrms/employees',
   hrms_employee_add: '/hrms/employee/add', 
+  hrms_employee_import: '/hrms/employee/import',
   hrms_employee_edit: '/hrms/employee/edit/:id', 
   hrms_designation_level_list: '/hrms/designation-levels',
   hrms_designation_level_create: '/hrms/designation-levels/create',

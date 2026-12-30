@@ -162,6 +162,7 @@
 | hrms_employee_add | HRM → Employee → Employee | `/hrms/employee/add` | `employee-form` | done |
 | :id | HRM → Employee → Employee | `/hrms/employee/edit/:id` | `employee-form` | done |
 | hrms_employee_list | HRM → Employee → Employee List | `/hrms/employees` | `employee-list` | done |
+| hrms_employee_import | HRM → Employee → Employee List → Import | `/hrms/employee/import` | `employee-import` | done |
 | hrms_festival_bonus_list | HRM → Bonus → Bonus Reports | `/hrms/festival-bonus` | `festival-bonus` | done |
 | hrms_festival_bonus_generate | HRM → Bonus → Bonus Generate | `/hrms/festival-bonus/generate` | `festival-bonus-generate` | done |
 | hrms_festival_bonus_update | HRM → Bonus → Bonus Reports → Update | `/hrms/festival-bonus/update` | `festival-bonus` | done |

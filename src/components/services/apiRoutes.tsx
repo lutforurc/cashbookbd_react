@@ -933,6 +933,11 @@ export const API_EMPLOYEE_DDL_SEARCH_URL = `${API_BASE_URL}/hrms/employee/ddl/li
 export const API_EMPLOYEE_LIST_URL = `${API_BASE_URL}/hrms/employees`;
 export const API_EMPLOYEE_SETTINGS_URL = `${API_BASE_URL}/hrms/employee/settings`;
 export const API_EMPLOYEE_STORE_URL = `${API_BASE_URL}/hrms/employee/store`;
+// Employees from an Excel sheet: the template, a check of every row, one save per row.
+export const API_EMPLOYEE_IMPORT_COLUMNS_URL = `${API_BASE_URL}/hrms/employee/import/columns`;
+export const API_EMPLOYEE_IMPORT_TEMPLATE_URL = `${API_BASE_URL}/hrms/employee/import/template`;
+export const API_EMPLOYEE_IMPORT_CHECK_URL = `${API_BASE_URL}/hrms/employee/import/check`;
+export const API_EMPLOYEE_IMPORT_ROW_URL = `${API_BASE_URL}/hrms/employee/import/row`;
 export const API_EMPLOYEE_EDIT_URL = `${API_BASE_URL}/hrms/employee/edit/`;
 export const API_EMPLOYEE_UPDATE_URL = `${API_BASE_URL}/hrms/employee/update/`;
 export const API_EMPLOYEE_FROM_UI_URL = `${API_BASE_URL}/hrms/employee/update/ui/`;

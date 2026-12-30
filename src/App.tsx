@@ -148,6 +148,7 @@ import DemoData from './components/modules/vr_settings/DemoData';
 import ChangeHistory from './components/modules/history/ChangeHistory';
 import EmployeeCreate from './components/modules/hrms/employee/EmployeeCreate';
 import Employees from './components/modules/hrms/employee/Employees';
+import EmployeeImport from './components/modules/hrms/employee/EmployeeImport';
 import EmployeeEdit from './components/modules/hrms/employee/EmployeeEdit';
 import DesignationLevels from './components/modules/hrms/designation-level/DesignationLevels';
 import AddDesignationLevel from './components/modules/hrms/designation-level/AddDesignationLevel';
@@ -1995,6 +1996,7 @@ function App() {
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['employee.view']} loading={permissionsLoading} />}>
               <Route path={routes.hrms_employee_add} element={<EmployeeCreate user={me} />} />
               <Route path={routes.hrms_employee_list} element={<Employees user={me} />} />
+              <Route path={routes.hrms_employee_import} element={<EmployeeImport user={me} />} />
               </Route>
               {/* Designations: the two lists as tabs; their New/Edit forms stay full-page. */}
               <Route element={<RouteTabs tabs={DESIGNATION_TABS} />}>

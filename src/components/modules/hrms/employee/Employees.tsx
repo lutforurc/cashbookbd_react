@@ -19,7 +19,7 @@ import EmployeePrint from './EmployeePrint';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
-import { FiCreditCard, FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
+import { FiCreditCard, FiPlus, FiSearch, FiUpload, FiUserCheck } from 'react-icons/fi';
 import EmployeeIdCardDialog from './EmployeeIdCardDialog';
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 import { TabLabel, tabPill } from '../../../utils/others/RouteTabs';
@@ -631,6 +631,13 @@ const Employees = ({ user }: any) => {
             buttonLoading={false}
             label={i18n.t('idCard.button', { ns: 'common' })}
             icon={<FiCreditCard className="mr-1 text-lg" />}
+            className="whitespace-nowrap"
+          />
+          <ButtonLoading
+            onClick={() => navigate('/hrms/employee/import')}
+            buttonLoading={false}
+            label={t('employeeList.import')}
+            icon={<FiUpload className="mr-1 text-lg" />}
             className="whitespace-nowrap"
           />
           <ButtonLoading
