@@ -957,7 +957,6 @@ const LedgerWithProduct = (user: any) => {
           {row.order_number && (
             <div className="mt-1 text-xs text-slate-500 dark:text-slate-300">{row.order_number}</div>
           )}
-
         </div>
       ),
     },
