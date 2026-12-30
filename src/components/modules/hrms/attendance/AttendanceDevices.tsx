@@ -18,6 +18,7 @@ import {
   FiWifi,
   FiX,
 } from 'react-icons/fi';
+import { FaUser } from 'react-icons/fa';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { FIELD_HEIGHT, FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
@@ -1592,6 +1593,8 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'code',
                 header: t('attendanceDevice.deviceCode'),
+                // Room for a five-digit code and the w-24 box a missing one is typed in, no more.
+                width: 110,
                 render: (r: any) =>
                   r.status === 'nocode' ? (
                     <input
@@ -1619,7 +1622,8 @@ const AttendanceDevices = ({ user }: any) => {
                   !r.user ? (
                     ''
                   ) : r.user.has_face === 1 ? (
-                    <FiCheck className="inline text-success" title={t('attendanceDevice.faceYes')} />
+                    // A person, as the terminal itself marks a user whose face it holds (owner, 30 Dec 2026).
+                    <FaUser className="inline text-success" role="img" aria-label={t('attendanceDevice.faceYes')} title={t('attendanceDevice.faceYes')} />
                   ) : r.user.has_face === 0 ? (
                     <span className="text-xs font-semibold text-fuchsia-600 dark:text-fuchsia-400">{t('attendanceDevice.faceNo')}</span>
                   ) : (
