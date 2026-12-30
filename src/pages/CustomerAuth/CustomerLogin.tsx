@@ -10,6 +10,7 @@ import { customerLogin } from "../../features/customerAuthReducer";
 import ROUTES from "../../components/services/appRoutes";
 import { Button } from '../UiElements/CustomButtons';
 import { toLatinDigits } from "../../i18n/mapper";
+import { useTabTitle } from '../../components/utils/others/HelmetTitle';
 
 /**
  * The number as the server stores it, 01XXXXXXXXX, from the ways a phone writes
@@ -52,9 +53,7 @@ const CustomerLogin = () => {
   // Set directly rather than through HelmetTitle, which also draws a visible
   // heading -- on a centred card that would repeat the title and push the card
   // off centre.
-  useEffect(() => {
-    document.title = "Customer Login";
-  }, []);
+  useTabTitle("Customer Login");
 
   useEffect(() => {
     if (isLoggedIn) {

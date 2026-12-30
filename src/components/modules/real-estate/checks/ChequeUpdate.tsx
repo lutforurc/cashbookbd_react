@@ -125,7 +125,7 @@ const ChequeUpdate = () => {
                 note: p.note ?? "",
             }));
         } catch (e: any) {
-            toast.info(e?.message || "Failed to load payment.");
+            toast.error(e?.message || "Failed to load payment.");
         } finally {
             setIsLoading(false);
         }
@@ -232,7 +232,7 @@ const ChequeUpdate = () => {
             toast.success(res?.data?.message || "Cheque updated successfully");
             navigate("/real-estate/cheque-register"); // আপনার list route অনুযায়ী দিন
         } catch (e: any) {
-            toast.info(e?.response?.data?.message || e?.message || "Failed to update cheque.");
+            toast.error(e?.response?.data?.message || e?.message || "Failed to update cheque.");
         } finally {
             setButtonLoading(false);
         }

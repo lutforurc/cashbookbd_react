@@ -256,7 +256,7 @@ const FittingsSetup = () => {
       );
 
       if (!products.length) {
-        toast.info(t('fittings.samplesNone'));
+        toast.error(t('fittings.samplesNone'));
         return;
       }
 
@@ -355,7 +355,7 @@ const FittingsSetup = () => {
       if (created) toast.success(t('fittings.samplesDone', { created, skipped }));
       else if (refusal) toast.error(refusal);
       else if (skipped) toast.info(t('fittings.samplesDone', { created: 0, skipped }));
-      else toast.info(t('fittings.samplesNone'));
+      else toast.error(t('fittings.samplesNone'));
     } catch (error: any) {
       toast.error(error?.response?.data?.message || t('fittings.failed'));
     } finally {

@@ -40,7 +40,7 @@ const AdminInAppMessages: React.FC = () => {
       const list = await listAdminInAppMessages();
       setRows(list.map((row, index) => ({ ...row, serial_no: index + 1 } as any)));
     } catch (error: any) {
-      toast.info(
+      toast.error(
         error?.response?.data?.message || error?.message || 'Failed to load campaigns',
       );
     } finally {

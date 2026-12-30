@@ -1,5 +1,5 @@
 import LogoLoader from '../../common/Loader/LogoLoader';
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +9,7 @@ import { FiAlertCircle, FiCheck, FiEye, FiEyeOff, FiLock, FiShield } from "react
 import { changeCustomerPassword } from "../../features/customerAuthReducer";
 import ROUTES from "../../components/services/appRoutes";
 import { Button } from '../UiElements/CustomButtons';
+import { useTabTitle } from '../../components/utils/others/HelmetTitle';
 
 // Kept in step with the API's own rule; the hint, the validator and the
 // "matched" tick all read from here.
@@ -46,9 +47,7 @@ const CustomerChangePassword = () => {
       .required("Please confirm your password"),
   });
 
-  useEffect(() => {
-    document.title = "Set a New Password";
-  }, []);
+  useTabTitle("Set a New Password");
 
   const handleSubmit = (values: any, { setSubmitting }: any) => {
     setFormError("");

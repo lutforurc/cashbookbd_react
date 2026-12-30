@@ -223,7 +223,7 @@ const PublicRegistrationOtp: React.FC = () => {
           withCredentials: true,
         });
       } else {
-        toast.error('Registration তথ্য পাওয়া যায়নি। আবার registration form submit করুন।');
+        toast.error('The registration details could not be found. Please submit the registration form again.');
         navigate(ROUTES.public_register, { replace: true });
         return;
       }

@@ -1811,7 +1811,7 @@ const AddBranch = () => {
           return;
         }
 
-        toast.info(res?.error?.message || res?.message || t('adminUi.branch.failedUpdateBranch'));
+        toast.error(res?.error?.message || res?.message || t('adminUi.branch.failedUpdateBranch'));
       })
     );
   };
@@ -1829,7 +1829,7 @@ const AddBranch = () => {
           setPadHeaderPreview('');
           return;
         }
-        toast.info(res?.error?.message || res?.message || t('adminUi.branch.failedSaveBranch'));
+        toast.error(res?.error?.message || res?.message || t('adminUi.branch.failedSaveBranch'));
       })
     );
   };

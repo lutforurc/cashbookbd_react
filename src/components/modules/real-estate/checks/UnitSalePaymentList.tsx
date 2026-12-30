@@ -171,7 +171,7 @@ export default function UnitSalePaymentList() {
         total: Number(p?.total ?? list.length),
       });
     } catch (e: any) {
-      toast.info(
+      toast.error(
         e?.response?.data?.message || e?.message || "Failed to load list"
       );
     } finally {

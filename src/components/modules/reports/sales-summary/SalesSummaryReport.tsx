@@ -253,7 +253,7 @@ const SalesSummaryReport: React.FC = () => {
 
     dispatch(fetchSalesSummary(params))
       .unwrap()
-      .catch((message: string) => toast.info(message || t('reportUiB.reportLoadFailed')));
+      .catch((message: string) => toast.error(message || t('reportUiB.reportLoadFailed')));
   };
 
   useEffect(() => {

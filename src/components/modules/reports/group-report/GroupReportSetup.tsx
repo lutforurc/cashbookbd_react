@@ -87,7 +87,7 @@ const GroupReportSetup = () => {
       });
       const data = response?.data ?? {};
       if (data.success === false) {
-        toast.info(data.message || t('reportUiA.groupReport.addFailed'));
+        toast.error(data.message || t('reportUiA.groupReport.addFailed'));
         return;
       }
       toast.success(data.message || t('reportUiA.groupReport.added'));

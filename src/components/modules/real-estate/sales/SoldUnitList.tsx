@@ -219,7 +219,7 @@ const SoldUnitList: React.FC = () => {
 
     dispatch(fetchSoldUnits(params))
       .unwrap()
-      .catch((message: string) => toast.info(message || "Failed to load list"));
+      .catch((message: string) => toast.error(message || "Failed to load list"));
   };
 
   useEffect(() => {

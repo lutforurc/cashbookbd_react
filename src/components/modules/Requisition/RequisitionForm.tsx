@@ -174,7 +174,7 @@ const RequisitionForm = () => {
           ...purchase.data,
           products: [],
         });
-        toast.success('Something went wrong!');
+        toast.error('Something went wrong!');
       }
     }
   }, [purchase?.data]);

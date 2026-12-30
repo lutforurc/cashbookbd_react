@@ -1284,5 +1284,6 @@
   "SMS is disabled.": "এসএমএস বন্ধ আছে।",
   "SMS configuration/data missing.": "এসএমএসের কনফিগারেশন/তথ্য নেই।",
   "Invalid mobile number format.": "মোবাইল নম্বরের ফরম্যাট সঠিক নয়।",
-  "SMS sending failed.": "এসএমএস পাঠানো ব্যর্থ হয়েছে।"
+  "SMS sending failed.": "এসএমএস পাঠানো ব্যর্থ হয়েছে।",
+  "The registration details could not be found. Please submit the registration form again.": "নিবন্ধনের তথ্য পাওয়া যায়নি। আবার নিবন্ধন ফর্ম জমা দিন।"
 }

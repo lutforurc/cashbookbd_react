@@ -58,6 +58,36 @@ const once = (content: any, options: any, show: () => any) => {
   return id;
 };
 
+/**
+ * Which icon a sentence deserves, whatever kind of toast it was handed to.
+ *
+ * ⚠️ AN EMPTY RESULT IS NOT A FAILURE. The server answers "No festival bonus
+ * records were found for the selected year and branch." through the same
+ * not-found path as a real refusal, and every screen shows that with
+ * toast.error -- a red cross and a "Why did this fail?" button over a report
+ * that simply has nothing in it. Such a sentence is information (or, for a
+ * missing account the screen needs, a warning), so it is shown as one. A
+ * refusal about permission, sign-in or the connection stays an error.
+ *
+ * The opposite slip -- a failure handed to toast.success -- goes to error.
+ */
+const STILL_AN_ERROR = /permission|not allowed|access|sign ?in|log ?in|session|token|internet|connection|network|server|অনুমতি|প্রবেশাধিকার|সাইন ইন|লগ ইন|সেশন|ইন্টারনেট|সংযোগ|সার্ভার/i;
+
+export const noticeKind = (text: string): 'info' | 'warning' | null => {
+  const s = String(text || '').trim();
+  if (!s || STILL_AN_ERROR.test(s)) return null;
+  if (/^there (is|are) no\b/i.test(s)) return 'warning';
+  if (/^(no|nothing)\b/i.test(s)) return 'info';
+  if (/\bnot found for (the )?(selected|given|specified)\b/i.test(s)) return 'info';
+  if (/^(এখনো )?কোনো[^।!?]*(পাওয়া যায়নি|নেই)[।!]?$/.test(s)) return 'info';
+  if (/^(কিছু নেই|দেখানোর কিছু নেই|প্রিন্ট করার কিছু নেই)/.test(s)) return 'info';
+  return null;
+};
+
+const looksLikeFailure = (text: string): boolean =>
+  /^(something went wrong|failed\b|could ?n[o']t\b|unable to\b)/i.test(String(text || '').trim())
+  || /^(কিছু একটা সমস্যা|[^।]*ব্যর্থ হয়েছে)/.test(String(text || '').trim());
+
 let installed = false;
 
 export const installRefusalToast = (): void => {
@@ -68,6 +98,9 @@ export const installRefusalToast = (): void => {
 
   const showError = (content: any, options?: any) => {
     if (typeof content === 'string') {
+      const kind = noticeKind(content);
+      if (kind) return (toast as any)[kind](content, options);
+
       const entry = findRefusal(content);
 
       if (entry) {
@@ -88,7 +121,9 @@ export const installRefusalToast = (): void => {
     const wrapped = (toast as any)[kind]?.bind(toast);
     if (!wrapped) continue;
     const show = (content: any, options?: any) =>
-      wrapped(typeof content === 'string' ? translateMessage(content) : content, options);
+      kind === 'success' && typeof content === 'string' && looksLikeFailure(content)
+        ? (toast as any).error(content, options)
+        : wrapped(typeof content === 'string' ? translateMessage(content) : content, options);
     // Two saves in a row are two successes, and each is worth saying.
     (toast as any)[kind] =
       kind === 'success'

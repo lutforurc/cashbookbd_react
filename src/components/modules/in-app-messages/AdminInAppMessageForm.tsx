@@ -147,7 +147,7 @@ const AdminInAppMessageForm: React.FC = () => {
         });
       })
       .catch((error: any) =>
-        toast.info(error?.response?.data?.message || 'Failed to load campaign'),
+        toast.error(error?.response?.data?.message || 'Failed to load campaign'),
       )
       .finally(() => setLoading(false));
   }, [id, isEdit]);
