@@ -10432,6 +10432,8 @@
   "employeeList": {
     "title": "কর্মচারী তালিকা",
     "addEmployee": "কর্মচারী",
+    "tabActive": "চালু",
+    "tabTurnedOff": "বন্ধ করা",
     "action": "অ্যাকশন",
     "rowsPerPage": "প্রতি পৃষ্ঠায় সারি",
     "slNo": "ক্রম নং",

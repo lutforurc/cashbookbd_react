@@ -10421,6 +10421,8 @@
   "employeeList": {
     "title": "Employee List",
     "addEmployee": "Employee",
+    "tabActive": "Active",
+    "tabTurnedOff": "Turned off",
     "action": "Action",
     "rowsPerPage": "Rows per page",
     "slNo": "Sl. No.",

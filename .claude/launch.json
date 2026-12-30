@@ -2,6 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "tenant",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set API_PROXY=http://127.0.0.1:8099&& npx vite --mode central --port 5173"],
+      "port": 5173,
+      "url": "http://accounts-app.localhost:5173"
+    },
+    {
       "name": "web",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],

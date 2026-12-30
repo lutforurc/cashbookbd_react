@@ -52,6 +52,8 @@ export interface EmployeeListParams {
   level_ids?: Array<number | string>;
   designation_id?: number | string;
   department_id?: number | string;
+  /** 1 active, 0 turned off; left out, both. */
+  status?: number;
 }
 
 /* ---------- Employee Settings (Dropdown) ---------- */
@@ -188,7 +190,8 @@ export const fetchEmployees = createAsyncThunk<EmployeeListResponse, EmployeeLis
         branch_id: params.branch_id ?? "",
         level_ids: params.level_ids ?? [],
         designation_id: params.designation_id ?? "",
-        department_id: params.department_id ?? ""
+        department_id: params.department_id ?? "",
+        status: params.status ?? ""
       },
     });
     return response.data as EmployeeListResponse;

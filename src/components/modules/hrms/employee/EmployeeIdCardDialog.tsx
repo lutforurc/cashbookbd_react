@@ -29,7 +29,7 @@ const optionCard = (active: boolean) =>
   }`;
 const RADIO = 'h-5 w-5 shrink-0 cursor-pointer accent-blue-500';
 
-type Filters = { branch_id?: string | number; department_id?: string; designation_id?: number; level_ids?: any[] };
+type Filters = { status?: number; branch_id?: string | number; department_id?: string; designation_id?: number; level_ids?: any[] };
 
 type Props = {
   open: boolean;
@@ -119,7 +119,7 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
     setBusy(true);
     try {
       // The list endpoint answers for one branch, so the branch filter goes along even with ids.
-      const params: any = { page: 1, per_page: 5000, branch_id: filters.branch_id ?? '' };
+      const params: any = { page: 1, per_page: 5000, branch_id: filters.branch_id ?? '', status: filters.status ?? '' };
       if (ids.length) params.ids = ids.join(',');
       else Object.assign(params, { department_id: filters.department_id ?? '', designation_id: filters.designation_id ?? '', level_ids: filters.level_ids ?? [] });
       const res: any = await httpService.get(API_EMPLOYEE_LIST_URL, { params });

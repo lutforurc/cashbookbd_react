@@ -22,6 +22,7 @@ import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropd
 import { FiCreditCard, FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
 import EmployeeIdCardDialog from './EmployeeIdCardDialog';
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
+import { TabLabel, tabPill } from '../../../utils/others/RouteTabs';
 
 // The row checkboxes: the app's own checkbox, a size up for a long list.
 const ROW_CHECKBOX_STYLE = { width: '1.3rem', height: '1.3rem' };
@@ -71,13 +72,17 @@ const Employees = ({ user }: any) => {
   }));
 
   const [fontSize, setFontSize] = useState<number>(12);
+  // Active (1) or turned off (0): a turned-off employee leaves the main list
+  // and waits in its own tab, where Turn on brings them back.
+  const [statusTab, setStatusTab] = useState<1 | 0>(1);
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   // What every list request sends: Search, the pager, a status toggle and a
   // department move all ask for the same filters, only the page differs.
-  const listParams = (pageNo: number) => ({
+  const listParams = (pageNo: number, status: 1 | 0 = statusTab) => ({
     page: pageNo,
+    status,
     per_page: perPage,
     search,
     branch_id: branchId,
@@ -93,7 +98,7 @@ const Employees = ({ user }: any) => {
     // The list shows the user's own branch on open, before any Search.
     setPage(1);
     setCurrentPage(1);
-    dispatch(fetchEmployees({ page: 1, per_page: perPage, branch_id: user?.branch_id ?? '' }));
+    dispatch(fetchEmployees({ page: 1, per_page: perPage, branch_id: user?.branch_id ?? '', status: 1 }));
   }, []);
 
 
@@ -158,6 +163,15 @@ const Employees = ({ user }: any) => {
     dispatch(fetchEmployees(listParams(newPage)));
   };
 
+
+  const handleStatusTab = (status: 1 | 0) => {
+    if (status === statusTab) return;
+    setStatusTab(status);
+    setSelectedIds([]);
+    setPage(1);
+    setCurrentPage(1);
+    dispatch(fetchEmployees(listParams(1, status)));
+  };
 
   const handleBranchEdit = (row: any) => {
     navigate(`/hrms/employee/edit/${row.id}`);
@@ -659,6 +673,21 @@ const Employees = ({ user }: any) => {
         </div>
       )}
 
+      <div className="mb-1 flex flex-wrap gap-2" role="tablist">
+        {([1, 0] as const).map((status) => (
+          <button
+            key={status}
+            type="button"
+            role="tab"
+            aria-selected={statusTab === status}
+            className={tabPill(statusTab === status)}
+            onClick={() => handleStatusTab(status)}
+          >
+            <TabLabel>{status === 1 ? t('employeeList.tabActive') : t('employeeList.tabTurnedOff')}</TabLabel>
+          </button>
+        ))}
+      </div>
+
       <div className="relative overflow-x-auto">
         {employees.loading == true ? <Loader /> : ''}
 
@@ -680,7 +709,7 @@ const Employees = ({ user }: any) => {
           onClose={() => setIdCardOpen(false)}
           selectedIds={selectedIds}
           single={idCardSingle}
-          filters={{ branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
+          filters={{ status: statusTab, branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
         />
 
         {/* === Hidden Print Component === */}
