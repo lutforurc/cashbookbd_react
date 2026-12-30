@@ -82,7 +82,7 @@ const TextInputElement: React.FC<InputElementProps> = ({
   title = '',
   titleClassName = '',
   titlePlacement = 'bottom',
-  placeholder = 'Enter Text',
+  placeholder,
   onChange,
   onKeyDown,
   onBlur,
@@ -103,10 +103,22 @@ const TextInputElement: React.FC<InputElementProps> = ({
   size,
   allowNegative = false,
   suffix,
-  localDigits = false,
+  // A number box reads in Bangla digits on a Bangla screen unless told not to.
+  localDigits = type === 'number',
 }) => {
   const { i18n } = useTranslation();
-  const bangla = localDigits && (i18n.language || 'en') !== 'en';
+  const local = (i18n.language || 'en') !== 'en';
+  const bangla = localDigits && local;
+  // No placeholder given: say what to enter, from the label ("শিফটের নাম লিখুন"),
+  // rather than the same "Enter Text" in every box.
+  if (placeholder === undefined) {
+    const named = typeof label === 'string' ? label.replace(/\s*\*\s*$/, '').trim() : '';
+    placeholder = !named
+      ? 'Enter Text'
+      : local && /[\u0980-\u09FF]/.test(named)
+        ? `${named} লিখুন`
+        : `Enter ${named}`;
+  }
   if (bangla) {
     const latinChange = onChange;
     onChange = (event) => {
@@ -141,7 +153,7 @@ const TextInputElement: React.FC<InputElementProps> = ({
    * A disabled box is left alone -- it is showing a figure, not taking one, and
    * the rule is over what a person may ENTER.
    */
-  const negative = !disabled && !allowNegative && isNegativeNumeric(value);
+  const negative = !disabled && !allowNegative && isNegativeNumeric(toLatinDigits(String(value ?? '')));
 
   // Where the bubble is on screen, or null when it is not shown. Measured from
   // the field at the moment of hover rather than laid out beside it: drawn into

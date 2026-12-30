@@ -3,6 +3,8 @@ import { FiClock, FiX } from 'react-icons/fi';
 import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { Input } from './FormControls';
+import { useTranslation } from 'react-i18next';
+import { toLatinDigits, toLocalDigits } from '../../../i18n/mapper';
 
 /**
  * A time field that opens a palette instead of the browser's own control.
@@ -84,7 +86,8 @@ const toDisplay = (value?: string): string => {
  * at three in the morning, and a shift that does says so with `03:00 AM`.
  */
 const parseTyped = (text: string): string | null => {
-  const cleaned = text.trim().toLowerCase();
+  // A Bangla screen shows and takes ০৯:৩০ পূর্বাহ্ণ as well as 09:30 am.
+  const cleaned = toLatinDigits(text).trim().toLowerCase().replace(/পূর্বাহ্ণ/g, 'am').replace(/অপরাহ্ণ/g, 'pm');
 
   if (!cleaned) return '';
 
@@ -126,8 +129,15 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
 
+  const { i18n } = useTranslation();
+  const lang = i18n.language || 'en';
+  const local = lang !== 'en';
+  /** A digit and AM / PM as this screen writes them. */
+  const say = (text: string) =>
+    local ? toLocalDigits(text.replace(/\bAM\b/, 'পূর্বাহ্ণ').replace(/\bPM\b/, 'অপরাহ্ণ'), lang) : text;
+
   const parts = useMemo(() => toParts(value), [value]);
-  const display = typed ?? toDisplay(value);
+  const display = typed ?? say(toDisplay(value));
 
   const emit = (next: string) => {
     setTyped(null);
@@ -256,7 +266,7 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
                     className={optionClass(parts?.hour12 === hour)}
                     onClick={() => pick({ hour12: hour })}
                   >
-                    {pad(hour)}
+                    {say(pad(hour))}
                   </Button>
                 ))}
               </div>
@@ -270,7 +280,7 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
                     className={optionClass(parts?.minute === minute)}
                     onClick={() => pick({ minute })}
                   >
-                    {pad(minute)}
+                    {say(pad(minute))}
                   </Button>
                 ))}
               </div>
@@ -284,7 +294,7 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
                     className={optionClass(parts?.meridiem === meridiem)}
                     onClick={() => pick({ meridiem })}
                   >
-                    {meridiem}
+                    {say(meridiem)}
                   </Button>
                 ))}
               </div>
