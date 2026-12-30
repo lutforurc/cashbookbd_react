@@ -31,6 +31,9 @@ const Toasts = () => (
   <ToastContainer
     position="bottom-right"
     autoClose={1500}
+    // Two at a time: a screen whose several loads each refuse used to stack a column of toasts.
+    // The rest wait their turn.
+    limit={2}
     hideProgressBar={false}
     newestOnTop={false}
     closeOnClick

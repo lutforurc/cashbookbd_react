@@ -71,7 +71,7 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
   const latin = (text: string) => text.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
   const exact = (text: string) =>
     dict[text] ?? lower[text.toLowerCase()] ?? (/[০-৯]/.test(text) ? dict[latin(text)] ?? lower[latin(text).toLowerCase()] : undefined);
-  const noun = (text: string) => lower[text.toLowerCase()];
+  const noun = (text: string) => lower[text.toLowerCase()] ?? (/[০-৯]/.test(text) ? lower[latin(text).toLowerCase()] : undefined);
 
   return (key: string) => {
     const direct = exact(key);
@@ -124,7 +124,37 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
     // Count phrases on the dashboard cards ("0 parties", "0 products · 0 on
     // hand", "Next 5 days"...). Digits may already be Bangla, so both sets are
     // accepted and kept as they came.
+    // A permission name "<Subject> <Action>" (Bank Payment View, Sales Create...): the subject from
+    // the glossary (whole, or word by word when every word is known), then the action.
+    if ((m = /^(.+?)\s+(View|Create|Edit|Update|Delete|Manage|Approve|Approved|Print|Store|Run|Post|Unpost|Reverse|Upload|Cancel|Send|Mark|Receive|Generate|Assign|Asign|Clear|Reconcile|Convert|Issue)$/.exec(key))) {
+      const actions: Record<string, string> = { View: 'দেখা', Create: 'তৈরি', Edit: 'সম্পাদনা', Update: 'হালনাগাদ', Delete: 'মোছা', Manage: 'পরিচালনা', Approve: 'অনুমোদন', Approved: 'অনুমোদিত', Print: 'প্রিন্ট', Store: 'সংরক্ষণ', Run: 'চালানো', Post: 'পোস্ট', Unpost: 'পোস্ট বাতিল', Reverse: 'উল্টানো', Upload: 'আপলোড', Cancel: 'বাতিল', Send: 'পাঠানো', Mark: 'চিহ্নিত', Receive: 'গ্রহণ', Generate: 'তৈরি', Assign: 'বরাদ্দ', Asign: 'বরাদ্দ', Clear: 'মোছা', Reconcile: 'সমন্বয়', Convert: 'রূপান্তর', Issue: 'ইস্যু' };
+      const words = m[1].split(/\s+/);
+      const subject = noun(m[1]) ?? (words.every((w) => noun(w)) ? words.map((w) => noun(w)).join(' ') : undefined);
+      if (subject) return `${subject} ${actions[m[2]]}`;
+    }
+
+    // A clock reading ("০৭:৩২ AM", "১:২০ pm"), a full month name ("December ২০২৬") or
+    // "of ১" from a page counter: only those parts are put in Bangla.
+    if (/[0-9০-৯]{1,2}:[0-9০-৯]{2}(?::[0-9০-৯]{2})?\s?(AM|PM|am|pm)\b/.test(key)
+      || /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+[0-9০-৯]{4}(?![0-9০-৯])/.test(key)) {
+      const full: Record<string, string> = { January: 'জানুয়ারি', February: 'ফেব্রুয়ারি', March: 'মার্চ', April: 'এপ্রিল', May: 'মে', June: 'জুন', July: 'জুলাই', August: 'আগস্ট', September: 'সেপ্টেম্বর', October: 'অক্টোবর', November: 'নভেম্বর', December: 'ডিসেম্বর' };
+      return key
+        .replace(/([0-9০-৯]{1,2}:[0-9০-৯]{2}(?::[0-9০-৯]{2})?)\s?(AM|am)\b/g, '$1 পূর্বাহ্ণ')
+        .replace(/([0-9০-৯]{1,2}:[0-9০-৯]{2}(?::[0-9০-৯]{2})?)\s?(PM|pm)\b/g, '$1 অপরাহ্ণ')
+        .replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)(?=\s+[0-9০-৯]{4}(?![0-9০-৯]))/g, (mon) => full[mon]);
+    }
+    if ((m = /^of\s+([0-9০-৯]+)$/.exec(key))) return `মোট ${m[1]}`;
+
+    // A sample date such as "৩০ Dec ২০২৬": the month in Bangla, the rest as it is.
+    if (/[0-9০-৯]{1,2}[ -](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ -][0-9০-৯]{2,4}/.test(key)) {
+      const months: Record<string, string> = { Jan: 'জানু', Feb: 'ফেব্রু', Mar: 'মার্চ', Apr: 'এপ্রি', May: 'মে', Jun: 'জুন', Jul: 'জুলাই', Aug: 'আগ', Sep: 'সেপ্টে', Oct: 'অক্টো', Nov: 'নভে', Dec: 'ডিসে' };
+      return key.replace(/([0-9০-৯]{1,2}[ -])(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?=[ -][0-9০-৯]{2,4})/g, (_all, day: string, mon: string) => day + months[mon]);
+    }
     if ((m = /^([0-9০-৯]+)\s+days\s+—\s+([0-9০-৯]+)\s+weeks$/i.exec(key))) return `${m[1]} দিন — ${m[2]} সপ্তাহ`;
+    if ((m = /^within\s+([0-9০-৯]+)\s+(minutes?|hours?|days?)$/i.exec(key))) {
+      const w: Record<string, string> = { minute: 'মিনিটের', hour: 'ঘণ্টার', day: 'দিনের' };
+      return `${m[1]} ${w[m[2].toLowerCase().replace(/s$/, '')]} মধ্যে`;
+    }
     // "2 hours", "1 day", "30 minutes" -- a count with its unit, however a screen built it.
     if ((m = /^([0-9০-৯][0-9০-৯.,]*)\s+(minutes?|mins?|hours?|days?|weeks?|months?|years?)$/i.exec(key))) {
       const unit = m[2].toLowerCase().replace(/s$/, '');
