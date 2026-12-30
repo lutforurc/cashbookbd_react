@@ -169,7 +169,7 @@ const SubscriptionAdmin: React.FC = () => {
       <section className="rounded-2xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Assign Subscription</h2>
         <p className="mt-2 text-sm text-bodydark2">
-          Payment ছাড়া direct plan assign বা renew করতে এখানে company এবং plan select করুন।
+          Payment ছাড়া direct plan assign বা renew করতে এখানে company এবং plan select করুন।
         </p>
 
         <form onSubmit={handleAssign} className="mt-4">

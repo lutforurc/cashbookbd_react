@@ -103,8 +103,10 @@ const TextInputElement: React.FC<InputElementProps> = ({
   size,
   allowNegative = false,
   suffix,
-  // A number box reads in Bangla digits on a Bangla screen unless told not to.
-  localDigits = type === 'number',
+  // A box of figures reads in Bangla digits on a Bangla screen unless told not to: a number box, a
+  // phone box, and a text box that holds nothing but figures (a phone, an amount, a code). Words are
+  // left alone, and what is handed on is always Latin digits.
+  localDigits = type === 'number' || type === 'tel' || (type === 'text' && /^[0-9০-৯\s+\-.,/:()]*$/.test(String(value ?? ''))),
 }) => {
   const { i18n } = useTranslation();
   const local = (i18n.language || 'en') !== 'en';

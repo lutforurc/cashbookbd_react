@@ -7528,7 +7528,16 @@
     "Mobile number is required": "Mobile number is required",
     "Password is required": "Password is required",
     "No file selected": "No file selected",
-    "Please select an image file": "Please select an image file"
+    "Please select an image file": "Please select an image file",
+    "The rate is the room alone. Service charge and VAT come on top, so a 3,000 room bills more than 3,000.": "The rate is the room alone. Service charge and VAT come on top, so a 3,000 room bills more than 3,000.",
+    "Service charge, 5%": "Service charge, 5%",
+    "VAT, 15% on 3,150.00": "VAT, 15% on 3,150.00",
+    "The rate is the whole price. The guest pays exactly it, and rent, service charge and VAT are worked back out of it.": "The rate is the whole price. The guest pays exactly it, and rent, service charge and VAT are worked back out of it.",
+    "With the Check-out With Due permission, a guest may leave owing. The balance stays on the booking and is collected, billed to a party or written off later.": "With the Check-out With Due permission, a guest may leave owing. The balance stays on the booking and is collected, billed to a party or written off later.",
+    "Income and VAT post when the bill is made. Advance and settlement money both go to the advance head. The default.": "Income and VAT post when the bill is made. Advance and settlement money both go to the advance head. The default.",
+    "The bill posts with the settlement, so the money goes to income and VAT. A balance left at check-out goes to Guest Receivable.": "The bill posts with the settlement, so the money goes to income and VAT. A balance left at check-out goes to Guest Receivable.",
+    "and": "and",
+    "weeks": "weeks"
   },
   "customerLocal": {
     "father": "Relation's Name",
@@ -8882,8 +8891,8 @@
     "date": "তারিখ",
     "distribution": "বিতরণ",
     "downPayment": "ডাউন পেমেন্ট",
-    "installment": "কিস্তি আদায়",
-    "cashSales": "নগদ বিক্রয়",
+    "installment": "কিস্তি আদায়",
+    "cashSales": "নগদ বিক্রয়",
     "expense": "খরচ",
     "remarks": "মন্তব্য",
     "grandTotalPrint": "সর্বমোট",

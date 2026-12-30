@@ -67,7 +67,10 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
   const lower: Record<string, string> = Object.create(null);
   for (const [key, value] of Object.entries(dict)) lower[key.toLowerCase()] = value;
 
-  const exact = (text: string) => dict[text] ?? lower[text.toLowerCase()];
+  // The digit pass may already have turned "0" into "০"; the glossary is keyed in Latin digits.
+  const latin = (text: string) => text.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+  const exact = (text: string) =>
+    dict[text] ?? lower[text.toLowerCase()] ?? (/[০-৯]/.test(text) ? dict[latin(text)] ?? lower[latin(text).toLowerCase()] : undefined);
   const noun = (text: string) => lower[text.toLowerCase()];
 
   return (key: string) => {
@@ -121,33 +124,40 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
     // Count phrases on the dashboard cards ("0 parties", "0 products · 0 on
     // hand", "Next 5 days"...). Digits may already be Bangla, so both sets are
     // accepted and kept as they came.
+    if ((m = /^([0-9০-৯]+)\s+days\s+—\s+([0-9০-৯]+)\s+weeks$/i.exec(key))) return `${m[1]} দিন — ${m[2]} সপ্তাহ`;
+    // "2 hours", "1 day", "30 minutes" -- a count with its unit, however a screen built it.
+    if ((m = /^([0-9০-৯][0-9০-৯.,]*)\s+(minutes?|mins?|hours?|days?|weeks?|months?|years?)$/i.exec(key))) {
+      const unit = m[2].toLowerCase().replace(/s$/, '');
+      const word: Record<string, string> = { minute: 'মিনিট', min: 'মিনিট', hour: 'ঘণ্টা', day: 'দিন', week: 'সপ্তাহ', month: 'মাস', year: 'বছর' };
+      return `${m[1]} ${word[unit] ?? m[2]}`;
+    }
     if ((m = /^Next\s+([0-9০-৯]+)\s+days?$/i.exec(key))) return `পরবর্তী ${m[1]} দিন`;
-    if ((m = /^falling due inside\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনের মধ্যে বকেয়া`;
+    if ((m = /^falling due inside\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনের মধ্যে বকেয়া`;
     if ((m = /^([0-9০-৯]+)\s+installments?\s+falling due inside\s+([0-9০-৯]+)\s+days$/i.exec(key))) {
-      return `${m[1]} কিস্তি ${m[2]} দিনের মধ্যে বকেয়া`;
+      return `${m[1]} কিস্তি ${m[2]} দিনের মধ্যে বকেয়া`;
     }
     if ((m = /^([0-9০-৯]+)\s+installments?\s+(past the due date|due today)$/i.exec(key))) {
-      return `${m[1]} কিস্তি ${/due today/i.test(m[2]) ? 'আজ বকেয়া' : 'মেয়াদ শেষ হয়েছে'}`;
+      return `${m[1]} কিস্তি ${/due today/i.test(m[2]) ? 'আজ বকেয়া' : 'মেয়াদ শেষ হয়েছে'}`;
     }
     if ((m = /^across\s+([0-9০-৯]+)\s+part(?:y|ies)$/i.exec(key))) return `মোট ${m[1]} পক্ষ`;
-    if ((m = /^([0-9০-৯]+)\s+part(?:y|ies)\s+over 60 days$/i.exec(key))) return `৬০ দিনের বেশি বকেয়া ${m[1]} পক্ষ`;
+    if ((m = /^([0-9০-৯]+)\s+part(?:y|ies)\s+over 60 days$/i.exec(key))) return `৬০ দিনের বেশি বকেয়া ${m[1]} পক্ষ`;
     if ((m = /^([0-9০-৯]+)\s+part(?:y|ies)$/i.exec(key))) return `${m[1]} পক্ষ`;
     if ((m = /^([0-9০-৯]+)%\s+over 60 days$/i.exec(key))) return `৬০ দিনের বেশি ${m[1]}%`;
     if ((m = /^([0-9০-৯]+)\s+products?\s*·\s*([0-9০-৯]+)\s+on hand$/i.exec(key))) {
       return `${m[1]} পণ্য · হাতে ${m[2]}`;
     }
     if ((m = /^([0-9০-৯]+)\s+products?$/i.exec(key))) return `${m[1]} পণ্য`;
-    if ((m = /^Not sold in\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনে বিক্রি হয়নি`;
+    if ((m = /^Not sold in\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনে বিক্রি হয়নি`;
     if ((m = /^([0-9০-৯]+)%\s+of the godown$/i.exec(key))) return `গুদামের ${m[1]}%`;
     if ((m = /^([0-9০-৯]+)\s*d ago$/i.exec(key))) return `${m[1]} দিন আগে`;
 
     // Dashboard card workings that carry counts ("0 invoices · 0 billed",
     // "3 lines sitting still", "short on ৳1,200").
     if ((m = /^([0-9০-৯,.]+)\s+invoices?\s*[·•]\s*(.+?)\s+billed$/i.exec(key))) {
-      return `${m[1]} ইনভয়েস · ${m[2]} বিল হয়েছে`;
+      return `${m[1]} ইনভয়েস · ${m[2]} বিল হয়েছে`;
     }
     if ((m = /^([0-9০-৯,.]+)\s+lines?\s+sitting still$/i.exec(key))) {
-      return `${m[1]} লাইন নিষ্ক্রিয়`;
+      return `${m[1]} লাইন নিষ্ক্রিয়`;
     }
     if ((m = /^(short|over)\s+on\s+(.+)$/i.exec(key))) {
       return `${m[2]} ${/^short$/i.test(m[1]) ? 'কম' : 'বেশি'}`;

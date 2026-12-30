@@ -43,7 +43,7 @@ interface SalaryRow {
   others_allowance: number;
   monthly_others_allowance: number;
 
-  // ✅ API ডাটায় আসল টাকাটা এখানে আছে (string/number হতে পারে)
+  // ✅ API ডাটায় আসল টাকাটা এখানে আছে (string/number হতে পারে)
   loan_balance: number;
 
   // optional: API তে আছে কিন্তু আপাতত ব্যবহার করছি না
@@ -926,8 +926,8 @@ const SalarySheetGenerate = ({ user }: any) => {
     setSaveButtonLoading(true);
 
     try {
-      // ✅ Backend যদি loan_deduction ফিল্ড চায়,
-      // তাহলে loan_balance কে loan_deduction হিসেবে পাঠিয়ে দিন (safe mapping)
+      // ✅ Backend যদি loan_deduction ফিল্ড চায়,
+      // তাহলে loan_balance কে loan_deduction হিসেবে পাঠিয়ে দিন (safe mapping)
       const payloadEmployees = employees.map((e) => ({
         ...e,
         serial_no: Number(e.serial_no || 0),
