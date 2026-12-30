@@ -7880,6 +7880,7 @@
     "faceYes": "Face enrolled",
     "faceNo": "No face",
     "faceUnknown": "Not known yet — press Fetch Users",
+    "filter_face": "Face taken",
     "filter_noface": "No face yet",
     "an_noFace": "Face not taken",
     "an_todoNoFace": "{{count}} employee(s) on {{name}} have no face yet — they cannot punch until it is taken on the terminal.",
