@@ -178,7 +178,7 @@ const HrmDesignations = () => {
 
       <div className="relative overflow-x-auto">
         {hrmDesignationState?.isLoading && <Loader />}
-        <Table columns={columns} data={tableData} />
+        <Table columns={columns} data={tableData} noDataMessage={t('common:hrmEmpty.designations')} />
         {totalPages > 1 && (
           <Pagination
             currentPage={currentPage}

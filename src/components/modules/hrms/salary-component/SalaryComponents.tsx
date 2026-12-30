@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import StatusBadge from '../../../utils/others/StatusBadge';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -169,13 +170,7 @@ const SalaryComponents = () => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <span
-          className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
-            Number(row.status) === 1 ? 'text-green-700' : 'text-red-700'
-          }`}
-        >
-          {Number(row.status) === 1 ? t('hrmSalaryComp.active') : t('hrmSalaryComp.inactive')}
-        </span>
+        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? t('hrmSalaryComp.active') : t('hrmSalaryComp.inactive')}</StatusBadge>
       ),
     },
     {
@@ -227,7 +222,7 @@ const SalaryComponents = () => {
 
       <div className="relative overflow-x-auto">
         {componentState?.isLoading && <Loader />}
-        <Table columns={columns} data={tableData} />
+        <Table columns={columns} data={tableData} noDataMessage={t('common:hrmEmpty.components')} />
         {totalPages > 1 && (
           <Pagination
             currentPage={currentPage}

@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import SelectOption from '../../../utils/utils-functions/SelectOption'; 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -27,6 +27,7 @@ import { TabLabel, tabPill } from '../../../utils/others/RouteTabs';
 // The row checkboxes: the app's own checkbox, a size up for a long list.
 const ROW_CHECKBOX_STYLE = { width: '1.3rem', height: '1.3rem' };
 import i18n from '../../../../i18n';
+import routes from '../../../services/appRoutes';
 import { useTranslation } from 'react-i18next';
 import { toLocalDigits } from '../../../../i18n/mapper';
 import httpService from '../../../services/httpService';
@@ -86,7 +87,9 @@ const Employees = ({ user }: any) => {
   // and waits in its own tab, where Turn on brings them back.
   // A third tab, "information incomplete": active employees an import saved
   // without a father's name, mobile or date of birth (owner, 30 Dec 2026).
-  const [statusTab, setStatusTab] = useState<StatusTab>(1);
+  // ?tab=incomplete opens on that tab (the HRM Dashboard links here).
+  const [searchParams] = useSearchParams();
+  const [statusTab, setStatusTab] = useState<StatusTab>(searchParams.get('tab') === 'incomplete' ? 'incomplete' : 1);
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -111,7 +114,7 @@ const Employees = ({ user }: any) => {
     // The list shows the user's own branch on open, before any Search.
     setPage(1);
     setCurrentPage(1);
-    dispatch(fetchEmployees({ page: 1, per_page: perPage, branch_id: user?.branch_id ?? '', status: 1 }));
+    dispatch(fetchEmployees({ page: 1, per_page: perPage, branch_id: user?.branch_id ?? '', status: 1, incomplete: statusTab === 'incomplete' ? 1 : undefined }));
   }, []);
 
 
@@ -336,7 +339,10 @@ const Employees = ({ user }: any) => {
         <>
           {/* In Bangla the employee's own Bangla name, where one is saved; the English name otherwise. */}
           <p className="flex items-center gap-1">
-            {(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}
+            {/* The name opens the employee's profile (owner, 30 Dec 2026). */}
+            <Link to={routes.hrms_employee_profile.replace(':id', String(row.id))} className="hover:text-primary hover:underline">
+              {(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}
+            </Link>
             {/* Worked out by the API from the row itself, so it goes once the details are filled in. */}
             {Array.isArray(row.missing_info) && row.missing_info.length > 0 && (
               <FiAlertCircle

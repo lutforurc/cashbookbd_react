@@ -1423,5 +1423,132 @@
         ]
       }
     ]
+  },
+  "hrm-dashboard": {
+    "title": "HRM ড্যাশবোর্ড",
+    "module": "HRM",
+    "updated": "30/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "শাখার আজকের হাজিরা, বিভাগভিত্তিক হিসাব, বন্ধ ফেস মেশিন, বাকি মুখ, অসম্পূর্ণ তথ্য আর শেষ বেতন শিট এক পাতায়।",
+    "sections": [
+      {
+        "heading": "দেখা",
+        "menu": "HRM → HRM Dashboard",
+        "steps": [
+          "Branch/Project আর Date বেছে নিন; আজকের তারিখে পাতাটি প্রতি ২ মিনিটে নিজে হালনাগাদ হয়।",
+          "উপরের ছয়টি কার্ডে মোট, উপস্থিত, দেরি, ছুটি, এখনো আসেনি আর অনুপস্থিত।",
+          "By department-এ প্রতিটি বিভাগের উপস্থিতি; Face terminals-এ প্রতিটি মেশিন Online না Offline।",
+          "Late today আর Not in yet তালিকায় নামে চাপলে কর্মচারীর প্রোফাইল খোলে।",
+          "Information incomplete কার্ড চাপলে কর্মচারী তালিকার সেই ট্যাব খোলে।"
+        ],
+        "warning": "কোনো মেশিন ১৫ মিনিটের বেশি সাড়া না দিলে উপরে লাল সতর্কতা আসে; তখন মেশিনের বিদ্যুৎ আর ইন্টারনেট দেখুন।"
+      },
+      {
+        "heading": "শিক্ষানবিশকাল",
+        "menu": "HRM → HRM Dashboard",
+        "steps": [
+          "যাদের শিক্ষানবিশকাল ৩০ দিনের মধ্যে শেষ হচ্ছে, তারা Probation ending তালিকায় আসেন; শেষ হয়ে গেলে লাল রঙে।",
+          "নামে চেপে প্রোফাইলের Career history থেকে Confirm (make permanent) চাপুন।"
+        ]
+      }
+    ]
+  },
+  "employee-profile": {
+    "title": "কর্মচারীর প্রোফাইল",
+    "module": "HRM",
+    "updated": "30/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "একজন কর্মচারীর বিস্তারিত, মাসের হাজিরা, ছুটি, বেতন, লোন, বেতন গ্রহণের মাধ্যম, চাকরির ইতিহাস আর ফেস মেশিন এক পাতায়।",
+    "sections": [
+      {
+        "heading": "খোলা",
+        "menu": "HRM → Employees → কর্মচারীর নাম",
+        "steps": [
+          "কর্মচারী তালিকায় নামে চাপুন।",
+          "কমলা নোটিশে কোন তথ্য বাকি তা দেখায়; চাপলে Edit খোলে।",
+          "Attendance ক্যালেন্ডারে মাস বদলাতে ডানের মাসের বাক্স ব্যবহার করুন।"
+        ]
+      },
+      {
+        "heading": "চাকরির ইতিহাস",
+        "menu": "প্রোফাইল → Career history",
+        "steps": [
+          "Add entry চেপে Promotion, Increment, Transfer বা Change of designation বাছাই করুন।",
+          "Effective date আর নতুন মান দিয়ে Save চাপুন; কর্মচারীর তথ্য সঙ্গে সঙ্গে বদলায়।",
+          "Set probation দিলে শেষ তারিখ যোগদানের ছয় মাস পরে বসে; শেষ হলে Confirm (make permanent)।",
+          "ভুল হলে Undo last entry চাপুন; আগের মান ফিরে আসে।"
+        ],
+        "warning": "পরিবর্তন সঙ্গে সঙ্গে কার্যকর হয়, তাই আজকের পরের তারিখ দেওয়া যায় না; আগে তৈরি বেতন শিট বদলায় না।"
+      },
+      {
+        "heading": "বেতন গ্রহণ ও মাতৃত্বকালীন সুবিধা",
+        "menu": "প্রোফাইল → How pay is taken",
+        "steps": [
+          "Change চেপে Cash, Bank account বা Mobile banking (bKash, Nagad, Rocket, Upay) আর নম্বর দিন।",
+          "সেলারি শিটের Bank / mobile file এই তথ্য থেকেই তৈরি হয়।",
+          "মহিলা কর্মচারীর প্রোফাইলে Maternity benefit কার্ডে যোগ্যতা আর আনুমানিক সুবিধা দেখায়।"
+        ]
+      }
+    ]
+  },
+  "employee-separation": {
+    "title": "চাকরি ছাড়া ও চূড়ান্ত পাওনা",
+    "module": "HRM",
+    "updated": "30/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "চাকরি ছাড়ার কারণ, নোটিশ ও শেষ কর্মদিবস লিখে শ্রম আইন অনুযায়ী চূড়ান্ত পাওনার প্রস্তাবিত হিসাব; প্রিন্ট করে সই, টাকা Cash Payment ভাউচারে।",
+    "sections": [
+      {
+        "heading": "হিসাব করা",
+        "menu": "HRM → Employees → নাম → Leave job (অথবা HRM → Separation → New separation)",
+        "steps": [
+          "Reason for leaving, Notice date আর Last working day দিন।",
+          "Work it out চাপুন; প্রতিটি লাইনের পাশে লেখা থাকে কীভাবে হিসাব হলো।",
+          "দরকার হলে টাকা বদলান, লাইন বাদ দিন বা Add a line দিয়ে নতুন লাইন যোগ করুন।",
+          "Print চেপে কাগজে সই নিন; Save draft-এ পরে বদলানো যায়।"
+        ],
+        "warning": "Make final চাপলে কর্মচারী বন্ধ হয়ে যান আর ফেস মেশিন থেকে মুছে যাওয়ার নির্দেশ যায়; চূড়ান্ত হিসাব আর বদলানো যায় না।"
+      },
+      {
+        "heading": "তালিকা",
+        "menu": "HRM → Separation",
+        "steps": [
+          "সব চাকরি ছাড়ার রেকর্ড, অবস্থা (খসড়া বা চূড়ান্ত) আর নিট প্রাপ্যসহ।",
+          "সারির ⋯ থেকে Open বা খসড়া হলে Delete draft।"
+        ]
+      }
+    ]
+  },
+  "employee-letters": {
+    "title": "নিয়োগপত্র ও সার্ভিস বই",
+    "module": "HRM",
+    "updated": "30/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "কোম্পানির প্যাডে নিয়োগপত্র আর সার্ভিস বই, বাংলায় বা ইংরেজিতে, স্ক্রিনের ভাষা যা-ই হোক।",
+    "sections": [
+      {
+        "heading": "প্রিন্ট",
+        "menu": "HRM → Employees → নাম → Letters",
+        "steps": [
+          "Appointment Letter বা Service Book বাছাই করুন।",
+          "Paper language-এ বাংলা বা English।",
+          "নিয়োগপত্রে স্মারক নং, শিক্ষানবিশকাল, কর্মঘণ্টা আর অন্যান্য শর্ত দিন; এগুলো সেভ হয় না।",
+          "Print চাপুন।"
+        ],
+        "warning": "কর্মচারীর বাবার নাম আর ঠিকানা না থাকলে কাগজে ফাঁকা দাগ আসে; আগে Edit থেকে তথ্য পূরণ করুন।"
+      }
+    ]
   }
 }

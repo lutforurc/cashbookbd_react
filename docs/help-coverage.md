@@ -8,8 +8,8 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **418**
-- done: **399**
+- মোট route: **426**
+- done: **407**
 - skipped: **19**
 - বাকি: **0**
 
@@ -163,6 +163,12 @@
 | :id | HRM → Employee → Employee | `/hrms/employee/edit/:id` | `employee-form` | done |
 | hrms_employee_list | HRM → Employee → Employee List | `/hrms/employees` | `employee-list` | done |
 | hrms_employee_import | HRM → Employee → Employee List → Import | `/hrms/employee/import` | `employee-import` | done |
+| hrms_dashboard | HRM → HRM Dashboard | `/hrms/dashboard` | `hrm-dashboard` | done |
+| hrms_employee_profile | HRM → Employee List → (name) | `/hrms/employee/profile/:id` | `employee-profile` | done |
+| hrms_separation_list | HRM → Separation | `/hrms/separations` | `employee-separation` | done |
+| hrms_separation_new | HRM → Separation → New | `/hrms/separation/new` | `employee-separation` | done |
+| hrms_separation_edit | HRM → Separation → (row) | `/hrms/separation/:id` | `employee-separation` | done |
+| hrms_employee_letters | HRM → Employee profile → Letters | `/hrms/employee/letters/:id` | `employee-letters` | done |
 | hrms_festival_bonus_list | HRM → Bonus → Bonus Reports | `/hrms/festival-bonus` | `festival-bonus` | done |
 | hrms_festival_bonus_generate | HRM → Bonus → Bonus Generate | `/hrms/festival-bonus/generate` | `festival-bonus-generate` | done |
 | hrms_festival_bonus_update | HRM → Bonus → Bonus Reports → Update | `/hrms/festival-bonus/update` | `festival-bonus` | done |

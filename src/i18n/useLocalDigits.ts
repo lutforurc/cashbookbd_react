@@ -20,13 +20,17 @@ type DigitNode = Node & {
  * ponytail: text nodes only -- input values and portalled modals keep Latin
  * digits; move the conversion into the formatters if those need it.
  */
+/** Never inside <style>/<script>, nor where a block opts out with [data-no-i18n]. */
+const SKIP = 'style, script, [data-no-i18n]';
+
 export const useLocalDigits = (ref: RefObject<HTMLElement | null>, on: boolean) => {
   useEffect(() => {
     const root = ref.current;
     if (!root || !on) return undefined;
 
     const convertText = (text: DigitNode) => {
-      if (text.parentElement?.closest('style, script')) return;
+      // [data-no-i18n] opts out here as it does from useUiTranslation: a paper printed in English keeps its digits.
+      if (text.parentElement?.closest(SKIP)) return;
       const value = text.nodeValue || '';
       if (!/[0-9]/.test(value)) return;
       const local = toLocalDigits(value, 'local');
@@ -48,7 +52,7 @@ export const useLocalDigits = (ref: RefObject<HTMLElement | null>, on: boolean) 
       // landscape.
       const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
         acceptNode: (text) =>
-          text.parentElement?.closest('style, script')
+          text.parentElement?.closest(SKIP)
             ? NodeFilter.FILTER_REJECT
             : NodeFilter.FILTER_ACCEPT,
       });

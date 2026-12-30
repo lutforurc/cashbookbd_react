@@ -523,8 +523,10 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
     'zakat_report',
   ],
   hrm: [
+    'hrms_dashboard',
     'divider:hemp:Employees',
     'hrms/employees',
+    'hrms_separation_list',
     'hrms_designation_list',
     'divider:hatt:Attendance',
     'hrms_attendance_entries',

@@ -1,4 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
+import PayslipSmsDialog from './PayslipSmsDialog';
+import { API_HRMS_PAY_FILE_URL } from '../../../services/apiRoutes';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -71,6 +73,8 @@ const SalarySheet = ({ user }: any) => {
   // Charging a sheet to a project is for Real Estate only.
   const isRealEstate = Number(settings?.data?.branch?.business_type_id) === 9;
   const [projectRow, setProjectRow] = useState<any | null>(null);
+  // Payslip SMS for this sheet's employees (owner, 30 Dec 2026).
+  const [smsRow, setSmsRow] = useState<any>(null);
 
   const dispatch: any = useDispatch();
   const location = useLocation();
@@ -253,6 +257,16 @@ const SalarySheet = ({ user }: any) => {
       return;
     }
 
+    if (action === "sms") {
+      setSmsRow(row);
+      return;
+    }
+
+    if (action === "payfile") {
+      await downloadPayFile(row);
+      return;
+    }
+
     if (action === "update") {
       navigate(routes.hrms_salary_sheet_update, {
         state: {
@@ -260,6 +274,39 @@ const SalarySheet = ({ user }: any) => {
           yearId,
         },
       });
+    }
+  };
+
+  /**
+   * Bank / mobile-wallet upload file (owner, 30 Dec 2026): what is still owed on
+   * the sheet, one tab per bank or wallet, plus Cash and No account. Built from
+   * hrms/salary/pay-file; nothing is paid from here.
+   */
+  const downloadPayFile = async (row: any) => {
+    try {
+      const res = await httpService.post(API_HRMS_PAY_FILE_URL, { mtmId: row?.main_trx?.mtmId });
+      const data = res?.data?.data?.data ?? res?.data?.data;
+      const groups: any[] = data?.groups ?? [];
+      if (groups.length === 0) {
+        toast.info(t('hrmPayFile.nothingDue'));
+        return;
+      }
+      const book = XLSX.utils.book_new();
+      for (const g of groups) {
+        const tab = (g.method === 'cash' ? 'Cash' : g.method === 'missing' ? 'No account' : g.provider || g.method).slice(0, 31);
+        const rows = g.rows.map((r: any, i: number) =>
+          g.method === 'bank'
+            ? { 'SL': i + 1, 'Card No': r.card_no ?? '', 'Account Name': r.account_name, 'Account No': r.account_no ?? '', 'Branch': r.bank_branch ?? '', 'Routing No': r.routing_no ?? '', 'Amount': r.amount }
+            : g.method === 'mobile'
+              ? { 'SL': i + 1, 'Card No': r.card_no ?? '', 'Name': r.account_name, 'Wallet No': r.account_no ?? '', 'Amount': r.amount }
+              : { 'SL': i + 1, 'Card No': r.card_no ?? '', 'Name': r.name, 'Mobile': r.mobile ?? '', 'Amount': r.amount },
+        );
+        rows.push({ 'SL': '', 'Amount': g.total } as any);
+        XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), tab);
+      }
+      XLSX.writeFile(book, `salary-pay-file-${data?.payment_month ?? ''}.xlsx`);
+    } catch (e: any) {
+      if (!e?.toastReported) toast.error(e?.response?.data?.message || t('hrmPayFile.failed'));
     }
   };
 
@@ -439,6 +486,14 @@ const SalarySheet = ({ user }: any) => {
             {dueAmount === 0 ? (
               <span className="inline-flex items-center gap-2">
                 <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{rl("Paid")}</span>
+                <button
+                  type="button"
+                  onClick={() => setSmsRow(row)}
+                  className="rounded border border-slate-300 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                  title={t('hrmPayslip.title')}
+                >
+                  SMS
+                </button>
                 {isRealEstate ? (
                   <button
                     type="button"
@@ -463,6 +518,8 @@ const SalarySheet = ({ user }: any) => {
                 <option value="update">{rl("Update")}</option>
                 <option value="excel">{rl("Excel")}</option>
                 <option value="payment">{rl("Payment")}</option>
+                <option value="sms">{t('hrmPayslip.menu')}</option>
+                <option value="payfile">{t('hrmPayFile.menu')}</option>
                 {isRealEstate ? <option value="project">Project</option> : null}
               </Select>
             )}
@@ -691,6 +748,7 @@ const SalarySheet = ({ user }: any) => {
         />
 
         <SalarySheetProjectModal row={projectRow} onClose={() => setProjectRow(null)} />
+        {smsRow && <PayslipSmsDialog row={smsRow} onClose={() => setSmsRow(null)} />}
       </div>
     </div>
   );

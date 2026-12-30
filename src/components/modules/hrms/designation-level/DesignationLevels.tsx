@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import StatusBadge from '../../../utils/others/StatusBadge';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 
@@ -116,15 +117,7 @@ const DesignationLevels = () => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <span
-          className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
-            Number(row.status) === 1
-              ? 'text-green-700'
-              : 'text-red-700'
-          }`}
-        >
-          {Number(row.status) === 1 ? k('active') : k('inactive')}
-        </span>
+        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? k('active') : k('inactive')}</StatusBadge>
       ),
     },
     {
@@ -178,7 +171,7 @@ const DesignationLevels = () => {
 
       <div className="relative overflow-x-auto">
         {designationLevelState?.isLoading && <Loader />}
-        <Table columns={columns} data={tableData} />
+        <Table columns={columns} data={tableData} noDataMessage={t('common:hrmEmpty.levels')} />
         {totalPages > 1 && (
           <Pagination
             currentPage={currentPage}

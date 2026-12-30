@@ -5,16 +5,20 @@ import {
   FiActivity,
   FiArrowLeft,
   FiCheck,
-  FiMoreHorizontal,
   FiClock,
+  FiCopy,
   FiDownload,
   FiEdit2,
+  FiLink,
   FiPlus,
   FiRefreshCcw,
   FiSave,
+  FiSlash,
+  FiTrash2,
   FiUpload,
   FiUserPlus,
   FiUsers,
+  FiUserX,
   FiWifi,
   FiX,
 } from 'react-icons/fi';
@@ -30,11 +34,12 @@ import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButton
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropdownSearch';
+import FormToggleField from '../../../utils/utils-functions/FormToggleField';
 import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import AttendanceDeviceAnalytics from './AttendanceDeviceAnalytics';
 import Table from '../../../utils/others/Table';
-import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { RowAction, RowActions, RowMenuItem, rowActionsWidth } from '../../../utils/fields/RowActions';
 import { matchesWords } from '../../../utils/utils-functions/searchText';
 import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -293,7 +298,6 @@ const AttendanceDevices = ({ user }: any) => {
     if (activeDevice) window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeDevice?.id]);
   const [showManual, setShowManual] = useState(false);
-  const [openRowMenu, setOpenRowMenu] = useState('');
   const [bulkSaving, setBulkSaving] = useState('');
   const [bulkResult, setBulkResult] = useState<any[]>([]);
   const [punches, setPunches] = useState<any[]>([]);
@@ -603,6 +607,9 @@ const AttendanceDevices = ({ user }: any) => {
         auto_approve: settings.auto_approve ? 1 : 0,
         retention_days: Number(settings.retention_days || 0),
         commands_per_call: Math.min(100, Math.max(1, Number(settings.commands_per_call || 10))),
+        // A terminal gone quiet: the bell notice always; an SMS to these numbers when on.
+        offline_alert_sms: settings.offline_alert_sms ? 1 : 0,
+        offline_alert_mobile: String(settings.offline_alert_mobile || ''),
       });
 
       if (response?.data?.success === false) {
@@ -1043,6 +1050,28 @@ const AttendanceDevices = ({ user }: any) => {
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     {t('hrmDevices.retentionHint')}
                   </p>
+                </div>
+
+                <div className="border border-[rgb(var(--c-border))] p-3">
+                  <FormToggleField
+                    label={t('hrmDevices.offlineAlertSms')}
+                    checked={Boolean(settings.offline_alert_sms)}
+                    onChange={(checked) => setSettings((prev: any) => ({ ...prev, offline_alert_sms: checked }))}
+                    className=""
+                  />
+                  <div className="mt-2">
+                    <InputElement
+                      id="offline_alert_mobile"
+                      name="offline_alert_mobile"
+                      label={t('hrmDevices.offlineAlertMobile')}
+                      type="text"
+                      placeholder="01712345678, 01911111111"
+                      value={String(settings.offline_alert_mobile ?? '')}
+                      onChange={(event: any) => setSettings((prev: any) => ({ ...prev, offline_alert_mobile: event.target.value }))}
+                      className="w-full"
+                    />
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('hrmDevices.offlineAlertHint')}</p>
                 </div>
 
                 <div className="border border-[rgb(var(--c-border))] p-3">
@@ -1641,131 +1670,101 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'status',
                 header: t('attendanceDevice.status'),
-                render: (r: any) => (
-                  <span
-                    className={`text-xs font-semibold ${
-                      r.status === 'both'
-                        ? 'text-success'
-                        : r.status === 'software'
-                          ? 'text-warning'
-                          : r.status === 'nocode'
-                            ? 'text-slate-500 dark:text-slate-400'
-                            : r.status === 'left'
-                              ? 'text-red-700 dark:text-red-400'
-                              : r.status === 'removing'
-                                ? 'italic text-slate-500 dark:text-slate-400'
-                              : 'text-danger'
-                    }`}
-                  >
-                    {r.status === 'nocode' && Number(r.pending?.kept_off) === 1
-                      ? t('attendanceDevice.keptOff')
-                      : t(`attendanceDevice.filter_${r.status}`)}
-                  </span>
-                ),
+                width: 140,
+                // A badge in the same colour as its filter tab above, dot included, so a
+                // row reads the same as the tab it is counted under (owner, 30 Dec 2026).
+                render: (r: any) => {
+                  const tone: Record<string, { badge: string; dot: string }> = {
+                    both: { badge: 'bg-emerald-50 text-emerald-700 ring-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300', dot: 'bg-emerald-500' },
+                    software: { badge: 'bg-amber-50 text-amber-800 ring-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300', dot: 'bg-amber-500' },
+                    nocode: { badge: 'bg-slate-100 text-slate-700 ring-slate-400/40 dark:bg-slate-500/20 dark:text-slate-200', dot: 'bg-slate-400' },
+                    device: { badge: 'bg-rose-50 text-rose-700 ring-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300', dot: 'bg-rose-500' },
+                    left: { badge: 'bg-red-50 text-red-800 ring-red-700/30 dark:bg-red-700/20 dark:text-red-300', dot: 'bg-red-700' },
+                    removing: { badge: 'bg-slate-100 text-slate-600 italic ring-slate-400/40 dark:bg-slate-500/20 dark:text-slate-300', dot: 'bg-slate-400 animate-pulse' },
+                  };
+                  const look = tone[r.status] ?? tone.nocode;
+                  return (
+                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${look.badge}`}>
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${look.dot}`} />
+                      {r.status === 'nocode' && Number(r.pending?.kept_off) === 1
+                        ? t('attendanceDevice.keptOff')
+                        : t(`attendanceDevice.filter_${r.status}`)}
+                    </span>
+                  );
+                },
               },
               {
                 key: 'actions',
                 header: t('hrmDevices.action'),
                 headerClass: 'text-center',
                 cellClass: 'text-center',
+                // The widest a row gets: one worded button and the ⋯ chip.
+                width: 150,
                 render: (r: any) => {
-                  // ONE primary action per row, chosen by status; the rest sit behind ⋯ and open
-                  // inline in the cell (a floating menu would be clipped by the table's scroll box).
-                  const key = r.mapping ? `m${r.code}` : r.pending ? `e${r.pending.employee_id}` : `d${r.code}`;
-                  const open = openRowMenu === key;
+                  // ONE worded button when the row needs something done, chosen by status;
+                  // a row that is ready shows none (Status already says "On both").
+                  // Everything else is in the shared ⋯ list, which floats over the table
+                  // instead of opening inside the row, so the rows never jump (owner, 30 Dec 2026).
+                  const doButton = (tone: 'primary' | 'success' | 'danger', Icon: React.ComponentType<{ className?: string }>, label: string, title: string, onClick: () => void, busy = false) => (
+                    <button
+                      type="button"
+                      onClick={onClick}
+                      disabled={busy}
+                      className={`${rowActionClass(tone, 'rounded')} inline-flex h-8 items-center gap-1.5 whitespace-nowrap`}
+                      title={title}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      {label}
+                    </button>
+                  );
                   const primary =
                     r.status === 'removing' ? (
                       <span className="text-xs italic text-slate-500 dark:text-slate-400" title={t('attendanceDevice.removingTitle')}>
                         {t('attendanceDevice.removingWait')}
                       </span>
                     ) : r.status === 'left' ? (
-                      <button
-                        type="button"
-                        onClick={() => queueCommand('delete_user', r.code)}
-                        disabled={commandSaving === 'delete_user'}
-                        className={rowActionClass('danger', 'rounded')}
-                        title={t('attendanceDevice.removeLeftTitle')}
-                      >
-                        {t('attendanceDevice.remove')}
-                      </button>
+                      doButton('danger', FiUserX, t('attendanceDevice.remove'), t('attendanceDevice.removeLeftTitle'), () => queueCommand('delete_user', r.code), commandSaving === 'delete_user')
                     ) : r.status === 'nocode' ? (
-                      <button
-                        type="button"
-                        onClick={() => mapRow(r.pending)}
-                        disabled={commandSaving === `map_${r.pending.employee_id}`}
-                        className={rowActionClass('primary', 'rounded')}
-                        title={t('attendanceDevice.mapRowTitle')}
-                      >
-                        {t('attendanceDevice.useCode')}
-                      </button>
+                      doButton('primary', FiLink, t('attendanceDevice.useCode'), t('attendanceDevice.mapRowTitle'), () => mapRow(r.pending), commandSaving === `map_${r.pending.employee_id}`)
                     ) : r.status === 'software' ? (
-                      <button
-                        type="button"
-                        onClick={() => queueCommand('send_user', r.code)}
-                        disabled={commandSaving === 'send_user'}
-                        className={rowActionClass('success', 'rounded')}
-                        title={t('attendanceDevice.sendTitle')}
-                      >
-                        {t('attendanceDevice.send')}
-                      </button>
+                      doButton('success', FiUpload, t('attendanceDevice.send'), t('attendanceDevice.sendTitle'), () => queueCommand('send_user', r.code), commandSaving === 'send_user')
                     ) : r.status === 'device' ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMappingCode(r.code);
-                          setShowManual(true);
-                        }}
-                        className={rowActionClass('primary', 'rounded')}
-                        title={t('attendanceDevice.useCodeTitle')}
-                      >
-                        {t('attendanceDevice.useCode')}
-                      </button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
-                        <FiCheck /> {t('attendanceDevice.ready')}
-                      </span>
-                    );
+                      doButton('primary', FiLink, t('attendanceDevice.useCode'), t('attendanceDevice.useCodeTitle'), () => {
+                        setMappingCode(r.code);
+                        setShowManual(true);
+                      })
+                    ) : null;
 
                   const more: React.ReactNode[] = [];
                   if (r.mapping) {
                     more.push(
-                      <button key="edit" type="button" onClick={() => { startEditMapping(r.mapping); setShowManual(true); }}
-                        className={rowActionClass('default', 'rounded')} title={t('hrmDevices.editMappingTitle')}>{t('hrmDevices.edit')}</button>,
-                      <button key="copy" type="button" onClick={() => copyMapping(r.mapping)}
-                        className={rowActionClass('primary', 'rounded')} title={t('hrmDevices.copyTitle')}>{t('hrmDevices.copy')}</button>,
+                      <RowMenuItem key="edit" icon={FiEdit2} tone="warning" label={t('hrmDevices.edit')} title={t('hrmDevices.editMappingTitle')}
+                        onClick={() => { startEditMapping(r.mapping); setShowManual(true); }} />,
+                      <RowMenuItem key="copy" icon={FiCopy} tone="primary" label={t('hrmDevices.copy')} title={t('hrmDevices.copyTitle')}
+                        onClick={() => copyMapping(r.mapping)} />,
                     );
                     if (r.status === 'both') {
                       more.push(
-                        <button key="resend" type="button" onClick={() => queueCommand('send_user', r.code)} disabled={commandSaving === 'send_user'}
-                          className={rowActionClass('success', 'rounded')} title={t('attendanceDevice.sendTitle')}>{t('attendanceDevice.sendAgain')}</button>,
+                        <RowMenuItem key="resend" icon={FiUpload} tone="success" label={t('attendanceDevice.sendAgain')} title={t('attendanceDevice.sendTitle')}
+                          disabled={commandSaving === 'send_user'} onClick={() => queueCommand('send_user', r.code)} />,
                       );
                     }
                     more.push(
-                      <button key="unmap" type="button" onClick={() => removeMapping(r.mapping)}
-                        className={rowActionClass('danger', 'rounded')} title={t('hrmDevices.unmapTitle')}>{t('hrmDevices.unmap')}</button>,
+                      <RowMenuItem key="unmap" icon={FiSlash} tone="danger" label={t('hrmDevices.unmap')} title={t('hrmDevices.unmapTitle')}
+                        onClick={() => removeMapping(r.mapping)} />,
                     );
                   }
                   if (r.status === 'both' || r.status === 'device') {
                     more.push(
-                      <button key="del" type="button" onClick={() => queueCommand('delete_user', r.code)} disabled={commandSaving === 'delete_user'}
-                        className={rowActionClass('default', 'rounded')} title={t('hrmDevices.deleteOnDeviceTitle')}>{t('hrmDevices.deleteOnDevice')}</button>,
+                      <RowMenuItem key="del" icon={FiTrash2} tone="danger" label={t('hrmDevices.deleteOnDevice')} title={t('hrmDevices.deleteOnDeviceTitle')}
+                        disabled={commandSaving === 'delete_user'} onClick={() => queueCommand('delete_user', r.code)} />,
                     );
                   }
 
                   return (
-                    <div className="flex flex-wrap items-center justify-center gap-1">
+                    <div className="flex flex-nowrap items-center justify-center gap-2">
                       {primary}
-                      {more.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setOpenRowMenu(open ? '' : key)}
-                          className={`${ICON_BUTTON_QUIET} h-7 w-7 rounded border border-[rgb(var(--c-border))]`}
-                          title={t('attendanceDevice.more')}
-                        >
-                          <FiMoreHorizontal />
-                        </button>
-                      )}
-                      {open && more}
+                      <RowActions>{more}</RowActions>
                     </div>
                   );
                 },

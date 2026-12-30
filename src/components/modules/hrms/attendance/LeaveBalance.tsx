@@ -1,5 +1,6 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
+import EarnedLeavePanel from './EarnedLeavePanel';
 import { FiRefreshCcw, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
@@ -85,6 +86,9 @@ const LeaveBalance = ({ user }: any) => {
     <div>
       <HelmetTitle title={t('leaveBalance.title')} />
       {loading && <Loader />}
+
+      {/* Earned leave under the Labour Act, for the year and branch chosen below. */}
+      <EarnedLeavePanel year={filters.year} branchId={String(filters.branch_id || '')} onApplied={() => load()} />
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 lg:grid-cols-6">
         <InputElement name="year" type="number" label={t('uiLabel.Year')} value={filters.year} onChange={handleChange} />

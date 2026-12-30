@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import StatusBadge from '../../../utils/others/StatusBadge';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -77,9 +78,7 @@ const Grades = () => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <span className={Number(row.status) === 1 ? 'text-green-700' : 'text-red-700'}>
-          {Number(row.status) === 1 ? t('grade.active') : t('grade.inactive')}
-        </span>
+        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? t('grade.active') : t('grade.inactive')}</StatusBadge>
       ),
     },
     {
@@ -139,7 +138,7 @@ const Grades = () => {
 
       <div className="relative overflow-x-auto">
         {loading && <Loader />}
-        <Table columns={columns} data={rows} />
+        <Table columns={columns} data={rows} noDataMessage={t('common:hrmEmpty.grades')} />
         {totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} handlePageChange={setPage} />
         )}

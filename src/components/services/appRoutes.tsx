@@ -502,7 +502,13 @@ const ROUTES = {
   real_estate_project_summary_report: '/real-estate/project-summary-report',
   
   // HRM
+  hrms_dashboard: '/hrms/dashboard',
   hrms_employee_list: '/hrms/employees',
+  hrms_employee_profile: '/hrms/employee/profile/:id',
+  hrms_employee_letters: '/hrms/employee/letters/:id',
+  hrms_separation_list: '/hrms/separations',
+  hrms_separation_new: '/hrms/separation/new',
+  hrms_separation_edit: '/hrms/separation/:id',
   hrms_employee_add: '/hrms/employee/add', 
   hrms_employee_import: '/hrms/employee/import',
   hrms_employee_edit: '/hrms/employee/edit/:id', 

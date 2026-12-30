@@ -3448,12 +3448,32 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </li>
                           ))}
                           {hasPermission(permissions, 'employee.view') && (
+                            <li style={subSlot('hrm', 'hrms_dashboard')}>
+                              <NavLink
+                                to="/hrms/dashboard"
+                                className={subMenuLinkClass}
+                              >
+                                {ml("HRM Dashboard")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'employee.view') && (
                             <li style={subSlot('hrm', 'hrms/employees')}>
                               <NavLink
                                 to="/hrms/employees"
                                 className={subMenuLinkClass}
                               >
                                 {ml("Employees")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'employee.view') && (
+                            <li style={subSlot('hrm', 'hrms_separation_list')}>
+                              <NavLink
+                                to="/hrms/separations"
+                                className={() => subMenuLinkClass({ isActive: pathname.startsWith('/hrms/separation') })}
+                              >
+                                {ml("Separation")}
                               </NavLink>
                             </li>
                           )}

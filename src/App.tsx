@@ -149,6 +149,11 @@ import ChangeHistory from './components/modules/history/ChangeHistory';
 import EmployeeCreate from './components/modules/hrms/employee/EmployeeCreate';
 import Employees from './components/modules/hrms/employee/Employees';
 import EmployeeImport from './components/modules/hrms/employee/EmployeeImport';
+import HrmDashboard from './components/modules/hrms/dashboard/HrmDashboard';
+import EmployeeProfile from './components/modules/hrms/employee/EmployeeProfile';
+import Separations from './components/modules/hrms/separation/Separations';
+import SeparationForm from './components/modules/hrms/separation/SeparationForm';
+import EmployeeLetters from './components/modules/hrms/employee/EmployeeLetters';
 import EmployeeEdit from './components/modules/hrms/employee/EmployeeEdit';
 import DesignationLevels from './components/modules/hrms/designation-level/DesignationLevels';
 import AddDesignationLevel from './components/modules/hrms/designation-level/AddDesignationLevel';
@@ -1997,6 +2002,12 @@ function App() {
               <Route path={routes.hrms_employee_add} element={<EmployeeCreate user={me} />} />
               <Route path={routes.hrms_employee_list} element={<Employees user={me} />} />
               <Route path={routes.hrms_employee_import} element={<EmployeeImport user={me} />} />
+              <Route path={routes.hrms_dashboard} element={<HrmDashboard user={me} />} />
+              <Route path={routes.hrms_employee_profile} element={<EmployeeProfile user={me} />} />
+              <Route path={routes.hrms_employee_letters} element={<EmployeeLetters user={me} />} />
+              <Route path={routes.hrms_separation_list} element={<Separations user={me} />} />
+              <Route path={routes.hrms_separation_new} element={<SeparationForm user={me} />} />
+              <Route path={routes.hrms_separation_edit} element={<SeparationForm user={me} />} />
               </Route>
               {/* Designations: the two lists as tabs; their New/Edit forms stay full-page. */}
               <Route element={<RouteTabs tabs={DESIGNATION_TABS} />}>

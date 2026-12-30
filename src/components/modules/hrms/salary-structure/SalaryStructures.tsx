@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import StatusBadge from '../../../utils/others/StatusBadge';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -132,13 +133,7 @@ const SalaryStructures = () => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <span
-          className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
-            Number(row.status) === 1 ? 'text-green-700' : 'text-red-700'
-          }`}
-        >
-          {Number(row.status) === 1 ? k('active') : k('inactive')}
-        </span>
+        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? k('active') : k('inactive')}</StatusBadge>
       ),
     },
     {
@@ -191,7 +186,7 @@ const SalaryStructures = () => {
 
       <div className="relative overflow-x-auto">
         {structureState?.isLoading && <Loader />}
-        <Table columns={columns} data={tableData} />
+        <Table columns={columns} data={tableData} noDataMessage={t('common:hrmEmpty.structures')} />
         {totalPages > 1 && (
           <Pagination
             currentPage={currentPage}
