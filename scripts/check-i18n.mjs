@@ -206,8 +206,10 @@ if (report.length) {
   }
 }
 
-// য় ড় ঢ় must be the single letters, never base + nukta (U+09BC): the split
-// form looks the same but breaks search and some fonts.
+// The forms that draw right in the app's font stack (Satoshi, NikoshBAN),
+// checked on screen (owner, 31 Dec 2026): ya-nukta is U+09AF U+09BC -- the
+// single U+09DF loses its dot; rra / rha are the single U+09DC / U+09DD.
+// So: no single U+09DF, and no nukta (U+09BC) after anything but U+09AF.
 const NUKTA_EXT = /\.(tsx?|jsx?|json)$/i;
 const scanNukta = (directory) => {
   if (!fs.existsSync(directory)) return;
@@ -215,8 +217,8 @@ const scanNukta = (directory) => {
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) scanNukta(full);
     else if (NUKTA_EXT.test(entry.name)) {
-      const count = (fs.readFileSync(full, 'utf8').match(new RegExp('\\u09BC', 'g')) || []).length;
-      if (count) fail(`${path.relative(root, full)}: ${count}টি ভাঙা য়/ড়/ঢ় (U+09BC) — একক অক্ষর লিখুন`);
+      const count = (fs.readFileSync(full, 'utf8').match(/\u09DF|[^\u09AF]\u09BC/g) || []).length;
+      if (count) fail(`${path.relative(root, full)}: ${count}টি ভুল য়/ড়/ঢ় — য় = য + নুকতা, ড় ঢ় = একক অক্ষর`);
     }
   }
 };

@@ -7849,6 +7849,7 @@
     "cancelKeep": "Keep it"
   },
   "attendanceDevice": {
+    "loading": "Loading…",
     "sendToDevice": "Send to Device",
     "sendTitle": "Create this user on the terminal with ID, name and card — then take the face on the terminal",
     "fetchUsers": "Fetch Users",

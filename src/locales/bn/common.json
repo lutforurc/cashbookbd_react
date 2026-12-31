@@ -7860,6 +7860,7 @@
     "cancelKeep": "রেখে দিন"
   },
   "attendanceDevice": {
+    "loading": "লোড হচ্ছে…",
     "sendToDevice": "মেশিনে পাঠান",
     "sendTitle": "আইডি, নাম ও কার্ডসহ এই ইউজার মেশিনে তৈরি হবে — মুখ মেশিনেই নিতে হবে",
     "fetchUsers": "ইউজার তালিকা আনুন",
@@ -10499,7 +10500,7 @@
     "missingMobile": "মোবাইল",
     "missingDob": "জন্মতারিখ",
     "missingColumn": "যে তথ্য বাকি",
-    "missingSaved": "{{field}} সেভ হয়েছে",
+    "missingSaved": "{{field}} সেভ হয়েছে",
     "action": "অ্যাকশন",
     "rowsPerPage": "প্রতি পৃষ্ঠায় সারি",
     "slNo": "ক্রম নং",
@@ -12197,8 +12198,8 @@
     "amr_approvedLocked": "অনুমোদিত হাজিরা পরিবর্তন করা যায় না",
     "amr_branchLine": "শাখা: {{branch}}",
     "amr_clickToUpdate": "ম্যানুয়াল হাজিরা হালনাগাদ করতে ক্লিক করুন",
-    "amr_manualEntry": "ম্যানুয়াল এন্ট্রি",
-    "amr_enteredBy": "দিয়েছেন",
+    "amr_manualEntry": "ম্যানুয়াল এন্ট্রি",
+    "amr_enteredBy": "দিয়েছেন",
     "amr_changedBy": "শেষ বদলেছেন",
     "amr_entryNotFound": "এই ঘরের ম্যানুয়াল হাজিরা এন্ট্রি পাওয়া যায়নি",
     "amr_excelLegend": "✓ উপস্থিত   ! দেরি   ✕ অনুপস্থিত   ½ অর্ধদিবস   L ছুটি   H ছুটির দিন   W সাপ্তাহিক ছুটি",

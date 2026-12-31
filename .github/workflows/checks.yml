@@ -15,6 +15,9 @@ name: Checks
 
 on:
   push:
+    # Not on react-live: a push there runs only the live deploy (owner, 31 Dec 2026).
+    branches-ignore:
+      - react-live
   pull_request:
   workflow_dispatch:
 
