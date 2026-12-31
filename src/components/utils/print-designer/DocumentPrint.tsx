@@ -439,20 +439,16 @@ export const composedLineIndexes = (row: any, column: TableColumn): number[] => 
   return out;
 };
 
-const PAPER_COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.className]));
-
 /**
- * The class each written line of a composed cell prints in: its colour and
- * bold, on every paper (owner, 2026-12-29). Null when it has neither.
+ * The class each written line of a composed cell prints in: bold only.
+ *
+ * ⚠️ PAPER IS BLACK (owner, 31 Dec 2026). A line's colour (lineColors) is for
+ * the screen; on paper every line prints black, as most of these go to a laser
+ * printer. Bold still prints. Null when no line is bold.
  */
 export const paperLineClasses = (row: any, column: TableColumn): string[] | null => {
-  const colors = column.lineColors;
-  if (!colors?.some(Boolean) && !column.lineBold?.some(Boolean)) return null;
-  return composedLineIndexes(row, column).map((at) =>
-    [PAPER_COLOR_CLASS.get(colors?.[at] ?? '') ?? '', column.lineBold?.[at] ? 'font-bold' : '']
-      .filter(Boolean)
-      .join(' '),
-  );
+  if (!column.lineBold?.some(Boolean)) return null;
+  return composedLineIndexes(row, column).map((at) => (column.lineBold?.[at] ? 'font-bold' : ''));
 };
 
 /**
@@ -464,14 +460,20 @@ export const paperLineClasses = (row: any, column: TableColumn): string[] | null
  */
 export const LIST_STYLE_ROWS = 3;
 
-/** The classes of a list cell, index for index with its ruledLines (a stand-in null gets ''). */
-export const listLineClasses = (column: TableColumn, ruledLines: Array<string | null>): string[] | null => {
-  if (!column.lineColors?.some(Boolean) && !column.lineBold?.some(Boolean)) return null;
+const SCREEN_COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.className]));
+
+/**
+ * The classes of a list cell, index for index with its ruledLines (a stand-in
+ * null gets ''). Colour only with [onScreen]: paper is black, as paperLineClasses.
+ */
+export const listLineClasses = (column: TableColumn, ruledLines: Array<string | null>, onScreen = false): string[] | null => {
+  const colors = onScreen ? column.lineColors : undefined;
+  if (!colors?.some(Boolean) && !column.lineBold?.some(Boolean)) return null;
   let written = 0;
   return ruledLines.map((line) => {
     if (line === null) return '';
     const at = Math.min(written++, LIST_STYLE_ROWS - 1);
-    return [PAPER_COLOR_CLASS.get(column.lineColors?.[at] ?? '') ?? '', column.lineBold?.[at] ? 'font-bold' : '']
+    return [SCREEN_COLOR_CLASS.get(colors?.[at] ?? '') ?? '', column.lineBold?.[at] ? 'font-bold' : '']
       .filter(Boolean)
       .join(' ');
   });

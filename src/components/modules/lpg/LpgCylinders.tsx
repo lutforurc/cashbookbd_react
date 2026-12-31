@@ -1,3 +1,4 @@
+import { toLocalDigits } from '../../../i18n/mapper';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -58,11 +59,7 @@ const EMPTY_FORM = {
 };
 
 /** "12 Kg" -> "১২ কেজি", as the server makes it. */
-const sizeBangla = (size: string) =>
-  size
-    .trim()
-    .replace(/\s*kgs?\b/i, ' কেজি')
-    .replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+const sizeBangla = (size: string) => toLocalDigits(size.trim().replace(/\s*kgs?\b/i, ' কেজি'), 'bn');
 
 const nameOf = (row: any) => row?.name ?? row?.title ?? '';
 

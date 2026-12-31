@@ -28,7 +28,7 @@ import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { defaultTemplate, normalizeTemplate } from '../../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
-import { BANGLA_MONTHS } from '../../../../i18n/mapper';
+import { BANGLA_MONTHS, toLocalDigits } from '../../../../i18n/mapper';
 import { wageMoney } from '../../../utils/print-designer/papers/wageSheetPapers';
 
 /**
@@ -55,7 +55,8 @@ const withHeadCount = (template: PrintTemplate): PrintTemplate => ({
   ),
 });
 
-const bn = (text: string | number) => String(text).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
+// The app's rule: an English word (a voucher "JV-0012") keeps its digits.
+const bn = (text: string | number) => toLocalDigits(String(text), 'bn');
 const taka = (value: number) => bn(wageMoney(value) === '-' ? '0' : wageMoney(value));
 
 /** What the sheet says about itself besides its rows: attendance, the month's lock, the vouchers. */

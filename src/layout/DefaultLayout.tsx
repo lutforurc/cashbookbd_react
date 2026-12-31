@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header/index';
 import Sidebar from '../components/Sidebar/index';
 import TopbarMenu from '../components/TopbarMenu';
@@ -128,7 +128,10 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
                   <ModuleOffPanel title={moduleOff.title} />
                 ) : (
                   <ErrorBoundary key={location.pathname}>
-                    <Outlet />
+                    {/* Screens load when first opened (App.tsx lazy): the sidebar and header stay meanwhile. */}
+                    <Suspense fallback={<Loader />}>
+                      <Outlet />
+                    </Suspense>
                   </ErrorBoundary>
                 )}
               </HelpProvider>

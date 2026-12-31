@@ -1,3 +1,4 @@
+import { toLocalDigits } from '../../../../i18n/mapper';
 /**
  * The words printed ON the ID card.
  *
@@ -53,12 +54,13 @@ export const CARD_LABELS = {
   },
 } as const;
 
-const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
-
-/** ASCII digits to Bangla on a Bangla card; untouched on an English one. */
+/**
+ * ASCII digits to Bangla on a Bangla card; untouched on an English one. The
+ * app's own rule (toLocalDigits): an English code such as "EMP-001" keeps its digits.
+ */
 export const cardDigits = (value: unknown, lang: CardLang): string => {
   const text = value === null || value === undefined ? '' : String(value);
-  return lang === 'bn' ? text.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]) : text;
+  return toLocalDigits(text, lang === 'bn' ? 'bn' : 'en');
 };
 
 /** The Bangla field when the card is Bangla and it is filled, else the English one. */

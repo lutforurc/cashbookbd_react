@@ -34,6 +34,10 @@ export const useLocalDigits = (ref: RefObject<HTMLElement | null>, on: boolean) 
       const value = text.nodeValue || '';
       if (!/[0-9]/.test(value)) return;
       const local = toLocalDigits(value, 'local');
+      // ⚠️ Nothing to change, nothing written: English left as it is ("SenseFace
+      // 7B") keeps Latin digits, and writing the same text back is itself a
+      // mutation -- the observer would answer it forever and freeze the page.
+      if (local === value) return;
       text.__latin = value;
       text.__local = local;
       if (text.__uiLabelTranslated === value) text.__uiLabelTranslated = local;

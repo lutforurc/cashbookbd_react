@@ -119,6 +119,8 @@ const SalaryComponents = () => {
     {
       key: 'serial_no',
       header: t('hrmSalaryComp.sl'),
+      // Short columns fixed narrow; pay head and calculation take the rest (owner, 31 Dec 2026).
+      width: 56,
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
@@ -137,6 +139,7 @@ const SalaryComponents = () => {
     {
       key: 'code',
       header: t('hrmSalaryComp.code'),
+      width: 110,
       render: (row: any) => (
         <span className="font-mono text-xs text-slate-600 dark:text-slate-300">{row.code}</span>
       ),
@@ -144,6 +147,7 @@ const SalaryComponents = () => {
     {
       key: 'component_type',
       header: t('hrmSalaryComp.type'),
+      width: 110,
       render: (row: any) => typeLabel(t, row.component_type),
     },
     {
@@ -154,6 +158,7 @@ const SalaryComponents = () => {
     {
       key: 'prorate',
       header: t('hrmSalaryComp.prorate'),
+      width: 90,
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (Number(row.prorate) === 1 ? t('hrmSalaryComp.yes') : '-'),
@@ -161,12 +166,14 @@ const SalaryComponents = () => {
     {
       key: 'sort_order',
       header: t('hrmSalaryComp.order'),
-      headerClass: 'text-right',
-      cellClass: 'text-right',
+      width: 70,
+      headerClass: 'text-center',
+      cellClass: 'text-center',
     },
     {
       key: 'status',
       header: t('hrmSalaryComp.status'),
+      width: 100,
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

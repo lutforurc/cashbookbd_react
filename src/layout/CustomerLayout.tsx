@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Outlet, useLocation, Navigate } from "react-router-dom";
 import ROUTES from "../components/services/appRoutes";
@@ -50,7 +50,9 @@ const CustomerLayout: React.FC = () => {
           {/* <Header /> */}
           <main>
             <div className="mx-auto">
-              <Outlet />
+              <Suspense fallback={<Loader />}>
+                <Outlet />
+              </Suspense>
             </div>
           </main>
         </div>

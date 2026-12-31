@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import Loader from '../../../common/Loader';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FiRotateCcw } from 'react-icons/fi';
@@ -242,7 +243,10 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
           </button>
         )}
       </nav>
-      <Outlet />
+      {/* The tabs stay while the chosen tab's screen loads (App.tsx lazy). */}
+      <Suspense fallback={<Loader />}>
+        <Outlet />
+      </Suspense>
     </>
   );
 };

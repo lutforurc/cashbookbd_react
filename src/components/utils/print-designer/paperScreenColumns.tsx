@@ -92,7 +92,7 @@ const COLOR_CLASS = new Map(SCREEN_LINE_COLORS.map((color) => [color.key, color.
 /**
  * The colour of each written line of a composed cell, IN ORDER -- index for
  * index with what composeProduct writes -- from the column's per-pattern-line
- * colours (TableColumn.lineColors) and bold; the paper prints the same (paperLineClasses).
+ * colours (TableColumn.lineColors) and bold; the paper prints the bold only, in black (paperLineClasses).
  *
  * ⚠️ BY POSITION, NOT BY TEXT. Each pattern line is written out for the row on
  * its own (a list token gives several lines, an empty optional line none) and
@@ -172,7 +172,7 @@ export const paperToScreenColumns = (paper: PrintTemplate, options: Options): an
           composed && ruledLines === composed
             ? lineColorList(row, column)
             : !composed && ruledLines
-              ? listLineClasses(column, ruledLines)
+              ? listLineClasses(column, ruledLines, true)
               : null;
         const lineNode = (line: string, key: React.Key, className = '', at = 0) => {
           const open = options.linkFor?.(data, row, line, column);

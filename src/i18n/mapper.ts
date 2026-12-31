@@ -18,9 +18,30 @@
  */
 const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯';
 
-/** Digits as the screen writes them: "ডিসেম্বর 2026" -> "ডিসেম্বর ২০২৬". */
-export const toLocalDigits = (text: string, lang?: string | null): string =>
-  !lang || lang === 'en' ? text : text.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)]);
+const BENGALI = /[\u0980-\u09FF]/;
+const LATIN = /[A-Za-z]/;
+/** AM / PM ride with a time, not a word: "09:05 AM" stays a time to convert. */
+const TIME_MARK = /\b[AaPp]\.?[Mm]\.?(?![A-Za-z])/g;
+const toBangla = (run: string) => run.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)]);
+
+/**
+ * Digits as the screen writes them: "ডিসেম্বর 2026" -> "ডিসেম্বর ২০২৬".
+ *
+ * ⚠️ ONLY WHAT IS BANGLA GETS BANGLA DIGITS (owner, 31 Dec 2026). Text the
+ * dictionary left in English -- a device "SenseFace 7B - Main Gate", a serial
+ * "VJE42549000073" -- keeps its digits: half-Bangla English reads worse than
+ * English. So:
+ *   - English letters and no Bangla letter: the text stays as it is;
+ *   - otherwise every digit turns, except one inside a word that has English
+ *     letters ("৫ জন SenseFace 7B-এ" keeps the 7B).
+ * Plain figures, dates and times (no letters, or only AM/PM) still turn.
+ */
+export const toLocalDigits = (text: string, lang?: string | null): string => {
+  if (!lang || lang === 'en' || !/[0-9]/.test(text)) return text;
+  const letters = text.replace(TIME_MARK, '');
+  if (LATIN.test(letters) && !BENGALI.test(letters)) return text;
+  return text.replace(/[A-Za-z0-9]+/g, (word) => (LATIN.test(word.replace(TIME_MARK, '')) ? word : toBangla(word)));
+};
 
 export const BANGLA_MONTHS = [
   'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
