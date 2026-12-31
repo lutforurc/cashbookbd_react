@@ -1594,7 +1594,7 @@ const AttendanceDevices = ({ user }: any) => {
             {/* Status tabs: each status keeps its own colour (dot, count, and the active tint with an
                 underline), so the eye finds "what is left to do" without reading. Same height as the fields. */}
             <div className="flex min-w-0 flex-1 flex-wrap gap-px overflow-hidden rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-border))]">
-              {(['all', 'nocode', 'software', 'both', 'device', ...(memberCounts.left > 0 ? (['left'] as const) : []), ...(memberCounts.removing > 0 ? (['removing'] as const) : []), ...(memberCounts.face > 0 || memberCounts.noface > 0 ? (['face'] as const) : []), ...(memberCounts.noface > 0 ? (['noface'] as const) : [])] as const).map((key) => {
+              {(['all', 'both', ...(memberCounts.face > 0 || memberCounts.noface > 0 ? (['face'] as const) : []), ...(memberCounts.noface > 0 ? (['noface'] as const) : []), 'device', 'software', 'nocode', ...(memberCounts.left > 0 ? (['left'] as const) : []), ...(memberCounts.removing > 0 ? (['removing'] as const) : [])] as const).map((key) => {
                 const active = memberFilter === key;
                 const tone = {
                   all: { dot: 'bg-blue-500', on: 'bg-blue-50 text-blue-700 border-blue-500 dark:bg-blue-500/15 dark:text-blue-300', pill: 'bg-blue-500 text-white' },
@@ -1812,25 +1812,29 @@ const AttendanceDevices = ({ user }: any) => {
       {punchDevice && (
         <div id="device-panel" className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
 
+          {/* The date picker's own box is w-full, so each date is boxed to
+              md:w-44 here -- unboxed, From and To each took a whole line. */}
           <div className="mb-3 flex flex-wrap items-end gap-2">
-            <InputElement
-              id="punch_from"
-              name="punch_from"
-              label={t('uiLabel.From')}
-              type="date"
-              value={punchFrom}
-              onChange={(event: any) => setPunchFrom(event.target.value)}
-              className="w-full md:w-44"
-            />
-            <InputElement
-              id="punch_to"
-              name="punch_to"
-              label={t('uiLabel.To')}
-              type="date"
-              value={punchTo}
-              onChange={(event: any) => setPunchTo(event.target.value)}
-              className="w-full md:w-44"
-            />
+            <div className="w-full md:w-44">
+              <InputElement
+                id="punch_from"
+                name="punch_from"
+                label={t('uiLabel.From')}
+                type="date"
+                value={punchFrom}
+                onChange={(event: any) => setPunchFrom(event.target.value)}
+              />
+            </div>
+            <div className="w-full md:w-44">
+              <InputElement
+                id="punch_to"
+                name="punch_to"
+                label={t('uiLabel.To')}
+                type="date"
+                value={punchTo}
+                onChange={(event: any) => setPunchTo(event.target.value)}
+              />
+            </div>
             <Button
               type="button"
               onClick={() => loadPunches(punchDevice.id)}

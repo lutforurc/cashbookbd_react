@@ -15,7 +15,8 @@ const API_PATHS = ['/api', '/sanctum', '/images', '/company_image', '/emp_image'
 // `npm run dev:live` (owner, 31 Dec 2026): this local screen on the LIVE data of
 // my.cashbookbd.com. The live API refuses a localhost page (CORS), so the dev
 // server forwards those paths itself, as my.cashbookbd.com. `npm run dev` stays local.
-const LIVE_API = 'https://my.cashbookbd.com';
+// Another site: LIVE_API=https://ppd.cashbookbd.com npm run dev:live
+const LIVE_API = process.env.LIVE_API || 'https://my.cashbookbd.com';
 
 export default defineConfig(({ mode }) => ({
     plugins: [react(), tailwindcss()],

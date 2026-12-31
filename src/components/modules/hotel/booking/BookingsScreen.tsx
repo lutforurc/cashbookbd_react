@@ -868,175 +868,6 @@ const BookingsScreen = ({ user, settled = false }: any) => {
         ),
       },
       {
-        key: 'stay',
-        header: t('hotelUi.bookings.colBookingInfo'),
-        render: (row: any) =>
-          // ⚠️ A walk-in sale has no stay to show. Left to the arrow below it
-          // would read "27/08 → 27/08, 0 nights", which looks like a booking
-          // somebody got wrong rather than a meal somebody sold.
-
-          
-
-          row.booking_type === 'walk_in' ? (
-            
-            <div className="text-xs">
-              <div className="font-xs text-black dark:text-white">{formatDate(row.check_in_date)}</div>
-              <div className="text-gray-500 dark:text-gray-400">{t('hotelUi.bookings.walkInNoRoom')}</div>
-            </div>
-          ) : (
-            <div className="text-xs">
-              <div className="font-xs text-black dark:text-white">
-                { formatDate(row.check_in_date) } → { formatDate(row.check_out_date) }
-              </div>
-              {/* Nights, not days. The number the database worked out from the
-                  two dates, so the screen cannot disagree with the booking. */}
-              <div className="font-xs text-black dark:text-white">
-                {Number(row.nights) === 1 ? t('hotelUi.bookings.oneNight', { n: row.nights }) : t('hotelUi.bookings.nNights', { n: row.nights })} <span className="text-xs">({ t('hotelUi.bookings.bookedOn') } {formatDate(row.booking_date) })</span>
-              </div>
-            </div>
-          ),
-      },
-      {
-        key: 'stated_rooms',
-        header: t('hotelUi.bookings.colHolds'),
-        headerClass: 'text-left',
-        cellClass: 'text-left',
-        /**
-         * ⚠️ ROOMS AND SITTINGS SAID SEPARATELY. This column used to show
-         * stated_rooms, which counts a hall as one room -- so a wedding taking
-         * a community centre for three sittings read as "1 room", and nothing
-         * on the list said a hall was involved at all. The desk could not tell
-         * a hall booking from a room booking without opening it.
-         */
-        render: (row: any) => {
-          const rooms = Number(row.rooms_held ?? row.stated_rooms ?? 0);
-          const sittings = Number(row.sittings_held ?? 0);
-
-          // What was held and who it was held for, one under the other. Two
-          // columns for that was two glances at the same booking.
-          const guests = `${row.stated_adults ?? '-'}${
-            row.stated_children ? ` + ${row.stated_children}` : ''
-          }`;
-
-          return (
-            <span className="inline-flex flex-col items-left leading-tight">
-              {rooms ? (
-                <span className="text-black dark:text-white">
-                  {rooms} {rooms === 1 ? t('uiLabel.Room') : t('uiLabel.Rooms')}
-                </span>
-              ) : null}
-
-              {/* Guests belong to the rooms, so they sit under the rooms. */}
-              {rooms && Number(guests) > 0 ? (
-                <span
-                  className="text-xs text-gray-500 dark:text-gray-200"
-                  title={t('hotelUi.bookings.statedGuestsTitle')}
-                >
-                  {guests} {t('uiLabel.Guest')}
-                </span>
-              ) : null}
-
-              {/* A hall is the thing somebody scans this list for -- "have we
-                  got the centre on the 27th" -- so it is coloured rather than
-                  left as another number in a column of numbers. */}
-              {sittings ? (
-                <span className="text-xs font-medium text-primary dark:text-secondary">
-                  {sittings} {sittings === 1 ? t('hotelUi.bookings.hallRoom') : t('hotelUi.bookings.hallRooms')}
-                </span>
-              ) : null}
-
-              {/* A hall's own figure is its chairs, never the guest count. */}
-              {sittings && Number(row.hall_seats) > 0 ? (
-                <span className="text-xs text-gray-500 dark:text-gray-200" title={t('hotelUi.bookings.hallSeatsTitle')}>
-                  {t('hotelUi.bookings.nSeats', { n: row.hall_seats })}
-                </span>
-              ) : null}
-
-              {!rooms && !sittings ? <span className="text-black dark:text-white">-</span> : null}
-            </span>
-          );
-        },
-      },
-      {
-        key: 'status',
-        header: t('uiLabel.Status'),
-        headerClass: 'text-left',
-        cellClass: 'text-left',
-        render: (row: any) => {
-          const look = STATUS_LOOK[row.status];
-
-          // Who is actually in, next to the word for it. Counted from the guest
-          // rows, so it is the names the desk took -- not the number the
-          // telephone gave, which is the Guests column two along.
-          const arrived = Number(row.guests_count ?? 0);
-          const stated = Number(row.stated_adults ?? 0) + Number(row.stated_children ?? 0);
-
-          return (
-            <div className="flex w-28 flex-col items-stretch gap-0.5">
-              {/* ⚠️ ONE HEIGHT FOR EVERY CHIP, set here rather than left to
-                  what is inside it. Padded to fit its own text, a chip carrying
-                  a guest count "(3)" or a word that wraps came out taller than
-                  the one above it, and a column of badges that step up and down
-                  the page reads as a fault rather than a list. Fixed height,
-                  full width, the word centred in what is left. */}
-              <span
-                className={`inline-flex h-5.5 w-full items-center justify-center rounded border px-2 text-[0.65rem] font-semibold leading-none ${
-                  look?.className ?? ''
-                }`}
-              >
-                {look ? t(look.label) : (row.status ?? '').replace('_', ' ')}
-
-                {/* Drawn only once somebody has been named. "(0)" against a
-                    booking nobody has checked in yet says nothing the word
-                    beside it did not already say.
-
-                    ⚠️ It carries NO colour of its own. Inside the chip it
-                    inherits whatever that state is painted in -- violet on
-                    checked in, teal on checked out -- so it stays part of the
-                    chip in both themes. A fixed grey was legible on none of
-                    them: it read as a foreign mark dropped on the badge. */}
-                {arrived ? (
-                  <span
-                    className="ml-1 opacity-75"
-                    title={
-                      arrived === stated
-                        ? t('hotelUi.bookings.arrivedAll', { n: arrived })
-                        : t('hotelUi.bookings.arrivedDiffers', { n: arrived, stated })
-                    }
-                  >
-                    ({arrived})
-                  </span>
-                ) : null}
-              </span>
-
-              {/* What it is WAITING for, under what it is. A hold nobody chases
-                  expires, and a confirmed booking whose guests are at the desk
-                  needs somebody to press Check in -- neither is visible from
-                  the state alone. */}
-              {row.status === 'hold' ? <HoldDeadline until={row.hold_until} /> : null}
-
-              {/* A room given for nothing, said under the state. Amber, the
-                  colour of "worth a glance": occupied like any stay, earning
-                  nothing, and the desk scanning tonight's arrivals should know
-                  which guest is the owner's. */}
-              {row.stay_kind && row.stay_kind !== 'paid' ? (
-                <span
-                  className="text-[0.6rem] font-semibold text-amber-700 dark:text-amber-300"
-                  title={`${row.stay_kind === 'house_use' ? t('hotelUi.bookings.houseUseNotCharged') : t('hotelUi.bookings.complimentaryNotCharged')}${
-                    row.stay_kind_reason ? ` ${row.stay_kind_reason}` : ''
-                  }`}
-                >
-                  {row.stay_kind === 'house_use' ? t('hotelUi.bookings.houseUse') : t('hotelUi.bookings.complimentary')}
-                </span>
-              ) : null}
-              {/* {row.status === 'confirmed' ? (
-                <span className="text-[0.6rem] text-gray-400">nobody checked in</span>
-              ) : null} */}
-            </div>
-          );
-        },
-      },
-      {
         key: 'action',
         header: t('uiLabel.Action'),
         // Seven slots wide -- see the grid below: 7×1.5rem + 6×0.125rem gap = 11.25rem,
@@ -1224,6 +1055,175 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   </ActionIcon>
                 )}
               </span>
+            </div>
+          );
+        },
+      },
+      {
+        key: 'stay',
+        header: t('hotelUi.bookings.colBookingInfo'),
+        render: (row: any) =>
+          // ⚠️ A walk-in sale has no stay to show. Left to the arrow below it
+          // would read "27/08 → 27/08, 0 nights", which looks like a booking
+          // somebody got wrong rather than a meal somebody sold.
+
+          
+
+          row.booking_type === 'walk_in' ? (
+            
+            <div className="text-xs">
+              <div className="font-xs text-black dark:text-white">{formatDate(row.check_in_date)}</div>
+              <div className="text-gray-500 dark:text-gray-400">{t('hotelUi.bookings.walkInNoRoom')}</div>
+            </div>
+          ) : (
+            <div className="text-xs">
+              <div className="font-xs text-black dark:text-white">
+                { formatDate(row.check_in_date) } → { formatDate(row.check_out_date) }
+              </div>
+              {/* Nights, not days. The number the database worked out from the
+                  two dates, so the screen cannot disagree with the booking. */}
+              <div className="font-xs text-black dark:text-white">
+                {Number(row.nights) === 1 ? t('hotelUi.bookings.oneNight', { n: row.nights }) : t('hotelUi.bookings.nNights', { n: row.nights })} <span className="text-xs">({ t('hotelUi.bookings.bookedOn') } {formatDate(row.booking_date) })</span>
+              </div>
+            </div>
+          ),
+      },
+      {
+        key: 'stated_rooms',
+        header: t('hotelUi.bookings.colHolds'),
+        headerClass: 'text-left',
+        cellClass: 'text-left',
+        /**
+         * ⚠️ ROOMS AND SITTINGS SAID SEPARATELY. This column used to show
+         * stated_rooms, which counts a hall as one room -- so a wedding taking
+         * a community centre for three sittings read as "1 room", and nothing
+         * on the list said a hall was involved at all. The desk could not tell
+         * a hall booking from a room booking without opening it.
+         */
+        render: (row: any) => {
+          const rooms = Number(row.rooms_held ?? row.stated_rooms ?? 0);
+          const sittings = Number(row.sittings_held ?? 0);
+
+          // What was held and who it was held for, one under the other. Two
+          // columns for that was two glances at the same booking.
+          const guests = `${row.stated_adults ?? '-'}${
+            row.stated_children ? ` + ${row.stated_children}` : ''
+          }`;
+
+          return (
+            <span className="inline-flex flex-col items-left leading-tight">
+              {rooms ? (
+                <span className="text-black dark:text-white">
+                  {rooms} {rooms === 1 ? t('uiLabel.Room') : t('uiLabel.Rooms')}
+                </span>
+              ) : null}
+
+              {/* Guests belong to the rooms, so they sit under the rooms. */}
+              {rooms && Number(guests) > 0 ? (
+                <span
+                  className="text-xs text-gray-500 dark:text-gray-200"
+                  title={t('hotelUi.bookings.statedGuestsTitle')}
+                >
+                  {guests} {t('uiLabel.Guest')}
+                </span>
+              ) : null}
+
+              {/* A hall is the thing somebody scans this list for -- "have we
+                  got the centre on the 27th" -- so it is coloured rather than
+                  left as another number in a column of numbers. */}
+              {sittings ? (
+                <span className="text-xs font-medium text-primary dark:text-secondary">
+                  {sittings} {sittings === 1 ? t('hotelUi.bookings.hallRoom') : t('hotelUi.bookings.hallRooms')}
+                </span>
+              ) : null}
+
+              {/* A hall's own figure is its chairs, never the guest count. */}
+              {sittings && Number(row.hall_seats) > 0 ? (
+                <span className="text-xs text-gray-500 dark:text-gray-200" title={t('hotelUi.bookings.hallSeatsTitle')}>
+                  {t('hotelUi.bookings.nSeats', { n: row.hall_seats })}
+                </span>
+              ) : null}
+
+              {!rooms && !sittings ? <span className="text-black dark:text-white">-</span> : null}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'status',
+        header: t('uiLabel.Status'),
+        headerClass: 'text-left',
+        cellClass: 'text-left',
+        render: (row: any) => {
+          const look = STATUS_LOOK[row.status];
+
+          // Who is actually in, next to the word for it. Counted from the guest
+          // rows, so it is the names the desk took -- not the number the
+          // telephone gave, which is the Guests column two along.
+          const arrived = Number(row.guests_count ?? 0);
+          const stated = Number(row.stated_adults ?? 0) + Number(row.stated_children ?? 0);
+
+          return (
+            <div className="flex w-28 flex-col items-stretch gap-0.5">
+              {/* ⚠️ ONE HEIGHT FOR EVERY CHIP, set here rather than left to
+                  what is inside it. Padded to fit its own text, a chip carrying
+                  a guest count "(3)" or a word that wraps came out taller than
+                  the one above it, and a column of badges that step up and down
+                  the page reads as a fault rather than a list. Fixed height,
+                  full width, the word centred in what is left. */}
+              <span
+                className={`inline-flex h-5.5 w-full items-center justify-center rounded border px-2 text-[0.65rem] font-semibold leading-none ${
+                  look?.className ?? ''
+                }`}
+              >
+                {look ? t(look.label) : (row.status ?? '').replace('_', ' ')}
+
+                {/* Drawn only once somebody has been named. "(0)" against a
+                    booking nobody has checked in yet says nothing the word
+                    beside it did not already say.
+
+                    ⚠️ It carries NO colour of its own. Inside the chip it
+                    inherits whatever that state is painted in -- violet on
+                    checked in, teal on checked out -- so it stays part of the
+                    chip in both themes. A fixed grey was legible on none of
+                    them: it read as a foreign mark dropped on the badge. */}
+                {arrived ? (
+                  <span
+                    className="ml-1 opacity-75"
+                    title={
+                      arrived === stated
+                        ? t('hotelUi.bookings.arrivedAll', { n: arrived })
+                        : t('hotelUi.bookings.arrivedDiffers', { n: arrived, stated })
+                    }
+                  >
+                    ({arrived})
+                  </span>
+                ) : null}
+              </span>
+
+              {/* What it is WAITING for, under what it is. A hold nobody chases
+                  expires, and a confirmed booking whose guests are at the desk
+                  needs somebody to press Check in -- neither is visible from
+                  the state alone. */}
+              {row.status === 'hold' ? <HoldDeadline until={row.hold_until} /> : null}
+
+              {/* A room given for nothing, said under the state. Amber, the
+                  colour of "worth a glance": occupied like any stay, earning
+                  nothing, and the desk scanning tonight's arrivals should know
+                  which guest is the owner's. */}
+              {row.stay_kind && row.stay_kind !== 'paid' ? (
+                <span
+                  className="text-[0.6rem] font-semibold text-amber-700 dark:text-amber-300"
+                  title={`${row.stay_kind === 'house_use' ? t('hotelUi.bookings.houseUseNotCharged') : t('hotelUi.bookings.complimentaryNotCharged')}${
+                    row.stay_kind_reason ? ` ${row.stay_kind_reason}` : ''
+                  }`}
+                >
+                  {row.stay_kind === 'house_use' ? t('hotelUi.bookings.houseUse') : t('hotelUi.bookings.complimentary')}
+                </span>
+              ) : null}
+              {/* {row.status === 'confirmed' ? (
+                <span className="text-[0.6rem] text-gray-400">nobody checked in</span>
+              ) : null} */}
             </div>
           );
         },
