@@ -16133,6 +16133,7 @@
     "noneLate": "কেউ দেরি করেনি।",
     "lateBy": "{{n}} মিনিট দেরি",
     "notInYet": "এখনো আসেনি",
+    "loadingMore": "আরও লোড হচ্ছে…",
     "showingFirst": "{{total}} জনের মধ্যে {{n}} জন দেখানো হচ্ছে",
     "everyoneIn": "সবাই এসেছে।",
     "faces": "মুখ",

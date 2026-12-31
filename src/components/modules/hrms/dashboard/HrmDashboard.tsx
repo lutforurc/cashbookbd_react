@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -89,6 +89,11 @@ const HrmDashboard = ({ user }: any) => {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // "Not in yet" scrolls in batches of 20 (owner, 31 Dec 2026). shown = rows on
+  // screen, so the 1-minute refresh keeps them instead of falling back to 20.
+  const shown = useRef(20);
+  const moreBusy = useRef(false);
+  const [moreLoading, setMoreLoading] = useState(false);
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
@@ -101,9 +106,14 @@ const HrmDashboard = ({ user }: any) => {
   const load = useCallback(
     async (quiet = false) => {
       if (!branchId) return;
-      if (!quiet) setLoading(true);
+      if (!quiet) {
+        setLoading(true);
+        shown.current = 20;
+      }
       try {
-        const res = await httpService.get(API_HRMS_DASHBOARD_URL, { params: { branch_id: branchId, date } });
+        const res = await httpService.get(API_HRMS_DASHBOARD_URL, {
+          params: { branch_id: branchId, date, not_in_limit: shown.current },
+        });
         setData(res?.data?.data?.data ?? res?.data?.data ?? null);
         setFailed(false);
       } catch {
@@ -114,6 +124,36 @@ const HrmDashboard = ({ user }: any) => {
     },
     [branchId, date],
   );
+
+  const loadMore = async () => {
+    if (!data || moreBusy.current) return;
+    if (data.not_in.length >= data.totals.not_in + data.totals.absent) return;
+    moreBusy.current = true;
+    setMoreLoading(true);
+    try {
+      const res = await httpService.get(API_HRMS_DASHBOARD_URL, {
+        params: { branch_id: branchId, date, not_in_offset: data.not_in.length },
+      });
+      const rows: Person[] = (res?.data?.data?.data ?? res?.data?.data)?.not_in ?? [];
+      setData((prev) => {
+        if (!prev) return prev;
+        const have = new Set(prev.not_in.map((p) => p.id));
+        const not_in = [...prev.not_in, ...rows.filter((p) => !have.has(p.id))];
+        shown.current = Math.max(20, not_in.length);
+        return { ...prev, not_in };
+      });
+    } catch {
+      // The next scroll tries again.
+    } finally {
+      moreBusy.current = false;
+      setMoreLoading(false);
+    }
+  };
+
+  const onNotInScroll = (e: React.UIEvent<HTMLUListElement>) => {
+    const el = e.currentTarget;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) loadMore();
+  };
 
   useEffect(() => {
     load();
@@ -344,8 +384,9 @@ const HrmDashboard = ({ user }: any) => {
               {data.not_in.length === 0 ? (
                 <p className="p-4 text-sm text-emerald-600 dark:text-emerald-400">{t('hrmDashboard.everyoneIn')}</p>
               ) : (
-                <ul className="max-h-[22rem] divide-y divide-[rgb(var(--c-border))] overflow-y-auto">
+                <ul onScroll={onNotInScroll} className="max-h-[22rem] divide-y divide-[rgb(var(--c-border))] overflow-y-auto">
                   {data.not_in.map((p) => personRow(p, <span className="shrink-0 text-xs text-slate-400">{n(p.serial ?? '')}</span>))}
+                  {moreLoading && <li className="px-3 py-2 text-center text-xs text-slate-500">{t('hrmDashboard.loadingMore')}</li>}
                 </ul>
               )}
             </section>

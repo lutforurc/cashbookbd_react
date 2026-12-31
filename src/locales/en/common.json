@@ -16122,6 +16122,7 @@
     "noneLate": "Nobody is late.",
     "lateBy": "{{n}} min late",
     "notInYet": "Not in yet",
+    "loadingMore": "Loading more…",
     "showingFirst": "showing {{n}} of {{total}}",
     "everyoneIn": "Everyone is in.",
     "faces": "Faces",
