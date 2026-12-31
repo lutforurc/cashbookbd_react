@@ -43,7 +43,7 @@ const Category = () => {
 
   // ✅ API Call (search/page/perPage change হলে)
   useEffect(() => {
-    dispatch(getCategory({ page, perPage, search })); // ✅ আপনার thunk যদি per_page চায়, নিচে দেখুন
+    dispatch(getCategory({ page, perPage, search })); // ✅ আপনার thunk যদি per_page চায়, নিচে দেখুন
   }, [dispatch, page, perPage, search]);
 
   // ✅ API Response আসলে table + pagination set করবেন

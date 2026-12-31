@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FiEdit2, FiSave, FiX } from 'react-icons/fi';
 
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
+import InputElement from '../../../utils/fields/InputElement';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { CARD } from '../../../../theme/surfaceStyles';
 import httpService from '../../../services/httpService';
@@ -43,12 +44,16 @@ const PayAccountCard = ({ employeeId }: { employeeId: number }) => {
     }
   };
 
-  const field = 'h-9 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm';
   const input = (key: string, label: string, placeholder = '') => (
-    <div key={key}>
-      <label htmlFor={`pay_${key}`} className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">{label}</label>
-      <input id={`pay_${key}`} value={form?.[key] ?? ''} placeholder={placeholder} onChange={(e) => setForm((f: any) => ({ ...f, [key]: e.target.value }))} className={field} />
-    </div>
+    <InputElement
+      key={key}
+      id={`pay_${key}`}
+      name={`pay_${key}`}
+      label={label}
+      value={form?.[key] ?? ''}
+      placeholder={placeholder}
+      onChange={(e) => setForm((f: any) => ({ ...f, [key]: e.target.value }))}
+    />
   );
 
   return (

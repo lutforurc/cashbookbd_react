@@ -15,6 +15,7 @@ import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_LABEL, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_DDL_LIST_URL, API_HRMS_SEPARATIONS_URL } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
@@ -243,8 +244,8 @@ const SeparationForm = ({ user }: any) => {
           disabled={final}
           className="w-full"
         />
-        <div className="md:col-span-2 xl:col-span-3">
-          <label htmlFor="reason" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+        <div className="flex flex-col md:col-span-2 xl:col-span-3">
+          <label htmlFor="reason" className={FIELD_LABEL}>
             {t('hrmSeparation.reason')}
           </label>
           <textarea
@@ -253,7 +254,7 @@ const SeparationForm = ({ user }: any) => {
             disabled={final}
             onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))}
             rows={2}
-            className="w-full rounded border border-[rgb(var(--c-border))] bg-transparent p-2 text-sm disabled:opacity-60"
+            className={`${FIELD_TEXTAREA} block w-full p-2 text-sm`}
           />
         </div>
         <div className="flex items-end">

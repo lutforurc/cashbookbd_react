@@ -9152,8 +9152,8 @@
     "date": "তারিখ",
     "distribution": "বিতরণ",
     "downPayment": "ডাউন পেমেন্ট",
-    "installment": "কিস্তি আদায়",
-    "cashSales": "নগদ বিক্রয়",
+    "installment": "কিস্তি আদায়",
+    "cashSales": "নগদ বিক্রয়",
     "expense": "খরচ",
     "remarks": "মন্তব্য",
     "grandTotalPrint": "সর্বমোট",
@@ -9270,6 +9270,7 @@
       "optSalary": "Delete this branch's salary sheets too (with salary vouchers and journal entries)",
       "optBonus": "Delete this branch's festival bonus too (with bonus vouchers and journal entries)",
       "optAttendance": "Delete this branch's attendance too (attendance, punches, approvals, monthly summaries)",
+      "optAttendanceAll": "Delete ALL attendance of every branch of this company (entries, punches, unmatched punches, approvals, monthly summaries)",
       "optLoans": "Delete this branch's loans too (with loan given and repaid vouchers)",
       "confirm": "Delete Permanently",
       "deleted": "Deleted: {{summary}}",
@@ -10489,7 +10490,7 @@
     "employeeName": "Employee Name",
     "designation": "Designation",
     "mobile": "Mobile",
-    "projectName": "Project Name",
+    "projectName": "Branch Name",
     "loading": "Loading..."
   },
   "hrmSalary": {

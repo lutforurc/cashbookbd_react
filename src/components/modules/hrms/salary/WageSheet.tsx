@@ -127,13 +127,13 @@ const toWageDocument = (rows: any[], monthLabel: string, branch: any, department
 /** The Excel file's columns: the paper's figures, in the paper's order, as plain numbers. */
 const EXCEL_COLUMNS: [string, string][] = [
   ['name', 'নাম'], ['card_no', 'কার্ড নং'], ['designation', 'পদবী'], ['department_name', 'বিভাগ'],
-  ['basic', 'মূল বেতন'], ['house_rent', 'বাড়ি ভাড়া'], ['food', 'খাদ্য ভাতা'], ['medical', 'চিকিৎসা ভাতা'], ['transport', 'যাতায়াত ভাতা'], ['total_salary', 'মোট বেতন'],
+  ['basic', 'মূল বেতন'], ['house_rent', 'বাড়ি ভাড়া'], ['food', 'খাদ্য ভাতা'], ['medical', 'চিকিৎসা ভাতা'], ['transport', 'যাতায়াত ভাতা'], ['total_salary', 'মোট বেতন'],
   ['working_days', 'কর্মদিবস'], ['weekly_holiday', 'সাপ্তাহিক ছুটি'], ['festival_holiday', 'উৎসব ছুটি'], ['present_days', 'উপস্থিতি'],
   ['casual_leave', 'নৈমিত্তিক ছুটি'], ['sick_leave', 'অসুস্থতা ছুটি'], ['earned_leave', 'অর্জিত ছুটি'], ['absent_days', 'অনুপস্থিত'], ['late_days', 'বিলম্ব'],
   ['ot_hours', 'ওটি ঘণ্টা'], ['ot_rate', 'ওটি হার'], ['ot_amount', 'ওটি টাকা'],
   ['attendance_bonus', 'হাজিরা বোনাস'], ['present_pay', 'উপস্থিতি মজুরী'], ['leave_pay', 'ছুটি মজুরী'],
-  ['total_earning', 'সর্বমোট উপার্জন'], ['absence_deduction', 'অনুপস্থিতি কর্তন'], ['arrear', 'এরিয়ার'], ['other_amount', 'অন্যান্য'],
-  ['advance', 'অগ্রিম'], ['revenue_stamp', 'রেভিনিউ স্ট্যাম্প'], ['payable', 'মোট প্রদেয় মজুরী'],
+  ['total_earning', 'সর্বমোট উপার্জন'], ['absence_deduction', 'অনুপস্থিতি কর্তন'], ['arrear', 'এরিয়ার'], ['other_amount', 'অন্যান্য'],
+  ['advance', 'অগ্রিম'], ['revenue_stamp', 'রেভিনিউ স্ট্যাম্প'], ['payable', 'মোট প্রদেয় মজুরী'],
 ];
 
 /** One department's rows (or everyone's) as an Excel sheet: serial first, a Total row last. */
@@ -174,8 +174,8 @@ const MonthCompare = ({ rows, prevRows, monthLabel, prevLabel }: { rows: any[]; 
   return (
     <details className="mb-2 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm" open={!quiet}>
       <summary className="cursor-pointer">
-        📊 {bn(prevLabel)} মাসের তুলনা: মোট প্রদেয় {taka(total(before))} → {taka(total(now))} ({sign(diff)})
-        {quiet ? ' — কোনো অস্বাভাবিক পরিবর্তন নেই' : ` · ${bn(jumps.length + joined.length + left.length)}টি বিষয় দেখার মতো`}
+        📊 {bn(prevLabel)} মাসের তুলনা: মোট প্রদেয় {taka(total(before))} → {taka(total(now))} ({sign(diff)})
+        {quiet ? ' — কোনো অস্বাভাবিক পরিবর্তন নেই' : ` · ${bn(jumps.length + joined.length + left.length)}টি বিষয় দেখার মতো`}
       </summary>
       {jumps.length ? (
         <table className="mt-1 w-full border-collapse text-xs">
@@ -222,7 +222,7 @@ const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMe
           {lock.note ? ` (${lock.note})` : ''}
           {lock.changed ? (
             <div className="mt-1">
-              ⚠ লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় {taka(lock.payable_total)}, এখনকার হিসাবে {taka(lock.live_payable_total)}।
+              ⚠ লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় {taka(lock.payable_total)}, এখনকার হিসাবে {taka(lock.live_payable_total)}।
               নতুন হিসাব চাইলে লক খুলে আবার লক করতে হবে।
             </div>
           ) : null}
@@ -233,7 +233,7 @@ const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMe
           ) : null}
           {lock.posted ? (
             <div className="mt-1 text-green-800">
-              ✔ এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে{lock.posted.vr_no ? ` (ভাউচার ${bn(lock.posted.vr_no)})` : ''}
+              ✔ এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে{lock.posted.vr_no ? ` (ভাউচার ${bn(lock.posted.vr_no)})` : ''}
               {lock.posted.active ? '' : ' — ভাউচারটি বাতিল'}।
             </div>
           ) : (
@@ -255,18 +255,18 @@ const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMe
       {/* 1. Attendance that has not been entered. */}
       {attendance?.not_started ? (
         <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
-          ⚠ এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি। হাজিরা দেয়ার পর আবার দেখুন।
+          ⚠ এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি। হাজিরা দেয়ার পর আবার দেখুন।
         </div>
       ) : null}
       {attendance?.incomplete ? (
         <div className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
-          ⚠ হাজিরা {dmy(attendance.window_end)} পর্যন্ত তোলা, মাস {dmy(attendance.month_end)} পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।
+          ⚠ হাজিরা {dmy(attendance.window_end)} পর্যন্ত তোলা, মাস {dmy(attendance.month_end)} পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।
         </div>
       ) : null}
       {gaps.length ? (
         <details className={`${box} border-amber-400 bg-amber-50 text-amber-900`}>
           <summary className="cursor-pointer">
-            ⚠ {bn(gaps.length)} জনের মোট {bn(gapDays)} দিনের হাজিরা নেই, সেগুলো অনুপস্থিত ধরে কাটা হয়েছে (দেখুন)
+            ⚠ {bn(gaps.length)} জনের মোট {bn(gapDays)} দিনের হাজিরা নেই, সেগুলো অনুপস্থিত ধরে কাটা হয়েছে (দেখুন)
           </summary>
           <ul className="mt-1 list-disc pl-5">
             {gaps.map((row) => (
@@ -283,12 +283,12 @@ const SheetNotes = ({ meta, rows, onLock, onPost, monthLoaded }: { meta: SheetMe
       {/* 2. The sheet against the salary vouchers (nothing to compare on an empty sheet). */}
       {voucher && !voucher.posted && rows.length ? (
         <div className={`${box} border-sky-300 bg-sky-50 text-sky-900`}>
-          ℹ এই মাসের বেতন এখনো ভাউচারে (Salary Generate) তোলা হয়নি। শিটের মোট প্রদেয় {taka(voucher.sheet_total)}।
+          ℹ এই মাসের বেতন এখনো ভাউচারে (Salary Generate) তোলা হয়নি। শিটের মোট প্রদেয় {taka(voucher.sheet_total)}।
         </div>
       ) : null}
       {rows.length > 0 && voucher?.posted && !voucher.mismatches.length && !voucher.unposted ? (
         <div className={`${box} border-green-400 bg-green-50 text-green-900`}>
-          ✔ শিটের মোট প্রদেয় {taka(voucher.sheet_total)}, ভাউচারে তোলা {taka(voucher.posted_total)}: মিলেছে।
+          ✔ শিটের মোট প্রদেয় {taka(voucher.sheet_total)}, ভাউচারে তোলা {taka(voucher.posted_total)}: মিলেছে।
         </div>
       ) : null}
       {rows.length > 0 && voucher?.posted && (voucher.mismatches.length || voucher.unposted) ? (

@@ -102,7 +102,7 @@ const CompareSingleItem = ({
 
     yaxis: {
       min: 0, // নিচের সর্বনিম্ন ভ্যালু
-      max: maxValue, // উপরের সর্বোচ্চ ভ্যালু ✅ (আপনার ডাটা অনুযায়ী সেট করবেন)
+      max: maxValue, // উপরের সর্বোচ্চ ভ্যালু ✅ (আপনার ডাটা অনুযায়ী সেট করবেন)
       tickAmount: 10, // ✅ মোট 5টা স্টেপ হবে (gap control)
 
       labels: {

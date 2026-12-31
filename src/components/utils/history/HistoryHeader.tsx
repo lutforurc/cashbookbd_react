@@ -27,11 +27,11 @@ function safeFormatDate(createdAt: Props["createdAt"]): string {
   // ✅ chartDateTime থাকলে সেটি try, না হলে fallback
   if (typeof chartDateTimeFn === "function") {
     try {
-      // অনেক সময় chartDateTime Date নেয়
+      // অনেক সময় chartDateTime Date নেয়
       return (chartDateTimeFn as any)(dateObj);
     } catch {
       try {
-        // কিছু ক্ষেত্রে chartDateTime string নেয়
+        // কিছু ক্ষেত্রে chartDateTime string নেয়
         return (chartDateTimeFn as any)(dateObj.toLocaleString("en-US"));
       } catch {
         // ignore

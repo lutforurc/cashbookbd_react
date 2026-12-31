@@ -182,7 +182,7 @@ interface branchItem {
    */
   product_list_inline_edit: boolean;
   is_opening: boolean;
-  /** Opening চলাকালীন movement থাকা সত্ত্বেও opening বদলানোর ছাড়। */
+  /** Opening চলাকালীন movement থাকা সত্ত্বেও opening বদলানোর ছাড়। */
   multiple_opening_allow: boolean;
   use_bangla: boolean;
   report_zero_bal: boolean;
@@ -1119,6 +1119,7 @@ const AddBranch = () => {
   const [purgeBonus, setPurgeBonus] = useState(false);
   const [purgeSetup, setPurgeSetup] = useState(true);
   const [purgeAttendance, setPurgeAttendance] = useState(false);
+  const [purgeAttendanceAll, setPurgeAttendanceAll] = useState(false);
   const [purgeLoans, setPurgeLoans] = useState(false);
 
   const handlePurgeHrmSetup = async () => {
@@ -1133,6 +1134,7 @@ const AddBranch = () => {
         include_bonus: purgeBonus || purgeEmployees,
         include_setup: purgeSetup,
         include_attendance: purgeAttendance || purgeEmployees,
+        include_attendance_all: purgeAttendanceAll,
         include_loans: purgeLoans || purgeEmployees,
       });
       const c = response?.data?.data || {};
@@ -4756,6 +4758,14 @@ const AddBranch = () => {
                   />
                   {t('saasSetup.purge.optAttendance')}
                 </label>
+                <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-danger">
+                  <input
+                    type="checkbox"
+                    checked={purgeAttendanceAll}
+                    onChange={(e) => setPurgeAttendanceAll(e.target.checked)}
+                  />
+                  {t('saasSetup.purge.optAttendanceAll')}
+                </label>
                 <label className="mt-2 flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -4770,7 +4780,7 @@ const AddBranch = () => {
             confirmLabel={t('saasSetup.purge.confirm')}
             className="bg-danger hover:bg-danger/90"
             loading={purgingHrm}
-            disabled={purgeHrmText !== 'DELETE' || !(purgeSetup || purgeEmployees || purgeSalary || purgeBonus || purgeAttendance || purgeLoans)}
+            disabled={purgeHrmText !== 'DELETE' || !(purgeSetup || purgeEmployees || purgeSalary || purgeBonus || purgeAttendance || purgeAttendanceAll || purgeLoans)}
             onCancel={() => {
               setConfirmPurgeHrm(false);
               setPurgeHrmText('');
@@ -4779,6 +4789,7 @@ const AddBranch = () => {
               setPurgeBonus(false);
               setPurgeSetup(true);
               setPurgeAttendance(false);
+              setPurgeAttendanceAll(false);
               setPurgeLoans(false);
             }}
             onConfirm={handlePurgeHrmSetup}

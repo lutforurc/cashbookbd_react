@@ -69,7 +69,7 @@ export const buildingList = createAsyncThunk<any, BuildingListRequest, { rejectV
         per_page: params.per_page,
       };
 
-      // search -> q (backend যদি q নেয়)
+      // search -> q (backend যদি q নেয়)
       if (params.search) queryParams.q = params.search;
 
       if (params.project_id !== undefined) queryParams.project_id = params.project_id;

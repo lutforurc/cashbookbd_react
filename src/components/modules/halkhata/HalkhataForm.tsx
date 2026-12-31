@@ -17,7 +17,7 @@ import { failToast, unwrap } from '../quotation/quotationShared';
 
 /** The text every new halkhata starts with. The branch name is added by the server on every SMS. */
 export const DEFAULT_MESSAGE =
-  'প্রিয় {{party_name}}, শুভ নববর্ষ! {{event_date}} তারিখে আমাদের হালখাতায় আপনাকে আমন্ত্রণ।[[ স্থান: {{venue}}।]] আপনার বকেয়া {{due}} টাকা।';
+  'প্রিয় {{party_name}}, শুভ নববর্ষ! {{event_date}} তারিখে আমাদের হালখাতায় আপনাকে আমন্ত্রণ।[[ স্থান: {{venue}}।]] আপনার বকেয়া {{due}} টাকা।';
 
 /** The same fill the server does: {{x}} replaced, a [[...]] part dropped when its placeholder is empty. */
 export const renderMessage = (body: string, data: Record<string, string>) =>

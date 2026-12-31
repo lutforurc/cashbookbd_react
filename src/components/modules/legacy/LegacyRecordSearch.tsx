@@ -228,8 +228,8 @@ const LegacyRecordSearch = () => {
               পুরনো সিস্টেমের বিল #{(bill as any)?.legacy_no}
             </h1>
             <p className="text-sm text-gray-600">
-              Old ERP থেকে নেওয়া রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায় কিছু
-              পোস্ট হয় না।
+              Old ERP থেকে নেওয়া রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায় কিছু
+              পোস্ট হয় না।
             </p>
           </div>
 
@@ -284,7 +284,7 @@ const LegacyRecordSearch = () => {
           </div>
 
           {/* <p className="mt-3 border-t pt-2 text-xs ">
-            পুরনো সিস্টেমের রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায় কিছু পোস্ট হয় না।
+            পুরনো সিস্টেমের রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায় কিছু পোস্ট হয় না।
             বিলের লাইনে ক্লিক করলে বিলটা খুলবে।
           </p> */}
         </div>
@@ -341,7 +341,7 @@ const LegacyRecordSearch = () => {
             onRowClick={openBill}
             rowClassName={(row: any) => (hasBill(row) ? "cursor-pointer" : "")}
             getRowKey={(row: any) => row.id}
-            noDataMessage="এই পার্টির কোনো লেনদেন পাওয়া যায়নি"
+            noDataMessage="এই পার্টির কোনো লেনদেন পাওয়া যায়নি"
           />
         </div>
 
@@ -386,7 +386,7 @@ const LegacyRecordSearch = () => {
           <div>
             <h1 className="text-lg font-semibold">পুরনো ERP-র রেকর্ড</h1>
             <p className="text-sm dark:text-white text-gray-600">
-              কাস্টমারের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন।
+              কাস্টমারের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন।
             </p>
           </div>
 
@@ -473,7 +473,7 @@ const LegacyRecordSearch = () => {
             data={[
               { id: "", name: "-- সব --" },
               { id: "customer", name: "কাস্টমার" },
-              { id: "supplier", name: "সাপ্লায়ার" },
+              { id: "supplier", name: "সাপ্লায়ার" },
             ]}
             value={partyType}
             onChange={(e: any) => {
@@ -527,7 +527,7 @@ const LegacyRecordSearch = () => {
                 key: "party_type",
                 header: "ধরন",
                 render: (row: any) =>
-                  row.party_type === "supplier" ? "সাপ্লায়ার" : "কাস্টমার",
+                  row.party_type === "supplier" ? "সাপ্লায়ার" : "কাস্টমার",
               },
               // Which old system, only when the list can mix them.
               ...(sources.length > 1
@@ -573,8 +573,8 @@ const LegacyRecordSearch = () => {
               loading
                 ? "আনা হচ্ছে…"
                 : term.trim() === ""
-                  ? "পুরনো সিস্টেমের কোনো কাস্টমার এখনো আনা হয়নি"
-                  : "এই নামে বা নম্বরে কাউকে পাওয়া যায়নি"
+                  ? "পুরনো সিস্টেমের কোনো কাস্টমার এখনো আনা হয়নি"
+                  : "এই নামে বা নম্বরে কাউকে পাওয়া যায়নি"
             }
           />
         </div>

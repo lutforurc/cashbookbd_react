@@ -49,7 +49,7 @@ interface ReceivedItem {
   amount: string | number;
   currentProduct?: { [key: string]: any } | null; // Allow null
   // এই row-এর টাকা কোন tracked Product-এর বিপরীতে। legacy transaction
-  // table-এ যায় না — শুধু transaction_product_maps-এ যায়।
+  // table-এ যায় না — শুধু transaction_product_maps-এ যায়।
   // `currentProduct` (account suggestion) থেকে সম্পূর্ণ আলাদা জিনিস।
   trackedProductId?: number | null;
 }
@@ -71,7 +71,7 @@ const GeneralCashReceived = () => {
   const cashReceived = useSelector((state: any) => state.cashReceived);
   const [formData, setFormData] = useState<ReceivedItem>(initialReceivedItem);
   // এই Company-তে কোনো Product tracked না থাকলে খালি তালিকা আসে এবং
-  // dropdown render-ই হয় না — form তখন হুবহু আগের মতো।
+  // dropdown render-ই হয় না — form তখন হুবহু আগের মতো।
   const { products: trackedProducts } = useTrackedProducts('received', undefined, false, formData.account);
 
   const [tableData, setTableData] = useState<ReceivedItem[]>([]);
@@ -427,7 +427,7 @@ const GeneralCashReceived = () => {
  onChange={handleOnChange}
  onKeyDown={(e) => handleInputKeyDown(e, 'add_new_button')} //
             />
-            {/* কোনো Product tracked না থাকলে এটি render-ই হয় না */}
+            {/* কোনো Product tracked না থাকলে এটি render-ই হয় না */}
             <TrackedProductField
               value={formData.trackedProductId}
               products={trackedProducts}

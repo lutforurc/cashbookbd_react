@@ -79,14 +79,14 @@ export const noticeKind = (text: string): 'info' | 'warning' | null => {
   if (/^there (is|are) no\b/i.test(s)) return 'warning';
   if (/^(no|nothing)\b/i.test(s)) return 'info';
   if (/\bnot found for (the )?(selected|given|specified)\b/i.test(s)) return 'info';
-  if (/^(এখনো )?কোনো[^।!?]*(পাওয়া যায়নি|নেই)[।!]?$/.test(s)) return 'info';
+  if (/^(এখনো )?কোনো[^।!?]*(পাওয়া যায়নি|নেই)[।!]?$/.test(s)) return 'info';
   if (/^(কিছু নেই|দেখানোর কিছু নেই|প্রিন্ট করার কিছু নেই)/.test(s)) return 'info';
   return null;
 };
 
 const looksLikeFailure = (text: string): boolean =>
   /^(something went wrong|failed\b|could ?n[o']t\b|unable to\b)/i.test(String(text || '').trim())
-  || /^(কিছু একটা সমস্যা|[^।]*ব্যর্থ হয়েছে)/.test(String(text || '').trim());
+  || /^(কিছু একটা সমস্যা|[^।]*ব্যর্থ হয়েছে)/.test(String(text || '').trim());
 
 let installed = false;
 

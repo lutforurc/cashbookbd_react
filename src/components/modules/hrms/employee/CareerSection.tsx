@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FiAward, FiCheckCircle, FiClock, FiMapPin, FiPlus, FiRotateCcw, FiTrendingUp, FiX } from 'react-icons/fi';
 
 import InputDatePicker from '../../../utils/fields/DatePicker';
+import InputElement from '../../../utils/fields/InputElement';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import { buttonClass } from '../../../../theme/buttonStyles';
@@ -143,17 +144,16 @@ const CareerSection: React.FC<Props> = ({ employeeId, joiningDate, probation, on
   const fieldInput = (field: string) => {
     if (field === 'basic_salary') {
       return (
-        <div key={field}>
-          <label htmlFor="career_basic" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmCareer.f_basic_salary')}</label>
-          <input
-            id="career_basic"
-            type="number"
-            min={0}
-            value={form.basic_salary ?? ''}
-            onChange={(e) => setForm((f: any) => ({ ...f, basic_salary: e.target.value }))}
-            className="h-10 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm"
-          />
-        </div>
+        <InputElement
+          key={field}
+          id="career_basic"
+          name="career_basic"
+          type="number"
+          min={0}
+          label={t('hrmCareer.f_basic_salary')}
+          value={form.basic_salary ?? ''}
+          onChange={(e) => setForm((f: any) => ({ ...f, basic_salary: e.target.value }))}
+        />
       );
     }
     const data = { designation: lists.designation, department_id: lists.departments, grade_id: lists.grades, branch_id: lists.branchs }[field] as any[];
@@ -230,15 +230,14 @@ const CareerSection: React.FC<Props> = ({ employeeId, joiningDate, probation, on
               className="w-full"
             />
             {FIELDS_FOR[form.type as CareerType].map(fieldInput)}
-            <div className="md:col-span-2 xl:col-span-4">
-              <label htmlFor="career_note" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmCareer.note')}</label>
-              <input
-                id="career_note"
-                value={form.note}
-                onChange={(e) => setForm((f: any) => ({ ...f, note: e.target.value }))}
-                className="h-10 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm"
-              />
-            </div>
+            <InputElement
+              id="career_note"
+              name="career_note"
+              wrapperClassName="md:col-span-2 xl:col-span-4"
+              label={t('hrmCareer.note')}
+              value={form.note}
+              onChange={(e) => setForm((f: any) => ({ ...f, note: e.target.value }))}
+            />
           </div>
           {form.type === 'probation' && <p className="mt-2 text-xs text-slate-500">{t('hrmCareer.probationHint')}</p>}
           <div className="mt-3 flex justify-end">

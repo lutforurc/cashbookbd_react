@@ -18,7 +18,7 @@ const HistorySearchForm = ({
   const [dropdownData, setDropdownData] = useState<any[]>([]);
 
   const handleBranchChange = (e: any) => {
-    // select value string হয়, তাই number করে নিন
+    // select value string হয়, তাই number করে নিন
     setBranchId(Number(e.target.value));
   };
 

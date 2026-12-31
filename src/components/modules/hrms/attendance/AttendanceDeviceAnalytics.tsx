@@ -32,9 +32,12 @@ import { chartSeries, useIsDark, useThemeTokens } from '../../../../theme/themeC
  * fourteen days of punches and a week of command results -- with a "to do"
  * list that opens the right device.
  */
+export type DeviceView = 'all' | 'software' | 'nocode' | 'noface' | 'left' | 'today' | 'punches';
+
 type Props = {
   branchId: string;
-  onOpenDevice: (deviceId: number) => void;
+  /** `view`: a member filter of the device page, or 'today' / 'punches' for its punch tab. */
+  onOpenDevice: (deviceId: number, view?: DeviceView) => void;
   onGoDevices: () => void;
 };
 
@@ -84,25 +87,25 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
 
   // Things to do, worst first; each opens the device it is about.
   const todo = useMemo(() => {
-    const items: { tone: string; icon: any; text: string; deviceId?: number }[] = [];
+    const items: { tone: string; icon: any; text: string; deviceId?: number; view?: DeviceView }[] = [];
     for (const d of devices) {
       if (d.status === 1 && d.is_offline) {
         items.push({ tone: 'red', icon: FiWifiOff, text: t('attendanceDevice.an_todoOffline', { name: d.device_name, ago: timeAgo(d.minutes_since_seen, t) }), deviceId: d.device_id });
       }
       if (d.left_on_device > 0) {
-        items.push({ tone: 'red', icon: FiUserMinus, text: t('attendanceDevice.an_todoLeft', { name: d.device_name, count: d.left_on_device }), deviceId: d.device_id });
+        items.push({ tone: 'red', icon: FiUserMinus, text: t('attendanceDevice.an_todoLeft', { name: d.device_name, count: d.left_on_device }), deviceId: d.device_id, view: 'left' });
       }
       if (d.clock_skew_minutes !== null && Math.abs(d.clock_skew_minutes) >= 5) {
         items.push({ tone: 'red', icon: FiClock, text: t('attendanceDevice.an_todoClock', { name: d.device_name, skew: skewText(d.clock_skew_minutes, t) }), deviceId: d.device_id });
       }
       if (d.no_face > 0) {
-        items.push({ tone: 'amber', icon: FiSmile, text: t('attendanceDevice.an_todoNoFace', { name: d.device_name, count: d.no_face }), deviceId: d.device_id });
+        items.push({ tone: 'amber', icon: FiSmile, text: t('attendanceDevice.an_todoNoFace', { name: d.device_name, count: d.no_face }), deviceId: d.device_id, view: 'noface' });
       }
       if (d.unmatched_punches > 0) {
         items.push({ tone: 'amber', icon: FiHelpCircle, text: t('attendanceDevice.an_todoUnmatched', { name: d.device_name, punches: d.unmatched_punches, codes: d.unmatched_codes }), deviceId: d.device_id });
       }
       if (d.failed_7d > 0) {
-        items.push({ tone: 'amber', icon: FiXCircle, text: t('attendanceDevice.an_todoFailed', { name: d.device_name, count: d.failed_7d }), deviceId: d.device_id });
+        items.push({ tone: 'amber', icon: FiXCircle, text: t('attendanceDevice.an_todoFailed', { name: d.device_name, count: d.failed_7d }), deviceId: d.device_id, view: 'punches' });
       }
       if (!d.fetched) {
         items.push({ tone: 'slate', icon: FiRefreshCcw, text: t('attendanceDevice.an_todoFetch', { name: d.device_name }), deviceId: d.device_id });
@@ -223,6 +226,26 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
   const num = (v: number | null, warn = 'text-amber-600 dark:text-amber-400') =>
     v === null ? <span className="text-slate-400">—</span> : <span className={v > 0 ? `font-semibold ${warn}` : ''}>{v}</span>;
 
+  /** A count that opens only what it counted; zero stays plain text (the row still opens the device). */
+  const countCell = (deviceId: number, v: number | null, view: DeviceView, content: React.ReactNode) => (
+    <td className="px-3 py-2 text-center">
+      {v ? (
+        <button
+          type="button"
+          onClick={(ev) => {
+            ev.stopPropagation();
+            onOpenDevice(deviceId, view);
+          }}
+          className="rounded px-2 py-0.5 underline decoration-dotted underline-offset-4 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+        >
+          {content}
+        </button>
+      ) : (
+        content
+      )}
+    </td>
+  );
+
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
@@ -278,7 +301,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
                       <span className="flex-1 text-slate-700 dark:text-slate-200">{item.text}</span>
                       <button
                         type="button"
-                        onClick={() => (item.deviceId ? onOpenDevice(item.deviceId) : onGoDevices())}
+                        onClick={() => (item.deviceId ? onOpenDevice(item.deviceId, item.view) : onGoDevices())}
                         className={rowActionClass('primary', 'rounded')}
                       >
                         {item.deviceId ? t('attendanceDevice.an_open') : t('attendanceDevice.bulkTitle')}
@@ -340,13 +363,13 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
                       {skewText(d.clock_skew_minutes, t)}
                     </td>
                     <td className="px-3 py-2 text-center">{d.on_device ?? <span className="text-slate-400" title={t('attendanceDevice.an_notFetched')}>?</span>}</td>
-                    <td className="px-3 py-2 text-center">{num(d.to_send)}</td>
-                    <td className="px-3 py-2 text-center">{num(d.no_code)}</td>
-                    <td className="px-3 py-2 text-center">{num(d.no_face)}</td>
-                    <td className="px-3 py-2 text-center">{num(d.left_on_device, 'text-red-600 dark:text-red-400')}</td>
-                    <td className="px-3 py-2 text-center">{d.punches_today}</td>
-                    <td className="px-3 py-2 text-center">{d.queued_commands}</td>
-                    <td className="px-3 py-2 text-center">{num(d.failed_7d, 'text-red-600 dark:text-red-400')}</td>
+                    {countCell(d.device_id, d.to_send, 'software', num(d.to_send))}
+                    {countCell(d.device_id, d.no_code, 'nocode', num(d.no_code))}
+                    {countCell(d.device_id, d.no_face, 'noface', num(d.no_face))}
+                    {countCell(d.device_id, d.left_on_device, 'left', num(d.left_on_device, 'text-red-600 dark:text-red-400'))}
+                    {countCell(d.device_id, d.punches_today, 'today', d.punches_today)}
+                    {countCell(d.device_id, d.queued_commands, 'punches', d.queued_commands)}
+                    {countCell(d.device_id, d.failed_7d, 'punches', num(d.failed_7d, 'text-red-600 dark:text-red-400'))}
                   </tr>
                 ))}
               </tbody>

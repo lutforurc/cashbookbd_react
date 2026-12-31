@@ -8,13 +8,13 @@
  */
 const SYSTEM_BANGLA: Record<string, string> = {
   basic: 'মূল বেতন',
-  house_rent: 'বাড়ি ভাড়া',
+  house_rent: 'বাড়ি ভাড়া',
   medical_allowance: 'চিকিৎসা ভাতা',
   mobile_bill: 'মোবাইল বিল',
   lunch_bill: 'দুপুরের খাবার বিল',
   attendance_bonus: 'হাজিরা বোনাস',
   mid_day_meal: 'দুপুরের খাবার ভাতা',
-  conveyance: 'যাতায়াত ভাতা',
+  conveyance: 'যাতায়াত ভাতা',
   overtime: 'ওভারটাইম',
   loan_deduction: 'ঋণ কর্তন',
   attendance_deduction: 'হাজিরা কর্তন',

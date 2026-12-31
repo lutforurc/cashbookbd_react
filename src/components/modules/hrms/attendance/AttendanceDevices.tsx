@@ -706,19 +706,24 @@ const AttendanceDevices = ({ user }: any) => {
     }
   };
 
-  const openPunches = async (device: any) => {
+  /** `range` opens the punches of those dates (the analytics "today" count), and the date boxes follow. */
+  const openPunches = async (device: any, range?: { from: string; to: string }) => {
     setMappingDevice(null);
     setPunchDevice(device);
     setPunches([]);
     setCommands([]);
-    await Promise.all([loadPunches(device.id), loadCommands(device.id)]);
+    if (range) {
+      setPunchFrom(range.from);
+      setPunchTo(range.to);
+    }
+    await Promise.all([loadPunches(device.id, range), loadCommands(device.id)]);
   };
 
-  const loadPunches = async (deviceId: number | string) => {
+  const loadPunches = async (deviceId: number | string, range?: { from: string; to: string }) => {
     setPunchLoading(true);
     try {
       const response = await httpService.get(`${API_HRMS_ATTENDANCE_DEVICE_PUNCHES_URL}${deviceId}/punches`, {
-        params: { date_from: punchFrom, date_to: punchTo },
+        params: { date_from: range?.from ?? punchFrom, date_to: range?.to ?? punchTo },
       });
       setPunches(listFrom(response));
     } catch (error: any) {
@@ -991,10 +996,21 @@ const AttendanceDevices = ({ user }: any) => {
       {tab === 'analytics' && (
         <AttendanceDeviceAnalytics
           branchId={branchId}
-          onOpenDevice={(deviceId) => {
+          onOpenDevice={(deviceId, view = 'all') => {
             const device = rows.find((d: any) => Number(d.id) === Number(deviceId));
             setTab('devices');
-            if (device) openMappings(device);
+            if (!device) return;
+            // A count opens just the people (or punches) it counted, not the whole device.
+            if (view === 'today') {
+              const today = localDate();
+              openPunches(device, { from: today, to: today });
+            } else if (view === 'punches') {
+              openPunches(device);
+            } else {
+              setMemberSearch('');
+              setMemberFilter(view);
+              openMappings(device);
+            }
           }}
           onGoDevices={() => {
             closeDevice();

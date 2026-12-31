@@ -343,7 +343,7 @@ export const fetchEmployeeById = createAsyncThunk<
         `${API_EMPLOYEE_EDIT_URL}${id}`
       );
 
-      // API structure অনুযায়ী
+      // API structure অনুযায়ী
       if (response.data?.success) {
         return response.data.data.data;
       } else {

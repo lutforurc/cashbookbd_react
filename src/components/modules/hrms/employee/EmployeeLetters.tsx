@@ -10,10 +10,13 @@ import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_HELP, FIELD_LABEL, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
+import InputElement from '../../../utils/fields/InputElement';
 import { TabLabel, tabPill } from '../../../utils/others/RouteTabs';
 import httpService from '../../../services/httpService';
 import { API_HRMS_EMPLOYEE_CAREER_URL, API_HRMS_EMPLOYEE_PROFILE_URL } from '../../../services/apiRoutes';
 import { toLocalDigits } from '../../../../i18n/mapper';
+import { knownLabel } from '../../../../i18n/displayName';
 
 /**
  * Appointment letter and service book (owner, 30 Dec 2026), each printable in
@@ -60,7 +63,8 @@ const EmployeeLetters = (_props: any) => {
   // The paper's own language: its strings, its names, its digits.
   const P = useMemo(() => i18n.getFixedT(lang, 'common'), [i18n, lang]);
   const n = (v: any) => toLocalDigits(String(v ?? ''), lang);
-  const pick = (en?: string | null, bn?: string | null) => (lang === 'bn' && bn) || en || '';
+  // No Bangla name typed: an English word the app already knows still prints in Bangla ("General").
+  const pick = (en?: string | null, bn?: string | null) => (lang === 'bn' && bn) || knownLabel(en || '', lang);
   const money = (v: number) => n(Math.round(Number(v || 0)).toLocaleString('en-IN'));
   const dmy = (ymd?: string | null) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd || ''));
@@ -84,7 +88,6 @@ const EmployeeLetters = (_props: any) => {
       .map(([field, v]: [string, any]) => (field === 'basic_salary' ? `${P('hrmLetters.basic')} ${money(v.value)}` : pick(v.name, v.name_local)))
       .join(', ');
 
-  const field = 'h-9 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm';
 
   return (
     <>
@@ -119,22 +122,13 @@ const EmployeeLetters = (_props: any) => {
 
       {doc === 'appointment' && (
         <section className={`${CARD} mb-3 grid grid-cols-1 gap-3 p-3 md:grid-cols-2 xl:grid-cols-4`}>
-          <div>
-            <label htmlFor="ltr_ref" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmLetters.refNo')}</label>
-            <input id="ltr_ref" value={terms.ref} onChange={(ev) => setTerms((x) => ({ ...x, ref: ev.target.value }))} className={field} />
-          </div>
-          <div>
-            <label htmlFor="ltr_months" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmLetters.probationMonths')}</label>
-            <input id="ltr_months" type="number" min={0} max={12} value={terms.probationMonths} onChange={(ev) => setTerms((x) => ({ ...x, probationMonths: ev.target.value }))} className={field} />
-          </div>
-          <div className="md:col-span-2">
-            <label htmlFor="ltr_hours" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmLetters.hours')}</label>
-            <input id="ltr_hours" value={terms.hours} placeholder={P('hrmLetters.defaultHours')} onChange={(ev) => setTerms((x) => ({ ...x, hours: ev.target.value }))} className={field} />
-          </div>
-          <div className="md:col-span-2 xl:col-span-4">
-            <label htmlFor="ltr_extra" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmLetters.extraTerms')}</label>
-            <textarea id="ltr_extra" rows={2} value={terms.extra} onChange={(ev) => setTerms((x) => ({ ...x, extra: ev.target.value }))} className="w-full rounded border border-[rgb(var(--c-border))] bg-transparent p-2 text-sm" />
-            <p className="mt-1 text-xs text-slate-500">{t('hrmLetters.notSaved')}</p>
+          <InputElement id="ltr_ref" name="ltr_ref" label={t('hrmLetters.refNo')} value={terms.ref} onChange={(ev) => setTerms((x) => ({ ...x, ref: ev.target.value }))} />
+          <InputElement id="ltr_months" name="ltr_months" type="number" min={0} max={12} label={t('hrmLetters.probationMonths')} value={terms.probationMonths} onChange={(ev) => setTerms((x) => ({ ...x, probationMonths: ev.target.value }))} />
+          <InputElement id="ltr_hours" name="ltr_hours" wrapperClassName="md:col-span-2" label={t('hrmLetters.hours')} value={terms.hours} placeholder={P('hrmLetters.defaultHours')} onChange={(ev) => setTerms((x) => ({ ...x, hours: ev.target.value }))} />
+          <div className="flex flex-col md:col-span-2 xl:col-span-4">
+            <label htmlFor="ltr_extra" className={FIELD_LABEL}>{t('hrmLetters.extraTerms')}</label>
+            <textarea id="ltr_extra" rows={2} value={terms.extra} onChange={(ev) => setTerms((x) => ({ ...x, extra: ev.target.value }))} className={`${FIELD_TEXTAREA} block w-full p-2 text-sm`} />
+            <p className={FIELD_HELP}>{t('hrmLetters.notSaved')}</p>
           </div>
         </section>
       )}
@@ -162,7 +156,7 @@ const EmployeeLetters = (_props: any) => {
               <p className="mt-4 font-semibold">
                 {P('hrmLetters.subject')}: {P('hrmLetters.subjectLine', { designation: pick(e.designation, e.designation_local) })}
               </p>
-              <p className="mt-3">{P('hrmLetters.salutation', { name: pick(e.name, e.name_local) })}</p>
+              <p className="mt-3">{P('hrmLetters.salutation', { name: pick(e.name, e.name_local), context: e.gender || undefined })}</p>
               <p className="mt-2">
                 {P('hrmLetters.opening', {
                   designation: pick(e.designation, e.designation_local),
@@ -255,7 +249,7 @@ const EmployeeLetters = (_props: any) => {
                     ['designation', pick(e.designation, e.designation_local)],
                     ['department', pick(e.department, e.department_local)],
                     ['grade', pick(e.grade, e.grade_local)],
-                    ['branch', e.branch],
+                    ['branch', pick(e.branch, e.branch_local)],
                     ['basic', e.basic_salary ? money(e.basic_salary) : ''],
                   ].map(([k, v]) => (
                     <tr key={k as string}>
@@ -286,7 +280,7 @@ const EmployeeLetters = (_props: any) => {
                         <td className="border border-black px-2 py-1">{P(`hrmCareer.type_${ev.type}`)}</td>
                         <td className="border border-black px-2 py-1">
                           {describe(ev.to) || (ev.type === 'probation' ? P('hrmCareer.probationUntil', { date: dmy(ev.effective_date) }) : '')}
-                          {ev.note ? ` (${ev.note})` : ''}
+                          {ev.note ? ` (${n(ev.note)})` : ''}
                         </td>
                         <td className="border border-black px-2 py-1" />
                       </tr>

@@ -51,10 +51,10 @@ export type HelpIndex = {
 
 /** The only thing either surface says when a file cannot be read. */
 export const HELP_UNAVAILABLE_MESSAGE =
-  'সহায়তা এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।';
+  'সহায়তা এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।';
 
 /** Shown in the modal when the screen has no topic yet. */
-export const HELP_TOPIC_MISSING_MESSAGE = 'এই স্ক্রিনের সহায়তা এখনো যোগ হয়নি';
+export const HELP_TOPIC_MISSING_MESSAGE = 'এই স্ক্রিনের সহায়তা এখনো যোগ হয়নি';
 
 // `import.meta.env` is not typed in this project's tsconfig (the existing
 // apiRoutes file carries the same gap). Read it through a narrow cast so this

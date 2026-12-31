@@ -26,7 +26,7 @@ type Props = {
 
 const show = (value: number) => (value ? thousandSeparator(value) : '-');
 
-/** "January", or "জানুয়ারি" on a Bangla sheet. */
+/** "January", or "জানুয়ারি" on a Bangla sheet. */
 const monthName = (index: number, year: string) =>
   String(toLocalMonth(formatPaymentMonth(`${String(index + 1).padStart(2, '0')}${year}`), i18n.language))
     .split(/[ ,]+/)[0];

@@ -177,7 +177,7 @@ const initialState: VoucherChangeHistoryState = {
 /* ================= THUNK ================= */
 
 /**
- * ✅ এই thunk একদম unchanged রাখা হয়েছে
+ * ✅ এই thunk একদম unchanged রাখা হয়েছে
  * - একই নাম
  * - একই action type string: "voucher/fetchChangeHistory"
  * - একই request payload (branch, voucher_no)

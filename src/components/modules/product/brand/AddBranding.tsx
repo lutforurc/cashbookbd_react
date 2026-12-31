@@ -143,7 +143,7 @@ const AddBranding = () => {
         if (d?.success) {
           toast.success(d?.message || t('stockUi.brand.updatedOk'));
           setTimeout(() => {
-            navigate('/product-manufacturer/manufacturer-list'); // ✅ আপনার রাউট অনুযায়ী চেঞ্জ করুন
+            navigate('/product-manufacturer/manufacturer-list'); // ✅ আপনার রাউট অনুযায়ী চেঞ্জ করুন
           }, 700);
         } else {
           toast.error(d?.message || t('stockUi.brand.updateFailed'));

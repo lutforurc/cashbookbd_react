@@ -10,7 +10,7 @@ export type CardLang = 'bn' | 'en';
 
 export const CARD_LABELS = {
   bn: {
-    title: 'পরিচয় পত্র',
+    title: 'পরিচয় পত্র',
     name: 'নাম',
     designation: 'পদবী',
     department: 'বিভাগ',
@@ -20,13 +20,13 @@ export const CARD_LABELS = {
     issueDate: 'ইস্যুর তারিখ',
     employeeSign: 'শ্রমিকের স্বাক্ষর',
     authoritySign: 'কর্তৃপক্ষের স্বাক্ষর',
-    permanentAddress: 'স্থায়ী ঠিকানা',
+    permanentAddress: 'স্থায়ী ঠিকানা',
     mobile: 'মোবাইল নং',
-    nid: 'জাতীয় পরিচয় পত্র নং',
-    validity: 'কার্ডের মেয়াদ',
+    nid: 'জাতীয় পরিচয় পত্র নং',
+    validity: 'কার্ডের মেয়াদ',
     years: 'বছর',
     until: 'পর্যন্ত',
-    emergency: 'জরুরী প্রয়োজনে যোগাযোগের ঠিকানা',
+    emergency: 'জরুরী প্রয়োজনে যোগাযোগের ঠিকানা',
     phone: 'ফোন',
     email: 'ইমেইল',
   },
