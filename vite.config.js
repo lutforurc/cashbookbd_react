@@ -47,6 +47,15 @@ export default defineConfig(({ mode }) => ({
       chunkSizeWarningLimit: 1500,
         rollupOptions: {
           output: {
+            // ⚠️ "-b2" renames every file once (owner, 31 Dec 2026). A deploy that
+            // deleted files mid-upload left browsers and Cloudflare holding
+            // nginx's index.html under script names (cached 4h, max-age=14400);
+            // files whose content did not change kept those names, so those
+            // machines stayed blank. New names are fetched fresh. Bump the token
+            // only for the same reason.
+            entryFileNames: 'assets/[name]-[hash]-b2.js',
+            chunkFileNames: 'assets/[name]-[hash]-b2.js',
+            assetFileNames: 'assets/[name]-[hash]-b2[extname]',
             manualChunks(id) {
               if (id.includes('node_modules')) {
                 if (id.includes('react')) {
