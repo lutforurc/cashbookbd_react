@@ -529,11 +529,15 @@ const Employees = ({ user }: any) => {
 
   // One box per field the row is missing, and nothing for what is already
   // given: each row shows only its own gaps (owner, 31 Dec 2026).
+  // One width for every box in the column, the date's included: its picker
+  // wraps itself and ignores a width on the input, so the box sets it (owner, 31 Dec 2026).
+  const MISSING_BOX = 'w-48 max-w-full';
   const missingBox = (row: any, field: string) => {
     const value = drafts[row.id]?.[field] ?? '';
     const label = t(MISSING_LABEL[field] ?? field);
     if (field === 'date_of_birth') {
       return (
+        <div className={MISSING_BOX}>
         <InputElement
           type="date"
           id={`dob-${row.id}`}
@@ -544,12 +548,14 @@ const Employees = ({ user }: any) => {
             setDraft(row.id, field, e.target.value);
             if (e.target.value) saveMissing(row, field, e.target.value);
           }}
-          className="w-36"
+          className="w-full"
         />
+        </div>
       );
     }
     const isMobile = field === 'mobile';
     return (
+      <div className={MISSING_BOX}>
       <InputElement
         type="text"
         inputMode={isMobile ? 'numeric' : undefined}
@@ -562,8 +568,9 @@ const Employees = ({ user }: any) => {
         onKeyDown={(e) => {
           if (e.key === 'Enter') e.currentTarget.blur(); // Enter = Save
         }}
-        className={isMobile ? 'w-36' : 'w-48'}
+        className="w-full"
       />
+      </div>
     );
   };
 
