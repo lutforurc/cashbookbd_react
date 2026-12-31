@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import ROUTES from '../../../services/appRoutes';
-import InputElement from '../../../utils/fields/InputElement';
+import BilingualInput from '../../../utils/fields/BilingualInput';
+import { useLanguage } from '../../../../i18n/useLanguage';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import {
   clearDesignationLevelEditData,
@@ -21,6 +22,8 @@ interface DesignationLevelForm {
   id: string | number;
   name: string;
   description: string;
+  name_local?: string;
+  description_local?: string;
 }
 
 const AddDesignationLevel = () => {
@@ -30,11 +33,14 @@ const AddDesignationLevel = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const designationLevelState = useSelector((state: any) => state.designationLevel);
+  const { localCode, localName } = useLanguage();
 
   const initialFormData: DesignationLevelForm = {
     id: '',
     name: '',
     description: '',
+    name_local: '',
+    description_local: '',
   };
 
   const [formData, setFormData] = useState<DesignationLevelForm>(initialFormData);
@@ -57,6 +63,8 @@ const AddDesignationLevel = () => {
       id: designationLevelState.editData?.id ?? '',
       name: designationLevelState.editData?.name ?? '',
       description: designationLevelState.editData?.description ?? '',
+      name_local: designationLevelState.editData?.name_local ?? '',
+      description_local: designationLevelState.editData?.description_local ?? '',
     });
   }, [designationLevelState?.editData]);
 
@@ -71,6 +79,11 @@ const AddDesignationLevel = () => {
   const validate = () => {
     if (!(formData.name || '').trim()) {
       toast.error(k('nameRequired'));
+      return false;
+    }
+    // "Enable Bangla" on: the Bangla name is required too, as on Designation.
+    if (localCode && !(formData.name_local || '').trim()) {
+      toast.error(t('data.localRequired', { field: k('levelName'), language: localName }));
       return false;
     }
 
@@ -119,23 +132,27 @@ const AddDesignationLevel = () => {
 
           <div className="w-full">
             <div className="mb-2">
-              <InputElement
-                id="name"
-                value={formData.name}
+              <BilingualInput
                 name="name"
+                kind="name"
+                value={formData.name}
+                localValue={formData.name_local || ''}
                 placeholder={k('namePh')}
                 label={k('levelName')}
                 onChange={handleOnChange}
+                onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
               />
             </div>
 
-            <InputElement
-              id="description"
-              value={formData.description}
+            <BilingualInput
               name="description"
+              kind="description"
+              value={formData.description}
+              localValue={formData.description_local || ''}
               placeholder={k('descriptionPh')}
               label={k('description')}
               onChange={handleOnChange}
+              onLocalChange={(value) => setFormData((prev) => ({ ...prev, description_local: value }))}
             />
 
             <div className="mt-3 grid grid-cols-2 gap-x-1 gap-y-1">

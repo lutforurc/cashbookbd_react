@@ -20,6 +20,7 @@ import {
 import BilingualInput from '../../../utils/fields/BilingualInput';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useTranslation } from 'react-i18next';
+import { localField } from '../../../../i18n/displayName';
 
 interface HrmDesignationForm {
   id: string | number;
@@ -164,7 +165,7 @@ const AddHrmDesignation = () => {
 
   const levelOptions = [
     { id: '', name: t('hrmUi.des_selectLevel') },
-    ...(hrmDesignationState?.designationLevelDdl || []),
+    ...(hrmDesignationState?.designationLevelDdl || []).map((l: any) => ({ ...l, name: localField(l, 'name') })),
   ];
 
   return (

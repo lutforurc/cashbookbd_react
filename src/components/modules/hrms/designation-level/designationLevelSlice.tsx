@@ -16,6 +16,8 @@ export interface DesignationLevelItem {
   id: number | string;
   name: string;
   description?: string;
+  name_local?: string;
+  description_local?: string;
   status?: number | string;
 }
 

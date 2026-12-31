@@ -16,6 +16,7 @@ import { deleteDesignationLevel, fetchDesignationLevels } from './designationLev
 import { FiSearch, FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { localField } from '../../../../i18n/displayName';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const DesignationLevels = () => {
@@ -105,11 +106,12 @@ const DesignationLevels = () => {
     {
       key: 'name',
       header: k('levelName'),
+      render: (row: any) => <span>{localField(row, 'name')}</span>,
     },
     {
       key: 'description',
       header: k('description'),
-      render: (row: any) => <span>{row.description || '-'}</span>,
+      render: (row: any) => <span>{localField(row, 'description') || '-'}</span>,
     },
     {
       key: 'status',

@@ -16,7 +16,7 @@ import { FiSearch, FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../../i18n/useLanguage';
-import { displayName } from '../../../../i18n/displayName';
+import { displayName, localField } from '../../../../i18n/displayName';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const HrmDesignations = () => {
@@ -113,7 +113,7 @@ const HrmDesignations = () => {
     {
       key: 'level_name',
       header: k('level'),
-      render: (row: any) => <span>{row.level_name || '-'}</span>,
+      render: (row: any) => <span>{localField(row, 'level_name') || '-'}</span>,
     },
     {
       key: 'post_sequence',
