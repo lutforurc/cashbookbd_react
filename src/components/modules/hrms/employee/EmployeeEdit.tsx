@@ -304,6 +304,16 @@ const EmployeeEdit = ({ user }: any) => {
   // if (employeeState.loading) return <Loader />;
 
   /* ================= JSX (UNCHANGED UI) ================= */
+  // A grade whose salary structure is set prices the employee: the form's own
+  // pay boxes are then not used, so they are hidden (shown again on "No grade").
+  const selectedGrade = (employeeState?.employeeSettings?.data?.data?.grades || []).find(
+    (g: any) => String(g.id) === String(formData.grade_id ?? ''),
+  );
+  // Only where the branch is paid by pay heads: the old engine pays the boxes.
+  const payheadBranch = (employeeState?.employeeSettings?.data?.data?.payhead_branch_ids || []).map(String).includes(String(branchId ?? ''));
+  const gradeStructureId = payheadBranch && selectedGrade?.structure_id ? Number(selectedGrade.structure_id) : null;
+  const gradeName = selectedGrade ? (i18n.language !== 'en' && selectedGrade.name_local) || selectedGrade.name : '';
+
   return (
     <>
       <HelmetTitle title={t('hrmEmployeeForm.editTitle')} />
@@ -507,6 +517,7 @@ const EmployeeEdit = ({ user }: any) => {
               className="bg-transparent"
               value={formData.employment_type}
               data={tr(employmentTypes)}
+              description={gradeStructureId && formData.employment_type === 'daily' ? <span className="text-red-600">{t('hrmEmployeeForm.gradeDailyWarn')}</span> : undefined}
             />
             <DropdownCommon
               id="attendance_policy_id"
@@ -534,6 +545,7 @@ const EmployeeEdit = ({ user }: any) => {
               className="bg-transparent"
               value={formData.manual_attendance?.toString() ?? '1'}
               data={tr(yesNo)}
+              description={String(formData.manual_attendance ?? '1') === '0' ? <span className="text-red-600">{t('hrmEmployeeForm.notInRegisterWarn')}</span> : undefined}
             />
             <DropdownCommon
               id="overtime_eligible"
@@ -571,6 +583,13 @@ const EmployeeEdit = ({ user }: any) => {
               value={formData.salary_payable?.toString() ?? ''}
               data={isPayable}
             />
+            {gradeStructureId ? (
+              <div className="md:col-span-2 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm">
+                <div className="font-semibold">{t('hrmEmployeeForm.gradePays', { grade: gradeName })}</div>
+                <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('hrmEmployeeForm.gradePaysHint')}</div>
+              </div>
+            ) : (
+              <>
             <InputElement
               placeholder={t('hrmEmployeeForm.basicSalaryPh')}
               id="basic_salary"
@@ -616,6 +635,8 @@ const EmployeeEdit = ({ user }: any) => {
               value={formData.daily_wage}
               onChange={handleChange}
             />
+              </>
+            )}
             <InputElement
               id="ot_rate"
               label={t('hrmEmployeeForm.otRate')}
@@ -624,7 +645,10 @@ const EmployeeEdit = ({ user }: any) => {
               type="number"
               value={formData.ot_rate}
               onChange={handleChange}
+              description={gradeStructureId ? t('hrmEmployeeForm.otRateGradeHint') : undefined}
             />
+            {gradeStructureId ? null : (
+              <>
             <InputElement
               placeholder={t('hrmEmployeeForm.loanDeductionPh')}
               id="loan_deduction"
@@ -643,6 +667,8 @@ const EmployeeEdit = ({ user }: any) => {
               value={formData.others_deduction}
               onChange={handleChange}
             />
+              </>
+            )}
             <InputElement
               id="employee_serial"
               label={t('hrmEmployeeForm.serial')}
@@ -655,7 +681,7 @@ const EmployeeEdit = ({ user }: any) => {
             {/* The component-based salary, effective dated. It writes the same
                 two legacy columns as the Basic / Others boxes above, so an
                 operator can use either while the old engine is still live. */}
-            <SalaryTab employeeId={id ? Number(id) : null} />
+            <SalaryTab employeeId={id ? Number(id) : null} gradeStructureId={gradeStructureId} gradeName={gradeName} />
           </div>
           <StepFooter
             steps={steps}

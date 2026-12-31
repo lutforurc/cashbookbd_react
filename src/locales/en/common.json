@@ -10424,6 +10424,11 @@
     "setupHint": "The card rules or the authority's signature are not set. Set them in Branch Settings → Attendance → Employee ID Card."
   },
   "hrmEmployeeForm": {
+    "gradePays": "Salary comes from the grade: {{grade}}",
+    "gradePaysHint": "Basic, house rent, medical and the other pay heads are taken from this grade's salary structure. Choose \"No grade\" to enter this employee's own salary.",
+    "otRateGradeHint": "Leave blank to use the grade's overtime rate. A figure here replaces it for this employee only.",
+    "gradeDailyWarn": "This grade pays a monthly salary. A Daily employee is not on the monthly salary sheet.",
+    "notInRegisterWarn": "\"No\": this employee is left out of the attendance register and the salary sheet.",
     "stepPersonal": "Personal Information",
     "stepEmployment": "Employment & Attendance",
     "stepSalary": "Salary & Payroll",

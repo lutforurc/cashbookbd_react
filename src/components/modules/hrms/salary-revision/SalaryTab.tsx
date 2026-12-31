@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { payHeadName } from '../payHeadName';
@@ -36,6 +36,9 @@ interface SalaryTabProps {
   employeeId?: number | string | null;
   /** Called after a save so the parent can mark the form dirty/updated. */
   onSaved?: () => void;
+  /** The employee's grade has this salary structure: the pay comes from it, shown read-only. */
+  gradeStructureId?: number | null;
+  gradeName?: string;
 }
 
 interface ComponentDraft {
@@ -70,7 +73,8 @@ const formatMonth = (value?: string | null) => {
   return date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 };
 
-const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
+const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructureId, gradeName }) => {
+  const locked = Boolean(gradeStructureId);
   const dispatch = useDispatch<any>();
   const componentState = useSelector((state: any) => state.salaryComponent);
   const structureState = useSelector((state: any) => state.salaryStructure);
@@ -266,6 +270,20 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
     }
   };
 
+  // Grade mode shows the grade's structure; leaving it goes back to the
+  // employee's own latest revision (an empty draft refills from it).
+  const wasLocked = useRef(false);
+  useEffect(() => {
+    if (gradeStructureId) {
+      void loadStructure(String(gradeStructureId));
+    } else if (wasLocked.current) {
+      setDrafts([]);
+      setStructureId('');
+    }
+    wasLocked.current = Boolean(gradeStructureId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gradeStructureId]);
+
   /**
    * Open a revision that has not been paid yet for correction: its pay heads,
    * structure, month and note go into the form, and Save writes them back over
@@ -441,6 +459,13 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       ) : null}
 
       <div className="mt-2 grid grid-cols-1 gap-x-2 gap-y-2 md:grid-cols-4">
+        {locked ? (
+          <div className="md:col-span-3 text-sm">
+            <div className="font-semibold">{t('hrmEmployeeForm.gradePays', { grade: gradeName })}</div>
+            <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('hrmEmployeeForm.gradePaysHint')}</div>
+          </div>
+        ) : (
+        <>
         <DropdownCommon
           id="salary_structure_id"
           name="salary_structure_id"
@@ -497,6 +522,8 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
             </button>
           </div>
         ) : null}
+        </>
+        )}
 
         <div className="flex flex-col justify-end">
           <span className="text-xs uppercase tracking-wide text-[rgb(var(--c-text-muted))]">
@@ -512,6 +539,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
+        {locked ? null : (
         <div className="lg:col-span-4">
           <div className="mb-1 text-sm font-semibold">{t('hrmUi.ss_available')}</div>
           <div className="hover-scrollbar max-h-80 overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
@@ -547,7 +575,9 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
           </div>
         </div>
 
-        <div className="lg:col-span-8">
+        )}
+
+        <div className={locked ? 'lg:col-span-12' : 'lg:col-span-8'}>
           <div className="mb-1 text-sm font-semibold">{t('hrmUi.rev_thisSalary')}</div>
           <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
             {drafts.length === 0 ? (
@@ -577,7 +607,12 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         </div>
                       </td>
                       <td className="w-36 px-2 py-2">
-                        {isPercent(draft) ? (
+                        {locked ? (
+                          <div className="text-right">
+                            {thousandSeparator(monthlyOf(draft))}
+                            {isPercent(draft) ? <div className="text-[11px] text-[rgb(var(--c-text-muted))]">{draft.percent}% {t('salaryRevision.percentOfBasic')}</div> : null}
+                          </div>
+                        ) : isPercent(draft) ? (
                           <>
                             <InputElement
                               id={`revision_percent_${draft.component_id}`}
@@ -611,6 +646,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         ) : null}
                       </td>
                       <td className="px-2 py-2 text-center">
+                        {locked ? null : (
                         <button
                           type="button"
                           onClick={() => removeComponent(draft.component_id)}
@@ -619,6 +655,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         >
                           {t('uiLabel.Remove')}
                         </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -627,7 +664,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
             )}
           </div>
 
-          <div className="mt-2 flex justify-end">
+          <div className={locked ? 'hidden' : 'mt-2 flex justify-end'}>
             <ButtonLoading
               type="button"
               onClick={handleSave}
@@ -681,7 +718,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                           paid on it, so it may still be corrected. */}
                       {revision.editable ? (
                         <span className="inline-flex items-center gap-3">
-                          <button
+                          <button hidden={locked}
                             type="button"
                             onClick={() => editRevision(revision)}
                             className="text-sm text-blue-600 hover:underline dark:text-blue-300"
