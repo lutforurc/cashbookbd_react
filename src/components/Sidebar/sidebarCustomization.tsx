@@ -620,29 +620,60 @@ export const useSidebarSubCustomization = (storageKey: string) => {
   /**
    * Where an entry sits inside its menu, and whether it is hidden.
    *
-   * Entries the saved order has never seen answer 999, which leaves them after
-   * everything that has been placed -- in the order the code declares them,
-   * since equal flex order falls back to document order. A menu entry added in
-   * a later release therefore lands at the bottom of its menu rather than
-   * jumping to the top or vanishing.
+   * An entry the saved order has never seen takes its SIDEBAR_SUB_DEFAULTS
+   * place (mergedOrder). One that is not in the defaults either answers 999,
+   * which leaves it after everything that has been placed -- in the order the
+   * code declares them, since equal flex order falls back to document order.
    *
    * A menu the user has never arranged takes its place from
    * SIDEBAR_SUB_DEFAULTS instead, when it has one there.
    */
+  /**
+   * One arranged menu's saved order, with every SIDEBAR_SUB_DEFAULTS entry the
+   * save has never seen put where the defaults put it: after the nearest entry
+   * above it in the defaults that the save does hold, or first when there is
+   * none. A menu added after the user arranged theirs (HRM's Dashboard) used to
+   * land at the bottom; now it takes its intended place and the rest of the
+   * user's order stays as they set it. Dividers in the defaults are left out:
+   * the user's own dividers already split the menu.
+   */
+  const mergedOrder = useCallback(
+    (menuId: string): string[] => {
+      const prefix = `${menuId}/`;
+      const saved = preferences.order.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+      const defaults = SIDEBAR_SUB_DEFAULTS[menuId] || [];
+      const merged = [...saved];
+      defaults.forEach((itemId, index) => {
+        if (isDivider(itemId) || merged.includes(itemId)) return;
+        let at = 0;
+        for (let i = index - 1; i >= 0; i -= 1) {
+          const above = merged.indexOf(defaults[i]);
+          if (above >= 0 && !isDivider(defaults[i])) {
+            at = above + 1;
+            break;
+          }
+        }
+        merged.splice(at, 0, itemId);
+      });
+      return merged;
+    },
+    [preferences.order],
+  );
+
   const slot = useCallback(
     (menuId: string, itemId: string): CSSProperties => {
       const id = key(menuId, itemId);
       const defaults = SIDEBAR_SUB_DEFAULTS[menuId];
       const position = !arranged(menuId) && defaults
         ? defaults.indexOf(itemId)
-        : preferences.order.indexOf(id);
+        : mergedOrder(menuId).indexOf(itemId);
 
       return {
         order: position < 0 ? 999 : position,
         display: preferences.hidden.includes(id) ? 'none' : undefined,
       };
     },
-    [preferences, arranged],
+    [preferences, arranged, mergedOrder],
   );
 
   /**
@@ -656,15 +687,14 @@ export const useSidebarSubCustomization = (storageKey: string) => {
    */
   const idsOf = useCallback(
     (menuId: string, declared: string[]) => {
-      const prefix = `${menuId}/`;
       const source = !arranged(menuId) && SIDEBAR_SUB_DEFAULTS[menuId]
         ? SIDEBAR_SUB_DEFAULTS[menuId]
-        : preferences.order.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+        : mergedOrder(menuId);
       const saved = source.filter((id) => declared.includes(id) || isDivider(id));
 
       return [...saved, ...declared.filter((id) => !saved.includes(id))];
     },
-    [preferences.order, arranged],
+    [arranged, mergedOrder],
   );
 
   /** Write one menu's order back, leaving every other menu's untouched. */
