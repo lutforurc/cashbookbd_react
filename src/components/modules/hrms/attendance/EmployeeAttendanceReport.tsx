@@ -1,4 +1,5 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
@@ -225,7 +226,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
       render: (_row: any, index: number) => index + 1,
     },
     { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
-    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => row.employee_name || filters.employee_name || '-' },
+    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => employeeNameOf(row) || filters.employee_name || '-' },
     { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => row.branch_name || branchNameFromId(branches, row.branch_id) },
     { key: 'shift_name', header: t('attendanceReport.shift'), render: (row: any) => row.shift_name || '-' },
     { key: 'in_time', header: t('hrmAttReport.in'), render: (row: any) => timeOnly(row.in_time) },
@@ -249,7 +250,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
       rows: displayRows.map((row: any, index: number) => [
         index + 1,
         String(row.attendance_date || '').slice(0, 10),
-        row.employee_name || filters.employee_name || '-',
+        employeeNameOf(row) || filters.employee_name || '-',
         row.branch_name || branchNameFromId(branches, row.branch_id),
         row.shift_name || '-',
         timeOnly(row.in_time),

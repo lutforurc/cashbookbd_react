@@ -84,7 +84,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
     // Cut into sheets here rather than leaving it to the browser: a run of
     // employees broken mid-table left the following pages with no column
     // headings and nothing saying which sheet of the month they were.
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const pages = chunkRows(reportRows || [], rowsPerPage);
     const pageCount = pages.length || 1;
 
@@ -338,7 +338,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
               return (
                 <tr key={employee.employee_id || employee.employee_name}>
                   <td className="serial-cell whitespace-nowrap border border-slate-900 px-2 py-1 text-center">{serialOffset + index + 1}</td>
-                  <td className="name-cell border border-slate-900 px-1 py-1 text-left">{employee.employee_name || '-'}</td>
+                  <td className="name-cell border border-slate-900 px-1 py-1 text-left">{(i18n.language !== 'en' && employee.employee_name_local) || employee.employee_name || '-'}</td>
                   {days.map((day) => {
                     const dateKey = toDateString(year, monthIndex, day);
                     const code = employee.dates[dateKey] || '';

@@ -1,4 +1,5 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -165,7 +166,7 @@ const AttendanceAuditHistory = ({ user }: any) => {
       header: t('hrmAudit.employee'),
       render: (row: any) => (
         <div>
-          <div className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{row.employee_name || '-'}</div>
+          <div className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{employeeNameOf(row) || '-'}</div>
           <div className="text-xs text-slate-500 dark:text-slate-400">{row.employee_serial || ''}</div>
         </div>
       ),

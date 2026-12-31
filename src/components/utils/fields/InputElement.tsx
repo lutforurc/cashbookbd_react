@@ -72,6 +72,8 @@ interface InputElementProps {
    * Latin, reaches onChange as Latin digits, so nothing that parses it changes.
    */
   localDigits?: boolean;
+  /** Keeps the on-screen translator off this box's hint: a bilingual field's English side. */
+  noUiTranslate?: boolean;
 }
 
 const TextInputElement: React.FC<InputElementProps> = ({
@@ -106,6 +108,7 @@ const TextInputElement: React.FC<InputElementProps> = ({
   // A box of figures reads in Bangla digits on a Bangla screen unless told not to: a number box, a
   // phone box, and a text box that holds nothing but figures (a phone, an amount, a code). Words are
   // left alone, and what is handed on is always Latin digits.
+  noUiTranslate = false,
   localDigits = type === 'number' || type === 'tel' || (type === 'text' && /^[0-9০-৯\s+\-.,/:()]*$/.test(String(value ?? ''))),
 }) => {
   const { i18n } = useTranslation();
@@ -228,6 +231,7 @@ const TextInputElement: React.FC<InputElementProps> = ({
           onFocus={onFocus}
           type={type}
           {...(bangla ? { 'data-local-digits': '' } : {})}
+          {...(noUiTranslate ? { 'data-no-i18n': '' } : {})}
           placeholder={placeholder}
           disabled={disabled}
           inputMode={inputMode}

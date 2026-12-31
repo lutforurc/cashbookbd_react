@@ -197,6 +197,14 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
   };
 };
 
+/** The translator's answer for one string ("Enter Father Name" -> "পিতার নাম লিখুন"), or undefined. */
+const resolvers: Record<string, Resolve> = {};
+export const uiTranslate = (text: string, lang: string): string | undefined => {
+  if (!text || !lang || lang === 'en') return undefined;
+  resolvers[lang] ??= buildResolver(readDict(lang));
+  return resolvers[lang](text.trim());
+};
+
 const translateText = (node: Node, resolve: Resolve) => {
   if (node.nodeType !== Node.TEXT_NODE) return;
   const text = node as TextNodeEx;

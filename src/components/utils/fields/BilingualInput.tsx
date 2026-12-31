@@ -4,6 +4,7 @@ import { useLanguage } from '../../../i18n/useLanguage';
 import { FIELD_HEIGHT, FIELD_HELP } from '../../../theme/fieldStyles';
 import InputElement from './InputElement';
 import { Textarea } from './FormControls';
+import { englishPlaceholder, localPlaceholder as localHint } from '../../../i18n/placeholderLanguage';
 
 type Props = {
   /** The English field: its formik name, e.g. 'name' or 'manual_address'. */
@@ -59,12 +60,18 @@ const BilingualInput = ({
   // Opens on the language the app is in.
   const [showLocal, setShowLocal] = useState(code !== 'en');
 
+  // Each side hints in its own language (owner, 31 Dec 2026): EN in English,
+  // the local side in the local language, whatever the screen is in.
+  const englishHint = localCode ? englishPlaceholder(placeholder, label, localCode) ?? placeholder : placeholder;
+  const localPlaceholder = localCode ? localHint(placeholder, localLabel ?? label, localCode, localName) : '';
+
   const english = (
     <InputElement
       id={name}
       name={name}
       label={label}
-      placeholder={placeholder}
+      placeholder={englishHint}
+      noUiTranslate={Boolean(localCode)}
       value={value}
       onChange={onChange}
       onBlur={onBlur}
@@ -158,7 +165,8 @@ const BilingualInput = ({
             onChange={(event: any) =>
               showLocal ? onLocalChange(event.target.value) : onChange(event as any)
             }
-            placeholder={showLocal ? '' : placeholder}
+            placeholder={showLocal ? localPlaceholder : englishHint}
+            {...(showLocal ? {} : { 'data-no-i18n': '' })}
             className={`${textareaClassName} pr-22`}
           />
           <div className="absolute right-1 top-1 h-7">{switcher}</div>
@@ -193,7 +201,7 @@ const BilingualInput = ({
                 </>
               )
             }
-            placeholder=""
+            placeholder={localPlaceholder}
             value={localValue}
             onChange={(event) => onLocalChange(event.target.value)}
             onKeyDown={onKeyDown}

@@ -1,4 +1,5 @@
 import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -63,7 +64,7 @@ const OvertimeReportMatrix: React.FC<Props> = ({ title, dates, rows, dayTotals, 
                 className="text-slate-700 transition hover:bg-sky-50 dark:text-slate-200 dark:hover:bg-slate-800/50"
               >
                 <td className={`${cellBase} text-center text-slate-500 dark:text-slate-400`}>{index + 1}</td>
-                <td className={`${cellBase} text-left font-medium`}>{employee.employee_name || '-'}</td>
+                <td className={`${cellBase} text-left font-medium`}>{employeeNameOf(employee) || '-'}</td>
                 {dates.map((date) => (
                   <td key={`${employee.employee_id}-${date}`} className={`${cellBase} text-center`}>
                     {renderValue(Number(employee.dates[date] || 0))}

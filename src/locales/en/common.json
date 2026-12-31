@@ -761,6 +761,8 @@
   },
   "data": {
     "switchLanguage": "Switch language",
+    "typeInLanguage": "Type in {{language}}",
+    "enterField": "Enter {{field}}",
     "localRequired": "{{field}} ({{language}}) is required",
     "nameInLanguage": "Name ({{language}})",
     "addressInLanguage": "Address ({{language}})",

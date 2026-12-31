@@ -1,4 +1,5 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useState } from 'react';
 import EarnedLeavePanel from './EarnedLeavePanel';
 import { FiRefreshCcw, FiX } from 'react-icons/fi';
@@ -69,13 +70,13 @@ const LeaveBalance = ({ user }: any) => {
     exportExcel(`leave-balance-${filters.year}`, {
       titleLines: [title],
       headers: [t('uiLabel.Employee'), t('uiLabel.Leave Type'), t('leaveBalance.quota'), t('leaveBalance.taken'), t('uiLabel.Remaining')],
-      rows: rows.map((row) => [row.employee_name, row.leave_type_name, days(row.quota), days(row.taken), days(row.remaining)]),
+      rows: rows.map((row) => [employeeNameOf(row), row.leave_type_name, days(row.quota), days(row.taken), days(row.remaining)]),
       sheetName: t('leaveBalance.title'),
     });
   };
 
   const columns = [
-    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => `${row.employee_serial ? `${row.employee_serial} - ` : ''}${row.employee_name || ''}` },
+    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => `${row.employee_serial ? `${row.employee_serial} - ` : ''}${employeeNameOf(row) || ''}` },
     { key: 'leave_type_name', header: t('uiLabel.Leave Type') },
     { key: 'quota', header: t('leaveBalance.quota'), render: (row: any) => days(row.quota) },
     { key: 'taken', header: t('leaveBalance.taken'), render: (row: any) => days(row.taken) },

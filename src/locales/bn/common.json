@@ -761,6 +761,8 @@
   },
   "data": {
     "switchLanguage": "ভাষা বদলান",
+    "typeInLanguage": "বাংলায় লিখুন",
+    "enterField": "{{field}} লিখুন",
     "localRequired": "{{field}} ({{language}}) দিতে হবে",
     "nameInLanguage": "নাম ({{language}})",
     "addressInLanguage": "ঠিকানা ({{language}})",

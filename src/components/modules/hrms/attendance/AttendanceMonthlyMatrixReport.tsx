@@ -209,7 +209,10 @@ const cellTintClass = (code?: string) => {
 };
 
 const AttendanceMonthlyMatrixReport = ({ user }: any) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The employee's Bangla name on a Bangla screen, the English one otherwise (owner, 31 Dec 2026).
+  const nameOf = (row: any) =>
+    (i18n.language !== 'en' && row?.employee_name_local) || row?.employee_name || '-';
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -285,6 +288,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           employee_id: row.employee_id,
           employee_serial: row.employee_serial,
           employee_name: row.employee_name,
+          employee_name_local: row.employee_name_local,
           dates: {},
           dateRows: {},
           holidayNames: {},
@@ -307,6 +311,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           employee_id: leave.employee_id,
           employee_serial: leave.employee_serial,
           employee_name: leave.employee_name,
+          employee_name_local: leave.employee_name_local,
           dates: {},
           dateRows: {},
           holidayNames: {},
@@ -385,7 +390,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
   const summaryColumns: Column[] = useMemo(() => [
     { key: 'sl', header: t('uiLabel.Sl.'), headerClass: 'w-12 text-center', cellClass: 'w-12 text-center', render: (_row, index) => index + 1 },
-    { key: 'employee_name', header: t('uiLabel.Employee'), headerClass: 'w-56', cellClass: 'w-56', render: (row) => row.employee_name || '-' },
+    { key: 'employee_name', header: t('uiLabel.Employee'), headerClass: 'w-56', cellClass: 'w-56', render: (row) => nameOf(row) },
     { key: 'present_days', header: t('hrmAttReport.status_present'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.present_days) },
     { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.paid_leave_days) },
     { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.unpaid_leave_days) },
@@ -435,12 +440,19 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       : []
   ), [summaryRows.length, summaryTotals, t]);
 
+  // ponytail: width from a character count, not measured text; ~8px a character at text-sm.
+  const serialWidth = String(Math.max(reportRows.length, 1)).length * 9 + 16;
+  const nameWidth = Math.min(280, Math.max(80, ...reportRows.map((row: any) => String(nameOf(row)).length * 8 + 28)));
+
   const matrixColumns: Column[] = useMemo(() => [
-    { key: 'sl', header: t('uiLabel.Sl. No.'), headerClass: 'serial-cell w-16 text-center', cellClass: 'serial-cell w-16 text-center', render: (_row, index) => index + 1 },
-    { key: 'employee_name', header: t('uiLabel.Name'), headerClass: 'name-cell w-64 text-left', cellClass: 'name-cell w-64 text-left', render: (employee) => employee.employee_name || '-' },
+    // # and Name only as wide as what they hold (owner, 31 Dec 2026). Not the
+    // Table's own serial key: that one is a fixed five digits wide.
+    { key: 'row_no', header: '#', width: serialWidth, headerClass: 'serial-cell whitespace-nowrap px-1! text-center', cellClass: 'serial-cell whitespace-nowrap px-1! text-center', render: (_row, index) => index + 1 },
+    { key: 'employee_name', header: t('uiLabel.Name'), width: nameWidth, headerClass: 'name-cell whitespace-nowrap text-left', cellClass: 'name-cell whitespace-nowrap text-left', render: (employee) => nameOf(employee) },
     ...days.map((day) => ({
       key: `day_${day}`,
       header: day,
+      width: 34,
       headerClass: 'day-cell w-8 text-center',
       cellClass: 'day-cell w-8 px-0! py-0! text-center',
       render: (employee: any) => {
@@ -489,6 +501,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     {
       key: 'total',
       header: t('uiLabel.Total'),
+      width: 56,
       headerClass: 'w-16 text-center',
       cellClass: 'w-16 text-center font-semibold text-slate-800 dark:text-slate-100',
       // The server's own figure, not a sum of what happens to be on screen.
@@ -512,7 +525,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         }, 0));
       },
     },
-  ], [days, monthIndex, payableDaysByEmployee, year, t]);
+  ], [days, monthIndex, payableDaysByEmployee, year, t, serialWidth, nameWidth, i18n.language]);
 
   const matrixFooterRows: TableFooterCell[][] = useMemo(() => (
     reportRows.length > 0
@@ -613,7 +626,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         headers: summaryColumns.map((column) => String(column.header)),
         rows: summaryRows.map((row: any, index: number) => [
           index + 1,
-          row.employee_name || '-',
+          nameOf(row),
           num(row.present_days),
           num(row.paid_leave_days),
           num(row.unpaid_leave_days),
@@ -648,7 +661,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           : days.reduce((sum, day) => sum + statusTotalValue(employee.dates[toDateString(year, monthIndex, day)]), 0);
         return [
           index + 1,
-          employee.employee_name || '-',
+          nameOf(employee),
           ...days.map((day) => employee.dates[toDateString(year, monthIndex, day)] || ''),
           total,
         ];

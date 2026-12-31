@@ -1,4 +1,5 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
+import { branchNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -107,6 +108,8 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
         grouped.set(branchId, {
           branch_id: branchId,
           branch_name: row.branch_name || branches.find((branch: any) => String(branch.id) === branchId)?.name || t('uiLabel.All Branches'),
+          // Bangla screen, Bangla branch name (owner, 31 Dec 2026).
+          branch_name_local: row.branch_name_local || branches.find((branch: any) => String(branch.id) === branchId)?.name_local || null,
           employee_count: 0,
           working_days: 0,
           present_days: 0,
@@ -176,7 +179,7 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'branch_name', header: t('uiLabel.Branch/Project') },
+    { key: 'branch_name', header: t('uiLabel.Branch/Project'), render: (row: any) => branchNameOf(row) || '-' },
     { key: 'employee_count', header: t('attendanceReport.employees'), render: (row: any) => summaryNumber(row.employee_count) },
     { key: 'working_days', header: t('hrmAttReport.working'), render: (row: any) => summaryNumber(row.working_days) },
     { key: 'present_days', header: t('attendanceReport.present'), render: (row: any) => summaryNumber(row.present_days) },

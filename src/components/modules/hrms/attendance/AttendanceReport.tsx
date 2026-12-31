@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { branchNameOf, employeeNameOf } from '../../../../i18n/displayName';
 import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { FiRefreshCcw } from 'react-icons/fi';
@@ -359,8 +360,13 @@ const AttendanceReport = ({
           employee_id: employee.id || employee.employee_id,
           employee_serial: employee.employee_serial || employee.serial_no || employee.id,
           employee_name: employee.employee_name || employee.name,
+          // A made-up absent row is built from the employee list, so its Bangla
+          // name comes from there too (owner, 31 Dec 2026).
+          employee_name_local: employee.employee_name_local || employee.name_local || employee.bangla || null,
           branch_id: employee.project_id ?? employee.branch_id,
           branch_name: employee.branch_name || branchNameFromId(branches, employee.project_id ?? employee.branch_id),
+          branch_name_local: employee.branch_name_local || employee.branch?.name_local
+            || branches.find((branch: any) => String(branch.id) === String(employee.project_id ?? employee.branch_id))?.name_local || null,
           employment_type: employee.employment_type || 'monthly',
           shift_id: employeeShiftId(employee) || null,
           shift_name: employee.shift_name || shiftNameFromId(employeeShiftId(employee)) || '-',
@@ -582,8 +588,8 @@ const AttendanceReport = ({
     },
     { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
     { key: 'employee_serial', header: t('uiLabel.ID') },
-    { key: 'employee_name', header: t('uiLabel.Employee') },
-    { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => row.branch_name || '-' },
+    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => employeeNameOf(row) || '-' },
+    { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => branchNameOf(row) || '-' },
     { key: 'shift_name', header: t('attendanceReport.shift'), render: (row: any) => row.shift_name || '-' },
     { key: 'in_time', header: t('hrmAttReport.in'), render: (row: any) => timeOnly(row.in_time) },
     { key: 'out_time', header: t('hrmAttReport.out'), render: (row: any) => timeOnly(row.out_time) },
@@ -610,7 +616,7 @@ const AttendanceReport = ({
         rows: overtimeMatrixRows.map((employee, index) => {
           const hours = overtimeDates.map((date) => Number(Number(employee.dates[date] || 0).toFixed(2)));
           const total = hours.reduce((sum, value) => sum + value, 0);
-          return [index + 1, employee.employee_name || '-', ...hours, Number(total.toFixed(2))];
+          return [index + 1, employeeNameOf(employee) || '-', ...hours, Number(total.toFixed(2))];
         }),
         footer: overtimeMatrixRows.length
           ? ['', t('uiLabel.Total'), ...overtimeDayTotals.map((value) => Number(value.toFixed(2))), Number(overtimeGrandTotal.toFixed(2))]
@@ -647,8 +653,8 @@ const AttendanceReport = ({
         index + 1,
         String(row.attendance_date || '').slice(0, 10),
         row.employee_serial ?? '',
-        row.employee_name || '',
-        row.branch_name || '-',
+        employeeNameOf(row),
+        branchNameOf(row) || '-',
         row.shift_name || '-',
         timeOnly(row.in_time),
         timeOnly(row.out_time),

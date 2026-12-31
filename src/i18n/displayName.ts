@@ -36,6 +36,11 @@ export const displayName = (
   return english === null || english === undefined ? '' : String(english);
 };
 
+/** An employee row's name in the screen's language: employee_name_local on a Bangla screen (owner, 31 Dec 2026). */
+export const employeeNameOf = (row: any): string => displayName(row, 'employee_name', i18n.language);
+/** A row's branch name in the screen's language: branch_name_local on a Bangla screen. */
+export const branchNameOf = (row: any): string => displayName(row, 'branch_name', i18n.language);
+
 const LABEL_NAMESPACES = ['menuLabel', 'tabLabel', 'uiLabel'];
 
 /**

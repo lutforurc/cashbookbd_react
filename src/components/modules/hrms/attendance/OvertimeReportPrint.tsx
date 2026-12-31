@@ -1,4 +1,5 @@
 import React from 'react';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import { useTranslation } from 'react-i18next';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -36,7 +37,7 @@ const OvertimeReportPrint = React.forwardRef<HTMLDivElement, Props>(
     const { t } = useTranslation();
     const pages = chunkRows(rows, rowsPerPage);
     const fs = Math.max(6, fontSize || 12);
-    const longestNameLength = rows.reduce((max, row) => Math.max(max, String(row.employee_name || '').length), 4);
+    const longestNameLength = rows.reduce((max, row) => Math.max(max, String(employeeNameOf(row) || '').length), 4);
     const nameWidth = Math.min(220, Math.max(70, Math.ceil(longestNameLength * fs * 0.52)));
     const renderTable = (pageRows: OvertimeEmployeeRow[], pageIndex: number, showFooter: boolean) => (
       <table className="overtime-print-table">
@@ -65,7 +66,7 @@ const OvertimeReportPrint = React.forwardRef<HTMLDivElement, Props>(
             return (
               <tr key={employee.employee_id || employee.employee_name}>
                 <td className="serial-cell">{(pageIndex * rowsPerPage) + index + 1}</td>
-                <td className="name-cell">{employee.employee_name || '-'}</td>
+                <td className="name-cell">{employeeNameOf(employee) || '-'}</td>
                 {dates.map((date) => (
                   <td key={`${employee.employee_id}-${date}`} className="day-cell">
                     {formatValue(Number(employee.dates[date] || 0))}

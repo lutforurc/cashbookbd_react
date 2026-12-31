@@ -1,4 +1,5 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useState } from 'react';
 import { FiClock, FiCreditCard, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -433,7 +434,7 @@ const AttendanceSetup = ({ user }: any) => {
 
   const rosterColumns = [
     { key: 'duty_date', header: t('hrmSetup.dutyDate'), render: (row: any) => chartDate(row.duty_date) },
-    { key: 'employee_name', header: t('hrmSetup.employee'), render: (row: any) => row.employee_name || row.employee?.name || '-' },
+    { key: 'employee_name', header: t('hrmSetup.employee'), render: (row: any) => employeeNameOf(row) || row.employee?.name || '-' },
     { key: 'branch_id', header: t('hrmSetup.branch'), render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || '-' },
     { key: 'shift_id', header: t('hrmSetup.shift'), render: (row: any) => row.shift_name || shifts.find((shift: any) => String(shift.id) === String(row.shift_id))?.name || '-' },
     { key: 'status', header: t('hrmSetup.status'), render: (row: any) => rosterStatuses.find((s) => s.id === row.status)?.name || row.status || '-' },
