@@ -650,10 +650,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       : []
   ), [dayTotals, grandTotal, reportRows.length, t]);
 
-  // The department the report on screen was loaded with (not the box, which may have moved since).
-  const [loadedDepartmentId, setLoadedDepartmentId] = useState('');
   const loadReport = (currentFilters = filters) => {
-    setLoadedDepartmentId(String(currentFilters.department_id || ''));
     const currentMonthIndex = Math.max(0, Number(currentFilters.month || 1) - 1);
     const currentYear = Number(currentFilters.year || now.getFullYear());
     const lastDay = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
@@ -689,7 +686,6 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     { id: '', name: t('uiLabel.All Department') },
     ...departments.map((d: any) => ({ id: String(d.id), name: displayName(d, 'name', i18n.language) })),
   ];
-  const headingDepartment = loadedDepartmentId ? departmentOptions.find((d) => d.id === loadedDepartmentId)?.name || '' : '';
 
   // Opens on the department with the lowest id, not on everyone: a big
   // branch's whole month is slow to read (owner, 31 Dec 2026). The report
@@ -920,11 +916,9 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       </div>
 
       <div className={`mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm ${activeTab === 'summary' ? '' : 'hidden'}`}>
-        <div className="border-b border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
-          {t('uiLabel.Monthly Attendance Summary')}
-          {headingDepartment && <span className="ml-2 text-xs font-medium text-slate-500 dark:text-slate-300">({t('uiLabel.Department')}: {headingDepartment})</span>}
-        </div>
         <Table
+          // The heading in the table's own toolbar row, no band of its own (owner, 31 Dec 2026).
+          toolbarLeft={<span className="text-sm font-semibold text-slate-700 dark:text-slate-100">{t('uiLabel.Monthly Attendance Summary')}</span>}
           columns={summaryColumns}
           data={summaryRows}
           noDataMessage={t('hrmUi.amr_noSummary')}
@@ -1177,7 +1171,6 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className="relative">
         <div className="report-heading pointer-events-none flex flex-col items-center justify-center gap-0.5 px-3 pt-2 text-center text-sm font-semibold text-slate-700 sm:absolute sm:inset-x-0 sm:top-2 dark:text-slate-100">
           <div>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</div>
-          {headingDepartment && <div className="text-xs font-medium text-slate-500 dark:text-slate-300">{t('uiLabel.Department')}: {headingDepartment}</div>}
         </div>
         <Table
           columns={matrixColumns}
