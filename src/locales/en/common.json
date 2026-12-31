@@ -12186,6 +12186,8 @@
     "amr_approvedLocked": "Approved attendance cannot be changed",
     "amr_branchLine": "Branch: {{branch}}",
     "amr_clickToUpdate": "Click to update manual attendance",
+    "amr_enteredBy": "Manual: entered by {{name}}, {{time}}",
+    "amr_changedBy": "Last changed by {{name}}, {{time}}",
     "amr_entryNotFound": "Manual attendance entry not found for this cell",
     "amr_excelLegend": "✓ Present   ! Late   ✕ Absent   ½ Half Day   L Leave   H Holiday   W Weekly Holiday",
     "amr_excelTitle": "Monthly Attendance — {{period}}",

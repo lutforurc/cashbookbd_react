@@ -22,6 +22,7 @@ import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
+import { toLocalDigits } from '../../../../i18n/mapper';
 import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
 import { toAttendanceMonthlyData } from '../../../utils/print-designer/papers/hrmsPapers';
 
@@ -166,6 +167,13 @@ const statusClassName = (code?: string) => {
  * here, so their days there belong on this sheet; naming the site is what
  * stops the reader taking them for days worked at home.
  */
+/** dd/mm/yyyy hh:mm (the app's date format) from the API's "Y-m-d H:i:s". */
+const entryTime = (value?: string | null): string => {
+  if (!value) return '';
+  const when = dayjs(String(value).replace(' ', 'T'));
+  return when.isValid() ? `${when.format(appDayjsFormat())} ${when.format('hh:mm A')}` : String(value);
+};
+
 const elsewhereBranchName = (entry: any, fallback: string): string => {
   if (!entry?.is_other_branch) return '';
   return entry.attendance_branch_name || entry.branch_name || fallback;
@@ -469,20 +477,33 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         const isMarkedHoliday = !entry && (code === 'W' || code === 'H');
         const holidayName = employee.holidayNames?.[dateKey];
 
+        // A manual day says who entered it and when, and who last changed it
+        // when that was someone else or later (owner, 31 Dec 2026).
+        const isManual = !!entry && (Number(entry.is_manual) === 1 || entry.attendance_source === 'manual');
+        const manualLines = isManual
+          ? [
+              t('hrmUi.amr_enteredBy', { name: entry.entered_by_name || '-', time: entryTime(entry.entered_at) }),
+              entry.changed_by_name && entry.changed_at && entry.changed_at !== entry.entered_at
+                ? t('hrmUi.amr_changedBy', { name: entry.changed_by_name, time: entryTime(entry.changed_at) })
+                : '',
+            ].filter(Boolean)
+          : [];
+        const cellHint =
+          isMarkedHoliday
+            ? holidayName || t('uiLabel.Holiday')
+            : elsewhere
+            ? t('hrmUi.amr_givenAt', { branch: elsewhere })
+            : entry?.approval_status === 'approved'
+            ? t('hrmUi.amr_approvedLocked')
+            : code
+            ? t('hrmUi.amr_clickToUpdate')
+            : '';
+        const cellTitle = toLocalDigits([...manualLines, cellHint].filter(Boolean).join('\n'), i18n.language);
+
         return (
           <Button
             type="button"
-            title={
-              isMarkedHoliday
-                ? holidayName || t('uiLabel.Holiday')
-                : elsewhere
-                ? t('hrmUi.amr_givenAt', { branch: elsewhere })
-                : entry?.approval_status === 'approved'
-                ? t('hrmUi.amr_approvedLocked')
-                : code
-                ? t('hrmUi.amr_clickToUpdate')
-                : ''
-            }
+            title={cellTitle || undefined}
             onClick={() => openManualAttendance(employee, dateKey, code)}
             disabled={!code || isMarkedHoliday}
             className={`group flex min-h-9 w-full items-center justify-center px-1 py-1 text-center ${code ? cellTintClass(code) : ''} ${isEditable ? 'cursor-pointer hover:brightness-95 dark:hover:brightness-125' : 'cursor-default'}`}

@@ -900,7 +900,7 @@
   "monthly-attendance": {
     "title": "মাসিক হাজিরা",
     "module": "HRM",
-    "updated": "01/12/2026",
+    "updated": "31/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক মাসের হাজিরা প্রথমে দিনভিত্তিক গ্রিডে — প্রতি কর্মচারীর পাশে ১ থেকে ৩১ তারিখ — তারপর সংখ্যায় দেখা যায়।",
@@ -918,6 +918,7 @@
         "heading": "দুই ট্যাব",
         "steps": [
           "স্ক্রিন খুললে প্রথম ট্যাব Attendance for the Month খোলা থাকে; এই গ্রিডে প্রতিটি দিনের চিহ্ন থাকে; নিচে Present, Late, Weekly holiday, Holiday, Absent, Leave ও Half Day-এর ব্যাখ্যা।",
+          "হাতে দেওয়া (ম্যানুয়াল) হাজিরার ঘরে মাউস রাখলে দেখা যায় কে দিয়েছেন আর কখন; পরে কেউ বদলালে কে শেষ বদলেছেন আর কখন। সব ম্যানুয়াল এন্ট্রির পুরো ইতিহাস HRM → Attendance Settings → Audit History-তে।",
           "দ্বিতীয় ট্যাব Monthly Attendance Summary-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
           "Print চাপলে মাসিক শিট A4 কাগজে ছাপা হয়।",
           "Excel চাপলে যে ট্যাব খোলা আছে সেটাই .xlsx ফাইলে নামে — Summary হলে সংখ্যাগুলো, গ্রিড হলে প্রতিটি দিনের চিহ্ন (✓ ! ✕ ½ L H W) ও তার ব্যাখ্যা।",
