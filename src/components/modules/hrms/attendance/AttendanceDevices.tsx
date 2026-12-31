@@ -955,7 +955,7 @@ const AttendanceDevices = ({ user }: any) => {
   const memberPager = (
     <div className="flex flex-wrap items-center gap-3">
       <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
-        <span>Rows per page</span>
+        <span>{t('uiLabel.Rows per page')}</span>
         <select
           value={memberPerPage}
           onChange={(event) => setMemberPerPage(Number(event.target.value))}

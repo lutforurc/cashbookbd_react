@@ -4,6 +4,7 @@ import Pagination from "../utils-functions/Pagination";
 import { FIELD_HEIGHT } from "../../../theme/fieldStyles";
 import ToggleSwitch from "../fields/ToggleSwitch";
 import { rl } from "../../../i18n/reportLabel";
+import i18n from "../../../i18n";
 import { CARD, SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from "../../../theme/surfaceStyles";
 import { rowActionClass } from "../../../theme/buttonStyles";
 
@@ -757,7 +758,7 @@ const Table: React.FC<TableProps> = ({
             {toolbarLeft}
             {perPageOptions?.length && pageSize > 0 ? (
               <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
-                <span>Rows per page</span>
+                <span>{i18n.t('uiLabel.Rows per page')}</span>
                 <select
                   value={pageSize}
                   onChange={(event) => setChosenPerPage(Number(event.target.value))}

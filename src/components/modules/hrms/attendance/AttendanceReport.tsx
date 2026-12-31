@@ -869,7 +869,8 @@ const AttendanceReport = ({
             </div>
           )}
           <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
-            <Table columns={columns} data={displayRows} />
+            {/* Paged in the browser, 20/50/100 a page; the serial runs on across pages (owner, 31 Dec 2026). */}
+            <Table columns={columns} data={displayRows} perPage={20} perPageOptions={[20, 50, 100]} pagerOnTop />
           </div>
         </>
       )}

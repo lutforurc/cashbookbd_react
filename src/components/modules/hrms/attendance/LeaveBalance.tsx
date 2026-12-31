@@ -144,7 +144,8 @@ const LeaveBalance = ({ user }: any) => {
         </div>
       </div>
 
-      <Table columns={columns} data={rows} />
+      {/* Paged in the browser: one row per employee and leave type runs long (owner, 31 Dec 2026). */}
+      <Table columns={columns} data={rows} perPage={20} perPageOptions={[20, 50, 100]} pagerOnTop />
     </div>
   );
 };
