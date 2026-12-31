@@ -1653,8 +1653,8 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'code',
                 header: t('attendanceDevice.deviceCode'),
-                // Room for a five-digit code and the w-24 box a missing one is typed in, no more.
-                width: 110,
+                // Room for a five-digit code and the w-24 box a missing one is typed in, a little spare.
+                width: 130,
                 render: (r: any) =>
                   r.status === 'nocode' ? (
                     <input
@@ -1670,12 +1670,14 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'employee',
                 header: t('attendanceDevice.employee'),
+                // No width: Employee and Name on Device share what is left, equally (owner, 31 Dec 2026).
                 render: (r: any) => (r.mapping && employeeNameOf(r.mapping)) || (r.pending && employeeNameOf(r.pending)) || '—',
               },
               { key: 'device_name', header: t('attendanceDevice.nameOnDevice'), headerClass: 'hidden md:table-cell', cellClass: 'hidden md:table-cell', render: (r: any) => r.user?.name || '—' },
               {
                 key: 'face',
                 header: t('attendanceDevice.face'),
+                width: 80,
                 headerClass: 'text-center',
                 cellClass: 'text-center',
                 render: (r: any) =>
@@ -1690,7 +1692,7 @@ const AttendanceDevices = ({ user }: any) => {
                     <span className="text-slate-400" title={t('attendanceDevice.faceUnknown')}>?</span>
                   ),
               },
-              { key: 'card', header: t('attendanceDevice.card'), headerClass: 'hidden lg:table-cell', cellClass: 'hidden lg:table-cell', render: (r: any) => r.user?.card_no || '' },
+              { key: 'card', header: t('attendanceDevice.card'), width: 100, headerClass: 'hidden lg:table-cell', cellClass: 'hidden lg:table-cell', render: (r: any) => r.user?.card_no || '' },
               {
                 key: 'status',
                 header: t('attendanceDevice.status'),

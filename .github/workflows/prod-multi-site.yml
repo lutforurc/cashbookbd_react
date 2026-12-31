@@ -138,13 +138,21 @@ jobs:
       #     already on disk. The same-job download-artifact@v8 step failed
       #     with "Artifact not found".
 
-      # 11) Deploy
+      # 11) Deploy, as live-central-deploy.yml does (owner, 31 Dec 2026): new
+      #     assets first beside the old ones, then index.html and the root,
+      #     then assets older than 7 days. --delete on everything left a page
+      #     caught mid-upload with nginx's index.html for a script, cached by
+      #     the browser, and the site blank there until its cache was cleared.
       - name: Deploy
         run: |
-          rsync -avz --delete \
-            -e "ssh -p 22" \
+          rsync -avz -e "ssh -p 22" \
+            dist/assets/ \
+            "${{ secrets.REACT_MAIN_SSH_USER }}@${{ steps.tgt.outputs.host }}:${{ steps.path.outputs.dir }}/assets/"
+          rsync -avz --delete --exclude 'assets/' -e "ssh -p 22" \
             dist/ \
             "${{ secrets.REACT_MAIN_SSH_USER }}@${{ steps.tgt.outputs.host }}:${{ steps.path.outputs.dir }}/"
+          ssh -p 22 "${{ secrets.REACT_MAIN_SSH_USER }}@${{ steps.tgt.outputs.host }}" \
+            "find '${{ steps.path.outputs.dir }}/assets' -type f -mtime +7 -delete"
 
       # 12) Reload nginx
       - name: Reload nginx

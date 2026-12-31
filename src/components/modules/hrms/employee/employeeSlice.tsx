@@ -194,7 +194,9 @@ export const fetchEmployees = createAsyncThunk<EmployeeListResponse, EmployeeLis
         designation_id: params.designation_id ?? "",
         department_id: params.department_id ?? "",
         status: params.status ?? "",
-        incomplete: params.incomplete ?? ""
+        incomplete: params.incomplete ?? "",
+        // The list's search box: name, Bangla name, Sal. Sl No, mobile or card no.
+        search: params.search ?? ""
       },
     });
     return response.data as EmployeeListResponse;

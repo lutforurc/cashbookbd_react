@@ -17,6 +17,7 @@ import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { useReactToPrint } from 'react-to-print';
 import EmployeePrint from './EmployeePrint';
+import SearchInput from '../../../utils/fields/SearchInput';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
@@ -843,7 +844,9 @@ const Employees = ({ user }: any) => {
         </div>
       )}
 
-      <div className="mb-1 flex flex-wrap gap-2" role="tablist">
+      {/* The tabs, and the search box in the room beside them -- no row of its own (owner, 31 Dec 2026). */}
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap gap-2" role="tablist">
         {([1, 0, 'incomplete'] as const).map((status) => (
           <button
             key={status}
@@ -862,6 +865,19 @@ const Employees = ({ user }: any) => {
             </TabLabel>
           </button>
         ))}
+      </div>
+        {/* Name, Bangla name, Sal. Sl No, card no. or mobile; Enter searches
+            (too many employees to find by scrolling). */}
+        <div className="w-full sm:w-96">
+          <SearchInput
+            id="employee_search"
+            search={search}
+            setSearchValue={setSearchValue}
+            placeholder={t('uiLabel.Search employee')}
+            onEnter={() => handleSearchButton(null)}
+            className="w-full"
+          />
+        </div>
       </div>
 
       <div className="relative overflow-x-auto">

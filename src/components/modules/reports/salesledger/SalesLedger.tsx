@@ -1144,14 +1144,18 @@ const SalesLedger = (user: any) => {
           header: t('uiLabel.Voucher'),
           width: '120px',
           headerClass: 'text-center',
-          cellClass: 'flex justify-center',
+          // A table cell, not a flex box: as flex it lost the row's height and its
+          // border, and read as several cells (owner, 31 Dec 2026). The box is inside.
+          cellClass: 'text-center align-middle',
           render: (row: any) => {
             return (
+              <div className="flex justify-center">
               <ImagePopup
                 title={row?.remarks || ''}
                 branchPad={row?.branch_id?.toString().padStart(4, '0') || ''}
                 voucher_image={row?.voucher_image || ''}
               />
+            </div>
             );
           },
         },
