@@ -583,22 +583,24 @@ const AttendanceReport = ({
     {
       key: 'serial_no',
       header: t('hrmAttReport.slNo'),
+      // Number-only columns narrow; names take the rest (owner, 31 Dec 2026).
+      width: 56,
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
-    { key: 'employee_serial', header: t('uiLabel.ID') },
+    { key: 'attendance_date', header: t('uiLabel.Date'), width: 100, render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'employee_serial', header: t('uiLabel.ID'), width: 70, headerClass: 'text-center', cellClass: 'text-center' },
     { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => employeeNameOf(row) || '-' },
     { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => branchNameOf(row) || '-' },
     { key: 'shift_name', header: t('attendanceReport.shift'), render: (row: any) => row.shift_name || '-' },
-    { key: 'in_time', header: t('hrmAttReport.in'), render: (row: any) => timeOnly(row.in_time) },
-    { key: 'out_time', header: t('hrmAttReport.out'), render: (row: any) => timeOnly(row.out_time) },
-    { key: 'work_minutes', header: t('hrmAttReport.hour'), render: (row: any) => formatWorkTime(row.work_minutes) },
+    { key: 'in_time', header: t('hrmAttReport.in'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => timeOnly(row.in_time) },
+    { key: 'out_time', header: t('hrmAttReport.out'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => timeOnly(row.out_time) },
+    { key: 'work_minutes', header: t('hrmAttReport.hour'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => formatWorkTime(row.work_minutes) },
     ...(reportType === 'overtime'
       ? [
-          { key: 'overtime_minutes', header: t('attendanceReport.otHours'), render: (row: any) => formatOtHours(row.overtime_minutes || 0) },
-          { key: 'overtime_amount', header: t('uiLabel.OT Amount'), render: (row: any) => Number(row.overtime_amount || 0).toLocaleString() },
+          { key: 'overtime_minutes', header: t('attendanceReport.otHours'), width: 90, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => formatOtHours(row.overtime_minutes || 0) },
+          { key: 'overtime_amount', header: t('uiLabel.OT Amount'), width: 110, headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => Number(row.overtime_amount || 0).toLocaleString() },
         ]
       : []),
     { key: 'status', header: t('uiLabel.Status'), render: (row: any) => statusText(row.status) },

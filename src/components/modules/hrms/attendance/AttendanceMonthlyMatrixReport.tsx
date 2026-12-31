@@ -483,23 +483,24 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   );
 
   const summaryColumns: Column[] = useMemo(() => [
-    { key: 'sl', header: t('uiLabel.Sl.'), headerClass: 'w-12 text-center', cellClass: 'w-12 text-center', render: (_row, index) => index + 1 },
-    { key: 'employee_name', header: t('uiLabel.Employee'), headerClass: 'w-56', cellClass: 'w-56', render: (row) => nameOf(row) },
-    { key: 'present_days', header: t('hrmAttReport.status_present'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.present_days) },
-    { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.paid_leave_days) },
-    { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.unpaid_leave_days) },
-    { key: 'absent_days', header: t('hrmAttReport.status_absent'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.absent_days) },
-    { key: 'late_count', header: t('hrmAttReport.status_late'), headerClass: 'w-20 text-center', cellClass: 'w-20 text-center', render: (row) => summaryNumber(row.late_count) },
-    { key: 'early_out_count', header: t('hrmAttReport.status_early_out'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.early_out_count) },
-    { key: 'half_days', header: t('hrmAttReport.status_half_day'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.half_days) },
-    { key: 'payable_days', header: t('uiLabel.Payable'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center font-semibold', render: (row) => summaryNumber(row.payable_days) },
+    { key: 'sl', header: t('uiLabel.Sl.'), width: 48, headerClass: 'text-center', cellClass: 'text-center', render: (_row, index) => index + 1 },
+    { key: 'employee_name', header: t('uiLabel.Employee'),  render: (row) => nameOf(row) },
+    { key: 'present_days', header: t('hrmAttReport.status_present'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.present_days) },
+    { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.paid_leave_days) },
+    { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.unpaid_leave_days) },
+    { key: 'absent_days', header: t('hrmAttReport.status_absent'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.absent_days) },
+    { key: 'late_count', header: t('hrmAttReport.status_late'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.late_count) },
+    { key: 'early_out_count', header: t('hrmAttReport.status_early_out'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.early_out_count) },
+    { key: 'half_days', header: t('hrmAttReport.status_half_day'), width: 80, headerClass: 'text-center', cellClass: 'text-center', render: (row) => summaryNumber(row.half_days) },
+    { key: 'payable_days', header: t('uiLabel.Payable'), width: 80, headerClass: 'text-center', cellClass: 'text-center font-semibold', render: (row) => summaryNumber(row.payable_days) },
     // Red is for a deduction that exists. Painting the dash red too would make
     // a column of nothing look like a column of trouble.
     {
       key: 'deduction_days',
       header: t('hrmAttReport.deduction'),
-      headerClass: 'w-24 text-center',
-      cellClass: 'w-24 text-center',
+      width: 80,
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row) => (
         <span
           className={
