@@ -311,6 +311,8 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
   const columns = [
     {
       key: 'employee_serial',
+      // Every column but the name fixed to what it needs; the name takes the rest (owner, 31 Dec 2026).
+      width: 60,
       header: rl('Sl'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center',
@@ -333,6 +335,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     {
       key: 'card_no',
+      width: 90,
       header: rl('Card No'),
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -340,12 +343,14 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     {
       key: 'month_days',
+      width: 80,
       header: rl('Month Days'),
       headerClass: 'text-right',
       cellClass: 'text-right',
     },
     {
       key: 'payable_days',
+      width: 80,
       header: rl('Working Day'),
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -353,6 +358,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     ...earningColumns.map((column) => ({
       key: `earning_${column.code}`,
+      width: 110,
       header: column.name,
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -382,6 +388,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     })),
     {
       key: 'gross',
+      width: 110,
       header: rl('Total'),
       headerClass: 'text-right',
       cellClass: 'text-right font-semibold text-green-700 dark:text-green-400',
@@ -389,6 +396,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     {
       key: 'loan_deduction',
+      width: 110,
       header: rl('Loan Ded.'),
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -412,6 +420,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     {
       key: 'attendance_deduction',
+      width: 110,
       header: rl('Att. Ded'),
       headerClass: 'text-right',
       cellClass: 'text-right font-semibold text-red-700 dark:text-red-400',
@@ -420,6 +429,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     {
       key: 'revenue_stamp',
+      width: 110,
       header: rl('Revenue Stamp'),
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -427,6 +437,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     ...deductionColumns.map((column) => ({
       key: `deduction_${column.code}`,
+      width: 110,
       header: column.name,
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -434,6 +445,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     })),
     {
       key: 'others_deduction',
+      width: 110,
       header: rl('Other Ded.'),
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -457,6 +469,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
     },
     {
       key: 'net',
+      width: 110,
       header: rl('Net Salary'),
       headerClass: 'text-right',
       cellClass: 'text-right font-bold text-green-700 dark:text-green-400',

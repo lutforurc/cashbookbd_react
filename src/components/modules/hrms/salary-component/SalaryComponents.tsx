@@ -17,7 +17,10 @@ import Table from '../../../utils/others/Table';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryComponents, setSalaryComponentStatus } from './salaryComponentSlice';
-import { rowActionsWidth } from '../../../utils/fields/RowActions';
+import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { confirmDialog } from '../../../utils/components/confirmDialog';
+import httpService from '../../../services/httpService';
+import { API_HRMS_SALARY_COMPONENT_DELETE_URL } from '../../../services/apiRoutes';
 
 const typeLabel = (t: any, type?: string) =>
   type === 'deduction'
@@ -103,6 +106,39 @@ const SalaryComponents = () => {
     setCurrentPage(1);
   };
 
+  // Delete (owner, 31 Dec 2026): the server deletes a pay head nothing uses,
+  // and otherwise answers 422 with where it is used, said here line by line.
+  // System pay heads (overtime, loan, attendance deduction, revenue stamp) offer no Delete.
+  const handleDelete = async (row: any) => {
+    if (!(await confirmDialog(t('hrmSalaryComp.deleteQ', { name: payHeadName(row, i18n.language) })))) return;
+    try {
+      await httpService.post(`${API_HRMS_SALARY_COMPONENT_DELETE_URL}/${row.id}`);
+      toast.success(t('hrmSalaryComp.deleted'));
+      await dispatch(fetchSalaryComponents({ search, page: currentPage, per_page: perPage })).unwrap();
+    } catch (err: any) {
+      const used = err?.response?.data?.data?.used_in;
+      if (!used) {
+        toast.error(err?.response?.data?.message || t('hrmSalaryComp.deleteFailed'));
+        return;
+      }
+      const names = (n: number, list: string[]) => (list || []).join(', ') + (n > (list || []).length ? ', …' : '');
+      const lines = [
+        used.is_system ? t('hrmSalaryComp.usedSystem') : '',
+        used.structures?.length ? t('hrmSalaryComp.usedStructures', { list: used.structures.join(', ') }) : '',
+        used.employees ? t('hrmSalaryComp.usedEmployees', { n: used.employees, names: names(used.employees, used.employee_names) }) : '',
+        used.salary_lines ? t('hrmSalaryComp.usedSalarySheets', { n: used.salary_lines }) : '',
+        ...(used.other || []).map((o: any) => t('hrmSalaryComp.usedOther', { n: o.rows, table: o.table })),
+      ].filter(Boolean);
+      toast.error(
+        <div className="whitespace-pre-line">
+          <div className="font-semibold">{t('hrmSalaryComp.inUse')}</div>
+          {lines.map((line: string) => `• ${line}`).join('\n')}
+        </div>,
+        { autoClose: 12000 },
+      );
+    }
+  };
+
   const handleToggleStatus = async (row: any) => {
     const nextStatus = Number(row.status) === 1 ? 0 : 1;
 
@@ -183,18 +219,21 @@ const SalaryComponents = () => {
     {
       key: 'action',
       header: t('hrmSalaryComp.action'),
-      width: rowActionsWidth(1, { toggle: true }),
+      width: rowActionsWidth(2, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
-      // The same compact pencil + on/off switch as the Employees list.
+      // The same compact pencil + on/off switch as the Employees list, and Delete.
       render: (row: any) => (
-        <ActionButtons
-          row={{ ...row, status: Number(row.status) }}
-          showEdit
-          handleEdit={() => navigate(`${ROUTES.hrms_salary_component_edit_base}/${row.id}`)}
-          showToggle
-          handleToggle={() => handleToggleStatus(row)}
-        />
+        <div className="inline-flex items-center gap-1">
+          <ActionButtons
+            row={{ ...row, status: Number(row.status) }}
+            showEdit
+            handleEdit={() => navigate(`${ROUTES.hrms_salary_component_edit_base}/${row.id}`)}
+            showToggle
+            handleToggle={() => handleToggleStatus(row)}
+          />
+          {row.calculation_type !== 'system' && <RowAction kind="delete" onClick={() => handleDelete(row)} />}
+        </div>
       ),
     },
   ];

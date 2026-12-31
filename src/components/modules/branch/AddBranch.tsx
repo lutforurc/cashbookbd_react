@@ -1117,7 +1117,8 @@ const AddBranch = () => {
   const [purgeEmployees, setPurgeEmployees] = useState(false);
   const [purgeSalary, setPurgeSalary] = useState(false);
   const [purgeBonus, setPurgeBonus] = useState(false);
-  const [purgeSetup, setPurgeSetup] = useState(true);
+  // Nothing ticked to start with: each deletion is chosen, never assumed (owner, 31 Dec 2026).
+  const [purgeSetup, setPurgeSetup] = useState(false);
   const [purgeAttendance, setPurgeAttendance] = useState(false);
   const [purgeAttendanceAll, setPurgeAttendanceAll] = useState(false);
   const [purgeLoans, setPurgeLoans] = useState(false);

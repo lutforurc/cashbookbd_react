@@ -10256,6 +10256,15 @@
     "status_rejected": "Rejected"
   },
   "hrmSalaryComp": {
+    "deleteQ": "Delete \"{{name}}\"? This cannot be undone.",
+    "deleted": "Pay head deleted",
+    "deleteFailed": "The pay head could not be deleted.",
+    "inUse": "This pay head is in use, so it cannot be deleted:",
+    "usedSystem": "It is a system pay head the payroll works out itself",
+    "usedStructures": "Salary structures: {{list}}",
+    "usedEmployees": "Employee salaries: {{n}} ({{names}})",
+    "usedSalarySheets": "Salary sheets already made: {{n}} line(s)",
+    "usedOther": "{{n}} row(s) in {{table}}",
     "typeDeduction": "Deduction",
     "typeEmployer": "Employer",
     "typeEarning": "Earning",
@@ -10342,6 +10351,14 @@
     "back": "Back"
   },
   "hrmSalaryStruct": {
+    "deleteQ": "Delete \"{{name}}\"? This cannot be undone.",
+    "deleted": "Salary structure deleted",
+    "deleteFailed": "The salary structure could not be deleted.",
+    "inUse": "This salary structure is in use, so it cannot be deleted:",
+    "usedDefault": "It is the default structure",
+    "usedGrades": "Grades: {{list}}",
+    "usedEmployees": "Employee salaries: {{n}} ({{names}})",
+    "usedOther": "{{n}} row(s) in {{table}}",
     "enabled": "Structure enabled",
     "disabled": "Structure disabled",
     "statusFailed": "Failed to change status",

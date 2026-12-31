@@ -1417,7 +1417,8 @@ const AttendanceEntries = ({ user }: any) => {
               />
             </div>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {t('hrmUi.ae_entriesCount', { count: displayEntries.length })}
+              {/* Every entry the department and filters match, not this page's rows. */}
+              {t('hrmUi.ae_entriesCount', { count: Math.max(Number(attendance.entriesTotal) || 0, displayEntries.length) })}
             </span>
             <ButtonLoading
               type="button"

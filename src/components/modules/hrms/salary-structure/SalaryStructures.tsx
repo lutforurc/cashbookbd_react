@@ -17,7 +17,10 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryStructures, setSalaryStructureStatus } from './salaryStructureSlice';
 import PayrollEngineSwitch from './PayrollEngineSwitch';
-import { rowActionsWidth } from '../../../utils/fields/RowActions';
+import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { confirmDialog } from '../../../utils/components/confirmDialog';
+import httpService from '../../../services/httpService';
+import { API_HRMS_SALARY_STRUCTURE_DELETE_URL } from '../../../services/apiRoutes';
 
 const SalaryStructures = () => {
   const { t, i18n } = useTranslation('common');
@@ -92,6 +95,39 @@ const SalaryStructures = () => {
     }
   };
 
+  // Delete (owner, 31 Dec 2026): the server deletes a structure nothing uses,
+  // and otherwise answers 422 with where it is used, said here line by line.
+  const handleDelete = async (row: any) => {
+    const name = (i18n.language !== 'en' && row.name_local) || row.name;
+    if (!(await confirmDialog(t('hrmSalaryStruct.deleteQ', { name })))) return;
+    try {
+      await httpService.post(`${API_HRMS_SALARY_STRUCTURE_DELETE_URL}/${row.id}`);
+      toast.success(k('deleted'));
+      await dispatch(fetchSalaryStructures({ search, page: currentPage, per_page: perPage })).unwrap();
+    } catch (err: any) {
+      const used = err?.response?.data?.data?.used_in;
+      if (!used) {
+        toast.error(err?.response?.data?.message || k('deleteFailed'));
+        return;
+      }
+      const lines = [
+        used.is_default ? t('hrmSalaryStruct.usedDefault') : '',
+        used.grades?.length ? t('hrmSalaryStruct.usedGrades', { list: used.grades.join(', ') }) : '',
+        used.employees
+          ? t('hrmSalaryStruct.usedEmployees', { n: used.employees, names: (used.employee_names || []).join(', ') + (used.employees > (used.employee_names || []).length ? ', …' : '') })
+          : '',
+        ...(used.other || []).map((o: any) => t('hrmSalaryStruct.usedOther', { n: o.rows, table: o.table })),
+      ].filter(Boolean);
+      toast.error(
+        <div className="whitespace-pre-line">
+          <div className="font-semibold">{k('inUse')}</div>
+          {lines.map((line: string) => `• ${line}`).join('\n')}
+        </div>,
+        { autoClose: 12000 },
+      );
+    }
+  };
+
   const columns = [
     {
       key: 'serial_no',
@@ -139,18 +175,21 @@ const SalaryStructures = () => {
     {
       key: 'action',
       header: k('action'),
-      width: rowActionsWidth(1, { toggle: true }),
+      width: rowActionsWidth(2, { toggle: true }),
       headerClass: 'text-center',
       cellClass: 'text-center',
-      // The same compact pencil + on/off switch as the Employees list.
+      // The same compact pencil + on/off switch as the Employees list, and Delete.
       render: (row: any) => (
-        <ActionButtons
-          row={{ ...row, status: Number(row.status) }}
-          showEdit
-          handleEdit={() => navigate(`${ROUTES.hrms_salary_structure_edit_base}/${row.id}`)}
-          showToggle
-          handleToggle={() => handleToggleStatus(row)}
-        />
+        <div className="inline-flex items-center gap-1">
+          <ActionButtons
+            row={{ ...row, status: Number(row.status) }}
+            showEdit
+            handleEdit={() => navigate(`${ROUTES.hrms_salary_structure_edit_base}/${row.id}`)}
+            showToggle
+            handleToggle={() => handleToggleStatus(row)}
+          />
+          <RowAction kind="delete" onClick={() => handleDelete(row)} />
+        </div>
       ),
     },
   ];

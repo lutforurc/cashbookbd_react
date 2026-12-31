@@ -227,10 +227,27 @@ export const saveLeaveType = createAsyncThunk<any, any, { rejectValue: string }>
 
 export const fetchAttendanceEntries = createAsyncThunk<any, any | undefined, { rejectValue: string }>(
   'attendance/fetchAttendanceEntries',
-  async (params = {}, { rejectWithValue }) => {
+  async (params = {}, { rejectWithValue, fulfillWithValue }) => {
     try {
-      const response = await httpService.get(API_ATTENDANCE_ENTRY_LIST_URL, { params });
-      return extractData(response);
+      // ⚠️ THE REGISTER SHOWS EVERY ROW (owner, 31 Dec 2026). A call that names
+      // its own page (per_page / page) gets that page; otherwise every page is
+      // read, 100 at a time (the API's most), so a department of 73 is not cut
+      // to the first 20. ponytail: capped at 50 pages (5,000 rows).
+      const onePage = params?.per_page != null || params?.page != null;
+      const request = onePage ? params : { ...params, per_page: 100, page: 1 };
+      const response = await httpService.get(API_ATTENDANCE_ENTRY_LIST_URL, { params: request });
+      const rows = extractData(response);
+      const first = response?.data?.data?.data ?? response?.data?.data;
+      const paged = first && !Array.isArray(first) && Number.isFinite(Number(first.total));
+      const total = paged ? Number(first.total) : rows.length;
+      const lastPage = paged ? Number(first.last_page) || 1 : 1;
+      if (!onePage && paged) {
+        for (let page = 2; page <= Math.min(lastPage, 50); page += 1) {
+          const next = await httpService.get(API_ATTENDANCE_ENTRY_LIST_URL, { params: { ...request, page } });
+          rows.push(...extractData(next));
+        }
+      }
+      return fulfillWithValue(rows, { total });
     } catch (error: any) {
       return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch attendance entries')));
     }
@@ -383,6 +400,8 @@ interface AttendanceState {
   holidays: any[];
   leaveTypes: any[];
   entries: any[];
+  /** The paginator's total for the last entries load (all pages). */
+  entriesTotal: number;
   report: any;
   auditHistory: any;
   monthlySummary: any;
@@ -399,6 +418,7 @@ const initialState: AttendanceState = {
   holidays: [],
   leaveTypes: [],
   entries: [],
+  entriesTotal: 0,
   report: null,
   auditHistory: null,
   monthlySummary: null,
@@ -462,6 +482,7 @@ const attendanceSlice = createSlice({
       .addCase(fetchAttendanceEntries.fulfilled, (state, action) => {
         state.loading = false;
         state.entries = action.payload;
+        state.entriesTotal = (action.meta as any)?.total ?? (Array.isArray(action.payload) ? action.payload.length : 0);
       })
       .addCase(fetchAttendanceEntries.rejected, rejected)
       .addCase(fetchAttendanceReport.pending, pending)

@@ -720,6 +720,8 @@ const SalarySheetGenerate = ({ user }: any) => {
   const columns = [
     {
       key: "serial_no",
+      // Every column but the name fixed to what it needs; the name takes the rest (owner, 31 Dec 2026).
+      width: 60,
       header: t('uiLabel.Sl'),
       headerClass: "text-center w-20",
       cellClass: "text-center font-semibold",
@@ -745,6 +747,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "month_days",
+      width: 80,
       header: t('reportLabel.Month Days'),
       headerClass: "text-right w-35",
       cellClass: "text-right",
@@ -759,6 +762,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "days",
+      width: 80,
       header: t('reportLabel.Working Day'),
       headerClass: "text-right w-35",
       cellClass: "text-right",
@@ -774,6 +778,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "monthly_basic_salary",
+      width: 110,
       header: t('hrmSalaryForm.monthlyBasic'),
       headerClass: "text-right w-35",
       cellClass: "text-right",
@@ -791,6 +796,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "basic_salary",
+      width: 110,
       header: t('uiLabel.Basic'),
       headerClass: "text-right w-30",
       cellClass: "text-right",
@@ -808,6 +814,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     ...(includeMobileBill
       ? [{
           key: "others_allowance",
+          width: 110,
           header: t('uiLabel.Mobile Bill'),
           headerClass: "text-right w-30",
           cellClass: "text-right",
@@ -826,6 +833,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       ? [
         {
           key: "ot_rate",
+          width: 110,
           header: t('uiLabel.OT Rate'),
           headerClass: "text-right w-28",
           cellClass: "text-right",
@@ -841,6 +849,7 @@ const SalarySheetGenerate = ({ user }: any) => {
         },
         {
           key: "overtime_amount",
+          width: 110,
           header: t('hrmSalaryForm.ot'),
           headerClass: "text-right w-28",
           cellClass: "text-right font-semibold text-cyan-700 dark:text-cyan-300",
@@ -854,6 +863,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       : []),
     {
       key: "total",
+      width: 110,
       header: t('uiLabel.Total'),
       headerClass: "text-right w-30",
       cellClass: "text-right font-semibold text-green-700 dark:text-green-400 w-30",
@@ -864,6 +874,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     // ✅ Loan Ded. input এখন loan_balance edit করবে
     {
       key: "loan_balance",
+      width: 110,
       header: t('hrmSalaryForm.loanDed'),
       headerClass: "text-right w-30",
       cellClass: "text-right",
@@ -878,6 +889,7 @@ const SalarySheetGenerate = ({ user }: any) => {
 
     {
       key: "attendance_deduction_amount",
+      width: 110,
       header: t('hrmSalaryForm.attDed'),
       headerClass: "text-right w-30",
       cellClass: "text-right font-semibold text-red-700 dark:text-red-400",
@@ -891,6 +903,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     // ✅ Net Salary = Total - loan_balance - attendance deduction
     {
       key: "net_salary",
+      width: 110,
       header: t('uiLabel.Net Salary'),
       headerClass: "text-right w-30",
       cellClass: "text-right font-bold text-green-700 dark:text-green-400",

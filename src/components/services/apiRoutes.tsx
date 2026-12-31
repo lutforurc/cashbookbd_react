@@ -1065,6 +1065,7 @@ export const API_HRMS_SALARY_COMPONENT_EDIT_URL = `${API_BASE_URL}/hrms/salary/c
 export const API_HRMS_SALARY_COMPONENT_STORE_URL = `${API_BASE_URL}/hrms/salary/components/store`;
 export const API_HRMS_SALARY_COMPONENT_UPDATE_URL = `${API_BASE_URL}/hrms/salary/components/update`;
 export const API_HRMS_SALARY_COMPONENT_STATUS_URL = `${API_BASE_URL}/hrms/salary/components/status`;
+export const API_HRMS_SALARY_COMPONENT_DELETE_URL = `${API_BASE_URL}/hrms/salary/components/delete`;
 
 // Salary structures -- reusable templates of pay heads.
 export const API_HRMS_SALARY_STRUCTURE_LIST_URL = `${API_BASE_URL}/hrms/salary/structures`;
@@ -1073,6 +1074,7 @@ export const API_HRMS_SALARY_STRUCTURE_EDIT_URL = `${API_BASE_URL}/hrms/salary/s
 export const API_HRMS_SALARY_STRUCTURE_STORE_URL = `${API_BASE_URL}/hrms/salary/structures/store`;
 export const API_HRMS_SALARY_STRUCTURE_UPDATE_URL = `${API_BASE_URL}/hrms/salary/structures/update`;
 export const API_HRMS_SALARY_STRUCTURE_STATUS_URL = `${API_BASE_URL}/hrms/salary/structures/status`;
+export const API_HRMS_SALARY_STRUCTURE_DELETE_URL = `${API_BASE_URL}/hrms/salary/structures/delete`;
 
 // An employee's own salary history -- append-only, effective dated.
 export const API_HRMS_SALARY_EMPLOYEE_REVISION_URL = `${API_BASE_URL}/hrms/salary/employees`;
