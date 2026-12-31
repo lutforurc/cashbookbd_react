@@ -23,6 +23,9 @@ import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toLocalDigits } from '../../../../i18n/mapper';
+import { displayName } from '../../../../i18n/displayName';
+import httpService from '../../../services/httpService';
+import { API_EMPLOYEE_SETTINGS_URL } from '../../../services/apiRoutes';
 import { useTooltip } from '../../../utils/others/useTooltip';
 import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
 import { toAttendanceMonthlyData } from '../../../utils/print-designer/papers/hrmsPapers';
@@ -346,6 +349,8 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   const now = new Date();
   const [filters, setFilters] = useState({
     branch_id: userBranchId,
+    // One department at a time, for a branch with many employees (owner, 31 Dec 2026).
+    department_id: '',
     month: String(now.getMonth() + 1),
     year: String(now.getFullYear()),
   });
@@ -652,6 +657,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
     const params = {
       branch_id: currentFilters.branch_id,
+      department_id: currentFilters.department_id || undefined,
       date_from: toDateString(currentYear, currentMonthIndex, 1),
       date_to: toDateString(currentYear, currentMonthIndex, lastDay),
     };
@@ -665,6 +671,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     dispatch(fetchLeaveApplications(params));
     dispatch(fetchMonthlyAttendanceSummary({
       branch_id: currentFilters.branch_id,
+      department_id: currentFilters.department_id || undefined,
       month: currentFilters.month,
       year: currentFilters.year,
     }));
@@ -674,18 +681,44 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     dispatch(getDdlProtectedBranch());
   }, [dispatch]);
 
-  useEffect(() => {
-    const nextFilters = {
-      branch_id: userBranchId,
-      month: String(now.getMonth() + 1),
-      year: String(now.getFullYear()),
-    };
+  const [departments, setDepartments] = useState<any[]>([]);
+  const departmentOptions = [
+    { id: '', name: t('uiLabel.All Department') },
+    ...departments.map((d: any) => ({ id: String(d.id), name: displayName(d, 'name', i18n.language) })),
+  ];
 
-    setFilters((prev) => ({
-      ...prev,
-      branch_id: prev.branch_id || userBranchId,
-    }));
-    loadReport(nextFilters);
+  // Opens on the department with the lowest id, not on everyone: a big
+  // branch's whole month is slow to read (owner, 31 Dec 2026). The report
+  // waits for the list, so it loads once, already filtered.
+  useEffect(() => {
+    let live = true;
+    httpService
+      .get(API_EMPLOYEE_SETTINGS_URL)
+      .then((res: any) => {
+        const payload = res?.data?.data?.data ?? res?.data?.data;
+        return Array.isArray(payload?.departments) ? payload.departments : [];
+      })
+      .catch(() => [])
+      .then((list: any[]) => {
+        if (!live) return;
+        setDepartments(list);
+        const first = list.reduce((min: any, d: any) => (min === null || Number(d.id) < Number(min.id) ? d : min), null);
+        const nextFilters = {
+          branch_id: userBranchId,
+          department_id: first ? String(first.id) : '',
+          month: String(now.getMonth() + 1),
+          year: String(now.getFullYear()),
+        };
+        setFilters((prev) => ({
+          ...prev,
+          branch_id: prev.branch_id || userBranchId,
+          department_id: nextFilters.department_id,
+        }));
+        loadReport(nextFilters);
+      });
+    return () => {
+      live = false;
+    };
   }, [dispatch, userBranchId]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -722,9 +755,12 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   // The tab on screen is the one downloaded: the summary as its numbers, the
   // matrix as the same marks the cells show, with a legend for them.
   const handleExcel = () => {
-    const branchName = filters.branch_id
+    const departmentName = filters.department_id
+      ? departmentOptions.find((d) => d.id === String(filters.department_id))?.name || ''
+      : '';
+    const branchName = (filters.branch_id
       ? branches.find((branch: any) => String(branch.id) === String(filters.branch_id))?.name || '-'
-      : t('uiLabel.All Branches');
+      : t('uiLabel.All Branches')) + (departmentName ? ` · ${departmentName}` : '');
     const period = `${monthName} ${year}`;
     const num = (value: any) => Number(value || 0);
 
@@ -816,7 +852,8 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       <div className="flex flex-wrap items-end gap-3">
         {/* The three fields share the width; the buttons sit at the right. */}
         <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
-        <div>
+        {/* Branch wide, month and year narrow (owner, 31 Dec 2026). */}
+        <div className="grow-[2]!">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
           <BranchDropdown
  name="branch_id"
@@ -828,9 +865,12 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           />
         </div>
         <div>
+          <DropdownCommon id="department_id" name="department_id" label={t('uiLabel.Department')} value={filters.department_id} data={departmentOptions} onChange={handleChange} className="font-medium" />
+        </div>
+        <div className="sm:w-36 sm:min-w-0! sm:flex-none!">
           <DropdownCommon id="month" name="month" label={t('uiLabel.Month')} value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div>
+        <div className="sm:w-28 sm:min-w-0! sm:flex-none!">
           <DropdownCommon id="year" name="year" label={t('uiLabel.Year')} value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
         </div>

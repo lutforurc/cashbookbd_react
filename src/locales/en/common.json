@@ -16476,5 +16476,22 @@
     "enabledOk": "App login is on. Give the employee this temporary password; they change it on first login.",
     "disabledOk": "App login switched off. The employee is signed out on every phone.",
     "failed": "Could not do it."
+  },
+  "rotationRoster": {
+    "title": "Rotation roster",
+    "help": "Make a section's rosters for weeks at once: each shift for the days given, then the next, and round again. Split puts the employees in one group per shift, so every hour is covered. A single day can still be changed above.",
+    "startSplit": "Split into groups (all hours covered)",
+    "startOn": "Everyone starts on {{shift}}",
+    "needShift": "Choose at least one shift.",
+    "needDates": "Choose the start and end dates.",
+    "needWho": "Choose a branch or a department.",
+    "confirm": "Make the rotation roster for these employees and dates?",
+    "make": "Make rotation roster",
+    "done": "Rotation roster: {{employees}} employees, {{saved}} days saved, {{kept}} already rostered kept, {{locked}} in salary-made months left alone.",
+    "allDepartments": "All departments",
+    "daysPerShift": "Days on each shift",
+    "start": "Who starts where",
+    "shiftN": "Shift {{n}}",
+    "overwrite": "Replace days already rostered"
   }
 }

@@ -37,6 +37,7 @@ import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 import { confirmDialog } from '../../../utils/components/confirmDialog';
+import RotationRoster from './RotationRoster';
 import httpService from '../../../services/httpService';
 import {
   API_ATTENDANCE_HOLIDAY_DELETE_URL,
@@ -701,6 +702,7 @@ const AttendanceSetup = ({ user }: any) => {
           </div>
         </form>
       )}
+      {activeTab === 'roster' && <RotationRoster shifts={shifts} branches={branches} onDone={refresh} />}
 
       {activeTab === 'weekly' && (
         <form className="flex flex-1 flex-col"

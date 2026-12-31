@@ -1104,6 +1104,7 @@ export const API_ATTENDANCE_SHIFT_ROSTER_LIST_URL = `${API_BASE_URL}/hrms/attend
 export const API_ATTENDANCE_SHIFT_ROSTER_STORE_URL = `${API_BASE_URL}/hrms/attendance/shift-rosters/store`;
 export const API_ATTENDANCE_SHIFT_ROSTER_UPDATE_URL = `${API_BASE_URL}/hrms/attendance/shift-rosters/update`;
 export const API_ATTENDANCE_SHIFT_ROSTER_DELETE_URL = `${API_BASE_URL}/hrms/attendance/shift-rosters/delete`;
+export const API_ATTENDANCE_SHIFT_ROSTER_ROTATION_URL = `${API_BASE_URL}/hrms/attendance/shift-rosters/rotation`;
 export const API_ATTENDANCE_WEEKLY_HOLIDAY_LIST_URL = `${API_BASE_URL}/hrms/attendance/weekly-holidays`;
 export const API_ATTENDANCE_WEEKLY_HOLIDAY_STORE_URL = `${API_BASE_URL}/hrms/attendance/weekly-holidays/store`;
 export const API_ATTENDANCE_WEEKLY_HOLIDAY_UPDATE_URL = `${API_BASE_URL}/hrms/attendance/weekly-holidays/update`;
