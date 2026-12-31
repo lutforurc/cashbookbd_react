@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
-import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiEdit3, FiGrid, FiSun, FiUser, FiX } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiEdit3, FiGrid, FiSun, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -168,11 +168,19 @@ const statusClassName = (code?: string) => {
  * here, so their days there belong on this sheet; naming the site is what
  * stops the reader taking them for days worked at home.
  */
-/** dd/mm/yyyy hh:mm (the app's date format) from the API's "Y-m-d H:i:s". */
-const entryTime = (value?: string | null): string => {
-  if (!value) return '';
+/** The API's "Y-m-d H:i:s" as a dayjs, or null. */
+const entryWhen = (value?: string | null) => {
+  if (!value) return null;
   const when = dayjs(String(value).replace(' ', 'T'));
-  return when.isValid() ? `${when.format(appDayjsFormat())} ${when.format('hh:mm A')}` : String(value);
+  return when.isValid() ? when : null;
+};
+
+/** dd/mm/yyyy hh:mm AM (the app's date format); only the time when `sameDayAs` is the same day. */
+const entryTime = (value?: string | null, sameDayAs?: string | null): string => {
+  const when = entryWhen(value);
+  if (!when) return value ? String(value) : '';
+  const other = entryWhen(sameDayAs);
+  return other && other.isSame(when, 'day') ? when.format('hh:mm A') : `${when.format(appDayjsFormat())} ${when.format('hh:mm A')}`;
 };
 
 type ManualPart = { label: string; name: string; time: string };
@@ -195,33 +203,43 @@ const DayCellTip = ({
   hint: string;
   children: React.ReactNode;
 }) => {
+  // A two-step timeline: a dot per step on a thin line, the step and its time
+  // in small muted type, the person under it in bold. Sentence case: the names
+  // are often in capitals already, and capital labels over them shouted.
   const content = parts.length || hint ? (
-    <div className="min-w-48 space-y-2 text-left">
+    <div className="min-w-52 text-left">
       {parts.length ? (
         <>
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-300 dark:text-sky-700">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-sky-300 dark:text-sky-700">
             <FiEdit3 className="h-3.5 w-3.5" aria-hidden />
             {manualHeading}
           </div>
-          {parts.map((part) => (
-            <div key={part.label} className="flex items-start gap-2">
-              <FiUser className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wide opacity-60">{part.label}</div>
-                <div className="font-semibold">{part.name}</div>
-                {part.time ? (
-                  <div className="flex items-center gap-1 text-xs opacity-75">
-                    <FiClock className="h-3 w-3" aria-hidden />
-                    {part.time}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ))}
+          <ol className="relative ml-1 space-y-2.5 border-l border-slate-600 pl-3.5 dark:border-slate-300">
+            {parts.map((part, index) => (
+              <li key={part.label} className="relative">
+                <span
+                  aria-hidden
+                  className={`absolute -left-[18.5px] top-1 h-2 w-2 rounded-full ring-2 ring-slate-800 dark:ring-slate-50 ${
+                    index === 0 ? 'bg-sky-400 dark:bg-sky-600' : 'bg-amber-400 dark:bg-amber-600'
+                  }`}
+                />
+                <div className="flex flex-wrap items-baseline gap-x-1.5 text-xs text-slate-400 dark:text-slate-500">
+                  <span>{part.label}</span>
+                  {part.time ? (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <FiClock className="h-3 w-3" aria-hidden />
+                      {part.time}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="font-semibold leading-tight">{part.name}</div>
+              </li>
+            ))}
+          </ol>
         </>
       ) : null}
       {hint ? (
-        <div className={parts.length ? 'border-t border-slate-600 pt-2 text-xs opacity-80 dark:border-slate-300' : ''}>{hint}</div>
+        <div className={parts.length ? 'mt-2.5 border-t border-slate-600 pt-2 text-xs text-slate-300 dark:border-slate-300 dark:text-slate-600' : ''}>{hint}</div>
       ) : null}
     </div>
   ) : null;
@@ -547,8 +565,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         const manualParts: ManualPart[] = isManual
           ? [
               { label: t('hrmUi.amr_enteredBy'), name: entry.entered_by_name || '-', time: digits(entryTime(entry.entered_at)) },
-              ...(entry.changed_by_name && entry.changed_at && entry.changed_at !== entry.entered_at
-                ? [{ label: t('hrmUi.amr_changedBy'), name: entry.changed_by_name, time: digits(entryTime(entry.changed_at)) }]
+              // Left out when it only repeats the line above: the same person
+              // within the same minute (saving a day often touches it twice).
+              ...(entry.changed_by_name && entry.changed_at && !(
+                entry.changed_by_name === entry.entered_by_name
+                && String(entry.changed_at).slice(0, 16) === String(entry.entered_at || '').slice(0, 16)
+              )
+                ? [{ label: t('hrmUi.amr_changedBy'), name: entry.changed_by_name, time: digits(entryTime(entry.changed_at, entry.entered_at)) }]
                 : []),
             ]
           : [];
