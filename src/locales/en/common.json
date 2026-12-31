@@ -16452,6 +16452,8 @@
     "disableMessage": "Switch off this employee's app login? They are signed out on every phone.",
     "lastLogin": "Last signed in {{at}}",
     "done": "Done.",
+    "enabledOk": "App login is on. Give the employee this temporary password; they change it on first login.",
+    "disabledOk": "App login switched off. The employee is signed out on every phone.",
     "failed": "Could not do it."
   }
 }

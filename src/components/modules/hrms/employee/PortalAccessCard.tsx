@@ -41,7 +41,9 @@ const PortalAccessCard = ({ employeeId }: { employeeId: number }) => {
       const d = res?.data?.data?.data ?? res?.data?.data;
       setTemporary(d?.temporary_password ?? '');
       setConfirmOff(false);
-      toast.success(res?.data?.message || t('hrmPortal.done'));
+      // Said in the screen's own words: the server answers in English when its
+      // language list lacks the screen's language (owner, 31 Dec 2026).
+      toast.success(t(action === 'disable' ? 'hrmPortal.disabledOk' : 'hrmPortal.enabledOk'));
       load();
     } catch (e: any) {
       if (!e?.toastReported) toast.error(e?.response?.data?.message || t('hrmPortal.failed'));
