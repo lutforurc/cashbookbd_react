@@ -70,8 +70,13 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
     return { month: now.getMonth() + 1, year: now.getFullYear() };
   }, [settings?.data?.trx_dt]);
 
-  const [month, setMonth] = useState(initial.month);
-  const [year, setYear] = useState(initial.year);
+  const [month, setMonthState] = useState(initial.month);
+  const [year, setYearState] = useState(initial.year);
+  // Once the user picks a month the card stays, empty or not: hidden, it
+  // would take its own month box with it.
+  const [picked, setPicked] = useState(false);
+  const setMonth = (value: number) => { setPicked(true); setMonthState(value); };
+  const setYear = (value: number) => { setPicked(true); setYearState(value); };
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [receiveTarget, setReceiveTarget] = useState<ReceivableTransfer | null>(null);
@@ -125,6 +130,20 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
 
   const summary = data?.summary;
   const rows: any[] = Array.isArray(data?.rows) ? data.rows : [];
+
+  /**
+   * Any movement to show: a payment, reversal or receipt this month, a
+   * transfer still pending (from any month), or a row. With none, the card
+   * is left off the dashboard instead of six noughts (owner, 31 Dec 2026) --
+   * the mobile app's hasInterBranchActivity.
+   */
+  const num = (value: any) => Number(value || 0);
+  const hasActivity =
+    ['sent_gross_this_month', 'sent_this_month', 'sent_reversed_this_month', 'sent_net_this_month', 'received_this_month'].some(
+      (key) => num(summary?.[key]) !== 0,
+    ) ||
+    ['outgoing_pending', 'incoming_pending'].some((key) => num(summary?.[key]?.amount) !== 0 || num(summary?.[key]?.count) > 0) ||
+    rows.length > 0;
 
   const columns = [
     {
@@ -285,6 +304,9 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
 
   // Hidden by the branch's "Show on dashboard" switch.
   if (!enabled) return null;
+
+  // Hidden only on the dashboard's own month, once its answer is in.
+  if (!picked && data && !loading && !hasActivity) return null;
 
   return (
     <div className={CARD}>
