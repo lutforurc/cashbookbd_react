@@ -1,6 +1,7 @@
 import React from "react";
 import { FiEye } from "react-icons/fi";
 import Pagination from "../utils-functions/Pagination";
+import { FIELD_HEIGHT } from "../../../theme/fieldStyles";
 import ToggleSwitch from "../fields/ToggleSwitch";
 import { rl } from "../../../i18n/reportLabel";
 import { CARD, SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from "../../../theme/surfaceStyles";
@@ -760,7 +761,7 @@ const Table: React.FC<TableProps> = ({
                 <select
                   value={pageSize}
                   onChange={(event) => setChosenPerPage(Number(event.target.value))}
-                  className={`h-8 rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
+                  className={`${FIELD_HEIGHT} rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
                 >
                   {Array.from(new Set([...(perPage ? [perPage] : []), ...perPageOptions])).sort((a, b) => a - b).map((size) => (
                     <option key={size} value={size}>{size}</option>
@@ -769,7 +770,7 @@ const Table: React.FC<TableProps> = ({
               </label>
             ) : null}
             {pagerOnTop && pageSize > 0 && totalRows > pageSize ? (
-              <Pagination currentPage={page} totalPages={totalPages} handlePageChange={handlePageChange} />
+              <Pagination className="mt-0" currentPage={page} totalPages={totalPages} handlePageChange={handlePageChange} />
             ) : null}
           </div>
           {canHide ? (

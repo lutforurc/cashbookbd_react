@@ -6,12 +6,15 @@ interface PaginationProps {
   currentPage: number;
   totalPages: number;
   handlePageChange: (page: number) => void;
+  /** Spacing above the buttons; pass "mt-0" when they share a row with other controls. */
+  className?: string;
 }
 
 const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
   handlePageChange,
+  className = 'mt-4',
 }) => {
   const { t } = useTranslation();
   const getPageNumbers = () => {
@@ -54,7 +57,7 @@ const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 mt-4">
+    <div className={`flex flex-wrap items-center justify-end gap-2 ${className}`}>
       {/* Previous Button */}
       <Button
         variant="default"

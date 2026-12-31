@@ -20,7 +20,7 @@ import EmployeePrint from './EmployeePrint';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
-import { FiAlertCircle, FiCreditCard, FiPlus, FiSearch, FiUpload, FiUserCheck } from 'react-icons/fi';
+import { FiAlertCircle, FiCheckCircle, FiCreditCard, FiPlus, FiSearch, FiUpload, FiUserCheck } from 'react-icons/fi';
 import EmployeeIdCardDialog from './EmployeeIdCardDialog';
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 import { TabLabel, tabPill } from '../../../utils/others/RouteTabs';
@@ -237,6 +237,44 @@ const Employees = ({ user }: any) => {
       });
   };
 
+  // The "Information incomplete" tab: what is being typed into a row's empty
+  // boxes, kept apart from the row so the box stays until the save succeeds.
+  const [drafts, setDrafts] = useState<Record<number, Record<string, string>>>({});
+  const setDraft = (id: number, field: string, value: string) =>
+    setDrafts((prev) => ({ ...prev, [id]: { ...(prev[id] || {}), [field]: value } }));
+
+  // Saves one missing field. Once saved the box goes; once a row has nothing
+  // missing it leaves the tab.
+  const saveMissing = (row: any, field: string, value?: string) => {
+    const typed = (value ?? drafts[row.id]?.[field] ?? '').trim();
+    if (typed === '') return;
+    dispatch(updateEmployeeFromUI({ id: row.id, data: { [field]: typed } }))
+      .unwrap()
+      .then((res: any) => {
+        if (res?.success === false) {
+          toast.error(res?.message || t('hrmUi.updateFailed'));
+          return;
+        }
+        toast.success(t('employeeList.missingSaved', { field: t(MISSING_LABEL[field] ?? field) }));
+        setDrafts((prev) => {
+          const { [field]: _gone, ...rest } = prev[row.id] || {};
+          return { ...prev, [row.id]: rest };
+        });
+        setTableData((prev) =>
+          prev
+            .map((r) =>
+              r.id === row.id
+                ? { ...r, [field]: typed, missing_info: (r.missing_info || []).filter((f: string) => f !== field) }
+                : r,
+            )
+            .filter((r) => r.id !== row.id || r.missing_info.length > 0),
+        );
+      })
+      .catch((err: any) => {
+        toast.error((typeof err === 'string' ? err : err?.message) || t('hrmUi.updateFailed'));
+      });
+  };
+
   const toggleSelected = (id: number) =>
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const pageIds = tableData.map((row: any) => Number(row.id));
@@ -302,7 +340,9 @@ const Employees = ({ user }: any) => {
     {
       key: 'employee_serial',
       header: t('employeeList.salSlNo'),
-      headerClass: 'text-center',
+      // No wider than its own heading (owner, 31 Dec 2026): a serial is a few digits.
+      width: '110px',
+      headerClass: 'text-center whitespace-nowrap',
       cellClass: 'text-center',
       render: (row: any) => (
         <InputElement
@@ -345,14 +385,22 @@ const Employees = ({ user }: any) => {
               {(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}
             </Link>
             {/* Worked out by the API from the row itself, so it goes once the details are filled in. */}
-            {Array.isArray(row.missing_info) && row.missing_info.length > 0 && (
+            {Array.isArray(row.missing_info) && row.missing_info.length > 0 ? (
               <FiAlertCircle
                 className="shrink-0 text-warning"
                 role="img"
                 aria-label={t('employeeList.incompleteTitle', { fields: row.missing_info.map((f: string) => t(MISSING_LABEL[f] ?? f)).join(', ') })}
                 title={t('employeeList.incompleteTitle', { fields: row.missing_info.map((f: string) => t(MISSING_LABEL[f] ?? f)).join(', ') })}
               />
-            )}
+            ) : Array.isArray(row.missing_info) ? (
+              // Everything the list checks is given: a green tick (owner, 31 Dec 2026).
+              <FiCheckCircle
+                className="shrink-0 text-success"
+                role="img"
+                aria-label={t('employeeList.completeTitle')}
+                title={t('employeeList.completeTitle')}
+              />
+            ) : null}
           </p>
         </>
       ),
@@ -474,6 +522,90 @@ const Employees = ({ user }: any) => {
             />
           </RowActions>
         </>
+      ),
+    },
+  ];
+
+  // One box per field the row is missing, and nothing for what is already
+  // given: each row shows only its own gaps (owner, 31 Dec 2026).
+  const missingBox = (row: any, field: string) => {
+    const value = drafts[row.id]?.[field] ?? '';
+    const label = t(MISSING_LABEL[field] ?? field);
+    if (field === 'date_of_birth') {
+      return (
+        <InputElement
+          type="date"
+          id={`dob-${row.id}`}
+          name="date_of_birth"
+          placeholder={label}
+          value={value}
+          onChange={(e) => {
+            setDraft(row.id, field, e.target.value);
+            if (e.target.value) saveMissing(row, field, e.target.value);
+          }}
+          className="w-36"
+        />
+      );
+    }
+    const isMobile = field === 'mobile';
+    return (
+      <InputElement
+        type="text"
+        inputMode={isMobile ? 'numeric' : undefined}
+        placeholder={label}
+        value={isMobile ? showDigits(value) : value}
+        onChange={(e) =>
+          setDraft(row.id, field, isMobile ? latinDigits(e.target.value).replace(/[^\d+]/g, '') : e.target.value)
+        }
+        onBlur={() => saveMissing(row, field)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur(); // Enter = Save
+        }}
+        className={isMobile ? 'w-36' : 'w-48'}
+      />
+    );
+  };
+
+  const incompleteColumns = [
+    {
+      key: 'serial',
+      header: '#',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
+      render: (row: any) => <span>{showDigits(row.serial)}</span>,
+    },
+    {
+      key: 'name',
+      header: t('employeeList.employeeName'),
+      render: (row: any) => (
+        <Link to={routes.hrms_employee_profile.replace(':id', String(row.id))} className="hover:text-primary hover:underline">
+          {(i18n.language !== 'en' && (row.name_local || row.bangla)) || row.name}
+        </Link>
+      ),
+    },
+    {
+      key: 'designation_name',
+      header: t('employeeList.designation'),
+      render: (row: any) => <span>{localField(row, 'designation_name') || '-'}</span>,
+    },
+    {
+      key: 'department_name',
+      header: i18n.t('department.column', { ns: 'common' }),
+      render: (row: any) => (
+        <span>{(i18n.language !== 'en' && row.department_name_local) || row.department_name || '-'}</span>
+      ),
+    },
+    {
+      key: 'missing_info',
+      header: t('employeeList.missingColumn'),
+      render: (row: any) => (
+        <div className="flex flex-wrap items-center gap-2">
+          {(row.missing_info || []).map((field: string) => (
+            <div key={field} title={t(MISSING_LABEL[field] ?? field)}>
+              {missingBox(row, field)}
+            </div>
+          ))}
+        </div>
       ),
     },
   ];
@@ -735,7 +867,7 @@ const Employees = ({ user }: any) => {
       <div className="relative overflow-x-auto">
         {employees.loading == true ? <Loader /> : ''}
 
-        <Table columns={columns} data={tableData} className="" />
+        <Table columns={statusTab === 'incomplete' ? incompleteColumns : columns} data={tableData} className="" />
 
         {/* Pagination Controls */}
         {totalPages > 1 ? (

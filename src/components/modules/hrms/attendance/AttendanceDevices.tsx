@@ -949,8 +949,8 @@ const AttendanceDevices = ({ user }: any) => {
 
   // The member list's page controls: one set above the table, the buttons again under it.
   const memberLastPage = Math.max(1, Math.ceil(memberTotal / memberPerPage));
-  const memberPagerButtons = memberTotal > memberPerPage ? (
-    <Pagination currentPage={memberPage} totalPages={memberLastPage} handlePageChange={(next: number) => setMemberPage(Math.min(Math.max(next, 1), memberLastPage))} />
+  const memberPagerButtons = (className?: string) => memberTotal > memberPerPage ? (
+    <Pagination className={className} currentPage={memberPage} totalPages={memberLastPage} handlePageChange={(next: number) => setMemberPage(Math.min(Math.max(next, 1), memberLastPage))} />
   ) : null;
   const memberPager = (
     <div className="flex flex-wrap items-center gap-3">
@@ -959,14 +959,14 @@ const AttendanceDevices = ({ user }: any) => {
         <select
           value={memberPerPage}
           onChange={(event) => setMemberPerPage(Number(event.target.value))}
-          className="h-8 rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm"
+          className={`${FIELD_HEIGHT} rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
         >
           {[20, 50, 100].map((size) => (
             <option key={size} value={size}>{size}</option>
           ))}
         </select>
       </label>
-      {memberPagerButtons}
+      {memberPagerButtons('mt-0')}
     </div>
   );
 
@@ -1810,7 +1810,7 @@ const AttendanceDevices = ({ user }: any) => {
             toolbarLeft={memberPager}
             noDataMessage={mappingLoading ? t('attendanceDevice.loading', { defaultValue: '…' }) : t('attendanceDevice.noMembers')}
           />
-          <div className="flex justify-end px-2 py-2">{memberPagerButtons}</div>
+          <div className="flex justify-end px-2 py-2">{memberPagerButtons('mt-0')}</div>
         </div>
       )}
 
