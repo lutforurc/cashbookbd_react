@@ -1171,7 +1171,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             }
           `}
         </style>
-        <div className="report-heading flex w-full flex-col items-center justify-center gap-0.5 border-b border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+        {/* The heading sits in the table's own toolbar row, centred, beside the
+            Columns button -- no band of its own (owner, 31 Dec 2026). On a
+            phone it stays above, in the flow. */}
+        <div className="relative">
+        <div className="report-heading pointer-events-none flex flex-col items-center justify-center gap-0.5 px-3 pt-2 text-center text-sm font-semibold text-slate-700 sm:absolute sm:inset-x-0 sm:top-2 dark:text-slate-100">
           <div>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</div>
           {headingDepartment && <div className="text-xs font-medium text-slate-500 dark:text-slate-300">{t('uiLabel.Department')}: {headingDepartment}</div>}
         </div>
@@ -1184,6 +1188,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           className="shadow-none"
           tableClassName="text-sm"
         />
+        </div>
 
         <div className="print-legend flex flex-wrap items-center border-t border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
           <span className="legend-chip"><span className="legend-mark status-present">{statusGlyph('✓')}</span> {t('hrmAttReport.status_present')}</span>
