@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { FiAlertTriangle, FiCamera, FiClock, FiRefreshCcw, FiUserCheck, FiUserX, FiUsers, FiWifi, FiWifiOff } from 'react-icons/fi';
-import { FaMoneyBillWave, FaUser } from 'react-icons/fa';
+import { FiAlertTriangle, FiCamera, FiCameraOff, FiClock, FiRefreshCcw, FiUserCheck, FiUserX, FiUsers, FiWifi, FiWifiOff } from 'react-icons/fi';
+import { FaUser } from 'react-icons/fa';
+import { TbReportMoney } from 'react-icons/tb';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -53,7 +54,7 @@ interface Person {
 interface DashboardData {
   date: string;
   totals: { employees: number; in: number; late: number; leave: number; absent: number; not_in: number; holiday: number };
-  by_department: { id: number; name: string; name_local?: string | null; total: number; in: number; leave: number }[];
+  by_department: { id: number; name: string; name_local?: string | null; total: number; in: number; leave: number; face_taken?: number; face_pending?: number }[];
   late: Person[];
   not_in: Person[];
   devices: { id: number; name: string; serial_no?: string; on: boolean; last_seen_at?: string | null; offline: boolean }[];
@@ -102,6 +103,10 @@ const HrmDashboard = ({ user }: any) => {
   // screen, so the 1-minute refresh keeps them instead of falling back to 10.
   const shown = useRef(10);
   const moreBusy = useRef(false);
+  // Set when a batch brought nobody new (an older server ignores not_in_offset
+  // and sends the first rows again): stop asking until the next full load, or
+  // the list would jump and ask forever.
+  const moreDone = useRef(false);
   // Department bars grow from 0 once the numbers are on screen.
   const [barsGrown, setBarsGrown] = useState(false);
   useEffect(() => {
@@ -125,6 +130,7 @@ const HrmDashboard = ({ user }: any) => {
       if (!quiet) {
         setLoading(true);
         shown.current = 10;
+        moreDone.current = false;
       }
       try {
         const res = await httpService.get(API_HRMS_DASHBOARD_URL, {
@@ -142,7 +148,7 @@ const HrmDashboard = ({ user }: any) => {
   );
 
   const loadMore = async () => {
-    if (!data || moreBusy.current) return;
+    if (!data || moreBusy.current || moreDone.current) return;
     if (data.not_in.length >= data.totals.not_in + data.totals.absent) return;
     moreBusy.current = true;
     setMoreLoading(true);
@@ -154,7 +160,9 @@ const HrmDashboard = ({ user }: any) => {
       setData((prev) => {
         if (!prev) return prev;
         const have = new Set(prev.not_in.map((p) => p.id));
-        const not_in = [...prev.not_in, ...rows.filter((p) => !have.has(p.id))];
+        const fresh = rows.filter((p) => !have.has(p.id));
+        if (fresh.length === 0) moreDone.current = true;
+        const not_in = [...prev.not_in, ...fresh];
         shown.current = Math.max(10, not_in.length);
         return { ...prev, not_in };
       });
@@ -332,7 +340,20 @@ const HrmDashboard = ({ user }: any) => {
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
-                            <span className="truncate font-medium">{name}</span>
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span className="truncate font-medium">{name}</span>
+                              {/* Faces on the terminals: green = taken, red = still to take (owner, 31 Dec 2026). */}
+                              {(d.face_taken ?? 0) > 0 && (
+                                <span title={t('hrmDashboard.faceTakenTip', { n: n(d.face_taken ?? 0) })} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                  <FiCamera className="h-3 w-3" />{n(d.face_taken ?? 0)}
+                                </span>
+                              )}
+                              {(d.face_pending ?? 0) > 0 && (
+                                <Link to={routes.hrms_attendance_devices} title={t('hrmDashboard.facePendingTip', { n: n(d.face_pending ?? 0) })} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300">
+                                  <FiCameraOff className="h-3 w-3" />{n(d.face_pending ?? 0)}
+                                </Link>
+                              )}
+                            </span>
                             <span className="flex shrink-0 items-center gap-2">
                               <span className="hidden text-xs text-slate-500 sm:inline dark:text-slate-400">
                                 {t('hrmDashboard.deptLine', { in: n(d.in), total: n(d.total), leave: n(d.leave) })}
@@ -427,7 +448,10 @@ const HrmDashboard = ({ user }: any) => {
               ) : (
                 <ul onScroll={onNotInScroll} className="max-h-[22rem] divide-y divide-[rgb(var(--c-border))] overflow-y-auto">
                   {data.not_in.map((p, i) => personRow(p, <span className="shrink-0 text-xs text-slate-400">{n(p.serial ?? '')}</span>, i + 1))}
-                  {moreLoading && <li className="px-3 py-2 text-center text-xs text-slate-500">{t('hrmDashboard.loadingMore')}</li>}
+                  {data.not_in.length < totals.not_in + totals.absent && !moreDone.current && (
+                    // Always there while more remain, so the list keeps its height and does not jump.
+                    <li className="px-3 py-2 text-center text-xs text-slate-500">{moreLoading ? t('hrmDashboard.loadingMore') : '\u00a0'}</li>
+                  )}
                 </ul>
               )}
             </section>
@@ -475,7 +499,7 @@ const HrmDashboard = ({ user }: any) => {
               </div>
             </Link>
             <div className={`${CARD} flex items-center gap-3 p-3`}>
-              <FaMoneyBillWave className="h-6 w-6 shrink-0 text-indigo-500" />
+              <TbReportMoney className="h-6 w-6 shrink-0 text-emerald-500" />
               <div>
                 <div className="text-sm font-semibold">{t('hrmDashboard.lastSalary')}</div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">

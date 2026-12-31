@@ -25,6 +25,7 @@ import OvertimeReportPrint from './OvertimeReportPrint';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { localDate } from '../localDate';
+import i18n from '../../../../i18n';
 
 const today = () => localDate();
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
@@ -144,11 +145,11 @@ const isActiveEmployee = (row: any) => {
 };
 const branchNameFromId = (branches: any[], branchId: any) => branches.find((branch) => String(branch.id) === String(branchId))?.name || '-';
 const formatOtHours = (minutes: number | string) => (Number(minutes || 0) / 60).toFixed(2);
-// 505 -> "8h 25m"; blank or non-numeric stays "-".
+// 505 -> "8h 25m" / "8 ঘ 25 মি" in the screen's language; blank or non-numeric stays "-".
 const formatWorkTime = (minutes: any) => {
   const total = Math.round(Number(minutes));
   if (!minutes || !Number.isFinite(total) || total <= 0) return '-';
-  return `${Math.floor(total / 60)}h ${total % 60}m`;
+  return i18n.t('hrmAttReport.workTimeHm', { h: Math.floor(total / 60), m: total % 60 });
 };
 
 const cardTone = (label: string) => {

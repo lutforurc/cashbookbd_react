@@ -10221,6 +10221,8 @@
     "shortSaturday": "শনি"
   },
   "hrmAttReport": {
+    "workTimeHm": "{{h}} ঘ {{m}} মি",
+    "workTimeM": "{{m}} মি",
     "dailyTitle": "দৈনিক হাজিরা রিপোর্ট",
     "overtimeTitle": "ওভারটাইম রিপোর্ট",
     "overtimeMonth": "{{month}} {{year}} মাসের ওভারটাইম",
@@ -16115,6 +16117,8 @@
     "legendIn": "উপস্থিত",
     "legendLeave": "ছুটিতে",
     "legendAway": "অনুপস্থিত",
+    "faceTakenTip": "{{n}} জনের মুখ দেওয়া আছে",
+    "facePendingTip": "{{n}} জনের মুখ দেওয়া বাকি — চাপ দিলে হাজিরা মেশিন খুলবে",
     "byDepartment": "বিভাগ অনুযায়ী",
     "noDepartment": "বিভাগ নেই",
     "deptLine": "{{total}} জনের মধ্যে {{in}} জন উপস্থিত · {{leave}} জন ছুটিতে",

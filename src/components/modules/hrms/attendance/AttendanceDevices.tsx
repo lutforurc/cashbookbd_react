@@ -163,8 +163,8 @@ const clockSkewLabel = (seconds?: number | null) => {
 
   const value =
     abs >= 3600
-      ? `${Math.floor(abs / 3600)}h ${Math.round((abs % 3600) / 60)}m`
-      : `${Math.round(abs / 60)}m`;
+      ? i18n.t('hrmAttReport.workTimeHm', { h: Math.floor(abs / 3600), m: Math.round((abs % 3600) / 60) })
+      : i18n.t('hrmAttReport.workTimeM', { m: Math.round(abs / 60) });
 
   return i18n.t(Number(seconds) > 0 ? 'hrmDevices.skewBehind' : 'hrmDevices.skewAhead', { value });
 };

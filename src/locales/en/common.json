@@ -10210,6 +10210,8 @@
     "shortSaturday": "Sat"
   },
   "hrmAttReport": {
+    "workTimeHm": "{{h}}h {{m}}m",
+    "workTimeM": "{{m}}m",
     "dailyTitle": "Daily Attendance Report",
     "overtimeTitle": "Overtime Report",
     "overtimeMonth": "Overtime for the Month of {{month}} {{year}}",
@@ -16104,6 +16106,8 @@
     "legendIn": "Present",
     "legendLeave": "On leave",
     "legendAway": "Not in",
+    "faceTakenTip": "Face taken: {{n}}",
+    "facePendingTip": "Face still to take: {{n}} — open the devices",
     "byDepartment": "By department",
     "noDepartment": "No department",
     "deptLine": "{{in}} of {{total}} present · {{leave}} on leave",

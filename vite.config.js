@@ -9,7 +9,15 @@ import path from 'path';
 // needs Node 20.11+, which Vite 8 requires anyway.
 const projectRoot = import.meta.dirname;
 
-export default defineConfig({
+// The paths the API and its uploads answer on.
+const API_PATHS = ['/api', '/sanctum', '/images', '/company_image', '/emp_image', '/user_profile', '/project_voucher', '/sale_document', '/site_media', '/uploads', '/storage'];
+
+// `npm run dev:live` (owner, 31 Dec 2026): this local screen on the LIVE data of
+// my.cashbookbd.com. The live API refuses a localhost page (CORS), so the dev
+// server forwards those paths itself, as my.cashbookbd.com. `npm run dev` stays local.
+const LIVE_API = 'https://my.cashbookbd.com';
+
+export default defineConfig(({ mode }) => ({
     plugins: [react(), tailwindcss()],
     optimizeDeps: {
         include: ['jquery'], // Ensure jQuery is pre-bundled
@@ -24,11 +32,11 @@ export default defineConfig({
       // Local test of the one-install setup: API_PROXY=http://127.0.0.1:8099
       // sends the API and upload paths to that server with the browser's own
       // host (a.localhost), which is what picks the client's database.
-      ...(process.env.API_PROXY && {
-        proxy: Object.fromEntries(
-          ['/api', '/sanctum', '/images', '/company_image', '/emp_image', '/user_profile', '/project_voucher', '/sale_document', '/site_media', '/uploads', '/storage']
-            .map((p) => [p, { target: process.env.API_PROXY, changeOrigin: false }]),
-        ),
+      ...(process.env.API_PROXY && mode !== 'live' && {
+        proxy: Object.fromEntries(API_PATHS.map((p) => [p, { target: process.env.API_PROXY, changeOrigin: false }])),
+      }),
+      ...(mode === 'live' && {
+        proxy: Object.fromEntries(API_PATHS.map((p) => [p, { target: LIVE_API, changeOrigin: true, secure: true, cookieDomainRewrite: '' }])),
       }),
     }, 
     build: {
@@ -49,4 +57,4 @@ export default defineConfig({
           },
         },
       },
-});
+}));
