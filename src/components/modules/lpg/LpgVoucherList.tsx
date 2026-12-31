@@ -17,6 +17,7 @@ import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { LPG_TRX_API, LPG_TRX_ROUTES, LPG_VOUCHER_TYPES, ROW_ICON_CHIP, day, failToast, lpgEditPath, lpgList, lpgTypePermission, money, unwrap } from './lpgTrxShared';
 import { LpgBackButton, qty } from './lpgShared';
+import HeldPane from '../../utils/others/HeldPane';
 
 const PER_PAGE = 20;
 const iso = (d: Date | null) => (d ? dayjs(d).format('YYYY-MM-DD') : undefined);
@@ -137,6 +138,7 @@ const LpgVoucherList = () => {
       </div>
 
       {/* The column names stay in view; only the rows scroll. */}
+      <HeldPane switchKey={type}>
       <div className="max-h-[calc(100vh-25rem)] min-h-60 overflow-auto rounded-md border border-[rgb(var(--c-border))]">
         <table className="w-full text-left text-sm">
           <thead className="sticky top-0 z-10 bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
@@ -200,6 +202,7 @@ const LpgVoucherList = () => {
           </tbody>
         </table>
       </div>
+      </HeldPane>
 
       {result.lastPage > 1 && (
         <div className="mt-3 flex items-center justify-between gap-2 text-sm">

@@ -37,6 +37,7 @@ import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import SingleEmployeeAttendance from './SingleEmployeeAttendance';
 import { localDate } from '../localDate';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
+import HeldPane from '../../../utils/others/HeldPane';
 
 const today = () => localDate();
 
@@ -213,6 +214,7 @@ const AttendanceEntries = ({ user }: any) => {
   const employeeSettings = useSelector((state: any) => state.employees?.employeeSettings);
   // The list can be narrowed to one department; '' keeps everyone.
   const [departmentId, setDepartmentId] = useState<string>('');
+  const [settingsTried, setSettingsTried] = useState(false);
   const departmentOptions = [
     { id: '', name: t('uiLabel.All Department') },
     ...(Array.isArray(employeeSettings?.data?.data?.departments) ? employeeSettings.data.data.departments : []),
@@ -262,11 +264,20 @@ const AttendanceEntries = ({ user }: any) => {
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
     dispatch(fetchAttendanceShifts());
-    dispatch(fetchEmployeeSettings());
+    // The first list waits for the departments (or their failure): it opens
+    // on the smallest department, not on everyone, so it comes back fast.
+    Promise.resolve(dispatch(fetchEmployeeSettings())).finally(() => setSettingsTried(true));
   }, [dispatch]);
 
   useEffect(() => {
-    const nextFilters = { date_from: today(), date_to: today(), branch_id: userBranchId };
+    if (!settingsTried) return;
+    const departments: any[] = Array.isArray(employeeSettings?.data?.data?.departments) ? employeeSettings.data.data.departments : [];
+    const smallest = departments
+      .filter((d) => Number(d.employee_count) > 0)
+      .sort((a, b) => Number(a.employee_count) - Number(b.employee_count) || Number(a.id) - Number(b.id))[0];
+    const firstDepartment = smallest ? String(smallest.id) : '';
+    setDepartmentId(firstDepartment);
+    const nextFilters = { date_from: today(), date_to: today(), branch_id: userBranchId, department_id: firstDepartment };
 
     setForm((prev: any) => ({
       ...prev,
@@ -277,7 +288,8 @@ const AttendanceEntries = ({ user }: any) => {
       branch_id: prev.branch_id || userBranchId,
     }));
     dispatch(fetchAttendanceEntries(nextFilters));
-  }, [dispatch, userBranchId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, userBranchId, settingsTried]);
 
   useEffect(() => {
     if (!manualAttendanceEdit) return;
@@ -1148,6 +1160,7 @@ const AttendanceEntries = ({ user }: any) => {
         ))}
       </div>
 
+      <HeldPane switchKey={tab}>
       {tab === 'single' && <SingleEmployeeAttendance user={user} />}
 
       <div className={tab === 'single' ? 'hidden' : ''}>
@@ -1580,6 +1593,7 @@ const AttendanceEntries = ({ user }: any) => {
         className="bg-primary hover:bg-primary/90"
       />
       </div>
+      </HeldPane>
     </div>
   );
 };

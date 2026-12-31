@@ -30,6 +30,7 @@ import { Button } from '../../../../pages/UiElements/CustomButtons';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { CARD } from '../../dashboard/dashboardKit';
 import { EmptyNote, InstallmentCounts, PhoneRow } from './customerKit';
+import HeldPane from '../../../utils/others/HeldPane';
 
 interface CustomerProfile {
   id: number;
@@ -449,6 +450,7 @@ const allPayments = paymentList.map((pay: any) => ({
             })}
           </nav>
           <div className="p-3 sm:p-4">
+            <HeldPane switchKey={activeTab}>
             {/* Overview Tab */}
             {activeTab === 'overview' && (
               <div className="space-y-5">
@@ -560,6 +562,7 @@ const allPayments = paymentList.map((pay: any) => ({
                 </ul>
               </div>
             )}
+            </HeldPane>
           </div>
         </div>
       </div>

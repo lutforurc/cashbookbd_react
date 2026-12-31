@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import routes from '../../../services/appRoutes';
 import AttendanceReport from './AttendanceReport';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import HeldPane from '../../../utils/others/HeldPane';
 
 // label and title are translation keys, read through t() below.
 const reportTabs = [
@@ -70,14 +71,15 @@ const AttendanceExceptionReports = ({ user }: any) => {
           );
         })}
       </div>
-
-      <AttendanceReport
-        user={user}
-        reportTitle={t(activeTab.title)}
-        defaultStatus={activeTab.defaultStatus}
-        reportType={activeTab.reportType}
-        showTitle={false}
-      />
+      <HeldPane switchKey={activeTab.key}>
+        <AttendanceReport
+          user={user}
+          reportTitle={t(activeTab.title)}
+          defaultStatus={activeTab.defaultStatus}
+          reportType={activeTab.reportType}
+          showTitle={false}
+        />
+      </HeldPane>
     </div>
   );
 };

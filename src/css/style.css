@@ -1700,3 +1700,24 @@ input[type='checkbox'].cb-pretty:checked::after {
     height: 0;
   }
 }
+
+/* RouteTabs: the running bar while the next tab's data comes in. */
+.tab-switch-bar {
+  background: rgb(var(--c-blue-500) / 0.15);
+}
+.tab-switch-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgb(var(--c-blue-500)), transparent);
+  animation: tab-switch-run 0.9s ease-in-out infinite;
+}
+@keyframes tab-switch-run {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-switch-bar::after { animation: none; width: 100%; }
+}

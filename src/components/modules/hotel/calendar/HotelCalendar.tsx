@@ -15,6 +15,7 @@ import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { money, localDate } from '../setupHelpers';
 import { clearCalendar, monthRead, timelineRead } from './calendarSlice';
+import HeldPane from '../../../utils/others/HeldPane';
 
 /**
  * The property over TIME -- phase 4.
@@ -339,6 +340,7 @@ const HotelCalendar = () => {
         )}
       </div>
 
+      <HeldPane switchKey={view}>
       {/* The spinner of the view on screen, not of whichever read is running. */}
       {(view === 'month' ? monthLoading && !month : timelineLoading && !timeline) ? <Loader /> : null}
 
@@ -556,6 +558,7 @@ const HotelCalendar = () => {
           ) : null}
         </>
       )}
+      </HeldPane>
     </div>
   );
 };

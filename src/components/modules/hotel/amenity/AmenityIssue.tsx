@@ -24,6 +24,7 @@ import httpService from '../../../services/httpService';
 import { API_HOTEL_ITEM_STOCK_URL } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import { rowActionsWidth } from '../../../utils/fields/RowActions';
+import HeldPane from '../../../utils/others/HeldPane';
 
 /**
  * The hotel's store of expense items -- what went out, and what is left.
@@ -105,7 +106,7 @@ const AmenityIssue = () => {
         </div>
       </div>
 
-      {tab === 'entries' ? <Entries /> : <StockBalance />}
+      <HeldPane switchKey={tab}>{tab === 'entries' ? <Entries /> : <StockBalance />}</HeldPane>
     </div>
   );
 };

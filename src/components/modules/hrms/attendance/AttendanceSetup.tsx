@@ -47,6 +47,7 @@ import {
   API_ATTENDANCE_SHIFT_ROSTER_DELETE_URL,
   API_ATTENDANCE_WEEKLY_HOLIDAY_DELETE_URL,
 } from '../../../services/apiRoutes';
+import HeldPane from '../../../utils/others/HeldPane';
 
 // Option lists take t so their words follow the screen's language.
 type T = (key: string, options?: any) => string;
@@ -575,7 +576,6 @@ const AttendanceSetup = ({ user }: any) => {
   return (
     <div>
       <HelmetTitle title={t('hrmSetup.title')} />
-      {attendance.loading && <Loader />}
 
       <div className="flex flex-col">
         <div className={TAB_BAR}>
@@ -598,6 +598,7 @@ const AttendanceSetup = ({ user }: any) => {
           })}
         </div>
 
+        <HeldPane switchKey={activeTab} className="flex flex-1 flex-col">
         <div className="flex flex-1 flex-col rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
 
       {activeTab === 'shift' && (
@@ -826,8 +827,13 @@ const AttendanceSetup = ({ user }: any) => {
         </form>
       )}
         </div>
+        </HeldPane>
       </div>
 
+      {/* The list under the form switches with it, held the same way; the
+          loader sits inside, so it waits for the list. */}
+      <HeldPane switchKey={activeTab} bar={false}>
+      {attendance.loading && <Loader />}
       <div className="mt-4 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm">
         {activeTab === 'shift' && <Table columns={shiftColumns} data={shifts} />}
         {activeTab === 'policy' && <Table columns={policyColumns} data={policies} />}
@@ -836,6 +842,7 @@ const AttendanceSetup = ({ user }: any) => {
         {activeTab === 'holiday' && <Table columns={holidayColumns} data={holidays} />}
         {activeTab === 'leave' && <Table columns={leaveColumns} data={leaveTypes} />}
       </div>
+      </HeldPane>
     </div>
   );
 };

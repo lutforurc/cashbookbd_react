@@ -22,6 +22,7 @@ import { explainRefusal, explainServerError, isBackgroundRoute, isEmptyListMessa
 import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import ServerHealthTab from './ServerHealthTab';
 import SearchInput from '../../utils/fields/SearchInput';
+import HeldPane from '../../utils/others/HeldPane';
 
 const STATUSES = ['open', 'seen', 'solved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -296,6 +297,7 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
         ) : null}
       </div>
 
+      <HeldPane switchKey={tab}>
       {tab === 'health' && canHealth ? <ServerHealthTab /> : (
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] px-3 py-3">
@@ -566,6 +568,7 @@ const ProblemReports = ({ only }: { only?: 'counts' }) => {
         </div>
       </div>
       )}
+      </HeldPane>
     </div>
   );
 };

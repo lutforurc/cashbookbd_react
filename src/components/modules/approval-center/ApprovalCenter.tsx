@@ -25,6 +25,7 @@ import { chartDate } from '../../utils/utils-functions/formatDate';
 import { hasPermission } from '../../utils/permissionChecker';
 import { Input, Select, Textarea } from '../../utils/fields/FormControls';
 import ApprovalAudit from './ApprovalAudit';
+import HeldPane from '../../utils/others/HeldPane';
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -471,6 +472,7 @@ const ApprovalCenter = ({ user }: any) => {
           </div>
         </div>
 
+        <HeldPane switchKey={auditOpen ? 'audit' : activeTab}>
         {auditOpen ? (
           <div className="p-3">
             <ApprovalAudit user={user} embedded />
@@ -492,6 +494,7 @@ const ApprovalCenter = ({ user }: any) => {
           />
         </div>
         </>)}
+        </HeldPane>
       </div>
 
       <ConfirmModal

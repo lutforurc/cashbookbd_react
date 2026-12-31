@@ -48,6 +48,7 @@ const MISSING_LABEL: Record<string, string> = {
 import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
 import { toEmployeeListData } from '../../../utils/print-designer/papers/hrmsPapers';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
+import HeldPane from '../../../utils/others/HeldPane';
 
 const Employees = ({ user }: any) => {
   const employees = useSelector((state) => state.employees);
@@ -887,6 +888,7 @@ const Employees = ({ user }: any) => {
         </div>
       </div>
 
+      <HeldPane switchKey={statusTab}>
       <div className="relative overflow-x-auto">
         {employees.loading == true ? <Loader /> : ''}
 
@@ -923,6 +925,7 @@ const Employees = ({ user }: any) => {
         </div>
         {paper.node}
       </div>
+      </HeldPane>
     </div>
   );
 };

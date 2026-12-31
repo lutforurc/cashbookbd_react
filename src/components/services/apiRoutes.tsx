@@ -1152,6 +1152,7 @@ export const API_HRMS_ATTENDANCE_MAPPING_COPY_URL = `${API_BASE_URL}/hrms/attend
 export const API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL = `${API_BASE_URL}/hrms/attendance/devices/settings`;
 export const API_HRMS_ATTENDANCE_UNMATCHED_URL = `${API_BASE_URL}/hrms/attendance/unmatched-punches`;
 export const API_HRMS_ATTENDANCE_UNMATCHED_ASSIGN_URL = `${API_BASE_URL}/hrms/attendance/unmatched-punches/assign`;
+export const API_HRMS_ATTENDANCE_UNMATCHED_DELETE_URL = `${API_BASE_URL}/hrms/attendance/unmatched-punches/delete`;
 export const API_HRMS_ATTENDANCE_PUNCHES_REBUILD_URL = `${API_BASE_URL}/hrms/attendance/punches/rebuild`;
 
 

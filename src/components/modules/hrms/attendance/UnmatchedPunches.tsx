@@ -1,6 +1,7 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FiLink2, FiRefreshCcw } from 'react-icons/fi';
+import { FiLink2, FiRefreshCcw, FiTrash2 } from 'react-icons/fi';
+import { confirmDialog } from '../../../utils/components/confirmDialog';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,7 @@ import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import {
   API_HRMS_ATTENDANCE_UNMATCHED_ASSIGN_URL,
+  API_HRMS_ATTENDANCE_UNMATCHED_DELETE_URL,
   API_HRMS_ATTENDANCE_UNMATCHED_URL,
 } from '../../../services/apiRoutes';
 
@@ -132,6 +134,30 @@ const UnmatchedPunches = ({ user }: any) => {
     }
   };
 
+  /** Gone from the database for good: only this code's unclaimed punches. */
+  const remove = async (row: any) => {
+    const key = rowKey(row);
+    const ok = await confirmDialog(
+      t('hrmUnmatched.deleteQ', { code: row.device_employee_code, count: Number(row.punch_total || 0), device: row.device_name || '' }),
+      { confirmLabel: t('uiLabel.Delete') },
+    );
+    if (!ok) return;
+
+    setSavingCode(key);
+    try {
+      const response = await httpService.post(API_HRMS_ATTENDANCE_UNMATCHED_DELETE_URL, {
+        device_id: row.device_id,
+        device_employee_code: row.device_employee_code,
+      });
+      toast.success(t('hrmUnmatched.deleted', { count: Number(response?.data?.data?.deleted ?? row.punch_total ?? 0) }));
+      loadRows();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || t('hrmUnmatched.deleteFailed'));
+    } finally {
+      setSavingCode('');
+    }
+  };
+
   const totalPunches = useMemo(
     () => rows.reduce((sum, row) => sum + Number(row.punch_total || 0), 0),
     [rows],
@@ -175,8 +201,10 @@ const UnmatchedPunches = ({ user }: any) => {
     {
       key: 'employee',
       header: t('hrmUnmatched.matchTo'),
+      // Wide enough to read the employee picked (name and card no).
+      width: '360px',
       render: (row: any) => (
-        <div className="min-w-[220px]">
+        <div className="min-w-[320px]">
           <EmployeeDropdownSearch
             name={`employee_${rowKey(row)}`}
             value={picked[rowKey(row)] || null}
@@ -198,14 +226,25 @@ const UnmatchedPunches = ({ user }: any) => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <ButtonLoading
-          onClick={() => assign(row)}
-          buttonLoading={savingCode === rowKey(row)}
-          disabled={savingCode === rowKey(row)}
-          label={t('hrmUnmatched.map')}
-          icon={<FiLink2 />}
-          className="px-3"
-        />
+        <div className="flex items-center justify-center gap-2">
+          <ButtonLoading
+            onClick={() => assign(row)}
+            buttonLoading={savingCode === rowKey(row)}
+            disabled={savingCode === rowKey(row)}
+            label={t('hrmUnmatched.map')}
+            icon={<FiLink2 />}
+            className="px-3"
+          />
+          <button
+            type="button"
+            onClick={() => void remove(row)}
+            disabled={savingCode === rowKey(row)}
+            title={t('uiLabel.Delete')}
+            className={buttonClass('danger', 'gap-1 px-3 text-sm')}
+          >
+            <FiTrash2 /> {t('uiLabel.Delete')}
+          </button>
+        </div>
       ),
     },
   ];

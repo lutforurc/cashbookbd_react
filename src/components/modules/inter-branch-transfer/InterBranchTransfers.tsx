@@ -22,6 +22,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { formatDayMonthYear, chartDateTime } from '../../utils/utils-functions/formatDate';
 import ReceiveTransferModal, { ReceivableTransfer } from './ReceiveTransferModal';
 import ReverseTransferModal, { ReversibleTransfer } from './ReverseTransferModal';
+import HeldPane from '../../utils/others/HeldPane';
 
 type Tab = 'incoming' | 'outgoing';
 
@@ -389,6 +390,7 @@ const InterBranchTransfers = ({ user }: any) => {
         </button>
       </div>
 
+      <HeldPane switchKey={tab}>
       <div className="mt-3 overflow-y-auto">
         {loading ? <Loader /> : null}
         <Table
@@ -408,6 +410,7 @@ const InterBranchTransfers = ({ user }: any) => {
           </div>
         ) : null}
       </div>
+      </HeldPane>
 
       <ReceiveTransferModal
         transfer={receiveTarget}

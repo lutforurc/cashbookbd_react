@@ -34,6 +34,7 @@ import {
 import { branchTodayIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import { CARD, TABLE_HEAD, TABLE_BODY } from '../../../theme/surfaceStyles';
+import HeldPane from '../../utils/others/HeldPane';
 
 type Option = { value: string; label: string; label_5?: string };
 type LineType = 'material' | 'packaging';
@@ -450,6 +451,7 @@ const Recipe = () => {
         </div>
       </div>
 
+      <HeldPane switchKey={tab}>
       {tab === 'recipe' ? (
         <>
           <section className={`mb-3 p-4 shadow-xs ${CARD}`}>
@@ -829,6 +831,7 @@ const Recipe = () => {
           </div>
         </section>
       )}
+      </HeldPane>
 
       <ConfirmModal
         show={confirmNewVersion}

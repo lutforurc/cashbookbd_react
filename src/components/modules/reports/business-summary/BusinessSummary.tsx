@@ -53,7 +53,9 @@ const BusinessSummaryTable = ({
   onGroupClick: (row: BusinessGroupRow) => void;
 }) => (
   <div className="mb-6 overflow-x-auto">
-    <table className="w-full min-w-[1400px] table-fixed text-left text-sm text-[rgb(var(--c-text))]">
+    {/* Grid lines on every cell. Drawn in the text colour, faded: --c-border
+        all but vanishes on the grey head in light mode and on dark cards. */}
+    <table className="w-full min-w-[1400px] table-fixed border-collapse text-left text-sm text-[rgb(var(--c-text))] [&_td]:border [&_td]:border-[rgb(var(--c-text)/0.15)] [&_th]:border [&_th]:border-[rgb(var(--c-text)/0.3)]">
       <thead>
         <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">

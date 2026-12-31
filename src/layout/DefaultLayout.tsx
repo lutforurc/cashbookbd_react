@@ -20,6 +20,21 @@ import { moduleOffFor } from '../components/modules/branch/branchModules';
 import ModuleOffPanel from '../components/modules/branch/ModuleOffPanel';
 import Loader from '../common/Loader';
 import ErrorBoundary from '../components/utils/components/ErrorBoundary';
+import * as TAB_GROUPS from '../components/services/tabGroups';
+
+/**
+ * The screen's identity for remounting: its path, except that every tab of one
+ * tab bar (services/tabGroups) shares the bar's -- moving between tabs must not
+ * rebuild the bar, or each change blanks the page before the next tab shows.
+ */
+const screenKey = (path: string) => {
+  for (const group of Object.values(TAB_GROUPS)) {
+    if (Array.isArray(group) && group.some((tab: any) => tab?.path === path || tab?.also?.includes(path))) {
+      return `tabs:${group[0].path}`;
+    }
+  }
+  return path;
+};
 import { useTranslation } from 'react-i18next';
 import { useLocalDigits } from '../i18n/useLocalDigits';
 
@@ -127,12 +142,16 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
                 {moduleOff ? (
                   <ModuleOffPanel title={moduleOff.title} />
                 ) : (
-                  <ErrorBoundary key={location.pathname}>
-                    {/* Screens load when first opened (App.tsx lazy): the sidebar and header stay meanwhile. */}
-                    <Suspense fallback={<Loader />}>
+                  // ⚠️ KEYED BY SCREEN, NOT PATH, AND SUSPENSE OUTSIDE IT. A path
+                  // key rebuilt the tab bar on every tab change (blank, then the
+                  // loader); screenKey keeps one tab bar's screens together,
+                  // and resetKey still clears a crash on any move. Elsewhere a
+                  // new path is a fresh screen, as before.
+                  <Suspense fallback={<Loader />}>
+                    <ErrorBoundary key={screenKey(location.pathname)} resetKey={location.pathname}>
                       <Outlet />
-                    </Suspense>
-                  </ErrorBoundary>
+                    </ErrorBoundary>
+                  </Suspense>
                 )}
               </HelpProvider>
             </div>

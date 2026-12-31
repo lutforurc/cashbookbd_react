@@ -10012,6 +10012,9 @@
     "load": "Load"
   },
   "hrmUnmatched": {
+    "deleteQ": "Delete the {{count}} unmatched punches of code {{code}} ({{device}}) from the database? They cannot be brought back.",
+    "deleted": "{{count}} punches deleted",
+    "deleteFailed": "Could not delete the punches",
     "title": "Unmatched Punches",
     "loadFailed": "Could not load the unmatched punches",
     "chooseEmployee": "Choose the employee this code belongs to",

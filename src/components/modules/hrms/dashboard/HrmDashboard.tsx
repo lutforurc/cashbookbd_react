@@ -43,6 +43,7 @@ interface Person {
   name: string;
   name_local?: string | null;
   serial?: number | string | null;
+  device_code?: string | null;
   designation?: string;
   designation_local?: string | null;
   department?: string;
@@ -225,6 +226,7 @@ const HrmDashboard = ({ user }: any) => {
       <div className="min-w-0 flex-1">
         <Link to={profileLink(p.id)} className="block truncate text-sm font-medium text-[rgb(var(--c-text))] hover:text-primary hover:underline">
           {pick(p.name, p.name_local)}
+          {p.device_code ? ` (${n(p.device_code)})` : ''}
         </Link>
         <div className="truncate text-xs text-slate-500 dark:text-slate-400">
           {[pick(p.designation, p.designation_local), pick(p.department, p.department_local)].filter(Boolean).join(' · ')}

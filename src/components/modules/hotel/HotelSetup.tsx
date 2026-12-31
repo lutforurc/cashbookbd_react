@@ -31,6 +31,7 @@ import RoomsTab from './RoomsTab';
 import SlotsTab from './SlotsTab';
 import LayoutTab from './LayoutTab';
 import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
+import HeldPane from '../../utils/others/HeldPane';
 
 /**
  * Hotel setup -- where the rooms and the beds inside them are described.
@@ -251,7 +252,7 @@ const HotelSetup = ({ user }: any) => {
             : t('hotelUi.setup.noProperty')}
         </div>
       ) : (
-        <>
+        <HeldPane switchKey={tab}>
           {tab === 'buildings' && <BuildingsTab branchId={branchId} />}
           {tab === 'floors' && <FloorsTab branchId={branchId} />}
           {tab === 'room-types' && <RoomTypesTab branchId={branchId} />}
@@ -274,7 +275,7 @@ const HotelSetup = ({ user }: any) => {
               one company charging different VAT is not a setting, it is a
               return that will not reconcile. */}
           {tab === 'taxes' && <TaxRatesTab />}
-        </>
+        </HeldPane>
       )}
     </div>
   );

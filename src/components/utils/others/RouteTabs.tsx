@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import HeldPane from './HeldPane';
 import Loader from '../../../common/Loader';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -243,10 +244,12 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
           </button>
         )}
       </nav>
-      {/* The tabs stay while the chosen tab's screen loads (App.tsx lazy). */}
-      <Suspense fallback={<Loader />}>
-        <Outlet />
-      </Suspense>
+      {/* The last tab stays on show while the next gets its data (HeldPane). */}
+      <HeldPane switchKey={pathname}>
+        <Suspense fallback={<Loader />}>
+          <Outlet />
+        </Suspense>
+      </HeldPane>
     </>
   );
 };

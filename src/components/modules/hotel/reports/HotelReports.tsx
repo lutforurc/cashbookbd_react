@@ -36,6 +36,7 @@ import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import { hasPermission } from '../../../utils/permissionChecker';
 import { API_HOTEL_FOLIO_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import HeldPane from '../../../utils/others/HeldPane';
 
 /**
  * Reading the property back -- who was here, and what came in.
@@ -889,6 +890,7 @@ const HotelReports = () => {
         )}
       </div>
 
+      <HeldPane switchKey={tab}>
       {loading && !register && !collection && !performance && !amenity && !vatSummary ? <Loader /> : null}
 
       {tab === 'amenity' ? (
@@ -1266,6 +1268,7 @@ const HotelReports = () => {
           />
         </>
       )}
+      </HeldPane>
       {hiddenPaper}
       <div className="hidden">
         <VoucherPrintRegistry ref={voucherPrintRef} rowsPerPage={20} fontSize={11} />

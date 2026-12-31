@@ -88,6 +88,7 @@ import {
   API_HRMS_ATTENDANCE_PUNCHES_REBUILD_URL,
 } from '../../../services/apiRoutes';
 import { localDate } from '../localDate';
+import HeldPane from '../../../utils/others/HeldPane';
 
 /** 13312 minutes → "9d 12h 25m"; parts that are zero are left out. */
 const offlineDuration = (minutes: number, t: any) => {
@@ -968,7 +969,6 @@ const AttendanceDevices = ({ user }: any) => {
   return (
     <div>
       <HelmetTitle title={t('hrmDevices.title')} />
-      {loading && <Loader />}
 
       <div className={TAB_BAR}>
         {[
@@ -986,6 +986,9 @@ const AttendanceDevices = ({ user }: any) => {
           </button>
         ))}
       </div>
+      <HeldPane switchKey={tab}>
+      {/* Inside the held pane: a tab change waits for it. */}
+      {loading && <Loader />}
 
       {tab === 'analytics' && (
         <AttendanceDeviceAnalytics
@@ -1945,6 +1948,7 @@ const AttendanceDevices = ({ user }: any) => {
       )}
 
       </div>
+      </HeldPane>
     </div>
   );
 };

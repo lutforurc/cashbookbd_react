@@ -16,6 +16,7 @@ import httpService from '../../services/httpService';
 import { API_QUOTATION_LIST_URL } from '../../services/apiRoutes';
 import routes from '../../services/appRoutes';
 import { ExpiredBadge, QuotationActions, QuotationStatusChip, day, failToast, money, quotationNo, unwrap } from './quotationShared';
+import HeldPane from '../../utils/others/HeldPane';
 
 // The tab -> the list's `status` filter. Expired is computed by the server.
 const TABS: { key: string; status: string }[] = [
@@ -186,6 +187,7 @@ const QuotationList = () => {
         />
       </div>
 
+      <HeldPane switchKey={tab}>
       <div className="overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">
         <table className="w-full text-sm text-left">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
@@ -241,6 +243,7 @@ const QuotationList = () => {
           </tbody>
         </table>
       </div>
+      </HeldPane>
 
       {result.lastPage > 1 && (
         <div className="mt-3 flex items-center justify-between gap-2 text-sm">

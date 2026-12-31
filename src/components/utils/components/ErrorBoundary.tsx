@@ -6,9 +6,11 @@ import { CARD } from '../../../theme/surfaceStyles';
 /**
  * Catches a render crash in one screen so the header and sidebar stay up.
  * Without it React unmounts the whole root and the user gets a white page.
- * DefaultLayout keys it by pathname, so moving to another screen clears it.
+ * DefaultLayout gives it the pathname as resetKey: moving to another screen
+ * clears a crash. A reset key, not a React key -- a key rebuilt the whole
+ * screen (tab bar included) on every route, blanking each tab change.
  */
-type Props = { children: React.ReactNode; quiet?: boolean };
+type Props = { children: React.ReactNode; quiet?: boolean; resetKey?: string };
 type State = { error: Error | null };
 
 export default class ErrorBoundary extends React.Component<Props, State> {
@@ -16,6 +18,10 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { error };
+  }
+
+  componentDidUpdate(previous: Props) {
+    if (this.state.error && previous.resetKey !== this.props.resetKey) this.setState({ error: null });
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
