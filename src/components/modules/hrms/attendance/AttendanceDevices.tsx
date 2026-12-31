@@ -22,11 +22,38 @@ import {
   FiUserX,
   FiWifi,
   FiX,
+  FiCheckCircle as FiStatusBoth,
+  FiAlertTriangle as FiStatusNoCode,
+  FiCpu as FiStatusDevice,
+  FiUserMinus as FiStatusLeft,
+  FiLoader as FiStatusRemoving,
 } from 'react-icons/fi';
 import { FaUser } from 'react-icons/fa';
+
+/** One icon per member status, shared by the status column and its filter tab. */
+const STATUS_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+  both: FiStatusBoth,
+  software: FiUpload,
+  device: FiStatusDevice,
+  nocode: FiStatusNoCode,
+  left: FiStatusLeft,
+  removing: FiStatusRemoving,
+};
+/** The icon's colour on a filter tab: whole class names, so Tailwind keeps them. */
+const STATUS_ICON_TEXT: Record<string, string> = {
+  both: 'text-emerald-500',
+  software: 'text-amber-500',
+  device: 'text-rose-500',
+  nocode: 'text-slate-400',
+  left: 'text-red-700',
+  removing: 'text-slate-400',
+};
+
+const EMPTY_MEMBER_COUNTS: Record<string, number> = { all: 0, both: 0, software: 0, device: 0, nocode: 0, left: 0, removing: 0, face: 0, noface: 0 };
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { FIELD_HEIGHT, FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
+import Pagination from '../../../utils/utils-functions/Pagination';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 
@@ -41,7 +68,6 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import AttendanceDeviceAnalytics from './AttendanceDeviceAnalytics';
 import Table from '../../../utils/others/Table';
 import { RowAction, RowActions, RowMenuItem, rowActionsWidth } from '../../../utils/fields/RowActions';
-import { matchesWords } from '../../../utils/utils-functions/searchText';
 import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import {
@@ -175,90 +201,29 @@ const AttendanceDevices = ({ user }: any) => {
   // The mapping panel: which terminal is open, who is on it, and what is being
   // added to it.
   const [mappingDevice, setMappingDevice] = useState<any>(null);
-  const [mappings, setMappings] = useState<any[]>([]);
-  const [deviceUsers, setDeviceUsers] = useState<any[]>([]);
-  const [unmapped, setUnmapped] = useState<any[]>([]);
+  // ONE PAGE AT A TIME FROM THE SERVER (owner, 31 Dec 2026): with 5,000 staff the
+  // browser must not hold the whole list. The server merges the mappings, the
+  // terminal's own users and the staff with no code (devices/{id}/members), counts
+  // every status for the filter tabs, filters and searches, and sends one page.
+  const [memberRows, setMemberRows] = useState<any[]>([]);
+  const [memberTotal, setMemberTotal] = useState(0);
+  const [memberPage, setMemberPage] = useState(1);
+  const [memberPerPage, setMemberPerPage] = useState(20);
+  const [memberCounts, setMemberCounts] = useState<Record<string, number>>(EMPTY_MEMBER_COUNTS);
+  const [deviceUsersCount, setDeviceUsersCount] = useState(0);
   const [rowCodes, setRowCodes] = useState<Record<string, string>>({});
   const [memberSearch, setMemberSearch] = useState('');
+  // What was typed, once typing has paused: one request per search, not per key.
+  const [memberQuery, setMemberQuery] = useState('');
   const [memberFilter, setMemberFilter] = useState<'all' | 'both' | 'software' | 'device' | 'nocode' | 'left' | 'removing' | 'face' | 'noface'>('all');
-
-  /**
-   * ONE ROW PER DEVICE CODE: the software's mapping and the terminal's own
-   * user side by side. With thousands of staff, two separate lists cannot be
-   * compared by eye; this one says per row whether the code is on both, only
-   * in the software (not yet sent), or only on the device (not yet mapped).
-   */
-  const members = useMemo(() => {
-    const byCode = new Map<string, any>();
-    for (const m of mappings) byCode.set(String(m.device_employee_code), { code: String(m.device_employee_code), mapping: m });
-    for (const u of deviceUsers) {
-      const code = String(u.device_employee_code);
-      byCode.set(code, { ...(byCode.get(code) || { code }), user: u });
-    }
-    const coded = Array.from(byCode.values())
-      .map((r) => {
-        if (!(r.mapping && Number(r.mapping.employee_status) !== 1)) return r;
-        // Someone who has left. A removal waiting for the device -> "removing";
-        // removed (or the fetched list no longer has them) -> out of the list;
-        // otherwise still to remove -- also when the device's list was never fetched.
-        const ds = r.mapping.delete_status;
-        if (ds === 'pending' || ds === 'sent') return { ...r, leftState: 'removing' };
-        if (ds === 'done' && !r.user) return null;
-        if (!r.user && deviceUsers.length > 0) return null;
-        return { ...r, leftState: 'left' };
-      })
-      .filter(Boolean)
-      .map((r: any) => ({
-        ...r,
-        status:
-          r.leftState
-            ? r.leftState
-            : r.mapping && r.user
-              ? 'both'
-              : r.mapping
-                ? 'software'
-                : 'device',
-      }))
-      .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
-    // Branch employees without a code on this device yet, after the coded ones.
-    const noCode = unmapped.map((e) => ({ code: String(e.suggested_code ?? ''), pending: e, status: 'nocode' }));
-    return [...coded, ...noCode];
-  }, [mappings, deviceUsers, unmapped]);
-
-  const memberCounts = useMemo(
-    () => ({
-      all: members.length,
-      both: members.filter((r) => r.status === 'both').length,
-      software: members.filter((r) => r.status === 'software').length,
-      device: members.filter((r) => r.status === 'device').length,
-      nocode: members.filter((r) => r.status === 'nocode').length,
-      left: members.filter((r) => r.status === 'left').length,
-      removing: members.filter((r) => r.status === 'removing').length,
-      // On the device with a face enrolled -- the ones already done (owner, 30 Dec 2026).
-      face: members.filter((r) => r.status === 'both' && r.user?.has_face === 1).length,
-      // On the device but no face enrolled yet (known only after the device answered).
-      noface: members.filter((r) => r.status === 'both' && Number(r.mapping?.employee_status) === 1 && r.user?.has_face === 0).length,
-    }),
-    [members],
-  );
-
-  const visibleMembers = useMemo(() => {
-    return members.filter(
-      (r) =>
-        (memberFilter === 'all' ||
-          (memberFilter === 'noface'
-            ? r.status === 'both' && r.user?.has_face === 0
-            : memberFilter === 'face'
-              ? r.status === 'both' && r.user?.has_face === 1
-              : r.status === memberFilter)) &&
-        matchesWords(
-          [r.code, r.mapping?.employee_name, r.user?.name, r.mapping?.employee_serial, r.pending?.employee_name, r.pending?.employee_serial]
-            .filter(Boolean)
-            .join(' '),
-          memberSearch,
-        ),
-    );
-  }, [members, memberSearch, memberFilter]);
+  useEffect(() => {
+    const timer = setTimeout(() => setMemberQuery(memberSearch.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [memberSearch]);
+  // A new filter, search or page size starts again at page 1.
+  useEffect(() => {
+    setMemberPage(1);
+  }, [memberFilter, memberQuery, memberPerPage]);
   const [mappingLoading, setMappingLoading] = useState(false);
   const [mappingCode, setMappingCode] = useState('');
   const [mappingEmployee, setMappingEmployee] = useState<any>(null);
@@ -420,39 +385,49 @@ const AttendanceDevices = ({ user }: any) => {
     setPunchDevice(null);
     setMappingDevice(device);
     setShowManual(false);
-    setMappings([]);
+    setMemberRows([]);
+    setMemberPage(1);
     setMappingCode('');
     setMappingEmployee(null);
     setEditingMapping(null);
-    await loadMappings(device.id);
-    await loadDeviceUsers(device.id);
+    // The page itself is fetched by the effect below, now that the device is set.
   };
 
-  // The terminal's own user list, as it last reported it.
-  const loadDeviceUsers = async (deviceId: number | string) => {
-    try {
-      const response = await httpService.get(`${API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL}${deviceId}/users`);
-      setDeviceUsers(listFrom(response));
-    } catch {
-      setDeviceUsers([]);
-    }
-  };
+  // Guards against an older page answering after a newer one was asked for.
+  const memberRequest = React.useRef(0);
 
-  const loadMappings = async (deviceId: number | string) => {
+  /** The current page of the device's people, with the counts for the filter tabs. */
+  const loadMembers = async (deviceId: number | string) => {
+    const ticket = ++memberRequest.current;
     setMappingLoading(true);
     try {
-      const response = await httpService.get(`${API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL}${deviceId}/employees`);
-      setMappings(listFrom(response));
-      // Branch employees with no code here yet, each with Auto Code's suggestion.
-      const unmappedResponse = await httpService.get(`${API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL}${deviceId}/unmapped`);
-      setUnmapped(listFrom(unmappedResponse));
+      const response = await httpService.get(`${API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL}${deviceId}/members`, {
+        params: { page: memberPage, per_page: memberPerPage, filter: memberFilter, search: memberQuery },
+      });
+      if (ticket !== memberRequest.current) return;
+      const data = response?.data?.data?.data ?? response?.data?.data ?? {};
+      setMemberRows(Array.isArray(data.rows) ? data.rows : []);
+      setMemberTotal(Number(data.total || 0));
+      setMemberCounts({ ...EMPTY_MEMBER_COUNTS, ...(data.counts || {}) });
+      setDeviceUsersCount(Number(data.device_users || 0));
+      if (data.page && Number(data.page) !== memberPage) setMemberPage(Number(data.page));
       setRowCodes({});
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || t('hrmDevices.employeesLoadFailed'));
+      if (ticket === memberRequest.current && !error?.toastReported) {
+        toast.error(error?.response?.data?.message || t('hrmDevices.employeesLoadFailed'));
+      }
     } finally {
-      setMappingLoading(false);
+      if (ticket === memberRequest.current) setMappingLoading(false);
     }
   };
+
+  // Kept by name: every action that changes a mapping or the terminal reloads the page in view.
+  const loadDeviceUsers = (deviceId: number | string) => loadMembers(deviceId);
+  const loadMappings = (deviceId: number | string) => loadMembers(deviceId);
+
+  useEffect(() => {
+    if (mappingDevice?.id) loadMembers(mappingDevice.id);
+  }, [mappingDevice?.id, memberPage, memberPerPage, memberFilter, memberQuery]);
 
   /** Map one "No code" row with the code typed (or suggested) on that row. */
   const mapRow = async (row: any) => {
@@ -972,6 +947,29 @@ const AttendanceDevices = ({ user }: any) => {
     },
   ].map(wrapCell);
 
+  // The member list's page controls: one set above the table, the buttons again under it.
+  const memberLastPage = Math.max(1, Math.ceil(memberTotal / memberPerPage));
+  const memberPagerButtons = memberTotal > memberPerPage ? (
+    <Pagination currentPage={memberPage} totalPages={memberLastPage} handlePageChange={(next: number) => setMemberPage(Math.min(Math.max(next, 1), memberLastPage))} />
+  ) : null;
+  const memberPager = (
+    <div className="flex flex-wrap items-center gap-3">
+      <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
+        <span>Rows per page</span>
+        <select
+          value={memberPerPage}
+          onChange={(event) => setMemberPerPage(Number(event.target.value))}
+          className="h-8 rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm"
+        >
+          {[20, 50, 100].map((size) => (
+            <option key={size} value={size}>{size}</option>
+          ))}
+        </select>
+      </label>
+      {memberPagerButtons}
+    </div>
+  );
+
   return (
     <div>
       <HelmetTitle title={t('hrmDevices.title')} />
@@ -1432,12 +1430,12 @@ const AttendanceDevices = ({ user }: any) => {
 
           {/* The three steps, in order. The step still to do is lit; a finished one shows a tick. */}
           {(() => {
-            const fetched = deviceUsers.length > 0;
+            const fetched = deviceUsersCount > 0;
             const steps = [
               {
                 no: 1,
                 title: t('attendanceDevice.step1Title'),
-                hint: t('attendanceDevice.step1Hint', { count: deviceUsers.length }),
+                hint: t('attendanceDevice.step1Hint', { count: deviceUsersCount }),
                 done: fetched,
                 action: (
                   <div className="flex gap-2">
@@ -1626,7 +1624,11 @@ const AttendanceDevices = ({ user }: any) => {
                         : 'border-transparent bg-[rgb(var(--c-surface))] font-medium text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700/40'
                     }`}
                   >
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
+                    {STATUS_ICON[key] ? (
+                      React.createElement(STATUS_ICON[key], { className: `h-4 w-4 shrink-0 ${STATUS_ICON_TEXT[key]}`, 'aria-hidden': true })
+                    ) : (
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
+                    )}
                     {t(`attendanceDevice.filter_${key}`)}
                     <span
                       className={`min-w-[1.5rem] rounded-full px-1.5 text-center text-xs font-bold leading-5 ${
@@ -1651,7 +1653,7 @@ const AttendanceDevices = ({ user }: any) => {
                 width: 70,
                 headerClass: 'text-center',
                 cellClass: 'text-center',
-                render: (_r: any, index: number) => index + 1,
+                render: (_r: any, index: number) => (memberPage - 1) * memberPerPage + index + 1,
               },
               {
                 key: 'code',
@@ -1697,9 +1699,11 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'status',
                 header: t('attendanceDevice.status'),
-                width: 140,
-                // A badge in the same colour as its filter tab above, dot included, so a
-                // row reads the same as the tab it is counted under (owner, 30 Dec 2026).
+                width: 70,
+                headerClass: 'text-center',
+                cellClass: 'text-center',
+                // An icon only (owner, 31 Dec 2026), in its filter tab's colour; the words
+                // show on hover and are read out, and the tabs above carry the same icon.
                 render: (r: any) => {
                   const tone: Record<string, { badge: string; dot: string }> = {
                     both: { badge: 'bg-emerald-50 text-emerald-700 ring-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300', dot: 'bg-emerald-500' },
@@ -1710,12 +1714,17 @@ const AttendanceDevices = ({ user }: any) => {
                     removing: { badge: 'bg-slate-100 text-slate-600 italic ring-slate-400/40 dark:bg-slate-500/20 dark:text-slate-300', dot: 'bg-slate-400 animate-pulse' },
                   };
                   const look = tone[r.status] ?? tone.nocode;
+                  const keptOff = r.status === 'nocode' && Number(r.pending?.kept_off) === 1;
+                  const Icon = keptOff ? FiSlash : STATUS_ICON[r.status] ?? FiStatusNoCode;
+                  const label = keptOff ? t('attendanceDevice.keptOff') : t(`attendanceDevice.filter_${r.status}`);
                   return (
-                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${look.badge}`}>
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${look.dot}`} />
-                      {r.status === 'nocode' && Number(r.pending?.kept_off) === 1
-                        ? t('attendanceDevice.keptOff')
-                        : t(`attendanceDevice.filter_${r.status}`)}
+                    <span
+                      role="img"
+                      aria-label={label}
+                      title={label}
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-inset ${look.badge}`}
+                    >
+                      <Icon className={`h-4 w-4 ${r.status === 'removing' ? 'animate-spin' : ''}`} />
                     </span>
                   );
                 },
@@ -1797,10 +1806,11 @@ const AttendanceDevices = ({ user }: any) => {
                 },
               },
             ]}
-            data={visibleMembers}
-            perPage={20}
-            noDataMessage={t('attendanceDevice.noMembers')}
+            data={memberRows}
+            toolbarLeft={memberPager}
+            noDataMessage={mappingLoading ? t('attendanceDevice.loading', { defaultValue: '…' }) : t('attendanceDevice.noMembers')}
           />
+          <div className="flex justify-end px-2 py-2">{memberPagerButtons}</div>
         </div>
       )}
 

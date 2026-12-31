@@ -67,6 +67,13 @@ interface TableProps {
   columns: Column[];
   data: any[];
   perPage?: number;
+  /**
+   * Lets the reader pick how many rows a page holds ([20, 50, 100]), from a box
+   * above the table; `perPage` is where it starts. Left off, the page size is fixed.
+   */
+  perPageOptions?: number[];
+  /** The page buttons above the table too, not only under it (a long list). */
+  pagerOnTop?: boolean;
   className?: string;
   tableClassName?: string;
   theadClassName?: string;
@@ -432,6 +439,8 @@ const Table: React.FC<TableProps> = ({
   columns,
   data,
   perPage,
+  perPageOptions,
+  pagerOnTop = false,
   className,
   tableClassName,
   theadClassName,
@@ -481,6 +490,8 @@ const Table: React.FC<TableProps> = ({
   const cell = bordered ? `border ${TABLE_LINE}` : "";
 
   const [page, setPage] = React.useState(1);
+  // The reader's own page size, when the screen offers a choice (perPageOptions).
+  const [chosenPerPage, setChosenPerPage] = React.useState<number | null>(null);
   const rows = Array.isArray(data) ? data : [];
 
   /* ---------------------------------------------------------------- */
@@ -710,7 +721,7 @@ const Table: React.FC<TableProps> = ({
   };
 
   const totalRows = rows.length;
-  const pageSize = Number(perPage || 0);
+  const pageSize = Number(chosenPerPage ?? perPage ?? 0);
   const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(totalRows / pageSize)) : 1;
   const startIndex = pageSize > 0 ? (page - 1) * pageSize : 0;
   const visibleData = pageSize > 0
@@ -739,9 +750,28 @@ const Table: React.FC<TableProps> = ({
           as it used to be. In the flow it pushed the table down the page every
           time it opened, and on a long report it opened above the fold and then
           scrolled away with the page it was setting up. */}
-      {canHide || toolbarLeft ? (
-        <div ref={menuRef} className="flex items-center justify-between gap-2 px-2 pt-2">
-          <div className="min-w-0">{toolbarLeft}</div>
+      {canHide || toolbarLeft || (pageSize > 0 && (pagerOnTop || perPageOptions?.length)) ? (
+        <div ref={menuRef} className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            {toolbarLeft}
+            {perPageOptions?.length && pageSize > 0 ? (
+              <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
+                <span>Rows per page</span>
+                <select
+                  value={pageSize}
+                  onChange={(event) => setChosenPerPage(Number(event.target.value))}
+                  className={`h-8 rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
+                >
+                  {Array.from(new Set([...(perPage ? [perPage] : []), ...perPageOptions])).sort((a, b) => a - b).map((size) => (
+                    <option key={size} value={size}>{size}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {pagerOnTop && pageSize > 0 && totalRows > pageSize ? (
+              <Pagination currentPage={page} totalPages={totalPages} handlePageChange={handlePageChange} />
+            ) : null}
+          </div>
           {canHide ? (
           <button
             ref={buttonRef}
