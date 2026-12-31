@@ -2,8 +2,8 @@ import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceSty
 import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import SelectOption from '../../../utils/utils-functions/SelectOption';
 import Pagination from '../../../utils/utils-functions/Pagination';
-import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 
 type OvertimeEmployeeRow = {
   employee_id?: string | number;
@@ -41,12 +41,13 @@ const OvertimeReportMatrix: React.FC<Props> = ({ title, dates, rows, dayTotals, 
   // employee, not only the page shown. Print and Excel take all rows.
   const [perPage, setPerPage] = useState(20);
   const [page, setPage] = useState(1);
-  const lastPage = Math.max(1, Math.ceil(rows.length / perPage));
+  // perPage 0 = All (the app's 10 / 20 / 30 / 50 / 100 / All box).
+  const lastPage = perPage > 0 ? Math.max(1, Math.ceil(rows.length / perPage)) : 1;
   useEffect(() => setPage(1), [rows, perPage]);
-  const start = (Math.min(page, lastPage) - 1) * perPage;
-  const pageRows = rows.slice(start, start + perPage);
+  const start = perPage > 0 ? (Math.min(page, lastPage) - 1) * perPage : 0;
+  const pageRows = perPage > 0 ? rows.slice(start, start + perPage) : rows;
   const pager = (className?: string) =>
-    rows.length > perPage ? (
+    perPage > 0 && rows.length > perPage ? (
       <Pagination className={className} currentPage={Math.min(page, lastPage)} totalPages={lastPage} handlePageChange={(next: number) => setPage(Math.min(Math.max(next, 1), lastPage))} />
     ) : null;
 
@@ -57,19 +58,12 @@ const OvertimeReportMatrix: React.FC<Props> = ({ title, dates, rows, dayTotals, 
     </div>
 
     {rows.length > 0 && (
-      <div className="flex flex-wrap items-center gap-3 px-2 pt-2">
-        <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
-          <span>{t('uiLabel.Rows per page')}</span>
-          <select
-            value={perPage}
-            onChange={(event) => setPerPage(Number(event.target.value))}
-            className={`${FIELD_HEIGHT} rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
-          >
-            {[20, 50, 100].map((size) => (
-              <option key={size} value={size}>{size}</option>
-            ))}
-          </select>
-        </label>
+      <div className="flex flex-wrap items-center gap-3 px-2 pt-2 pb-3">
+        <SelectOption
+          value={perPage > 0 ? String(perPage) : ''}
+          onChange={(event) => setPerPage(Number(event.target.value) || 0)}
+          className="shrink-0"
+        />
         {pager('mt-0')}
       </div>
     )}

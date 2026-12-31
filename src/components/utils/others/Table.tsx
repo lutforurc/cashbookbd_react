@@ -1,6 +1,7 @@
 import React from "react";
 import { FiEye } from "react-icons/fi";
 import Pagination from "../utils-functions/Pagination";
+import SelectOption from "../utils-functions/SelectOption";
 import { FIELD_HEIGHT } from "../../../theme/fieldStyles";
 import ToggleSwitch from "../fields/ToggleSwitch";
 import { rl } from "../../../i18n/reportLabel";
@@ -752,23 +753,21 @@ const Table: React.FC<TableProps> = ({
           as it used to be. In the flow it pushed the table down the page every
           time it opened, and on a long report it opened above the fold and then
           scrolled away with the page it was setting up. */}
-      {canHide || toolbarLeft || (pageSize > 0 && (pagerOnTop || perPageOptions?.length)) ? (
-        <div ref={menuRef} className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2">
+      {canHide || toolbarLeft || perPageOptions?.length || (pageSize > 0 && pagerOnTop) ? (
+        <div ref={menuRef} className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2 pb-3">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             {toolbarLeft}
-            {perPageOptions?.length && pageSize > 0 ? (
-              <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
-                <span>{i18n.t('uiLabel.Rows per page')}</span>
-                <select
-                  value={pageSize}
-                  onChange={(event) => setChosenPerPage(Number(event.target.value))}
-                  className={`${FIELD_HEIGHT} rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
-                >
-                  {Array.from(new Set([...(perPage ? [perPage] : []), ...perPageOptions])).sort((a, b) => a - b).map((size) => (
-                    <option key={size} value={size}>{size}</option>
-                  ))}
-                </select>
-              </label>
+            {/* The app's own 10 / 20 / 30 / 50 / 100 / All box, no "Rows per page" label;
+                All (0) keeps the box on show so the reader can page again. */}
+            {perPageOptions?.length ? (
+              <SelectOption
+                value={pageSize > 0 ? String(pageSize) : ''}
+                onChange={(event) => {
+                  setChosenPerPage(Number(event.target.value) || 0);
+                  setPage(1);
+                }}
+                className="shrink-0"
+              />
             ) : null}
             {pagerOnTop && pageSize > 0 && totalRows > pageSize ? (
               <Pagination className="mt-0" currentPage={page} totalPages={totalPages} handlePageChange={handlePageChange} />

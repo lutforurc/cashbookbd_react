@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { GRID_BODY_LINE, GRID_HEAD_LINE, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -129,33 +129,33 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
     <div className="mb-6">
       <h3 className="mb-2 text-base font-semibold text-[rgb(var(--c-text))]">{sectionLabelKey[section.title] ? t(sectionLabelKey[section.title]) : section.title}</h3>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1500px] table-fixed text-left text-sm text-[rgb(var(--c-text))]">
+        <table className="w-full min-w-[1500px] table-fixed border-collapse text-left text-sm text-[rgb(var(--c-text))]">
           <thead>
             <tr className={`${TABLE_HEAD} text-xs uppercase`}>
-              <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">
+              <th rowSpan={2} className={`${GRID_HEAD_LINE} w-[260px] px-3 py-3 text-left align-middle font-semibold`}>
                 {t('uiLabel.Description')}
               </th>
               {months.map((month) => (
-                <th key={month} colSpan={2} className="px-3 py-3 text-center font-semibold">
+                <th key={month} colSpan={2} className={`${GRID_HEAD_LINE} px-3 py-3 text-center font-semibold`}>
                   {month}
                 </th>
               ))}
-              <th colSpan={2} className="px-3 py-3 text-center font-semibold">
+              <th colSpan={2} className={`${GRID_HEAD_LINE} px-3 py-3 text-center font-semibold`}>
                 {t('uiLabel.Line Total')}
               </th>
             </tr>
             <tr className={`${TABLE_HEAD} text-xs uppercase`}>
               {months.map((month) => (
                 <React.Fragment key={`${month}-subhead`}>
-                  <th className="px-3 py-3 text-center font-semibold">{leftHeader}</th>
-                  <th className="px-3 py-3 text-center font-semibold">{rightHeader}</th>
+                  <th className={`${GRID_HEAD_LINE} px-3 py-3 text-center font-semibold`}>{leftHeader}</th>
+                  <th className={`${GRID_HEAD_LINE} px-3 py-3 text-center font-semibold`}>{rightHeader}</th>
                 </React.Fragment>
               ))}
-              <th className="px-3 py-3 text-center font-semibold">{leftHeader}</th>
-              <th className="px-3 py-3 text-center font-semibold">{rightHeader}</th>
+              <th className={`${GRID_HEAD_LINE} px-3 py-3 text-center font-semibold`}>{leftHeader}</th>
+              <th className={`${GRID_HEAD_LINE} px-3 py-3 text-center font-semibold`}>{rightHeader}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
+          <tbody className="bg-[rgb(var(--c-table-body))]">
             {rowEntries.map(([name, entries], index) => {
               let rowLeft = 0;
               let rowRight = 0;
@@ -163,7 +163,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
 
               return (
                 <tr key={name} className="transition-colors hover:bg-indigo-50 dark:hover:bg-gray-700">
-                  <td className="px-3 py-2">{description}</td>
+                  <td className={`${GRID_BODY_LINE} px-3 py-2`}>{description}</td>
                   {months.map((month) => {
                     const pair = pairForMonth(entries, month, isPurchase);
                     rowLeft += pair.left;
@@ -175,26 +175,26 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
 
                     return (
                       <React.Fragment key={`${name}-${month}`}>
-                        <td className="px-3 py-2 text-right">{amountText(pair.left)}</td>
-                        <td className="px-3 py-2 text-right">{amountText(pair.right)}</td>
+                        <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(pair.left)}</td>
+                        <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(pair.right)}</td>
                       </React.Fragment>
                     );
                   })}
-                  <td className="px-3 py-2 text-right">{amountText(rowLeft)}</td>
-                  <td className="px-3 py-2 text-right">{amountText(rowRight)}</td>
+                  <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(rowLeft)}</td>
+                  <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(rowRight)}</td>
                 </tr>
               );
             })}
             <tr className="font-bold transition-colors hover:bg-indigo-50 dark:hover:bg-gray-700">
-              <td className="px-3 py-2 text-right">{t('uiLabel.Grand Total')}</td>
+              <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{t('uiLabel.Grand Total')}</td>
               {months.map((month) => (
                 <React.Fragment key={`${month}-total`}>
-                  <td className="px-3 py-2 text-right">{amountText(monthTotals[month].left)}</td>
-                  <td className="px-3 py-2 text-right">{amountText(monthTotals[month].right)}</td>
+                  <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(monthTotals[month].left)}</td>
+                  <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(monthTotals[month].right)}</td>
                 </React.Fragment>
               ))}
-              <td className="px-3 py-2 text-right">{amountText(grandLeft)}</td>
-              <td className="px-3 py-2 text-right">{amountText(grandRight)}</td>
+              <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(grandLeft)}</td>
+              <td className={`${GRID_BODY_LINE} px-3 py-2 text-right`}>{amountText(grandRight)}</td>
             </tr>
           </tbody>
         </table>

@@ -17,6 +17,7 @@ import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropd
 import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { GRID_BODY_LINE, GRID_HEAD_LINE } from '../../../../theme/surfaceStyles';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 
@@ -65,22 +66,66 @@ const LeaveBalance = ({ user }: any) => {
 
   const days = (value: any) => Number(value || 0);
 
+  // One row per employee, a column group (quota, taken, remaining) per leave
+  // type, in the order the API sends them -- a new leave type gets its own
+  // group by itself (owner, 31 Dec 2026).
+  const leaveTypes: { id: number; name: string }[] = [];
+  const byEmployee = new Map<number, any>();
+  rows.forEach((row) => {
+    if (!leaveTypes.some((type) => type.id === row.leave_type_id)) leaveTypes.push({ id: row.leave_type_id, name: row.leave_type_name });
+    if (!byEmployee.has(row.employee_id)) byEmployee.set(row.employee_id, { ...row, leave: {} });
+    byEmployee.get(row.employee_id).leave[row.leave_type_id] = row;
+  });
+  const employeeRows = Array.from(byEmployee.values());
+  // Card number, then the name (owner, 31 Dec 2026).
+  const employeeLabel = (row: any) => `${row.card_no ? `${row.card_no} - ` : ''}${employeeNameOf(row) || ''}`;
+
   const handleExcel = () => {
     const title = `${t('leaveBalance.title')} ${filters.year}`;
     exportExcel(`leave-balance-${filters.year}`, {
       titleLines: [title],
-      headers: [t('uiLabel.Employee'), t('uiLabel.Leave Type'), t('leaveBalance.quota'), t('leaveBalance.taken'), t('uiLabel.Remaining')],
-      rows: rows.map((row) => [employeeNameOf(row), row.leave_type_name, days(row.quota), days(row.taken), days(row.remaining)]),
+      headers: [
+        t('uiLabel.Employee'),
+        ...leaveTypes.flatMap((type) => [`${type.name} ${t('leaveBalance.quota')}`, `${type.name} ${t('leaveBalance.taken')}`, `${type.name} ${t('uiLabel.Remaining')}`]),
+      ],
+      rows: employeeRows.map((row) => [
+        employeeLabel(row),
+        ...leaveTypes.flatMap((type) => {
+          const cell = row.leave[type.id];
+          return [days(cell?.quota), days(cell?.taken), days(cell?.remaining)];
+        }),
+      ]),
       sheetName: t('leaveBalance.title'),
     });
   };
 
+  // Lines between the columns, one colour per theme (light, dark, Modern).
+  const LINE = GRID_BODY_LINE;
+  const HEAD_LINE = GRID_HEAD_LINE;
+  const parts = [
+    { key: 'quota', label: t('leaveBalance.quota') },
+    { key: 'taken', label: t('leaveBalance.taken') },
+    { key: 'remaining', label: t('uiLabel.Remaining') },
+  ];
   const columns = [
-    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => `${row.employee_serial ? `${row.employee_serial} - ` : ''}${employeeNameOf(row) || ''}` },
-    { key: 'leave_type_name', header: t('uiLabel.Leave Type') },
-    { key: 'quota', header: t('leaveBalance.quota'), render: (row: any) => days(row.quota) },
-    { key: 'taken', header: t('leaveBalance.taken'), render: (row: any) => days(row.taken) },
-    { key: 'remaining', header: t('uiLabel.Remaining'), render: (row: any) => days(row.remaining) },
+    { key: 'employee_name', header: t('uiLabel.Employee'), cellClass: LINE, render: employeeLabel },
+    ...leaveTypes.flatMap((type) =>
+      parts.map((part) => ({
+        key: `${type.id}_${part.key}`,
+        header: part.label,
+        headerClass: 'text-center',
+        cellClass: `text-center ${LINE}`,
+        // Nought reads as a dash (owner, 31 Dec 2026).
+        render: (row: any) => days(row.leave[type.id]?.[part.key]) || '-',
+      })),
+    ),
+  ];
+  const headerRows = [
+    [
+      { label: t('uiLabel.Employee'), rowSpan: 2, className: `align-middle ${HEAD_LINE}` },
+      ...leaveTypes.map((type) => ({ label: type.name, colSpan: 3, className: `text-center ${HEAD_LINE}` })),
+    ],
+    leaveTypes.flatMap(() => parts.map((part) => ({ label: part.label, className: `text-center ${HEAD_LINE}` }))),
   ];
 
   return (
@@ -144,8 +189,8 @@ const LeaveBalance = ({ user }: any) => {
         </div>
       </div>
 
-      {/* Paged in the browser: one row per employee and leave type runs long (owner, 31 Dec 2026). */}
-      <Table columns={columns} data={rows} perPage={20} perPageOptions={[20, 50, 100]} pagerOnTop />
+      {/* Paged in the browser, one row per employee (owner, 31 Dec 2026). */}
+      <Table columns={columns} data={employeeRows} headerRows={leaveTypes.length ? headerRows : undefined} perPage={20} perPageOptions={[20, 50, 100]} pagerOnTop />
     </div>
   );
 };

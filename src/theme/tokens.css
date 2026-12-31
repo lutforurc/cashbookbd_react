@@ -76,6 +76,12 @@
      them apart by exactly this difference. */
   --c-table-body: var(--c-white);
 
+  /* The lines of a grid report whose head is split in two rows (Leave
+     Balance, Group Report): on the shaded head a grey line vanishes, so
+     white there; grey under it (owner, 31 Dec 2026). */
+  --c-grid-head: 255 255 255;
+  --c-grid-body: 209 213 219;        /* gray-300 */
+
   /* The line around things: a card, a field, a table cell, the rule under a
      heading. 643 class lists drew it twice -- `border-stroke` for the light
      screen and `dark:border-strokedark` for the dark one, or one of nine
@@ -512,6 +518,8 @@ html.dark,
   --c-surface: var(--c-boxdark);
   --c-table-head: var(--c-gray-700);
   --c-table-body: var(--c-gray-800);
+  --c-grid-head: 100 116 139;        /* slate-500 */
+  --c-grid-body: 100 116 139;
   --c-border: var(--c-strokedark);
   --c-border-strong: var(--c-gray-600);
   --c-text: var(--c-white);
@@ -672,6 +680,9 @@ html[data-design='brand'] {
 
   /* The band across the top of every table: the navy at its palest. */
   --c-table-head: 220 232 241;       /* #DCE8F1 */
+  /* Grid lines a step darker than the pale navy head, so they show on it. */
+  --c-grid-head: 176 194 212;        /* #B0C2D4 */
+  --c-grid-body: 189 203 217;        /* #BDCBD9 */
 
   --c-button: var(--c-primary);
   --c-button-hover: 24 69 103;       /* #184567 */
@@ -724,6 +735,8 @@ html.dark[data-design='brand'] {
   --c-border: var(--c-strokedark);
   --c-border-strong: var(--c-gray-600);
   --c-table-head: var(--c-gray-700);
+  --c-grid-head: 100 116 139;        /* slate-500 */
+  --c-grid-body: 100 116 139;
   --c-chart-1: 90 155 203;            /* #5A9BCB */
 
   /* The middle of the ramp, lifted so that a `text-blue-500` link with no dark

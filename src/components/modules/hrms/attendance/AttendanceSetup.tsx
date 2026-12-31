@@ -35,7 +35,17 @@ import {
 } from './attendanceSlice';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
-import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { confirmDialog } from '../../../utils/components/confirmDialog';
+import httpService from '../../../services/httpService';
+import {
+  API_ATTENDANCE_HOLIDAY_DELETE_URL,
+  API_ATTENDANCE_LEAVE_TYPE_DELETE_URL,
+  API_ATTENDANCE_POLICY_DELETE_URL,
+  API_ATTENDANCE_SHIFT_DELETE_URL,
+  API_ATTENDANCE_SHIFT_ROSTER_DELETE_URL,
+  API_ATTENDANCE_WEEKLY_HOLIDAY_DELETE_URL,
+} from '../../../services/apiRoutes';
 
 // Option lists take t so their words follow the screen's language.
 type T = (key: string, options?: any) => string;
@@ -342,6 +352,32 @@ const AttendanceSetup = ({ user }: any) => {
     }
   };
 
+  // Every tab: a row nothing uses yet (the API's in_use) can be deleted, behind
+  // the app's own confirm; the server refuses a row in use all the same
+  // (owner, 31 Dec 2026). The form is cleared when it holds the deleted row.
+  const deleteRow = async (url: string, row: any, name: string, form: any, clearForm: () => void) => {
+    if (!(await confirmDialog(t('hrmSetup.deleteRowQ', { name })))) return;
+    setButtonLoading(true);
+    try {
+      await httpService.post(`${url}/${row.id}`);
+      toast.success(t('hrmSetup.rowDeleted'));
+      if (String(form?.id) === String(row.id)) clearForm();
+      refresh();
+    } catch (error: any) {
+      toast.error(error?.response?.status === 422 ? t('hrmSetup.rowInUse') : error?.response?.data?.message || t('hrmSetup.failedSave'));
+    } finally {
+      setButtonLoading(false);
+    }
+  };
+
+  /** Edit, and Delete only while nothing uses the row. */
+  const rowButtons = (onEdit: () => void, row: any, onDelete: () => void) => (
+    <RowActions>
+      <RowAction kind="edit" onClick={onEdit} />
+      {row.in_use === false && <RowAction kind="delete" onClick={onDelete} />}
+    </RowActions>
+  );
+
   const branchField = (name: string, value: any, onChange: any) => (
     <div>
       <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmSetup.branch')}</label>
@@ -405,11 +441,15 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: rowActionsWidth(1),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowAction kind="edit" onClick={() => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) })} />
+        rowButtons(
+          () => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) }),
+          row,
+          () => deleteRow(API_ATTENDANCE_SHIFT_DELETE_URL, row, row.name, shiftForm, () => setShiftForm(initialShift)),
+        )
       ),
     },
   ];
@@ -423,11 +463,15 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: rowActionsWidth(1),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowAction kind="edit" onClick={() => setPolicyForm({ ...initialPolicy, ...row, default_shift_id: row.default_shift_id || row.shift_id || '' })} />
+        rowButtons(
+          () => setPolicyForm({ ...initialPolicy, ...row, default_shift_id: row.default_shift_id || row.shift_id || '' }),
+          row,
+          () => deleteRow(API_ATTENDANCE_POLICY_DELETE_URL, row, row.name, policyForm, () => setPolicyForm(initialPolicy)),
+        )
       ),
     },
   ];
@@ -441,16 +485,20 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: rowActionsWidth(1),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowAction kind="edit" onClick={() => setRosterForm({
+        rowButtons(
+          () => setRosterForm({
             ...initialRoster,
             ...row,
             employee_name: row.employee_name || row.employee?.name || '',
             duty_date: String(row.duty_date || '').slice(0, 10),
-          })} />
+          }),
+          row,
+          () => deleteRow(API_ATTENDANCE_SHIFT_ROSTER_DELETE_URL, row, `${employeeNameOf(row) || row.employee_name || ''} - ${chartDate(row.duty_date)}`, rosterForm, () => setRosterForm(initialRoster)),
+        )
       ),
     },
   ];
@@ -463,11 +511,15 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: rowActionsWidth(1),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowAction kind="edit" onClick={() => setWeeklyForm({ ...initialWeekly, ...row })} />
+        rowButtons(
+          () => setWeeklyForm({ ...initialWeekly, ...row }),
+          row,
+          () => deleteRow(API_ATTENDANCE_WEEKLY_HOLIDAY_DELETE_URL, row, dayOptions.find((d) => String(d.id) === String(row.day_of_week))?.name || '', weeklyForm, () => setWeeklyForm(initialWeekly)),
+        )
       ),
     },
   ];
@@ -485,11 +537,15 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: rowActionsWidth(1),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowAction kind="edit" onClick={() => setHolidayForm({ ...initialHoliday, ...row })} />
+        rowButtons(
+          () => setHolidayForm({ ...initialHoliday, ...row }),
+          row,
+          () => deleteRow(API_ATTENDANCE_HOLIDAY_DELETE_URL, row, row.holiday_name, holidayForm, () => setHolidayForm(initialHoliday)),
+        )
       ),
     },
   ];
@@ -502,11 +558,15 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
-      width: rowActionsWidth(1),
+      width: rowActionsWidth(2),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <RowAction kind="edit" onClick={() => setLeaveTypeForm({ ...initialLeaveType, ...row })} />
+        rowButtons(
+          () => setLeaveTypeForm({ ...initialLeaveType, ...row }),
+          row,
+          () => deleteRow(API_ATTENDANCE_LEAVE_TYPE_DELETE_URL, row, row.name, leaveTypeForm, () => setLeaveTypeForm(initialLeaveType)),
+        )
       ),
     },
   ];

@@ -24,5 +24,13 @@ export const TABLE_BODY = 'bg-[rgb(var(--c-table-body))]';
 /** A total or summary row: a step off the body so the eye finds it. */
 export const TABLE_FOOT = 'bg-[rgb(var(--c-table-head))] font-semibold text-[rgb(var(--c-text))]';
 
+/**
+ * The lines of a grid report with a two-row head (Leave Balance, Group
+ * Report), one colour per theme in tokens.css. `!` because Table's own cell
+ * border would otherwise win.
+ */
+export const GRID_HEAD_LINE = 'border border-[rgb(var(--c-grid-head))]!';
+export const GRID_BODY_LINE = 'border border-[rgb(var(--c-grid-body))]!';
+
 /** The line between rows and round cells. */
 export const TABLE_LINE = 'border-[rgb(var(--c-border))]';
