@@ -1039,8 +1039,10 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       {
         key: 'action',
         header: t('uiLabel.Action'),
-        // Seven slots wide -- see the grid below. Left narrower they wrap.
-        headerClass: 'text-center w-[14rem]',
+        // Seven slots wide -- see the grid below: 7×1.5rem + 6×0.125rem gap = 11.25rem,
+        // plus the cell's px-3 (1.5rem) = 12.75rem. Narrower, Cancel (the last
+        // slot) is pushed past the table's edge and disappears.
+        headerClass: 'text-center w-[13rem]',
         cellClass: 'text-center',
         render: (row: any) => {
           if (DEAD_STATUSES.includes(row.status)) {
@@ -1070,7 +1072,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
            * the app's own tooltip and to a screen reader; see ActionIcon.
            */
           return (
-            <div className="grid grid-cols-[repeat(7,2rem)] items-center justify-items-center gap-x-1">
+            <div className="grid grid-cols-[repeat(7,1.5rem)] items-center justify-items-center gap-x-0.5">
               
               {/* Named for what it does rather than for the stage it is.
                   "Check in" is what the desk calls it; "allotment" is what
