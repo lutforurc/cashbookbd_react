@@ -1726,11 +1726,12 @@ input[type='checkbox'].cb-pretty:checked::after {
    than the column. Fine for a long name, wrong for a badge (Approved, Late,
    Face): a pill shown as "Appro…" says nothing. A badge -- the rounded-full
    pill every status column draws -- keeps to the cell's width instead and,
-   if it must, takes a second line. A fixed-layout column cannot grow to fit. */
+   if it must, takes a second line -- between words only ("Activ / e" read as
+  nonsense). A fixed-layout column cannot grow to fit. */
 td.truncate .rounded-full {
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-align: center;
   line-height: 1.15;
 }

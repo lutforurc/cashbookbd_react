@@ -1203,12 +1203,14 @@ const CustomerSupplier = () => {
     {
       key: 'ledger_page',
       header: t('uiLabel.Ledger Page'),
+      // Ledger Page, Balance and Status narrowed (owner, 31 Dec 2026).
+      width: '124px',
       render: (row: any) => (
         <InputElement
           type="text"   // 🔥 FIX HERE
           placeholder={t('uiLabel.Ledger Page')}
           value={editedRows[row.id]?.ledger_page ?? row.ledger_page ?? ""}
-          className="text-center w-35"
+          className="text-center w-full"
           onChange={(e) =>
             handleInputChange(row.id, "ledger_page", e.target.value)
           }
@@ -1225,6 +1227,7 @@ const CustomerSupplier = () => {
     {
       key: 'mobile',
       header: t('uiLabel.Mobile'),
+      width: '156px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       // Grouped the way this branch asked for in its Customer Setup. What is
@@ -1234,6 +1237,7 @@ const CustomerSupplier = () => {
     {
       key: 'balance',
       header: t('uiLabel.Balance'),
+      width: '150px',
       headerClass: 'text-right',
       cellClass: 'text-right',
       // The party's ledger, signed: a plain figure is what they owe, a leading
@@ -1264,8 +1268,9 @@ const CustomerSupplier = () => {
       // nothing is saved until Confirm.
       key: "active_status",
       header: t('uiLabel.Status'),
+      width: '80px',
       headerClass: 'text-center',
-      cellClass: 'text-center w-24',
+      cellClass: 'text-center',
       render: (row: any) => (
         <ToggleSwitch
           id={`customer-active-${row.id}`}
@@ -1285,7 +1290,8 @@ const CustomerSupplier = () => {
       // Address get -- to hold a 16px eye. `w-20` is what the heading itself
       // needs ("ACTION" at text-xs plus the cell's own px-3); less than that
       // and the word leaves the cell.
-      cellClass: 'text-center w-20',
+      width: '80px',
+      cellClass: 'text-center',
       // The actions themselves are in the panel below, built from the row the
       // menu was opened for -- this is only the thing that opens it.
       render: (row: any) => (

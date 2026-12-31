@@ -19,6 +19,7 @@ import PayAccountCard from './PayAccountCard';
 import MaternityCard from './MaternityCard';
 import PortalAccessCard from './PortalAccessCard';
 import InputDatePicker from '../../../utils/fields/DatePicker';
+import CallLink from '../../../utils/components/CallLink';
 
 /**
  * Employee Profile (owner, 30 Dec 2026): everything about one employee that
@@ -117,7 +118,7 @@ const EmployeeProfile = (_props: any) => {
     [t('hrmProfile.serial'), n(e.serial) || '—'],
     [t('hrmProfile.cardNo'), n(e.card_no) || '—'],
     [t('hrmProfile.fatherName'), pick(e.father_name, e.father_name_local) || '—'],
-    [t('hrmProfile.mobile'), e.mobile ? <a href={`tel:${e.mobile}`} className="inline-flex items-center gap-1 text-primary hover:underline"><FiPhone className="h-3 w-3" />{n(e.mobile)}</a> : '—'],
+    [t('hrmProfile.mobile'), e.mobile ? <CallLink phone={e.mobile} className="inline-flex items-center gap-1 text-primary hover:underline"><FiPhone className="h-3 w-3" />{n(e.mobile)}</CallLink> : '—'],
     [t('hrmProfile.gender'), e.gender || '—'],
     [t('hrmProfile.bloodGroup'), e.blood_group || '—'],
     [t('hrmProfile.dateOfBirth'), dmy(e.date_of_birth)],

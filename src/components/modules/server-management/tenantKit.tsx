@@ -11,6 +11,7 @@ import { Button } from '../../../pages/UiElements/CustomButtons';
 import { Input, Select } from '../../utils/fields/FormControls';
 import Pagination from '../../utils/utils-functions/Pagination';
 import InputDatePicker from '../../utils/fields/DatePicker';
+import CallLink from '../../utils/components/CallLink';
 import httpService from '../../services/httpService';
 import { API_ADMIN_TENANT_ACTIVITY_URL } from '../../services/apiRoutes';
 
@@ -123,9 +124,9 @@ export const Contact = ({ phone }: { phone?: string | null }) => {
   if (!digits) return <span className="text-slate-400">-</span>;
   return (
     <div className="flex gap-1">
-      <a href={`tel:${digits}`} title={`Call ${phone}`} className={iconButtonQuiet('edit', 'rounded')}>
+      <CallLink phone={String(phone)} title={`Call ${phone}`} className={iconButtonQuiet('edit', 'rounded')}>
         <FiPhone />
-      </a>
+      </CallLink>
       <a
         href={`https://wa.me/${digits.startsWith('0') ? `88${digits}` : digits}`}
         target="_blank"

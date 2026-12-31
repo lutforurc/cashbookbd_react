@@ -17,7 +17,7 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryStructures, setSalaryStructureStatus } from './salaryStructureSlice';
 import PayrollEngineSwitch from './PayrollEngineSwitch';
-import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 import { confirmDialog } from '../../../utils/components/confirmDialog';
 import httpService from '../../../services/httpService';
 import { API_HRMS_SALARY_STRUCTURE_DELETE_URL } from '../../../services/apiRoutes';
@@ -180,7 +180,8 @@ const SalaryStructures = () => {
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list, and Delete.
       render: (row: any) => (
-        <div className="inline-flex items-center gap-1">
+        // One ⋯ list holds Edit, the switch and Delete (owner, 2026-12-27).
+        <RowActions>
           <ActionButtons
             row={{ ...row, status: Number(row.status) }}
             showEdit
@@ -189,7 +190,7 @@ const SalaryStructures = () => {
             handleToggle={() => handleToggleStatus(row)}
           />
           <RowAction kind="delete" onClick={() => handleDelete(row)} />
-        </div>
+        </RowActions>
       ),
     },
   ];

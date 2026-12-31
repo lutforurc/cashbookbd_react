@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import StatusBadge from '../../../utils/others/StatusBadge';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSearch } from 'react-icons/fi';
+import StatusIcon from '../../../utils/others/StatusIcon';
 import { useTranslation } from 'react-i18next';
 import { payHeadName } from '../payHeadName';
 
@@ -17,7 +17,7 @@ import Table from '../../../utils/others/Table';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryComponents, setSalaryComponentStatus } from './salaryComponentSlice';
-import { RowAction, rowActionsWidth } from '../../../utils/fields/RowActions';
+import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 import { confirmDialog } from '../../../utils/components/confirmDialog';
 import httpService from '../../../services/httpService';
 import { API_HRMS_SALARY_COMPONENT_DELETE_URL } from '../../../services/apiRoutes';
@@ -209,11 +209,13 @@ const SalaryComponents = () => {
     {
       key: 'status',
       header: t('hrmSalaryComp.status'),
-      width: 100,
+      // An icon, not a word, so the column stays narrow; the word is its tooltip
+      // and what a screen reader says.
+      width: 76,
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? t('hrmSalaryComp.active') : t('hrmSalaryComp.inactive')}</StatusBadge>
+        <StatusIcon on={Number(row.status) === 1} label={Number(row.status) === 1 ? t('hrmSalaryComp.active') : t('hrmSalaryComp.inactive')} />
       ),
     },
     {
@@ -224,7 +226,8 @@ const SalaryComponents = () => {
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list, and Delete.
       render: (row: any) => (
-        <div className="inline-flex items-center gap-1">
+        // One ⋯ list holds Edit, the switch and Delete (owner, 2026-12-27).
+        <RowActions>
           <ActionButtons
             row={{ ...row, status: Number(row.status) }}
             showEdit
@@ -233,7 +236,7 @@ const SalaryComponents = () => {
             handleToggle={() => handleToggleStatus(row)}
           />
           {row.calculation_type !== 'system' && <RowAction kind="delete" onClick={() => handleDelete(row)} />}
-        </div>
+        </RowActions>
       ),
     },
   ];

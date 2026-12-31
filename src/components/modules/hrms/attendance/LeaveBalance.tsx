@@ -85,10 +85,12 @@ const LeaveBalance = ({ user }: any) => {
     exportExcel(`leave-balance-${filters.year}`, {
       titleLines: [title],
       headers: [
+        '#',
         t('uiLabel.Employee'),
         ...leaveTypes.flatMap((type) => [`${type.name} ${t('leaveBalance.quota')}`, `${type.name} ${t('leaveBalance.taken')}`, `${type.name} ${t('uiLabel.Remaining')}`]),
       ],
-      rows: employeeRows.map((row) => [
+      rows: employeeRows.map((row, index) => [
+        index + 1,
         employeeLabel(row),
         ...leaveTypes.flatMap((type) => {
           const cell = row.leave[type.id];
@@ -108,7 +110,9 @@ const LeaveBalance = ({ user }: any) => {
     { key: 'remaining', label: t('uiLabel.Remaining') },
   ];
   const columns = [
-    { key: 'employee_name', header: t('uiLabel.Employee'), cellClass: LINE, render: employeeLabel },
+    // # then the employee, wider (owner, 1 Jan 2027).
+    { key: 'serial_no', header: '#', headerClass: 'text-center', cellClass: `text-center ${LINE}`, render: (_row: any, index: number) => index + 1 },
+    { key: 'employee_name', header: t('uiLabel.Employee'), width: '260px', cellClass: LINE, render: employeeLabel },
     ...leaveTypes.flatMap((type) =>
       parts.map((part) => ({
         key: `${type.id}_${part.key}`,
@@ -122,6 +126,7 @@ const LeaveBalance = ({ user }: any) => {
   ];
   const headerRows = [
     [
+      { label: '#', rowSpan: 2, className: `align-middle text-center ${HEAD_LINE}` },
       { label: t('uiLabel.Employee'), rowSpan: 2, className: `align-middle ${HEAD_LINE}` },
       ...leaveTypes.map((type) => ({ label: type.name, colSpan: 3, className: `text-center ${HEAD_LINE}` })),
     ],

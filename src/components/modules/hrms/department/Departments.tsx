@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import StatusBadge from '../../../utils/others/StatusBadge';
+import StatusIcon from '../../../utils/others/StatusIcon';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -71,14 +71,15 @@ const Departments = () => {
       render: (row: any) => <span>{((i18n.language !== 'en' && row.description_local) || row.description) || '-'}</span>,
     },
     { key: 'head_name', header: t('uiLabel.Department Head') },
-    { key: 'employee_count', header: t('department.employees'), headerClass: 'text-center', cellClass: 'text-center' },
+    { key: 'employee_count', header: t('department.employees'), width: '116px', headerClass: 'text-center', cellClass: 'text-center' },
     {
       key: 'status',
       header: t('department.status'),
+      width: '76px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? t('department.active') : t('department.inactive')}</StatusBadge>
+        <StatusIcon on={Number(row.status) === 1} label={Number(row.status) === 1 ? t('department.active') : t('department.inactive')} />
       ),
     },
     {

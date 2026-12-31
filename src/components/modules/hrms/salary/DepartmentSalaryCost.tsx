@@ -107,20 +107,27 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
       ]
     : [];
 
+  // Narrow columns (owner, 31 Dec 2026); what does not fit a cell takes more
+  // lines instead of being cut (Table cells truncate by default).
+  const WRAP = 'whitespace-normal! break-words';
+  // Headings break only between words: "EMPLOYEE / S" read as nonsense.
+  const WRAP_HEAD = 'whitespace-normal!';
+
   const money = (key: string) => ({
     key,
     header: rl(
       { gross: 'Total', deduction: 'Deduction', net: 'Net Salary', overtime: 'Overtime', total_cost: 'Total Cost' }[key] as string,
     ),
-    headerClass: 'text-right',
-    cellClass: 'text-right',
+    width: '120px',
+    headerClass: `text-right ${WRAP_HEAD}`,
+    cellClass: `text-right ${WRAP}`,
     render: (row: any) => <span className={row.__total ? 'font-bold' : ''}>{thousandSeparator(Number(row[key] || 0))}</span>,
   });
 
   const columns = [
-    { key: 'sl', header: rl('Sl'), headerClass: 'text-center w-12', cellClass: 'text-center' },
-    { key: 'name', header: rl('Department'), render: (row: any) => <span className={row.__total ? 'font-bold' : ''}>{localField(row, 'name')}</span> },
-    { key: 'employees', header: rl('Employees'), headerClass: 'text-right', cellClass: 'text-right' },
+    { key: 'sl', header: rl('Sl'), width: '56px', headerClass: 'text-center', cellClass: 'text-center' },
+    { key: 'name', header: rl('Department'), width: '200px', headerClass: WRAP_HEAD, cellClass: WRAP, render: (row: any) => <span className={row.__total ? 'font-bold' : ''}>{localField(row, 'name')}</span> },
+    { key: 'employees', header: rl('Employees'), width: '116px', headerClass: `text-right ${WRAP_HEAD}`, cellClass: `text-right ${WRAP}` },
     ...AMOUNTS.map(money),
   ];
 

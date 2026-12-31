@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import StatusBadge from '../../../utils/others/StatusBadge';
+import StatusIcon from '../../../utils/others/StatusIcon';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -71,14 +71,15 @@ const Grades = () => {
       render: (row: any) => <span>{((i18n.language !== 'en' && row.description_local) || row.description) || '-'}</span>,
     },
     { key: 'structure_name', header: t('grade.structure'), render: (row: any) => <span>{(i18n.language !== 'en' && row.structure_name_local) || row.structure_name || '-'}</span> },
-    { key: 'employee_count', header: t('grade.employees'), headerClass: 'text-center', cellClass: 'text-center' },
+    { key: 'employee_count', header: t('grade.employees'), width: '116px', headerClass: 'text-center', cellClass: 'text-center' },
     {
       key: 'status',
       header: t('grade.status'),
+      width: '76px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <StatusBadge tone={Number(row.status) === 1 ? 'success' : 'neutral'}>{Number(row.status) === 1 ? t('grade.active') : t('grade.inactive')}</StatusBadge>
+        <StatusIcon on={Number(row.status) === 1} label={Number(row.status) === 1 ? t('grade.active') : t('grade.inactive')} />
       ),
     },
     {

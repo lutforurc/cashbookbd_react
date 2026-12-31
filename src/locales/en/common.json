@@ -10011,6 +10011,11 @@
     "allBranches": "All Branches",
     "load": "Load"
   },
+  "callLink": {
+    "ask": "Mobile number: {{number}}. Copy it to call from your phone?",
+    "copy": "Copy number",
+    "copied": "{{number}} copied"
+  },
   "hrmUnmatched": {
     "deleteQ": "Delete the {{count}} unmatched punches of code {{code}} ({{device}}) from the database? They cannot be brought back.",
     "deleted": "{{count}} punches deleted",
