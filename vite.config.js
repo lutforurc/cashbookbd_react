@@ -19,6 +19,9 @@ const LIVE_API = 'https://my.cashbookbd.com';
 
 export default defineConfig(({ mode }) => ({
     plugins: [react(), tailwindcss()],
+    // dev and dev:live each keep their own pre-bundled libraries. Shared, starting one
+    // rebuilt the other's and its open page broke (no styles, "Outdated Optimize Dep").
+    ...(mode === 'live' && { cacheDir: 'node_modules/.vite-live' }),
     optimizeDeps: {
         include: ['jquery'], // Ensure jQuery is pre-bundled
     },

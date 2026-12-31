@@ -54,6 +54,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { FIELD_HEIGHT, FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import Pagination from '../../../utils/utils-functions/Pagination';
+import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 
@@ -208,7 +209,7 @@ const AttendanceDevices = ({ user }: any) => {
   const [memberRows, setMemberRows] = useState<any[]>([]);
   const [memberTotal, setMemberTotal] = useState(0);
   const [memberPage, setMemberPage] = useState(1);
-  const [memberPerPage, setMemberPerPage] = useState(20);
+  const [memberPerPage, setMemberPerPage] = useState(10);
   const [memberCounts, setMemberCounts] = useState<Record<string, number>>(EMPTY_MEMBER_COUNTS);
   const [deviceUsersCount, setDeviceUsersCount] = useState(0);
   const [rowCodes, setRowCodes] = useState<Record<string, string>>({});
@@ -948,24 +949,18 @@ const AttendanceDevices = ({ user }: any) => {
   ].map(wrapCell);
 
   // The member list's page controls: one set above the table, the buttons again under it.
-  const memberLastPage = Math.max(1, Math.ceil(memberTotal / memberPerPage));
-  const memberPagerButtons = (className?: string) => memberTotal > memberPerPage ? (
+  // memberPerPage 0 = All (the same 10 / 20 / 30 / 50 / 100 / All box as every other list).
+  const memberLastPage = memberPerPage > 0 ? Math.max(1, Math.ceil(memberTotal / memberPerPage)) : 1;
+  const memberPagerButtons = (className?: string) => memberPerPage > 0 && memberTotal > memberPerPage ? (
     <Pagination className={className} currentPage={memberPage} totalPages={memberLastPage} handlePageChange={(next: number) => setMemberPage(Math.min(Math.max(next, 1), memberLastPage))} />
   ) : null;
   const memberPager = (
     <div className="flex flex-wrap items-center gap-3">
-      <label className="inline-flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
-        <span>{t('uiLabel.Rows per page')}</span>
-        <select
-          value={memberPerPage}
-          onChange={(event) => setMemberPerPage(Number(event.target.value))}
-          className={`${FIELD_HEIGHT} rounded-sm border border-[rgb(var(--c-border-strong))] bg-[rgb(var(--c-surface))] px-2 text-sm`}
-        >
-          {[20, 50, 100].map((size) => (
-            <option key={size} value={size}>{size}</option>
-          ))}
-        </select>
-      </label>
+      <SelectOption
+        value={memberPerPage > 0 ? String(memberPerPage) : ''}
+        onChange={(event) => setMemberPerPage(Number(event.target.value) || 0)}
+        className="shrink-0"
+      />
       {memberPagerButtons('mt-0')}
     </div>
   );
