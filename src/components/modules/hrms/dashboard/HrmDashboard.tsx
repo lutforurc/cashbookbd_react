@@ -28,6 +28,15 @@ import InputDatePicker from '../../../utils/fields/DatePicker';
 
 const REFRESH_MS = 120_000;
 
+/** Department rows: a colour each for the round initial, in turn. */
+const DEPT_AVATAR = ['bg-indigo-500', 'bg-sky-500', 'bg-violet-500', 'bg-teal-500', 'bg-pink-500', 'bg-orange-500'];
+/** Attendance rate colours for a department's bar and % badge. */
+const DEPT_TONE = {
+  good: { bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  mid: { bar: 'bg-amber-500', badge: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
+  low: { bar: 'bg-rose-500', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' },
+};
+
 interface Person {
   id: number;
   name: string;
@@ -89,10 +98,17 @@ const HrmDashboard = ({ user }: any) => {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  // "Not in yet" scrolls in batches of 20 (owner, 31 Dec 2026). shown = rows on
-  // screen, so the 1-minute refresh keeps them instead of falling back to 20.
-  const shown = useRef(20);
+  // "Not in yet" scrolls in batches of 10 (owner, 31 Dec 2026). shown = rows on
+  // screen, so the 1-minute refresh keeps them instead of falling back to 10.
+  const shown = useRef(10);
   const moreBusy = useRef(false);
+  // Department bars grow from 0 once the numbers are on screen.
+  const [barsGrown, setBarsGrown] = useState(false);
+  useEffect(() => {
+    if (!data || barsGrown) return undefined;
+    const frame = requestAnimationFrame(() => setBarsGrown(true));
+    return () => cancelAnimationFrame(frame);
+  }, [data, barsGrown]);
   const [moreLoading, setMoreLoading] = useState(false);
 
   useEffect(() => {
@@ -108,7 +124,7 @@ const HrmDashboard = ({ user }: any) => {
       if (!branchId) return;
       if (!quiet) {
         setLoading(true);
-        shown.current = 20;
+        shown.current = 10;
       }
       try {
         const res = await httpService.get(API_HRMS_DASHBOARD_URL, {
@@ -139,7 +155,7 @@ const HrmDashboard = ({ user }: any) => {
         if (!prev) return prev;
         const have = new Set(prev.not_in.map((p) => p.id));
         const not_in = [...prev.not_in, ...rows.filter((p) => !have.has(p.id))];
-        shown.current = Math.max(20, not_in.length);
+        shown.current = Math.max(10, not_in.length);
         return { ...prev, not_in };
       });
     } catch {
@@ -194,9 +210,11 @@ const HrmDashboard = ({ user }: any) => {
   const offline = (data?.devices ?? []).filter((d) => d.offline);
   const profileLink = (id: number) => routes.hrms_employee_profile.replace(':id', String(id));
 
-  const personRow = (p: Person, right: React.ReactNode) => (
+  // rowNo: the row's place in the list, shown on the left (owner, 31 Dec 2026).
+  const personRow = (p: Person, right: React.ReactNode, rowNo?: number) => (
     <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2">
-      <div className="min-w-0">
+      {rowNo !== undefined && <span className="w-7 shrink-0 text-right text-xs text-slate-400">{n(rowNo)}.</span>}
+      <div className="min-w-0 flex-1">
         <Link to={profileLink(p.id)} className="block truncate text-sm font-medium text-[rgb(var(--c-text))] hover:text-primary hover:underline">
           {pick(p.name, p.name_local)}
         </Link>
@@ -289,23 +307,46 @@ const HrmDashboard = ({ user }: any) => {
 
           <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
             <section className={`${CARD} lg:col-span-2`}>
-              <h3 className="border-b border-[rgb(var(--c-border))] px-3 py-2 text-sm font-semibold">{t('hrmDashboard.byDepartment')}</h3>
+              <h3 className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-3 py-2 text-sm font-semibold">
+                {t('hrmDashboard.byDepartment')}
+                <span className="flex items-center gap-3 text-xs font-normal text-slate-500 dark:text-slate-400">
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" />{t('hrmDashboard.legendIn')}</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-sky-400" />{t('hrmDashboard.legendLeave')}</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />{t('hrmDashboard.legendAway')}</span>
+                </span>
+              </h3>
               {data.by_department.length === 0 ? (
                 <p className="p-4 text-sm text-slate-500">{t('hrmDashboard.noEmployees')}</p>
               ) : (
                 <ul className="divide-y divide-[rgb(var(--c-border))]">
-                  {data.by_department.map((d) => {
+                  {data.by_department.map((d, i) => {
                     const share = d.total > 0 ? Math.round((d.in / d.total) * 100) : 0;
+                    const leaveShare = d.total > 0 ? Math.round((d.leave / d.total) * 100) : 0;
+                    const name = pick(d.name, d.name_local) || t('hrmDashboard.noDepartment');
+                    // The rate decides the colour: 80%+ green, 50%+ amber, below that red.
+                    const tone = share >= 80 ? DEPT_TONE.good : share >= 50 ? DEPT_TONE.mid : DEPT_TONE.low;
                     return (
-                      <li key={d.id} className="px-3 py-2">
-                        <div className="mb-1 flex items-center justify-between text-sm">
-                          <span className="font-medium">{pick(d.name, d.name_local) || t('hrmDashboard.noDepartment')}</span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                      <li key={d.id} className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-slate-50 dark:hover:bg-white/5">
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm ${DEPT_AVATAR[i % DEPT_AVATAR.length]}`}>
+                          {Array.from(name)[0] ?? ''}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
+                            <span className="truncate font-medium">{name}</span>
+                            <span className="flex shrink-0 items-center gap-2">
+                              <span className="hidden text-xs text-slate-500 sm:inline dark:text-slate-400">
+                                {t('hrmDashboard.deptLine', { in: n(d.in), total: n(d.total), leave: n(d.leave) })}
+                              </span>
+                              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${tone.badge}`}>{n(share)}%</span>
+                            </span>
+                          </div>
+                          <div className="flex h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                            <div className={`h-full transition-[width] duration-700 ease-out ${tone.bar}`} style={{ width: barsGrown ? `${share}%` : 0 }} />
+                            <div className="h-full bg-sky-400 transition-[width] duration-700 ease-out" style={{ width: barsGrown ? `${leaveShare}%` : 0 }} />
+                          </div>
+                          <div className="mt-1 text-xs text-slate-500 sm:hidden dark:text-slate-400">
                             {t('hrmDashboard.deptLine', { in: n(d.in), total: n(d.total), leave: n(d.leave) })}
-                          </span>
-                        </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                          <div className="h-full rounded-full bg-emerald-500" style={{ width: `${share}%` }} />
+                          </div>
                         </div>
                       </li>
                     );
@@ -385,7 +426,7 @@ const HrmDashboard = ({ user }: any) => {
                 <p className="p-4 text-sm text-emerald-600 dark:text-emerald-400">{t('hrmDashboard.everyoneIn')}</p>
               ) : (
                 <ul onScroll={onNotInScroll} className="max-h-[22rem] divide-y divide-[rgb(var(--c-border))] overflow-y-auto">
-                  {data.not_in.map((p) => personRow(p, <span className="shrink-0 text-xs text-slate-400">{n(p.serial ?? '')}</span>))}
+                  {data.not_in.map((p, i) => personRow(p, <span className="shrink-0 text-xs text-slate-400">{n(p.serial ?? '')}</span>, i + 1))}
                   {moreLoading && <li className="px-3 py-2 text-center text-xs text-slate-500">{t('hrmDashboard.loadingMore')}</li>}
                 </ul>
               )}
