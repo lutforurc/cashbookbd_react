@@ -18,6 +18,21 @@ import store from './store';
 import { ToastContainer } from 'react-toastify';
 import { useIsDarkMode } from './theme/userTheme';
 
+/**
+ * ⚠️ A DEPLOY REMOVES LAST VERSION'S FILES (rsync --delete), and the screens
+ * load on demand (App.tsx lazy). A page opened before a deploy then asks for a
+ * screen file that is gone, and the screen never comes. Vite says so with
+ * `vite:preloadError`: reload once, which fetches the new version. Once per
+ * minute at most, so a file truly missing cannot reload the page forever.
+ */
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('chunkReloadAt') || 0);
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem('chunkReloadAt', String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 
 /**
  * The messages in the corner, in the mode the page is in.

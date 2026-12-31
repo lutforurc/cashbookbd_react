@@ -87,13 +87,27 @@ jobs:
       #     already on disk. The same-job download-artifact@v8 step failed
       #     with "Artifact not found".
 
-      # 11) Deploy
+      # 11) Deploy, in an order that never leaves a page without its files
+      #     (owner, 31 Dec 2026). Screens load on demand, one file each, so a
+      #     page asks for files long after it opened:
+      #       - the new assets go up first, beside the old ones (no --delete):
+      #         a new index.html never names a file that is not there yet;
+      #       - then index.html and the rest of the root (assets left alone);
+      #       - assets older than 7 days go last: a page opened before this
+      #         deploy still finds its own files for a week.
+      #     With --delete on everything, a page caught mid-upload got nginx's
+      #     index.html for a script, the browser cached that, and the site
+      #     stayed blank in that browser until its cache was cleared.
       - name: Deploy
         run: |
-          rsync -avz --delete \
-            -e "ssh -p 22" \
+          rsync -avz -e "ssh -p 22" \
+            dist/assets/ \
+            "${{ secrets.REACT_MAIN_SSH_USER }}@${{ steps.tgt.outputs.host }}:${{ steps.path.outputs.dir }}/assets/"
+          rsync -avz --delete --exclude 'assets/' -e "ssh -p 22" \
             dist/ \
             "${{ secrets.REACT_MAIN_SSH_USER }}@${{ steps.tgt.outputs.host }}:${{ steps.path.outputs.dir }}/"
+          ssh -p 22 "${{ secrets.REACT_MAIN_SSH_USER }}@${{ steps.tgt.outputs.host }}" \
+            "find '${{ steps.path.outputs.dir }}/assets' -type f -mtime +7 -delete"
 
       # 12) Reload nginx
       - name: Reload nginx
