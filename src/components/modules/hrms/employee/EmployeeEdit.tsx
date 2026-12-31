@@ -316,7 +316,15 @@ const EmployeeEdit = ({ user }: any) => {
 
   return (
     <>
-      <HelmetTitle title={t('hrmEmployeeForm.editTitle')} />
+      <HelmetTitle title={t('hrmEmployeeForm.editTitle')}>
+        {/* Whose record this is, beside the heading. */}
+        {employeeLoaded && employeeState?.employee?.name ? (
+          <span className="rounded-sm bg-[rgb(var(--c-surface))] px-2 py-0.5 text-base font-semibold text-[rgb(var(--c-primary,var(--c-text)))]">
+            {(i18n.language !== 'en' && employeeState.employee.name_local) || employeeState.employee.name}
+            {employeeState.employee.card_no ? ` (${employeeState.employee.card_no})` : ''}
+          </span>
+        ) : null}
+      </HelmetTitle>
       {employeeState.loading && (
         <Loader />
       )}
@@ -584,7 +592,7 @@ const EmployeeEdit = ({ user }: any) => {
               data={isPayable}
             />
             {gradeStructureId ? (
-              <div className="md:col-span-2 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm">
+              <div className="order-first md:col-span-2 lg:col-span-3 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm">
                 <div className="font-semibold">{t('hrmEmployeeForm.gradePays', { grade: gradeName })}</div>
                 <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('hrmEmployeeForm.gradePaysHint')}</div>
               </div>

@@ -601,7 +601,7 @@ const EmployeeCreate = ({ user }: any) => {
               data={isPayable}
             />
             {gradeStructureId ? (
-              <div className="md:col-span-2 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm">
+              <div className="order-first md:col-span-2 lg:col-span-3 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm">
                 <div className="font-semibold">{t('hrmEmployeeForm.gradePays', { grade: gradeName })}</div>
                 <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('hrmEmployeeForm.gradePaysHint')}</div>
               </div>
