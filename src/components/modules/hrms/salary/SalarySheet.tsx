@@ -73,6 +73,9 @@ const SalarySheet = ({ user }: any) => {
   const settings = useSelector((state: any) => state.settings);
   // Charging a sheet to a project is for Real Estate only.
   const isRealEstate = Number(settings?.data?.branch?.business_type_id) === 9;
+  // Payslip by SMS only where the branch's SMS Service is on (Branch Setup ->
+  // SMS Services); off, nothing would be sent, so it is not offered.
+  const smsOn = Boolean(settings?.data?.branch?.sms_service);
   const [projectRow, setProjectRow] = useState<any | null>(null);
   // Payslip SMS for this sheet's employees (owner, 30 Dec 2026).
   const [smsRow, setSmsRow] = useState<any>(null);
@@ -487,6 +490,7 @@ const SalarySheet = ({ user }: any) => {
             {dueAmount === 0 ? (
               <span className="inline-flex items-center gap-2">
                 <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{rl("Paid")}</span>
+                {smsOn ? (
                 <button
                   type="button"
                   onClick={() => setSmsRow(row)}
@@ -495,6 +499,7 @@ const SalarySheet = ({ user }: any) => {
                 >
                   SMS
                 </button>
+                ) : null}
                 {isRealEstate ? (
                   <button
                     type="button"
@@ -519,7 +524,7 @@ const SalarySheet = ({ user }: any) => {
                 <option value="update">{rl("Update")}</option>
                 <option value="excel">{rl("Excel")}</option>
                 <option value="payment">{rl("Payment")}</option>
-                <option value="sms">{t('hrmPayslip.menu')}</option>
+                {smsOn ? <option value="sms">{t('hrmPayslip.menu')}</option> : null}
                 <option value="payfile">{t('hrmPayFile.menu')}</option>
                 {isRealEstate ? <option value="project">Project</option> : null}
               </Select>
