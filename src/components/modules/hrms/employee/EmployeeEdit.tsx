@@ -681,7 +681,7 @@ const EmployeeEdit = ({ user }: any) => {
             {/* The component-based salary, effective dated. It writes the same
                 two legacy columns as the Basic / Others boxes above, so an
                 operator can use either while the old engine is still live. */}
-            <SalaryTab employeeId={id ? Number(id) : null} gradeStructureId={gradeStructureId} gradeName={gradeName} />
+            <SalaryTab employeeId={id ? Number(id) : null} gradeStructureId={gradeStructureId} />
           </div>
           <StepFooter
             steps={steps}

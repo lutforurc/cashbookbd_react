@@ -9,6 +9,9 @@ import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import InputElement from '../../../utils/fields/InputElement';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
+import { confirmDialog } from '../../../utils/components/confirmDialog';
+import httpService from '../../../services/httpService';
+import { API_HRMS_SALARY_EMPLOYEE_REVISION_URL } from '../../../services/apiRoutes';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { buttonClass, iconButtonQuiet } from '../../../../theme/buttonStyles';
@@ -38,7 +41,6 @@ interface SalaryTabProps {
   onSaved?: () => void;
   /** The employee's grade has this salary structure: the pay comes from it, shown read-only. */
   gradeStructureId?: number | null;
-  gradeName?: string;
 }
 
 interface ComponentDraft {
@@ -73,7 +75,7 @@ const formatMonth = (value?: string | null) => {
   return date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 };
 
-const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructureId, gradeName }) => {
+const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructureId }) => {
   const locked = Boolean(gradeStructureId);
   const dispatch = useDispatch<any>();
   const componentState = useSelector((state: any) => state.salaryComponent);
@@ -312,6 +314,32 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructu
   };
 
   /** Remove a duplicate or mistaken revision that has not been paid. */
+  /** Gone for good -- the server allows it only when no salary sheet used it. */
+  const purgeRevision = async (revision: any) => {
+    if (!(await confirmDialog(t('hrmUi.rev_deleteQ', { month: formatMonth(revision.effective_from) }), { confirmLabel: t('uiLabel.Delete') }))) return;
+    try {
+      const res = await httpService.post(`${API_HRMS_SALARY_EMPLOYEE_REVISION_URL}/${employeeId}/revisions/${revision.id}/purge`);
+      toast.success(res?.data?.message || t('hrmUi.rev_deleted'));
+      setDrafts([]);
+      await dispatch(fetchSalaryRevisions(employeeId as any)).unwrap();
+      onSaved?.();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || t('hrmUi.rev_deleteFailed'));
+    }
+  };
+
+  const deleteButton = (revision: any) =>
+    revision.deletable ? (
+      <button
+        type="button"
+        onClick={() => void purgeRevision(revision)}
+        className="text-sm text-red-600 hover:underline dark:text-red-400"
+        style={{ textDecoration: 'none' }}
+      >
+        {t('uiLabel.Delete')}
+      </button>
+    ) : null;
+
   const removeRevision = async (revision: any) => {
     setCancelling(true);
     try {
@@ -460,10 +488,8 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructu
 
       <div className="mt-2 grid grid-cols-1 gap-x-2 gap-y-2 md:grid-cols-4">
         {locked ? (
-          <div className="md:col-span-3 text-sm">
-            <div className="font-semibold">{t('hrmEmployeeForm.gradePays', { grade: gradeName })}</div>
-            <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('hrmEmployeeForm.gradePaysHint')}</div>
-          </div>
+          // The form above already says the grade pays; nothing to repeat here.
+          <div className="md:col-span-3" />
         ) : (
         <>
         <DropdownCommon
@@ -734,6 +760,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructu
                               {t('uiLabel.Cancel')}
                             </button>
                           )}
+                          {deleteButton(revision)}
                         </span>
                       ) : (
                         <span className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Paid')}</span>
@@ -759,7 +786,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved, gradeStructu
                       {revision.updated_by_name ? t('hrmUi.rev_by', { name: revision.updated_by_name }) : ''}
                       {revision.updated_at ? ` · ${String(revision.updated_at).slice(0, 10)}` : ''}
                     </td>
-                    <td className="px-2 py-2" />
+                    <td className="px-2 py-2 text-center" style={{ textDecoration: 'none' }}>{deleteButton(revision)}</td>
                   </tr>
                 ))}
               </tbody>
