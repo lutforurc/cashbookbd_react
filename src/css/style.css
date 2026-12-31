@@ -1721,3 +1721,16 @@ input[type='checkbox'].cb-pretty:checked::after {
 @media (prefers-reduced-motion: reduce) {
   .tab-switch-bar::after { animation: none; width: 100%; }
 }
+
+/* Table (utils/others/Table): a cell is cut with "…" when its content is wider
+   than the column. Fine for a long name, wrong for a badge (Approved, Late,
+   Face): a pill shown as "Appro…" says nothing. A badge -- the rounded-full
+   pill every status column draws -- keeps to the cell's width instead and,
+   if it must, takes a second line. A fixed-layout column cannot grow to fit. */
+td.truncate .rounded-full {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.15;
+}

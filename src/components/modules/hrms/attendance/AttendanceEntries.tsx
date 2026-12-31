@@ -1020,13 +1020,15 @@ const AttendanceEntries = ({ user }: any) => {
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'attendance_date', header: t('uiLabel.Date'), width: '120px', render: (row: any) => chartDate(row.attendance_date) },
     { key: 'employee_name', header: t('uiLabel.Employee') },
-    { key: 'employment_type', header: t('uiLabel.Type'), render: (row: any) => row.employment_type || '-' },
-    { key: 'shift_name', header: t('uiLabel.Shift'), render: (row: any) => row.shift_name || '-' },
+    { key: 'employment_type', header: t('uiLabel.Type'), width: '84px', render: (row: any) => row.employment_type || '-' },
+    { key: 'shift_name', header: t('uiLabel.Shift'), width: '110px', cellClass: 'truncate', render: (row: any) => <span title={row.shift_name || ''}>{row.shift_name || '-'}</span> },
     {
       key: 'attendance_source',
       header: t('uiLabel.Source'),
+      // Five narrow columns (owner, 31 Dec 2026): the list fits without a sideways scroll.
+      width: '88px',
       /**
        * ⚠️ WHERE THE ROW CAME FROM, not just that there is one. A face terminal
        * files rows here on its own, and a day the office corrected by hand looks
@@ -1058,16 +1060,18 @@ const AttendanceEntries = ({ user }: any) => {
         );
       },
     },
-    { key: 'in_time', header: t('uiLabel.In'), render: (row: any) => timeOnly(row.in_time) || '-' },
-    { key: 'out_time', header: t('uiLabel.Out'), render: (row: any) => timeOnly(row.out_time) || '-' },
+    { key: 'in_time', header: t('uiLabel.In'), width: '84px', render: (row: any) => timeOnly(row.in_time) || '-' },
+    { key: 'out_time', header: t('uiLabel.Out'), width: '84px', render: (row: any) => timeOnly(row.out_time) || '-' },
     {
       key: 'overtime_minutes',
       header: t('uiLabel.OT Hr.'),
+      width: '72px',
       render: (row: any) => formatOtHours(row.overtime_minutes || attendanceOvertimeMinutes(row, shifts) || 0),
     },
     {
       key: 'status',
       header: t('uiLabel.Status'),
+      width: '100px',
       render: (row: any) => {
         const value = displayStatus(row);
         return (
@@ -1082,6 +1086,7 @@ const AttendanceEntries = ({ user }: any) => {
     {
       key: 'approval_status',
       header: t('uiLabel.Approval'),
+      width: '116px',
       render: (row: any) => {
         const value = row.__pending ? 'pending save' : row.approval_status;
         const label = row.__pending
