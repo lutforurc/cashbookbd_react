@@ -171,26 +171,29 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
     { label: 'Deduction', text: t('hrmAttReport.deduction'), value: summaryNumber(totalRow.deduction_days) },
   ];
 
+  // Narrow number columns; the branch name takes what is left (owner, 31 Dec 2026).
+  const NUM_WIDTH = 90;
   const columns = [
     {
       key: 'serial_no',
       header: t('hrmAttReport.slNo'),
+      width: 56,
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
     { key: 'branch_name', header: t('uiLabel.Branch/Project'), render: (row: any) => branchNameOf(row) || '-' },
-    { key: 'employee_count', header: t('attendanceReport.employees'), render: (row: any) => summaryNumber(row.employee_count) },
-    { key: 'working_days', header: t('hrmAttReport.working'), render: (row: any) => summaryNumber(row.working_days) },
-    { key: 'present_days', header: t('attendanceReport.present'), render: (row: any) => summaryNumber(row.present_days) },
-    { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), render: (row: any) => summaryNumber(row.paid_leave_days) },
-    { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), render: (row: any) => summaryNumber(row.unpaid_leave_days) },
-    { key: 'absent_days', header: t('attendanceReport.absent'), render: (row: any) => summaryNumber(row.absent_days) },
-    { key: 'late_count', header: t('attendanceReport.late'), render: (row: any) => summaryNumber(row.late_count) },
-    { key: 'early_out_count', header: t('attendanceReport.earlyOut'), render: (row: any) => summaryNumber(row.early_out_count) },
-    { key: 'half_days', header: t('attendanceReport.halfDay'), render: (row: any) => summaryNumber(row.half_days) },
-    { key: 'payable_days', header: t('uiLabel.Payable'), render: (row: any) => summaryNumber(row.payable_days) },
-    { key: 'deduction_days', header: t('hrmAttReport.deduction'), render: (row: any) => summaryNumber(row.deduction_days) },
+    { key: 'employee_count', header: t('attendanceReport.employees'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.employee_count) },
+    { key: 'working_days', header: t('hrmAttReport.working'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.working_days) },
+    { key: 'present_days', header: t('attendanceReport.present'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.present_days) },
+    { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.paid_leave_days) },
+    { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.unpaid_leave_days) },
+    { key: 'absent_days', header: t('attendanceReport.absent'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.absent_days) },
+    { key: 'late_count', header: t('attendanceReport.late'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.late_count) },
+    { key: 'early_out_count', header: t('attendanceReport.earlyOut'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.early_out_count) },
+    { key: 'half_days', header: t('attendanceReport.halfDay'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.half_days) },
+    { key: 'payable_days', header: t('uiLabel.Payable'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.payable_days) },
+    { key: 'deduction_days', header: t('hrmAttReport.deduction'), width: NUM_WIDTH, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => summaryNumber(row.deduction_days) },
   ];
 
   return (
