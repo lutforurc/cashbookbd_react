@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
-import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiGrid, FiSun, FiX } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiEdit3, FiGrid, FiSun, FiUser, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,6 +23,7 @@ import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toLocalDigits } from '../../../../i18n/mapper';
+import { useTooltip } from '../../../utils/others/useTooltip';
 import { useCashBankPaper } from '../../reports/cashbook/useCashBankPaper';
 import { toAttendanceMonthlyData } from '../../../utils/print-designer/papers/hrmsPapers';
 
@@ -172,6 +173,68 @@ const entryTime = (value?: string | null): string => {
   if (!value) return '';
   const when = dayjs(String(value).replace(' ', 'T'));
   return when.isValid() ? `${when.format(appDayjsFormat())} ${when.format('hh:mm A')}` : String(value);
+};
+
+type ManualPart = { label: string; name: string; time: string };
+
+/**
+ * One day cell's hover bubble: the app's own tooltip (useTooltip), not the
+ * browser's grey `title` box (owner, 31 Dec 2026). A manual day leads with who
+ * entered it and when, then who last changed it; the cell's usual hint sits
+ * under a rule. The anchor is a span round the button, so a disabled cell (a
+ * holiday) still answers the pointer -- a disabled button fires no mouse events.
+ */
+const DayCellTip = ({
+  manualHeading,
+  parts,
+  hint,
+  children,
+}: {
+  manualHeading?: string;
+  parts: ManualPart[];
+  hint: string;
+  children: React.ReactNode;
+}) => {
+  const content = parts.length || hint ? (
+    <div className="min-w-48 space-y-2 text-left">
+      {parts.length ? (
+        <>
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-300 dark:text-sky-700">
+            <FiEdit3 className="h-3.5 w-3.5" aria-hidden />
+            {manualHeading}
+          </div>
+          {parts.map((part) => (
+            <div key={part.label} className="flex items-start gap-2">
+              <FiUser className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-wide opacity-60">{part.label}</div>
+                <div className="font-semibold">{part.name}</div>
+                {part.time ? (
+                  <div className="flex items-center gap-1 text-xs opacity-75">
+                    <FiClock className="h-3 w-3" aria-hidden />
+                    {part.time}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </>
+      ) : null}
+      {hint ? (
+        <div className={parts.length ? 'border-t border-slate-600 pt-2 text-xs opacity-80 dark:border-slate-300' : ''}>{hint}</div>
+      ) : null}
+    </div>
+  ) : null;
+  const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(content);
+
+  return (
+    <>
+      <span {...anchorProps} className="block">
+        {children}
+      </span>
+      {tooltip}
+    </>
+  );
 };
 
 const elsewhereBranchName = (entry: any, fallback: string): string => {
@@ -480,13 +543,14 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         // A manual day says who entered it and when, and who last changed it
         // when that was someone else or later (owner, 31 Dec 2026).
         const isManual = !!entry && (Number(entry.is_manual) === 1 || entry.attendance_source === 'manual');
-        const manualLines = isManual
+        const digits = (text: string) => toLocalDigits(text, i18n.language);
+        const manualParts: ManualPart[] = isManual
           ? [
-              t('hrmUi.amr_enteredBy', { name: entry.entered_by_name || '-', time: entryTime(entry.entered_at) }),
-              entry.changed_by_name && entry.changed_at && entry.changed_at !== entry.entered_at
-                ? t('hrmUi.amr_changedBy', { name: entry.changed_by_name, time: entryTime(entry.changed_at) })
-                : '',
-            ].filter(Boolean)
+              { label: t('hrmUi.amr_enteredBy'), name: entry.entered_by_name || '-', time: digits(entryTime(entry.entered_at)) },
+              ...(entry.changed_by_name && entry.changed_at && entry.changed_at !== entry.entered_at
+                ? [{ label: t('hrmUi.amr_changedBy'), name: entry.changed_by_name, time: digits(entryTime(entry.changed_at)) }]
+                : []),
+            ]
           : [];
         const cellHint =
           isMarkedHoliday
@@ -498,12 +562,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             : code
             ? t('hrmUi.amr_clickToUpdate')
             : '';
-        const cellTitle = toLocalDigits([...manualLines, cellHint].filter(Boolean).join('\n'), i18n.language);
 
         return (
+          <DayCellTip manualHeading={t('hrmUi.amr_manualEntry')} parts={manualParts} hint={cellHint}>
           <Button
             type="button"
-            title={cellTitle || undefined}
             onClick={() => openManualAttendance(employee, dateKey, code)}
             disabled={!code || isMarkedHoliday}
             className={`group flex min-h-9 w-full items-center justify-center px-1 py-1 text-center ${code ? cellTintClass(code) : ''} ${isEditable ? 'cursor-pointer hover:brightness-95 dark:hover:brightness-125' : 'cursor-default'}`}
@@ -516,6 +579,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
               </span>
             ) : null}
           </Button>
+          </DayCellTip>
         );
       },
     })),
