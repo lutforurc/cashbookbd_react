@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { personNameOf } from '../../../../i18n/displayName';
 import { useDispatch, useSelector } from 'react-redux';
 import Loader from '../../../../common/Loader';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -17,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 type BalanceRow = {
   employee_name: string;
+  name_local?: string | null;
   branch: string;
   designation: string;
   total_senction: number;
@@ -84,6 +86,7 @@ const LoanBalance = (user: any) => {
       employee_name: String(
         firstValue(item, ['employee_name', 'employeeName', 'name', 'employee'], ''),
       ),
+      name_local: item?.name_local || item?.employee_name_local || null,
       branch: String(firstValue(item, ['branch', 'branch_name', 'branchName'], '')),
       designation: String(firstValue(item, ['designation', 'designation_name'], '')),
       total_senction: toNumber(
@@ -104,7 +107,7 @@ const LoanBalance = (user: any) => {
   const filteredRows = useMemo(() => {
     return normalizedRows.filter((row) =>
       matchesWords([
-        row.employee_name,
+        personNameOf(row),
         row.branch,
         row.designation,
         String(row.total_senction),
@@ -148,7 +151,7 @@ const LoanBalance = (user: any) => {
       header: t('employeeList.employeeName'),
       render: (row: any) =>
         <span>
-          <div className='text-black-2 dark:text-[rgb(var(--c-text))]'>{row.employee_name}</div>
+          <div className='text-black-2 dark:text-[rgb(var(--c-text))]'>{personNameOf(row)}</div>
           <div className="text-xs text-gray-500 dark:text-gray-500">{row.branch}</div>
         </span>,
     },

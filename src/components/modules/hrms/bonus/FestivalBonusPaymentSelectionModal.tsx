@@ -1,4 +1,5 @@
 import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckCircle, FiPrinter } from "react-icons/fi";
 import { toast } from "react-toastify";
@@ -257,10 +258,10 @@ const FestivalBonusPaymentSelectionModal = ({
                     <td className="w-[1%] whitespace-nowrap px-2 py-2 text-center align-top">{row.serial_no}</td>
                     <td className="px-3 py-2 align-top">
                       <div className="font-medium text-slate-900 dark:text-slate-100">
-                        {history.name || "-"}
+                        {personNameOf(history) || "-"}
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400">
-                        {history.designation_name || "-"}
+                        {localField(history, 'designation_name') || "-"}
                       </div>
                     </td>
                     <td className="px-3 py-2 text-right align-top">

@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -462,7 +463,7 @@ const SalarySheetUpdate = (user: any) => {
       })
       .map((employee) => ({
         id: employee.id,
-        name: `${employee.name}${employee.designation_name ? ` - ${employee.designation_name}` : ""}`,
+        name: `${personNameOf(employee)}${localField(employee, 'designation_name') ? ` - ${localField(employee, 'designation_name')}` : ""}`,
       }));
 
     return [{ id: "", name: t('uiLabel.Select Employee') }, ...options];
@@ -522,7 +523,9 @@ const SalarySheetUpdate = (user: any) => {
             id: employee.id,
             employee_id: employee.id,
             name: employee.name,
+            name_local: employee.name_local || employee.bangla || null,
             designation_name: employee.designation_name,
+            designation_name_local: employee.designation_name_local || null,
             employment_type: employee.employment_type,
             month_days: selectedMonthDays,
             working_days: workingDays,
@@ -749,8 +752,8 @@ const SalarySheetUpdate = (user: any) => {
         const history = getHistory(row.history);
         return (
           <>
-            <div className="font-semibold">{history.name || "-"}</div>
-            <div className="text-xs text-slate-500">{history.designation_name || "-"}</div>
+            <div className="font-semibold">{personNameOf(history) || "-"}</div>
+            <div className="text-xs text-slate-500">{localField(history, 'designation_name') || "-"}</div>
           </>
         );
       },
@@ -1086,7 +1089,7 @@ const SalarySheetUpdate = (user: any) => {
           <>
             {t('hrmSalaryForm.deleteAsk')}
             <span className="block font-bold mt-1">
-              {getHistory(selectedDeleteRow?.history).name || t('hrmSalaryForm.thisEmployee')} ?
+              {personNameOf(getHistory(selectedDeleteRow?.history)) || t('hrmSalaryForm.thisEmployee')} ?
             </span>
           </>
         }

@@ -1,4 +1,5 @@
 import React from "react";
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -144,8 +145,8 @@ const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
                       <tr key={idx}>
                         <td style={{ fontSize: fs, width: "1%", whiteSpace: "nowrap", textAlign: "center" }}>{history.serial_no ?? idx + 1}</td>
                         <td style={{ fontSize: fs }}>
-                          <span className="block leading-tight">{history.name || "-"}</span>
-                          <span className="block leading-tight">{history.designation_name || "-"}</span>
+                          <span className="block leading-tight">{personNameOf(history) || "-"}</span>
+                          <span className="block leading-tight">{localField(history, 'designation_name') || "-"}</span>
                         </td>
                         <td style={{ fontSize: fs, textAlign: "right" }}>
                           {thousandSeparator(Number(row.basic_salary || 0))}

@@ -6070,7 +6070,7 @@ const YEAR_BN: Record<string, string> = {
   Bonus: 'বোনাস',
   'Bonus Paid': 'বোনাস পরিশোধ',
   'Loan Taken': 'ঋণ গ্রহণ',
-  'Loan Recovered': 'ঋণ আদায়',
+  'Loan Recovered': 'ঋণ আদায়',
   'Loan Balance': 'ঋণের বাকি',
   'Opening Loan': 'আগের ঋণ',
   Year: 'বছর',

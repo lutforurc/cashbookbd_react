@@ -90,3 +90,17 @@ export const isEmptyListMessage = (message: string): boolean =>
 /** The route the API records when the error did not come from a web request (a queued job, a scheduled command). */
 export const isBackgroundRoute = (route?: string | null): boolean =>
   !route || route === '/unknown' || route === 'unknown';
+
+/**
+ * The server's own reason for a failure, whatever shape it came back in: a
+ * thunk's rejectWithValue string, an axios error, or a { message } object
+ * (owner, 31 Dec 2026: "say why it could not be saved"). Empty when there is none.
+ */
+export const failureReason = (err: any): string => {
+  if (typeof err === 'string') return err.trim();
+  const data = err?.response?.data;
+  const firstFieldError = data?.errors && typeof data.errors === 'object'
+    ? Object.values(data.errors as Record<string, unknown>).flat().find((m) => typeof m === 'string')
+    : undefined;
+  return String(firstFieldError || data?.message || err?.message || '').trim();
+};

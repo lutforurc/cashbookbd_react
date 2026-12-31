@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -226,7 +227,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
       })
       .map((employee) => ({
         id: employee.id,
-        name: `${employee.name}${employee.designation_name ? ` - ${employee.designation_name}` : ""}`,
+        name: `${personNameOf(employee)}${localField(employee, 'designation_name') ? ` - ${localField(employee, 'designation_name')}` : ""}`,
       }));
 
     return [{ id: "", name: t('uiLabel.Select Employee') }, ...options];
@@ -277,7 +278,9 @@ const FestivalBonusUpdate = ({ user }: any) => {
             employee_id: employee.id,
             employee_serial: employee.employee_serial,
             name: employee.name,
+            bangla: employee.name_local || employee.bangla || null,
             designation_name: employee.designation_name,
+            designation_name_local: employee.designation_name_local || null,
           },
         },
       ])
@@ -390,8 +393,8 @@ const FestivalBonusUpdate = ({ user }: any) => {
         const history = getHistory(row.history);
         return (
           <>
-            <div className="font-semibold">{history.name || "-"}</div>
-            <div className="text-xs text-slate-500">{history.designation_name || "-"}</div>
+            <div className="font-semibold">{personNameOf(history) || "-"}</div>
+            <div className="text-xs text-slate-500">{localField(history, 'designation_name') || "-"}</div>
           </>
         );
       },

@@ -230,7 +230,7 @@ const ChequeUpdate = () => {
             const res: any = await httpService.patch(`/unit-sale-payments/${id}/cheque-update`, payload);
 
             toast.success(res?.data?.message || "Cheque updated successfully");
-            navigate("/real-estate/cheque-register"); // আপনার list route অনুযায়ী দিন
+            navigate("/real-estate/cheque-register"); // আপনার list route অনুযায়ী দিন
         } catch (e: any) {
             toast.error(e?.response?.data?.message || e?.message || "Failed to update cheque.");
         } finally {

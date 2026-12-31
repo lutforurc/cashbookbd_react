@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import { FiSave, FiPrinter, FiTrash2, FiSearch, FiSquare, FiCheck, FiCheckSquare, FiMenu } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
@@ -36,6 +37,8 @@ interface SalaryRow {
   serial_no: number;
   name: string;
   designation_name: string;
+  name_local?: string | null;
+  designation_name_local?: string | null;
   employment_type?: string;
 
   basic_salary: number;
@@ -43,7 +46,7 @@ interface SalaryRow {
   others_allowance: number;
   monthly_others_allowance: number;
 
-  // ✅ API ডাটায় আসল টাকাটা এখানে আছে (string/number হতে পারে)
+  // ✅ API ডাটায় আসল টাকাটা এখানে আছে (string/number হতে পারে)
   loan_balance: number;
 
   // optional: API তে আছে কিন্তু আপাতত ব্যবহার করছি না
@@ -532,7 +535,9 @@ const SalarySheetGenerate = ({ user }: any) => {
           id: emp.id,
           serial_no: Number(emp.serial_no ?? emp.employee_serial) || 0,
           name: emp.name,
+          name_local: emp.name_local || emp.bangla || null,
           designation_name: emp.designation_name,
+          designation_name_local: emp.designation_name_local || null,
           employment_type: emp.employment_type,
 
           basic_salary: Number(emp.basic_salary) || 0,
@@ -731,9 +736,9 @@ const SalarySheetGenerate = ({ user }: any) => {
       headerClass: "",
       render: (row: SalaryRow) => (
         <>
-          <div className="font-semibold">{row.name}</div>
+          <div className="font-semibold">{personNameOf(row)}</div>
           <div className="text-xs text-gray-600 dark:text-gray-400">
-            {row.designation_name}
+            {localField(row, 'designation_name')}
           </div>
         </>
       ),
@@ -926,8 +931,8 @@ const SalarySheetGenerate = ({ user }: any) => {
     setSaveButtonLoading(true);
 
     try {
-      // ✅ Backend যদি loan_deduction ফিল্ড চায়,
-      // তাহলে loan_balance কে loan_deduction হিসেবে পাঠিয়ে দিন (safe mapping)
+      // ✅ Backend যদি loan_deduction ফিল্ড চায়,
+      // তাহলে loan_balance কে loan_deduction হিসেবে পাঠিয়ে দিন (safe mapping)
       const payloadEmployees = employees.map((e) => ({
         ...e,
         serial_no: Number(e.serial_no || 0),
@@ -1283,7 +1288,7 @@ const SalarySheetGenerate = ({ user }: any) => {
         message={
           <>
             {t('hrmSalaryForm.removeAsk')}
-            <span className="mt-1 block font-bold">{rowToRemove?.name} ?</span>
+            <span className="mt-1 block font-bold">{personNameOf(rowToRemove)} ?</span>
             <span className="mt-2 block text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
               {t('hrmSalaryForm.removeNote')}
             </span>

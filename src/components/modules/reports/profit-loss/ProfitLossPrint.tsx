@@ -33,7 +33,7 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
     // The numbers the rows carry, from the same place the notes are numbered.
     const noteIndex = profitLossNoteIndex(report);
 
-    // ✅ fs অনুযায়ী padding-y (9-11 => 0.5px, 12-15 => 0.7px, 16+ => 1)
+    // ✅ fs অনুযায়ী padding-y (9-11 => 0.5px, 12-15 => 0.7px, 16+ => 1)
     const cellPy = fs <= 11 ? "py-[0.5px]" : fs <= 15 ? "py-[.9px]" : "py-1";
 
 

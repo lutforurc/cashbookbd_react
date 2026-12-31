@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FiCheckSquare, FiGift, FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -161,6 +162,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           ...employee,
           serial_no: index + 1,
           designation_name: employee.designations?.name || employee.designation_name || "",
+          designation_name_local: employee.designations?.name_local || employee.designation_name_local || null,
           basic_salary: basicSalary,
           bonus_percent: percent,
           bonus_amount: Math.ceil(((basicSalary * percent) / 100) / 10) * 10
@@ -216,7 +218,9 @@ const FestivalBonusGenerate = ({ user }: any) => {
           bonus_percent: Number(row?.bonus_percent || 0),
           bonus_amount: Number(row?.bonus_amount || 0),
           name: row?.name || "",
+          bangla: row?.name_local || row?.bangla || null,
           designation_name: row?.designation_name || row?.designations?.name || "",
+          designation_name_local: row?.designation_name_local || row?.designations?.name_local || null,
         };
       })
       .filter(Boolean);
@@ -279,8 +283,8 @@ const FestivalBonusGenerate = ({ user }: any) => {
       header: t('uiLabel.Employee'),
       render: (row: any) => (
         <>
-          <div className="font-semibold">{row.name}</div>
-          <div className="text-xs text-slate-500">{row.designation_name || "-"}</div>
+          <div className="font-semibold">{personNameOf(row)}</div>
+          <div className="text-xs text-slate-500">{localField(row, 'designation_name') || "-"}</div>
         </>
       ),
     },
@@ -522,9 +526,9 @@ const FestivalBonusGenerate = ({ user }: any) => {
         message={
           <>
             {t('hrmBonus.removeFromList')}
-            <span className="mt-1 block font-bold">{selectedDeleteEmployee?.name || "-"}</span>
+            <span className="mt-1 block font-bold">{personNameOf(selectedDeleteEmployee) || "-"}</span>
             <span className="mt-1 block text-sm font-normal text-slate-600">
-              {selectedDeleteEmployee?.designation_name || t('uiLabel.Employee')}
+              {localField(selectedDeleteEmployee, 'designation_name') || t('uiLabel.Employee')}
             </span>
           </>
         }

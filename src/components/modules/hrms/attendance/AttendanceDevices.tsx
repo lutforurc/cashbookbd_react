@@ -1,4 +1,5 @@
 import { buttonClass, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
+import { employeeNameOf } from '../../../../i18n/displayName';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -1642,6 +1643,16 @@ const AttendanceDevices = ({ user }: any) => {
 
           <Table
             columns={[
+              // A running number left of the code (owner, 31 Dec 2026). Not the
+              // Table's own serial key: that one is headed "#", this one "সিরিয়াল".
+              {
+                key: 'row_no',
+                header: t('attendanceDevice.serial'),
+                width: 70,
+                headerClass: 'text-center',
+                cellClass: 'text-center',
+                render: (_r: any, index: number) => index + 1,
+              },
               {
                 key: 'code',
                 header: t('attendanceDevice.deviceCode'),
@@ -1662,7 +1673,7 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'employee',
                 header: t('attendanceDevice.employee'),
-                render: (r: any) => r.mapping?.employee_name || r.pending?.employee_name || '—',
+                render: (r: any) => (r.mapping && employeeNameOf(r.mapping)) || (r.pending && employeeNameOf(r.pending)) || '—',
               },
               { key: 'device_name', header: t('attendanceDevice.nameOnDevice'), headerClass: 'hidden md:table-cell', cellClass: 'hidden md:table-cell', render: (r: any) => r.user?.name || '—' },
               {
@@ -1867,7 +1878,7 @@ const AttendanceDevices = ({ user }: any) => {
               {
                 key: 'employee_name',
                 header: t('hrmDevices.employee'),
-                render: (row: any) => row.employee_name || <span className="text-danger">{t('hrmDevices.unmatched')}</span>,
+                render: (row: any) => employeeNameOf(row) || <span className="text-danger">{t('hrmDevices.unmatched')}</span>,
               },
               { key: 'punch_at', header: t('hrmDevices.deviceTime'), render: (row: any) => formatDateTime(row.punch_at) },
               { key: 'received_at', header: t('hrmDevices.received'), render: (row: any) => formatDateTime(row.received_at) },

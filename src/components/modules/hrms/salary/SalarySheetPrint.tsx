@@ -1,4 +1,5 @@
 import React from 'react';
+import { payHeadName } from '../payHeadName';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import { PrintBranch } from '../../../utils/utils-functions/printBranch';
@@ -289,7 +290,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
           <th style={vth}>{rl('Grade')}</th>
           <th style={vth}>{rl('Joining Date')}</th>
           <th style={vth}>{rl('Date of Birth')}</th>
-          {wageHeads.map((head) => <th key={head.code} style={vth}>{head.name}</th>)}
+          {wageHeads.map((head) => <th key={head.code} style={vth}>{payHeadName(head, i18n.language)}</th>)}
           <th style={vth}>{rl('Total Salary')}</th>
           <th style={vth}>{rl('Month Days')}</th>
           <th style={vth}>{rl('Working Day')}</th>
@@ -306,7 +307,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
           <th style={vth}>{rl('Present Salary')}</th>
           <th style={vth}>{rl('Advance')}</th>
           <th style={vth}>{rl('Revenue Stamp')}</th>
-          {deductionHeads.map((head) => <th key={head.code} style={vth}>{head.name}</th>)}
+          {deductionHeads.map((head) => <th key={head.code} style={vth}>{payHeadName(head, i18n.language)}</th>)}
           <th style={vth}>{rl('Others')}</th>
         </tr>
       </thead>
@@ -467,7 +468,8 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
     // meta is the most reliable source; the selected branch is the fallback.
     const headerBranch: PrintBranch = {
       ...(printBranch ?? {}),
-      name: metaInfo.branch_name || printBranch?.name || branchName,
+      // Bangla screen, the branch's Bangla name (owner, 31 Dec 2026).
+      name: (i18n.language !== 'en' && ((metaInfo as any).branch_name_local || (printBranch as any)?.name_local)) || metaInfo.branch_name || printBranch?.name || branchName,
     };
 
     /* Grand totals */

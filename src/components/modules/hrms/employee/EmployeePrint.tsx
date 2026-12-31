@@ -1,4 +1,5 @@
 import React from 'react';
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import { useTranslation } from 'react-i18next';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -93,20 +94,20 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
                         {row.employee_serial || '-'}
                       </td>
                       <td className="border border-gray-900 p-1" style={{ fontSize: fs }}>
-                        {row.name}
+                        {personNameOf(row)}
                       </td>
                       <td className="border border-gray-900 p-1" style={{ fontSize: fs }}>
                         {/* {row.employee_group || '-'} */}
                         {employeeGroupMap[row.employee_group?.toString()] || '-'}
                       </td>
                       <td className="border border-gray-900 p-1" style={{ fontSize: fs }}>
-                        {row.designation_name || '-'}
+                        {localField(row, 'designation_name') || '-'}
                       </td>
                       <td className="border border-gray-900 p-1 text-center" style={{ fontSize: fs }}>
                         {formatMobile(row.mobile, mobileFormat) || '-'}
                       </td>
                       <td className="border border-gray-900 p-1" style={{ fontSize: fs }}>
-                        {row.branch_name || '-'}
+                        {localField(row, 'branch_name') || '-'}
                       </td>
                     </tr>
                   ))

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { failureReason } from '../../../../lib/whyFailed/serverErrors';
 import { useParams, useNavigate } from 'react-router-dom';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { FiArrowRight, FiSave, FiList } from 'react-icons/fi';
@@ -281,19 +282,20 @@ const EmployeeEdit = ({ user }: any) => {
           try {
             setPhotoPath(await uploadEmployeePhoto(Number(id), photoFile));
             setPhotoFile(null);
-          } catch {
-            toast.error(t('employeePhoto.uploadFailed'));
+          } catch (photoErr: any) {
+            toast.error(failureReason(photoErr) || t('employeePhoto.uploadFailed'));
           }
         }
         toast.success(t('hrmEmployeeForm.updated'));
         if (goNext) setStep((current) => current + 1);
         else setTimeout(() => navigate('/hrms/employees'), 300);
       } else {
-        toast.info(t('hrmEmployeeForm.wentWrong'));
+        toast.info(failureReason(response) || t('hrmEmployeeForm.wentWrong'));
       }
 
     } catch (err: any) {
-      toast.error(err?.message || t('hrmEmployeeForm.updateFailed'));
+      // The server's reason ("Card No 101 already belongs to …"), not a bare "could not update".
+      if (!err?.toastReported) toast.error(failureReason(err) || t('hrmEmployeeForm.updateFailed'));
     } finally {
       setSaveLoading(false);
     }

@@ -269,7 +269,7 @@ const SubscriptionPlanForm: React.FC = () => {
           {isEdit ? 'Update Subscription Plan' : 'New Subscription Plan'}
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          আগের theme অনুযায়ী plan name, billing, quota, আর status এখান থেকে manage করুন।
+          আগের theme অনুযায়ী plan name, billing, quota, আর status এখান থেকে manage করুন।
         </p>
       </div>
 

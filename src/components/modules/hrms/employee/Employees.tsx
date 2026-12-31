@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import { localField } from '../../../../i18n/displayName';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -439,7 +440,7 @@ const Employees = ({ user }: any) => {
       header: t('employeeList.projectName'),
       render: (row: any) => (
         <>
-          <p className="">{row.branch_name}</p>
+          <p className="">{localField(row, 'branch_name')}</p>
         </>
       ),
     },

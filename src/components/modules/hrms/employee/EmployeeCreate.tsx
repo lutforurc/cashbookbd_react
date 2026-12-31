@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { failureReason } from '../../../../lib/whyFailed/serverErrors';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { FiArrowRight, FiList, FiSave } from 'react-icons/fi';
 import routes from '../../../services/appRoutes';
@@ -288,9 +289,9 @@ const EmployeeCreate = ({ user }: any) => {
         try {
           setPhotoPath(await uploadEmployeePhoto(employeeId, photoFile));
           setPhotoFile(null);
-        } catch {
+        } catch (photoErr: any) {
           // The employee is saved; the photo stays picked and goes up on the next save.
-          toast.error(t('employeePhoto.uploadFailed'));
+          toast.error(failureReason(photoErr) || t('employeePhoto.uploadFailed'));
         }
       }
 
@@ -308,7 +309,7 @@ const EmployeeCreate = ({ user }: any) => {
         setStep(step + 1);
       }
     } catch (err: any) {
-      toast.error(err?.message || err || t('hrmEmployeeForm.saveFailed'));
+      if (!err?.toastReported) toast.error(failureReason(err) || t('hrmEmployeeForm.saveFailed'));
     } finally {
       setSaveLoading(false);
     }

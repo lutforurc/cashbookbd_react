@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import PayslipSmsDialog from './PayslipSmsDialog';
 import { API_HRMS_PAY_FILE_URL } from '../../../services/apiRoutes';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
@@ -203,7 +204,7 @@ const SalarySheet = ({ user }: any) => {
         ...toSalarySheetDocumentData({
           rows,
           local,
-          branchName: selectedBranch?.name,
+          branchName: localField(selectedBranch, 'name'),
           vrNo: salary?.salarySheet?.vr_no,
           vrDate: salary?.salarySheet?.vr_date,
         }),
@@ -222,7 +223,7 @@ const SalarySheet = ({ user }: any) => {
   const branchColumn = {
     key: "branch_name",
     header: rl("Branch Name"),
-    render: (row: any) => row.main_trx?.branch?.name ?? "",
+    render: (row: any) => localField(row.main_trx?.branch, 'name'),
   };
 
   const openPaymentModal = async (row: any) => {
@@ -327,8 +328,8 @@ const SalarySheet = ({ user }: any) => {
 
         const baseRow = {
           SL: item.serial_no || index + 1,
-          Employee: history.name || item.employee_name || item.name || "",
-          Designation: history.designation_name || item.designation_name || "",
+          Employee: personNameOf(history) || item.employee_name || item.name || "",
+          Designation: localField(history, 'designation_name') || item.designation_name || "",
           "Month Days": item.month_days || history.month_days || "",
           "Working Days": item.working_days || history.working_days || "",
           "Monthly Basic": history.monthly_basic_salary || item.monthly_basic_salary || "",
@@ -693,7 +694,7 @@ const SalarySheet = ({ user }: any) => {
               meta={meta}
               rowsPerPage={perPage}
               fontSize={fontSize}
-              branchName={selectedBranch?.name}
+              branchName={localField(selectedBranch, 'name')}
               printBranch={selectedBranch}
               vr_no={salary?.salarySheet?.vr_no}
               vr_date={salary?.salarySheet?.vr_date}
@@ -707,7 +708,7 @@ const SalarySheet = ({ user }: any) => {
                     meta={meta}
                     rowsPerPage={perPage}
                     fontSize={fontSize}
-                    branchName={selectedBranch?.name}
+                    branchName={localField(selectedBranch, 'name')}
                     printBranch={selectedBranch}
                     vr_no={salary?.salarySheet?.vr_no}
                     vr_date={salary?.salarySheet?.vr_date}
@@ -726,7 +727,7 @@ const SalarySheet = ({ user }: any) => {
               meta={meta}
               rowsPerPage={perPage}
               fontSize={fontSize}
-              branchName={selectedBranch?.name}
+              branchName={localField(selectedBranch, 'name')}
               printBranch={selectedBranch}
               vr_no={salary?.salarySheet?.vr_no}
               vr_date={salary?.salarySheet?.vr_date}

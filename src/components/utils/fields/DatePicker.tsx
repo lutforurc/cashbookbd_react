@@ -87,7 +87,7 @@ interface DatePickerProps {
   label?: string; // Label for the date picker component
   placeholder?: string; // Placeholder text for the date picker input
   month?: boolean; // Show month/year picker instead of date picker
-  /** With `month`: whole month names ("জানুয়ারি", "January") instead of the short ones ("জানু"). */
+  /** With `month`: whole month names ("জানুয়ারি", "January") instead of the short ones ("জানু"). */
   fullMonth?: boolean;
   /** A year alone (2025, 2026) -- for reports kept by calendar year. */
   year?: boolean;

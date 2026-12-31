@@ -1,4 +1,5 @@
 import React from 'react';
+import { payHeadName } from '../payHeadName';
 import { rl } from '../../../../i18n/reportLabel';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -257,7 +258,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Total')}</th>
                     <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Loan')}</th>
                     {deductionHeads.map((head) => (
-                      <th key={head.code} style={{ fontSize: fs, textAlign: 'center' }}>{head.name}</th>
+                      <th key={head.code} style={{ fontSize: fs, textAlign: 'center' }}>{payHeadName(head, i18n.language)}</th>
                     ))}
                     <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Net Salary')}</th>
                     <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Payment')}</th>

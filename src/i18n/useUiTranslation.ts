@@ -127,7 +127,7 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
     // A permission name "<Subject> <Action>" (Bank Payment View, Sales Create...): the subject from
     // the glossary (whole, or word by word when every word is known), then the action.
     if ((m = /^(.+?)\s+(View|Create|Edit|Update|Delete|Manage|Approve|Approved|Print|Store|Run|Post|Unpost|Reverse|Upload|Cancel|Send|Mark|Receive|Generate|Assign|Asign|Clear|Reconcile|Convert|Issue)$/.exec(key))) {
-      const actions: Record<string, string> = { View: 'দেখা', Create: 'তৈরি', Edit: 'সম্পাদনা', Update: 'হালনাগাদ', Delete: 'মোছা', Manage: 'পরিচালনা', Approve: 'অনুমোদন', Approved: 'অনুমোদিত', Print: 'প্রিন্ট', Store: 'সংরক্ষণ', Run: 'চালানো', Post: 'পোস্ট', Unpost: 'পোস্ট বাতিল', Reverse: 'উল্টানো', Upload: 'আপলোড', Cancel: 'বাতিল', Send: 'পাঠানো', Mark: 'চিহ্নিত', Receive: 'গ্রহণ', Generate: 'তৈরি', Assign: 'বরাদ্দ', Asign: 'বরাদ্দ', Clear: 'মোছা', Reconcile: 'সমন্বয়', Convert: 'রূপান্তর', Issue: 'ইস্যু' };
+      const actions: Record<string, string> = { View: 'দেখা', Create: 'তৈরি', Edit: 'সম্পাদনা', Update: 'হালনাগাদ', Delete: 'মোছা', Manage: 'পরিচালনা', Approve: 'অনুমোদন', Approved: 'অনুমোদিত', Print: 'প্রিন্ট', Store: 'সংরক্ষণ', Run: 'চালানো', Post: 'পোস্ট', Unpost: 'পোস্ট বাতিল', Reverse: 'উল্টানো', Upload: 'আপলোড', Cancel: 'বাতিল', Send: 'পাঠানো', Mark: 'চিহ্নিত', Receive: 'গ্রহণ', Generate: 'তৈরি', Assign: 'বরাদ্দ', Asign: 'বরাদ্দ', Clear: 'মোছা', Reconcile: 'সমন্বয়', Convert: 'রূপান্তর', Issue: 'ইস্যু' };
       const words = m[1].split(/\s+/);
       const subject = noun(m[1]) ?? (words.every((w) => noun(w)) ? words.map((w) => noun(w)).join(' ') : undefined);
       if (subject) return `${subject} ${actions[m[2]]}`;
@@ -137,7 +137,7 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
     // "of ১" from a page counter: only those parts are put in Bangla.
     if (/[0-9০-৯]{1,2}:[0-9০-৯]{2}(?::[0-9০-৯]{2})?\s?(AM|PM|am|pm)\b/.test(key)
       || /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+[0-9০-৯]{4}(?![0-9০-৯])/.test(key)) {
-      const full: Record<string, string> = { January: 'জানুয়ারি', February: 'ফেব্রুয়ারি', March: 'মার্চ', April: 'এপ্রিল', May: 'মে', June: 'জুন', July: 'জুলাই', August: 'আগস্ট', September: 'সেপ্টেম্বর', October: 'অক্টোবর', November: 'নভেম্বর', December: 'ডিসেম্বর' };
+      const full: Record<string, string> = { January: 'জানুয়ারি', February: 'ফেব্রুয়ারি', March: 'মার্চ', April: 'এপ্রিল', May: 'মে', June: 'জুন', July: 'জুলাই', August: 'আগস্ট', September: 'সেপ্টেম্বর', October: 'অক্টোবর', November: 'নভেম্বর', December: 'ডিসেম্বর' };
       return key
         .replace(/([0-9০-৯]{1,2}:[0-9০-৯]{2}(?::[0-9০-৯]{2})?)\s?(AM|am)\b/g, '$1 পূর্বাহ্ণ')
         .replace(/([0-9০-৯]{1,2}:[0-9০-৯]{2}(?::[0-9০-৯]{2})?)\s?(PM|pm)\b/g, '$1 অপরাহ্ণ')
@@ -162,32 +162,32 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
       return `${m[1]} ${word[unit] ?? m[2]}`;
     }
     if ((m = /^Next\s+([0-9০-৯]+)\s+days?$/i.exec(key))) return `পরবর্তী ${m[1]} দিন`;
-    if ((m = /^falling due inside\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনের মধ্যে বকেয়া`;
+    if ((m = /^falling due inside\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনের মধ্যে বকেয়া`;
     if ((m = /^([0-9০-৯]+)\s+installments?\s+falling due inside\s+([0-9০-৯]+)\s+days$/i.exec(key))) {
-      return `${m[1]} কিস্তি ${m[2]} দিনের মধ্যে বকেয়া`;
+      return `${m[1]} কিস্তি ${m[2]} দিনের মধ্যে বকেয়া`;
     }
     if ((m = /^([0-9০-৯]+)\s+installments?\s+(past the due date|due today)$/i.exec(key))) {
-      return `${m[1]} কিস্তি ${/due today/i.test(m[2]) ? 'আজ বকেয়া' : 'মেয়াদ শেষ হয়েছে'}`;
+      return `${m[1]} কিস্তি ${/due today/i.test(m[2]) ? 'আজ বকেয়া' : 'মেয়াদ শেষ হয়েছে'}`;
     }
     if ((m = /^across\s+([0-9০-৯]+)\s+part(?:y|ies)$/i.exec(key))) return `মোট ${m[1]} পক্ষ`;
-    if ((m = /^([0-9০-৯]+)\s+part(?:y|ies)\s+over 60 days$/i.exec(key))) return `৬০ দিনের বেশি বকেয়া ${m[1]} পক্ষ`;
+    if ((m = /^([0-9০-৯]+)\s+part(?:y|ies)\s+over 60 days$/i.exec(key))) return `৬০ দিনের বেশি বকেয়া ${m[1]} পক্ষ`;
     if ((m = /^([0-9০-৯]+)\s+part(?:y|ies)$/i.exec(key))) return `${m[1]} পক্ষ`;
     if ((m = /^([0-9০-৯]+)%\s+over 60 days$/i.exec(key))) return `৬০ দিনের বেশি ${m[1]}%`;
     if ((m = /^([0-9০-৯]+)\s+products?\s*·\s*([0-9০-৯]+)\s+on hand$/i.exec(key))) {
       return `${m[1]} পণ্য · হাতে ${m[2]}`;
     }
     if ((m = /^([0-9০-৯]+)\s+products?$/i.exec(key))) return `${m[1]} পণ্য`;
-    if ((m = /^Not sold in\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনে বিক্রি হয়নি`;
+    if ((m = /^Not sold in\s+([0-9০-৯]+)\s+days$/i.exec(key))) return `${m[1]} দিনে বিক্রি হয়নি`;
     if ((m = /^([0-9০-৯]+)%\s+of the godown$/i.exec(key))) return `গুদামের ${m[1]}%`;
     if ((m = /^([0-9০-৯]+)\s*d ago$/i.exec(key))) return `${m[1]} দিন আগে`;
 
     // Dashboard card workings that carry counts ("0 invoices · 0 billed",
     // "3 lines sitting still", "short on ৳1,200").
     if ((m = /^([0-9০-৯,.]+)\s+invoices?\s*[·•]\s*(.+?)\s+billed$/i.exec(key))) {
-      return `${m[1]} ইনভয়েস · ${m[2]} বিল হয়েছে`;
+      return `${m[1]} ইনভয়েস · ${m[2]} বিল হয়েছে`;
     }
     if ((m = /^([0-9০-৯,.]+)\s+lines?\s+sitting still$/i.exec(key))) {
-      return `${m[1]} লাইন নিষ্ক্রিয়`;
+      return `${m[1]} লাইন নিষ্ক্রিয়`;
     }
     if ((m = /^(short|over)\s+on\s+(.+)$/i.exec(key))) {
       return `${m[2]} ${/^short$/i.test(m[1]) ? 'কম' : 'বেশি'}`;

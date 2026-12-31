@@ -14,7 +14,7 @@ const SYSTEM_BANGLA: Record<string, string> = {
   lunch_bill: 'দুপুরের খাবার বিল',
   attendance_bonus: 'হাজিরা বোনাস',
   mid_day_meal: 'দুপুরের খাবার ভাতা',
-  conveyance: 'যাতায়াত ভাতা',
+  conveyance: 'যাতায়াত ভাতা',
   overtime: 'ওভারটাইম',
   loan_deduction: 'ঋণ কর্তন',
   attendance_deduction: 'হাজিরা কর্তন',

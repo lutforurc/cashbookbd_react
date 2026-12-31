@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { localField, personNameOf } from '../../../../i18n/displayName';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { FiSearch } from 'react-icons/fi';
@@ -118,7 +119,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
 
   const columns = [
     { key: 'sl', header: rl('Sl'), headerClass: 'text-center w-12', cellClass: 'text-center' },
-    { key: 'name', header: rl('Department'), render: (row: any) => <span className={row.__total ? 'font-bold' : ''}>{row.name}</span> },
+    { key: 'name', header: rl('Department'), render: (row: any) => <span className={row.__total ? 'font-bold' : ''}>{localField(row, 'name')}</span> },
     { key: 'employees', header: rl('Employees'), headerClass: 'text-right', cellClass: 'text-right' },
     ...AMOUNTS.map(money),
   ];

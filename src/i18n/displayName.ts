@@ -38,6 +38,12 @@ export const displayName = (
 
 /** An employee row's name in the screen's language: employee_name_local on a Bangla screen (owner, 31 Dec 2026). */
 export const employeeNameOf = (row: any): string => displayName(row, 'employee_name', i18n.language);
+/** A person row ({name, name_local}) in the screen's language (owner, 31 Dec 2026). */
+export const personNameOf = (row: any): string =>
+  (i18n.language !== 'en' && (row?.name_local || row?.bangla || row?.employee_name_local)) || row?.name || row?.employee_name || '';
+/** Any `<field>` of a row, `<field>_local` on a Bangla screen: designation_name, department_name... */
+export const localField = (row: any, field: string): string => displayName(row, field, i18n.language);
+
 /** A row's branch name in the screen's language: branch_name_local on a Bangla screen. */
 export const branchNameOf = (row: any): string => displayName(row, 'branch_name', i18n.language);
 
@@ -47,7 +53,7 @@ const LABEL_NAMESPACES = ['menuLabel', 'tabLabel', 'uiLabel'];
  * The Bangla the app already knows for a fixed English phrase (a standard
  * trade, a menu name), or the phrase unchanged. Used where a row has no
  * `name_local` of its own but the value is still one of the app's own words --
- * so "Real Estate" reads "রিয়েল এস্টেট" even before anyone has typed a local
+ * so "Real Estate" reads "রিয়েল এস্টেট" even before anyone has typed a local
  * name for that row.
  */
 export const knownLabel = (text: string, lang?: DisplayLanguage): string => {
