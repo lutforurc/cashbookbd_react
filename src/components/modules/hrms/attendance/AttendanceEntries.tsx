@@ -177,8 +177,8 @@ const attendanceShiftFilterParams = (shiftId: any, shifts: any[]) => {
 };
 
 // Source as an icon; the word shows in the app's own bubble (useTooltip), not the browser's `title=`.
-const SourceIcon = ({ Icon, label, className, corrected = false }: { Icon: React.ComponentType<any>; label: string; className: string; corrected?: boolean }) => {
-  const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(label);
+const SourceIcon = ({ Icon, label, className, corrected = false, tip }: { Icon: React.ComponentType<any>; label: string; className: string; corrected?: boolean; tip?: React.ReactNode }) => {
+  const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(tip ?? label);
   return (
     <>
       <span {...anchorProps} tabIndex={0} className={`relative inline-flex items-center justify-center rounded-full p-1 ring-1 ${className}`}>
@@ -1133,14 +1133,36 @@ const AttendanceEntries = ({ user, entryOnly = false }: any) => {
         // A face row with a 'corrected' line: changed by hand after the device filed it.
         const corrected = source === 'biometric' && !!row.corrected_at;
         if (Icon) {
-          // What the terminal recorded before the first hand edit, then who changed it and when.
+          // A small table, not a sentence: what the terminal recorded, the
+          // times now, who changed them and when.
           const machine = parseSnapshot(row.machine_data);
+          const when = row.corrected_at
+            ? `${chartDate(String(row.corrected_at).slice(0, 10))} ${String(row.corrected_at).slice(11, 16)}`
+            : '-';
+          const tip = corrected ? (
+            <div className="min-w-56 text-left">
+              <div className="mb-2 flex items-center gap-1.5 border-b border-slate-600 pb-1.5 text-xs font-semibold text-amber-300 dark:border-slate-300 dark:text-amber-800">
+                <TbPencil className="h-3.5 w-3.5" aria-hidden />
+                {label} · {t('attendanceEntry.sourceCorrected')}
+              </div>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
+                <dt className="text-slate-300 dark:text-slate-600">{t('attendanceEntry.machineTime')}</dt>
+                <dd className={machine ? 'font-semibold text-white dark:text-slate-900' : 'italic text-amber-200 dark:text-amber-800'}>
+                  {machine ? timesText(machine, t) : t('attendanceEntry.machineUnknown')}
+                </dd>
+                <dt className="text-slate-300 dark:text-slate-600">{t('attendanceEntry.nowTime')}</dt>
+                <dd className="font-semibold text-white dark:text-slate-900">{timesText(row, t)}</dd>
+                <dt className="text-slate-300 dark:text-slate-600">{t('attendanceEntry.changedBy')}</dt>
+                <dd className="font-semibold text-white dark:text-slate-900">{row.corrected_by_name || '-'}</dd>
+                <dt className="text-slate-300 dark:text-slate-600">{t('attendanceEntry.changedAt')}</dt>
+                <dd className="font-semibold text-white dark:text-slate-900">{when}</dd>
+              </dl>
+            </div>
+          ) : undefined;
           const fullLabel = corrected
-            ? `${label} · ${t('attendanceEntry.sourceCorrected')} — ${row.corrected_by_name || '-'}, ${chartDate(row.corrected_at)} ${String(row.corrected_at).slice(11, 16)}`
-              + ` · ${t('attendanceEntry.machineTime')}: ${machine ? timesText(machine, t) : t('attendanceEntry.machineUnknown')}`
-              + ` · ${t('attendanceEntry.nowTime')}: ${timesText(row, t)}`
+            ? `${label} · ${t('attendanceEntry.sourceCorrected')}: ${t('attendanceEntry.machineTime')} ${machine ? timesText(machine, t) : t('attendanceEntry.machineUnknown')}, ${t('attendanceEntry.nowTime')} ${timesText(row, t)}, ${row.corrected_by_name || '-'}, ${when}`
             : label;
-          return <SourceIcon Icon={Icon} label={fullLabel} className={iconTone} corrected={corrected} />;
+          return <SourceIcon Icon={Icon} label={fullLabel} className={iconTone} corrected={corrected} tip={tip} />;
         }
 
         return (

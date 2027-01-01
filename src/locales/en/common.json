@@ -8371,6 +8371,8 @@
     "total": "Total"
   },
   "attendanceEntry": {
+    "changedBy": "Changed by",
+    "changedAt": "When",
     "machineTime": "Machine",
     "machineUnknown": "machine time not recorded",
     "nowTime": "Now",

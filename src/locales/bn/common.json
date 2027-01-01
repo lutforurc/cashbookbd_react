@@ -8382,6 +8382,8 @@
     "total": "মোট"
   },
   "attendanceEntry": {
+    "changedBy": "বদলেছেন",
+    "changedAt": "কখন",
     "machineTime": "মেশিনে",
     "machineUnknown": "মেশিনের সময় সংরক্ষিত নেই",
     "nowTime": "এখন",

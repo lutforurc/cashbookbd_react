@@ -227,7 +227,7 @@ const DayCellTip = ({
                     index === 0 ? 'bg-sky-400 dark:bg-sky-600' : 'bg-amber-400 dark:bg-amber-600'
                   }`}
                 />
-                <div className="flex flex-wrap items-baseline gap-x-1.5 text-xs text-slate-400 dark:text-slate-500">
+                <div className="flex flex-wrap items-baseline gap-x-1.5 text-xs text-slate-300 dark:text-slate-600">
                   <span>{part.label}</span>
                   {part.time ? (
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -236,7 +236,7 @@ const DayCellTip = ({
                     </span>
                   ) : null}
                 </div>
-                <div className="font-semibold leading-tight">{part.name}</div>
+                <div className="font-semibold leading-tight text-white dark:text-slate-900">{part.name}</div>
               </li>
             ))}
           </ol>
