@@ -536,6 +536,7 @@ const ROUTES = {
   hrms_designation_create: '/hrms/designations/create',
   hrms_designation_edit: '/hrms/designations/edit/:id',
   hrms_designation_edit_base: '/hrms/designations/edit',
+  hrms_attendance_entry: '/hrms/attendance/entry',
   hrms_attendance_entries: '/hrms/attendance/entries',
   hrms_attendance_report: '/hrms/attendance/report',
   hrms_attendance_audit_history: '/hrms/attendance/audit-history',

@@ -338,6 +338,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.hrms_department_list,
     routes.hrms_grade_list,
     routes.hrms_designation_list,
+    routes.hrms_attendance_entry,
     routes.hrms_attendance_entries,
     routes.hrms_attendance_report,
     routes.hrms_attendance_audit_history,

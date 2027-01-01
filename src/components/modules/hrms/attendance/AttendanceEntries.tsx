@@ -17,6 +17,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import InputTimePicker from '../../../utils/fields/InputTimePicker';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import SideDrawer from '../../../utils/components/SideDrawer';
+import useEscapeClose from '../../../utils/utils-functions/useEscapeClose';
 import { FIELD_LABEL } from '../../../../theme/fieldStyles';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { useTooltip } from '../../../utils/others/useTooltip';
@@ -175,12 +176,18 @@ const attendanceShiftFilterParams = (shiftId: any, shifts: any[]) => {
 };
 
 // Source as an icon; the word shows in the app's own bubble (useTooltip), not the browser's `title=`.
-const SourceIcon = ({ Icon, label, className }: { Icon: React.ComponentType<any>; label: string; className: string }) => {
+const SourceIcon = ({ Icon, label, className, corrected = false }: { Icon: React.ComponentType<any>; label: string; className: string; corrected?: boolean }) => {
   const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(label);
   return (
     <>
-      <span {...anchorProps} tabIndex={0} className={`inline-flex items-center justify-center rounded-full p-1 ring-1 ${className}`}>
+      <span {...anchorProps} tabIndex={0} className={`relative inline-flex items-center justify-center rounded-full p-1 ring-1 ${className}`}>
         <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden />
+        {/* A device row someone changed by hand: a pencil on the face. */}
+        {corrected && (
+          <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white ring-2 ring-[rgb(var(--c-surface))] dark:bg-amber-400 dark:text-black">
+            <TbPencil className="h-2.5 w-2.5" strokeWidth={2.6} />
+          </span>
+        )}
         <span className="sr-only">{label}</span>
       </span>
       {tooltip}
@@ -188,7 +195,24 @@ const SourceIcon = ({ Icon, label, className }: { Icon: React.ComponentType<any>
   );
 };
 
-const AttendanceEntries = ({ user }: any) => {
+// A centred popup (the entry form, one row's approval). Escape or the X closes it.
+const Popup = ({ open, onClose, title, width = 'max-w-3xl', children }: any) => {
+  useEscapeClose(open, onClose);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" className={`max-h-[90vh] w-full ${width} overflow-y-auto rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl dark:bg-graydark`}>
+        <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-5 py-3">
+          <h3 className="text-lg font-semibold">{title}</h3>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-xl hover:bg-black/5 dark:hover:bg-white/10"><FiX /></button>
+        </div>
+        <div className="p-4 sm:p-5">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+const AttendanceEntries = ({ user, entryOnly = false }: any) => {
   const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const location = useLocation();
@@ -237,7 +261,10 @@ const AttendanceEntries = ({ user }: any) => {
   const [rangeApproveConfirm, setRangeApproveConfirm] = useState(false);
   // The entry form and the range fill live in side drawers; the page itself is
   // the filter and the list.
-  const [entryOpen, setEntryOpen] = useState(false);
+  const [entryOpen, setEntryOpen] = useState<boolean>(entryOnly);
+  // One row's approval popup.
+  const [approvalRow, setApprovalRow] = useState<any | null>(null);
+  const [approvalBusy, setApprovalBusy] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   // Register = many employees per day; single = one employee, a month or a day.
   const [tab, setTab] = useState<'register' | 'single'>('register');
@@ -878,6 +905,60 @@ const AttendanceEntries = ({ user }: any) => {
     }
   };
 
+  // The list again without dropping the other unsaved rows (loadEntries clears them).
+  const reloadKeepingDrafts = () =>
+    dispatch(fetchAttendanceEntries({
+      ...filters,
+      department_id: filters.department_id ?? departmentId,
+      employment_type: filters.employment_type || form.employment_type,
+      ...attendanceShiftFilterParams(filters.shift_id, shifts),
+    }));
+
+  // One unsaved row: save it alone, then approve it when asked.
+  const saveSingleRow = async (row: any, approve: boolean) => {
+    setApprovalBusy(true);
+    try {
+      const res = await dispatch(saveAttendanceEntry(normalizePayload(row.confirm_approved ? { ...row, update_existing: true } : row))).unwrap();
+      if (res?.code === 'entry_exists') {
+        setApprovalRow(null);
+        setReplaceConfirm([{ draft: row, existing: res?.data?.data?.existing || {} }]);
+        return;
+      }
+      if (res?.success === false) {
+        toast.error(res?.message || t('hrmUi.ae_pendingSaveFailed'));
+        return;
+      }
+      setPendingRows((prev) => {
+        const next = { ...prev };
+        delete next[attendanceRowKey(row)];
+        return next;
+      });
+      const id = res?.data?.data?.id || row.id;
+      if (approve && id) {
+        const approved = await dispatch(approveAttendanceEntry({ id, approval_status: 'approved', remarks: t('hrmUi.ae_remarkApproved') })).unwrap();
+        toast.success(approved?.message || t('hrmUi.ae_approvalUpdated'));
+      } else {
+        toast.success(res?.message || t('hrmUi.ae_pendingSavedCount', { count: 1 }));
+      }
+      setApprovalRow(null);
+      reloadKeepingDrafts();
+    } catch (error: any) {
+      toast.error(error || t('hrmUi.ae_approvalFailed'));
+    } finally {
+      setApprovalBusy(false);
+    }
+  };
+
+  const decideRow = async (row: any, status: 'approved' | 'rejected', remarks?: string) => {
+    setApprovalBusy(true);
+    try {
+      await handleApproval(row, status, remarks);
+      setApprovalRow(null);
+    } finally {
+      setApprovalBusy(false);
+    }
+  };
+
   const handleDelete = (row: any) => {
     if (row.__pending) {
       toast.info(t('hrmUi.ae_pendingRemoveByReset'));
@@ -1048,8 +1129,13 @@ const AttendanceEntries = ({ user }: any) => {
           source === 'biometric'
             ? 'bg-emerald-100 text-emerald-600 ring-emerald-300 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/40 modern:bg-teal-50 modern:text-teal-600 modern:ring-teal-300'
             : 'bg-amber-100 text-amber-600 ring-amber-300 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/40 modern:bg-orange-50 modern:text-orange-600 modern:ring-orange-300';
+        // A face row with a 'corrected' line: changed by hand after the device filed it.
+        const corrected = source === 'biometric' && !!row.corrected_at;
         if (Icon) {
-          return <SourceIcon Icon={Icon} label={label} className={iconTone} />;
+          const fullLabel = corrected
+            ? `${label} · ${t('attendanceEntry.sourceCorrected')} — ${row.corrected_by_name || '-'}, ${chartDate(row.corrected_at)} ${String(row.corrected_at).slice(11, 16)}`
+            : label;
+          return <SourceIcon Icon={Icon} label={fullLabel} className={iconTone} corrected={corrected} />;
         }
 
         return (
@@ -1094,7 +1180,13 @@ const AttendanceEntries = ({ user }: any) => {
           : value
             ? t(`hrmAttReport.status_${value}`, { defaultValue: String(value).replace(/_/g, ' ') })
             : '';
-        return <StateIcon value={value} label={label} />;
+        if (row.is_leave_day) return <StateIcon value={value} label={label} />;
+        return (
+          // Looks pressable: a ring and a hand cursor, and the tooltip says what a click does.
+          <button type="button" onClick={() => setApprovalRow(row)} className="cursor-pointer rounded-full p-1 ring-1 ring-[rgb(var(--c-border))] transition hover:bg-primary/10 hover:ring-primary [&_*]:cursor-pointer">
+            <StateIcon value={value} label={`${label} — ${t('hrmUi.ae_clickToApprove')}`} />
+          </button>
+        );
       },
     },
     {
@@ -1117,6 +1209,9 @@ const AttendanceEntries = ({ user }: any) => {
 
                   openEdit(row);
                 }} />
+              {row.__pending && (
+                <RowAction icon={FiCheck} tone="success" title={canApprove ? t('hrmUi.ae_saveApprove') : t('uiLabel.Save')} onClick={() => setApprovalRow(row)} />
+              )}
               {canApprove && row.id && row.status === 'rejected' && (
                 <RowAction icon={FiRefreshCcw} tone="warning" title={t('uiLabel.Cancel rejected')} onClick={() => handleApproval(row, 'approved', t('hrmUi.ae_remarkRestored'))} />
               )}
@@ -1150,10 +1245,10 @@ const AttendanceEntries = ({ user }: any) => {
       {/* The walkthrough sits beside the heading, as it does on every other
           screen that has one, and only where the branch asked for them. */}
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title={t('tabLabel.Attendance Register')} screen="attendance-entry" />
+        <HelmetTitle title={entryOnly ? t('uiLabel.Attendance Entry') : t('tabLabel.Attendance Register')} screen="attendance-entry" />
       </div>
 
-      <div className={TAB_BAR}>
+      {!entryOnly && <div className={TAB_BAR}>
         {([
           { key: 'register', label: t('attendanceSingle.tabRegister'), icon: <FiUsers /> },
           { key: 'single', label: t('attendanceSingle.tabSingle'), icon: <FiUser /> },
@@ -1163,7 +1258,7 @@ const AttendanceEntries = ({ user }: any) => {
             <TabLabel>{item.label}</TabLabel>
           </button>
         ))}
-      </div>
+      </div>}
 
       <HeldPane switchKey={tab}>
       {tab === 'single' && <SingleEmployeeAttendance user={user} />}
@@ -1171,7 +1266,7 @@ const AttendanceEntries = ({ user }: any) => {
       <div className={tab === 'single' ? 'hidden' : ''}>
       {attendance.loading && <Loader />}
 
-      <SideDrawer open={entryOpen} onClose={() => setEntryOpen(false)} title={t('uiLabel.Attendance Entry')}>
+      <Popup open={entryOpen} onClose={() => setEntryOpen(false)} title={t('uiLabel.Attendance Entry')}>
         <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
@@ -1267,7 +1362,7 @@ const AttendanceEntries = ({ user }: any) => {
           />
         </div>
         </form>
-      </SideDrawer>
+      </Popup>
 
       {/* A whole range in one go. It writes the same entry the Attendance
           Entry drawer holds (type, shift, times, status), so those settings
@@ -1327,7 +1422,7 @@ const AttendanceEntries = ({ user }: any) => {
         </div>
       </SideDrawer>
 
-      <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
+      {!entryOnly && <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex items-center gap-3 border-b border-[rgb(var(--c-border))] px-4 py-2.5 sm:px-6">
           <span className="flex h-9 w-9 items-center justify-center rounded-md bg-meta-3/10 text-meta-3">
             <FiSearch className="h-5 w-5" />
@@ -1408,7 +1503,7 @@ const AttendanceEntries = ({ user }: any) => {
         </div>
         </div>
         </div>
-      </div>
+      </div>}
 
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-2.5 sm:px-6">
@@ -1448,20 +1543,67 @@ const AttendanceEntries = ({ user }: any) => {
               className=""
               icon={<FiCheck className="mr-2" />}
             />
-            <ButtonLoading
-              type="button"
-              onClick={() => {
-                setAdvancedOpen(false);
-                setEntryOpen(true);
-              }}
-              label={t('uiLabel.Attendance Entry')}
-              className=""
-              icon={<FiEdit2 className="mr-2" />}
-            />
+            {entryOnly && (
+              <ButtonLoading
+                type="button"
+                onClick={() => {
+                  setAdvancedOpen(false);
+                  setEntryOpen(true);
+                }}
+                label={t('uiLabel.Attendance Entry')}
+                className=""
+                icon={<FiEdit2 className="mr-2" />}
+              />
+            )}
           </div>
         </div>
         <Table columns={columns} data={displayEntries} />
       </div>
+
+      <Popup open={!!approvalRow} onClose={() => !approvalBusy && setApprovalRow(null)} title={t('uiLabel.Approval')} width="max-w-md">
+        {approvalRow && (() => {
+          const row = approvalRow;
+          const status = displayStatus(row);
+          const approval = row.__pending ? 'pending save' : row.approval_status;
+          const line = (label: string, value: React.ReactNode) => (
+            <div className="flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] py-1.5 last:border-0">
+              <span className="text-sm text-bodydark2">{label}</span>
+              <span className="text-sm font-medium">{value}</span>
+            </div>
+          );
+          return (
+            <>
+              {line(t('uiLabel.Employee'), row.employee_name || '-')}
+              {line(t('uiLabel.Date'), chartDate(row.attendance_date))}
+              {line(t('uiLabel.In Time'), timeOnly(row.in_time) || '-')}
+              {line(t('uiLabel.Out Time'), timeOnly(row.out_time) || '-')}
+              {line(t('uiLabel.Status'), status ? t(`hrmAttReport.status_${status}`, { defaultValue: String(status).replace(/_/g, ' ') }) : '-')}
+              {line(t('uiLabel.Approval'), row.__pending ? t('attendanceEntry.pendingSave') : approval ? t(`hrmAttReport.status_${approval}`, { defaultValue: String(approval) }) : '-')}
+              <div className="mt-4 flex flex-wrap justify-end gap-2">
+                {row.__pending ? (
+                  <>
+                    <ButtonLoading type="button" variant="outline" disabled={approvalBusy} onClick={() => saveSingleRow(row, false)} label={t('uiLabel.Save')} icon={<FiSave className="mr-2" />} />
+                    {canApprove && (
+                      <ButtonLoading type="button" buttonLoading={approvalBusy} onClick={() => saveSingleRow(row, true)} label={t('hrmUi.ae_saveApprove')} icon={<FiCheck className="mr-2" />} />
+                    )}
+                  </>
+                ) : !canApprove ? (
+                  <p className="text-sm text-bodydark2">{t('hrmUi.ae_noApprovePermission')}</p>
+                ) : (
+                  <>
+                    {row.approval_status !== 'rejected' && (
+                      <ButtonLoading type="button" variant="outline" disabled={approvalBusy} onClick={() => decideRow(row, 'rejected', row.approval_status === 'approved' ? t('hrmUi.ae_remarkApprovalCancelled') : t('hrmUi.ae_remarkRejectedFromList'))} label={row.approval_status === 'approved' ? t('hrmUi.ae_cancelApproval') : t('uiLabel.Reject')} icon={<FiX className="mr-2" />} />
+                    )}
+                    {row.approval_status !== 'approved' && (
+                      <ButtonLoading type="button" buttonLoading={approvalBusy} onClick={() => decideRow(row, 'approved')} label={t('uiLabel.Approve')} icon={<FiCheck className="mr-2" />} />
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          );
+        })()}
+      </Popup>
 
       {/* A range writes as many rows as the screen has ever written in a day,
           so it says which days and how many before it starts. */}

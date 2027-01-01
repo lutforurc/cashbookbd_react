@@ -64,6 +64,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/hrms/attendance/setup': 'attendance-setup',
   '/hrms/attendance/devices': 'attendance-devices',
   '/hrms/attendance/unmatched-punches': 'unmatched-punches',
+  '/hrms/attendance/entry': 'manual-attendance',
   '/hrms/attendance/entries': 'manual-attendance',
   '/hrms/attendance/report': 'attendance-daily-reports',
   '/hrms/attendance/absent-report': 'attendance-daily-reports',

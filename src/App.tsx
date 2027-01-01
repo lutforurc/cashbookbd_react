@@ -2066,7 +2066,8 @@ function App() {
               {/* Attendance: entering attendance, leave and unmatched punches as tabs. */}
               <Route element={<RouteTabs tabs={ATTENDANCE_TABS} />}>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['hrm.attendance.view']} loading={permissionsLoading} />}>
-                  <Route path={routes.hrms_attendance_entries} element={<AttendanceEntries user={me} />} />
+                  <Route path={routes.hrms_attendance_entry} element={<AttendanceEntries key="entry" user={me} entryOnly />} />
+                  <Route path={routes.hrms_attendance_entries} element={<AttendanceEntries key="register" user={me} />} />
                   <Route path={routes.hrms_attendance_unmatched} element={<UnmatchedPunches user={me} />} />
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['hrm.leave.view']} loading={permissionsLoading} />}>

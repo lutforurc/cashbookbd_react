@@ -181,6 +181,7 @@ const HrmDashboard = ({ user }: any) => {
   };
 
   // Card key -> the server's list name; same state the tile's number is counted from.
+  const EMPTY_TEXT: Record<string, string> = { employees: 'noEmployees', in: 'emptyIn', late: 'noneLate', leave: 'emptyLeave', notIn: 'everyoneIn', absent: 'emptyAbsent' };
   const LIST_OF: Record<string, string> = { employees: 'employees', in: 'in', late: 'late', leave: 'leave', notIn: 'not_in', absent: 'absent' };
   const fetchListPage = async (key: string, offset: number) => {
     setListOpen((prev) => (prev && prev.key === key ? { ...prev, busy: true } : prev));
@@ -513,7 +514,8 @@ const HrmDashboard = ({ user }: any) => {
             {listOpen && !listOpen.people && !listOpen.failed && <p className="text-sm text-slate-500">{t('hrmDashboard.loadingMore')}</p>}
             {listOpen?.failed && <p className="text-sm text-danger">{t('hrmDashboard.loadFailed')}</p>}
             {listOpen?.people && (listOpen.people.length === 0 ? (
-              <p className="text-sm text-slate-500">{t('hrmDashboard.noEmployees')}</p>
+              // Each list says its own "nobody" (owner, 1 Jan 2027).
+              <p className="text-sm text-slate-500">{t(`hrmDashboard.${EMPTY_TEXT[listOpen.key] ?? 'noEmployees'}`)}</p>
             ) : (
               <ul className="-mx-4 divide-y divide-[rgb(var(--c-border))]">
                 {listOpen.people.map((p, i) =>
