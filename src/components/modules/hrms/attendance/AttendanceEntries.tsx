@@ -1171,7 +1171,17 @@ const AttendanceEntries = ({ user, entryOnly = false }: any) => {
       },
     },
     { key: 'in_time', header: t('uiLabel.In'), width: '84px', render: (row: any) => timeOnly(row.in_time) || '-' },
-    { key: 'out_time', header: t('uiLabel.Out'), width: '84px', render: (row: any) => timeOnly(row.out_time) || '-' },
+    {
+      key: 'out_time',
+      header: t('uiLabel.Out'),
+      width: '84px',
+      // missing_out (from the API): an In, no Out, and the shift long over.
+      render: (row: any) => Number(row.missing_out) === 1 ? (
+        <span title={t('attendanceEntry.noOutHint')} className="inline-flex whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+          {t('attendanceEntry.noOut')}
+        </span>
+      ) : (timeOnly(row.out_time) || '-'),
+    },
     {
       key: 'overtime_minutes',
       header: t('uiLabel.OT Hr.'),
@@ -1560,6 +1570,22 @@ const AttendanceEntries = ({ user, entryOnly = false }: any) => {
               {/* Every entry the department and filters match, not this page's rows. */}
               {t('hrmUi.ae_entriesCount', { count: Math.max(Number(attendance.entriesTotal) || 0, displayEntries.length) })}
             </span>
+            {/* Only the days with an In and no Out; pressed again, every day. */}
+            <button
+              type="button"
+              aria-pressed={!!filters.missing_out}
+              title={t('attendanceEntry.noOutHint')}
+              onClick={() => {
+                const next = { ...filters, missing_out: filters.missing_out ? undefined : 1 };
+                setFilters(next);
+                loadEntries(next);
+              }}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-md border px-3 py-1.5 text-sm font-medium transition ${filters.missing_out
+                ? 'border-amber-500 bg-amber-500 text-white'
+                : 'border-[rgb(var(--c-border))] text-[rgb(var(--c-text))] hover:border-amber-500 hover:text-amber-600'}`}
+            >
+              {t('attendanceEntry.noOutOnly')}
+            </button>
             <ButtonLoading
               type="button"
               onClick={() => {

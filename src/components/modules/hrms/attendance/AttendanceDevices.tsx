@@ -244,6 +244,7 @@ const AttendanceDevices = ({ user }: any) => {
   });
   const [settings, setSettings] = useState<any>({
     auto_approve: false,
+    missing_out_approval: false,
     retention_days: 0,
     commands_per_call: 10,
     server_enrollment: false,
@@ -583,6 +584,8 @@ const AttendanceDevices = ({ user }: any) => {
       const response = await httpService.post(API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL, {
         branch_id: branchId || null,
         auto_approve: settings.auto_approve ? 1 : 0,
+        // A day with an In and no Out waits for approval once its shift is over.
+        missing_out_approval: settings.missing_out_approval ? 1 : 0,
         retention_days: Number(settings.retention_days || 0),
         commands_per_call: Math.min(100, Math.max(1, Number(settings.commands_per_call || 10))),
         // A terminal gone quiet: the bell notice always; an SMS to these numbers when on.
@@ -1046,6 +1049,16 @@ const AttendanceDevices = ({ user }: any) => {
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     {t('hrmDevices.autoApproveHint')}
                   </p>
+                </div>
+
+                <div className="border border-[rgb(var(--c-border))] p-3">
+                  <FormToggleField
+                    label={t('hrmDevices.missingOutApproval')}
+                    checked={Boolean(settings.missing_out_approval)}
+                    onChange={(checked) => setSettings((prev: any) => ({ ...prev, missing_out_approval: checked }))}
+                    className=""
+                  />
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('hrmDevices.missingOutApprovalHint')}</p>
                 </div>
 
                 <div className="border border-[rgb(var(--c-border))] p-3">
