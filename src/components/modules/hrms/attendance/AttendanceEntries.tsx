@@ -261,7 +261,7 @@ const AttendanceEntries = ({ user, entryOnly = false }: any) => {
   const [rangeApproveConfirm, setRangeApproveConfirm] = useState(false);
   // The entry form and the range fill live in side drawers; the page itself is
   // the filter and the list.
-  const [entryOpen, setEntryOpen] = useState<boolean>(entryOnly);
+  const [entryOpen, setEntryOpen] = useState(false);
   // One row's approval popup.
   const [approvalRow, setApprovalRow] = useState<any | null>(null);
   const [approvalBusy, setApprovalBusy] = useState(false);
