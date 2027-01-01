@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FiClock, FiX } from 'react-icons/fi';
 import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -126,7 +127,10 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
 }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
 
   const { i18n } = useTranslation();
@@ -154,7 +158,8 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
     if (!open) return;
 
     const onPointerDown = (event: MouseEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (!wrapperRef.current?.contains(target) && !popupRef.current?.contains(target)) {
         setOpen(false);
       }
     };
@@ -162,6 +167,31 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
     document.addEventListener('mousedown', onPointerDown);
 
     return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [open]);
+
+  // ⚠️ The palette is portaled to <body> with fixed coordinates: inside a table
+  // cell (`truncate` = overflow hidden) or a scrolling drawer an absolute child
+  // was clipped and the picker "did not open". Follows the field on scroll/resize.
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    const place = () => {
+      const rect = fieldRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const height = popupRef.current?.offsetHeight ?? 260;
+      const below = rect.bottom + 4;
+      const top = below + height > window.innerHeight && rect.top - height - 4 > 0 ? rect.top - height - 4 : below;
+      setPos({ top, left: rect.left, width: rect.width });
+    };
+
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
   }, [open]);
 
   // Open on 09:00 and the palette shows midnight until you scroll -- so each
@@ -205,7 +235,7 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
         </label>
       ) : null}
 
-      <div className="relative">
+      <div className="relative" ref={fieldRef}>
         <Input
  id={id || name}
  name={name}
@@ -254,8 +284,13 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
           <FiClock className="h-4 w-4" />
         </Button>
 
-        {open && !disabled ? (
-          <div className="absolute left-0 top-full z-999 mt-1 w-full min-w-47.5 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-5">
+        {open && !disabled ? createPortal(
+          <div
+            ref={popupRef}
+            // Above SideDrawer (z-10000), below toasts.
+            className="fixed z-[10002] min-w-47.5 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-5"
+            style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: pos?.width }}
+          >
             <div ref={columnsRef} className="grid grid-cols-3 divide-x divide-stroke dark:divide-strokedark">
               <div className={columnClass}>
                 {HOURS.map((hour) => (
@@ -320,7 +355,8 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
                 Done
               </Button>
             </div>
-          </div>
+          </div>,
+          document.body,
         ) : null}
       </div>
     </div>

@@ -21,6 +21,7 @@ import { fetchEmployees } from '../employee/employeeSlice';
 import { fetchAttendanceReport, fetchAttendanceShifts, fetchLeaveApplications } from './attendanceSlice';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
 import OvertimeReportMatrix from './OvertimeReportMatrix';
+import StateIcon from './StateIcon';
 import OvertimeReportPrint from './OvertimeReportPrint';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
@@ -589,7 +590,7 @@ const AttendanceReport = ({
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_date', header: t('uiLabel.Date'), width: 100, render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'attendance_date', header: t('uiLabel.Date'), width: 115, render: (row: any) => chartDate(row.attendance_date) },
     { key: 'employee_serial', header: t('uiLabel.ID'), width: 70, headerClass: 'text-center', cellClass: 'text-center' },
     { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => employeeNameOf(row) || '-' },
     { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => branchNameOf(row) || '-' },
@@ -603,8 +604,8 @@ const AttendanceReport = ({
           { key: 'overtime_amount', header: t('uiLabel.OT Amount'), width: 110, headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => Number(row.overtime_amount || 0).toLocaleString() },
         ]
       : []),
-    { key: 'status', header: t('uiLabel.Status'), render: (row: any) => statusText(row.status) },
-    { key: 'approval_status', header: t('uiLabel.Approval'), render: (row: any) => statusText(row.approval_status) },
+    { key: 'status', header: t('uiLabel.Status'), width: 64, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => <StateIcon value={row.status} label={statusText(row.status)} /> },
+    { key: 'approval_status', header: t('uiLabel.Approval'), width: 88, headerClass: 'text-center', cellClass: 'text-center', render: (row: any) => <StateIcon value={row.approval_status} label={statusText(row.approval_status)} /> },
   ];
 
   const branchLabel = filters.branch_id ? branchNameFromId(branches, filters.branch_id) : t('uiLabel.All Branches');

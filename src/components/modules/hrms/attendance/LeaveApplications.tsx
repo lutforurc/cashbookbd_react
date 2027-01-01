@@ -24,6 +24,7 @@ import {
   saveLeaveApplication,
 } from './attendanceSlice';
 import { localDate } from '../localDate';
+import StateIcon from './StateIcon';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 
 const today = () => localDate();
@@ -144,7 +145,18 @@ const LeaveApplications = ({ user }: any) => {
     { key: 'requested_days', header: t('hrmLeaveApp.days') },
     { key: 'approved_paid_days', header: t('hrmLeaveApp.paid') },
     { key: 'approved_unpaid_days', header: t('hrmLeaveApp.unpaid') },
-    { key: 'approval_status', header: t('hrmLeaveApp.approval'), render: (row: any) => (row.approval_status ? t(`attendanceEntry.approval_${['approved', 'rejected'].includes(row.approval_status) ? row.approval_status : 'pending'}`) : '-') },
+    {
+      key: 'approval_status',
+      header: t('hrmLeaveApp.approval'),
+      width: '88px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
+      render: (row: any) => {
+        if (!row.approval_status) return '-';
+        const value = ['approved', 'rejected'].includes(row.approval_status) ? row.approval_status : 'pending';
+        return <StateIcon value={value} label={t(`attendanceEntry.approval_${value}`)} />;
+      },
+    },
     { key: 'reason', header: t('hrmLeaveApp.reason') },
     {
       key: 'action',

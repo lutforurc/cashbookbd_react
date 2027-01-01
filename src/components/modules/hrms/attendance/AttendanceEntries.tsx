@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUser, FiUsers, FiX } from 'react-icons/fi';
+import { TbFaceId, TbPencil } from 'react-icons/tb';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -18,6 +19,7 @@ import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import SideDrawer from '../../../utils/components/SideDrawer';
 import { FIELD_LABEL } from '../../../../theme/fieldStyles';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { useTooltip } from '../../../utils/others/useTooltip';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import {
@@ -35,6 +37,7 @@ import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import SingleEmployeeAttendance from './SingleEmployeeAttendance';
+import StateIcon from './StateIcon';
 import { localDate } from '../localDate';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 import HeldPane from '../../../utils/others/HeldPane';
@@ -127,37 +130,6 @@ const isLateAttendance = (row: any) => {
 
 const displayStatus = (row: any) => (isLateAttendance(row) ? 'late' : row?.status);
 
-const statusBadgeClass = (status: string) => {
-  const map: Record<string, string> = {
-    present: 'bg-success/10 text-success',
-    absent: 'bg-danger/10 text-danger',
-    late: 'bg-warning/10 text-warning',
-    early_out: 'bg-warning/10 text-warning',
-    half_day: 'bg-primary/10 text-primary',
-    leave: 'bg-meta-3/10 text-meta-3',
-    holiday: 'bg-bodydark2/10 text-bodydark2',
-    weekly_holiday: 'bg-bodydark2/10 text-bodydark2',
-    pending: 'bg-warning/10 text-warning',
-  };
-  return map[status] || 'bg-bodydark2/10 text-bodydark2';
-};
-
-const approvalBadgeClass = (status: string) => {
-  const map: Record<string, string> = {
-    approved: 'bg-success/10 text-success',
-    rejected: 'bg-danger/10 text-danger',
-    pending: 'bg-warning/10 text-warning',
-    'pending save': 'bg-primary/10 text-primary',
-  };
-  return map[status] || 'bg-warning/10 text-warning';
-};
-
-const StatusBadge = ({ value, tone, label }: { value: string; tone: string; label?: string }) => (
-  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${tone}`}>
-    {label || String(value || '-').replace(/_/g, ' ')}
-  </span>
-);
-
 const shiftWorkMinutes = (shift: any) => {
   const startMinutes = parseTimeMinutes(shift?.start_time || shift?.shift_start_time);
   const endMinutes = parseTimeMinutes(shift?.end_time || shift?.shift_end_time);
@@ -200,6 +172,20 @@ const selectedShiftNightFlag = (shiftId: any, shifts: any[]) => {
 const attendanceShiftFilterParams = (shiftId: any, shifts: any[]) => {
   const isNightShift = selectedShiftNightFlag(shiftId, shifts);
   return isNightShift === null ? {} : { is_night_shift: isNightShift };
+};
+
+// Source as an icon; the word shows in the app's own bubble (useTooltip), not the browser's `title=`.
+const SourceIcon = ({ Icon, label, className }: { Icon: React.ComponentType<any>; label: string; className: string }) => {
+  const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(label);
+  return (
+    <>
+      <span {...anchorProps} tabIndex={0} className={`inline-flex items-center justify-center rounded-full p-1 ring-1 ${className}`}>
+        <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden />
+        <span className="sr-only">{label}</span>
+      </span>
+      {tooltip}
+    </>
+  );
 };
 
 const AttendanceEntries = ({ user }: any) => {
@@ -1055,6 +1041,17 @@ const AttendanceEntries = ({ user }: any) => {
             ? 'bg-primary/10 text-primary'
             : 'bg-slate-500/10 text-slate-600 dark:text-slate-300';
 
+        // Icon for the two known sources; the word stays as tooltip + screen-reader text.
+        const Icon = source === 'biometric' ? TbFaceId : source === 'manual' ? TbPencil : null;
+        // Light / dark / modern. `modern:` is :where() (no specificity), so `dark:` still wins in modern-dark.
+        const iconTone =
+          source === 'biometric'
+            ? 'bg-emerald-100 text-emerald-600 ring-emerald-300 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/40 modern:bg-teal-50 modern:text-teal-600 modern:ring-teal-300'
+            : 'bg-amber-100 text-amber-600 ring-amber-300 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/40 modern:bg-orange-50 modern:text-orange-600 modern:ring-orange-300';
+        if (Icon) {
+          return <SourceIcon Icon={Icon} label={label} className={iconTone} />;
+        }
+
         return (
           <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>
         );
@@ -1071,13 +1068,14 @@ const AttendanceEntries = ({ user }: any) => {
     {
       key: 'status',
       header: t('uiLabel.Status'),
-      width: '100px',
+      width: '64px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => {
         const value = displayStatus(row);
         return (
-          <StatusBadge
+          <StateIcon
             value={value}
-            tone={statusBadgeClass(value)}
             label={value ? t(`hrmAttReport.status_${value}`, { defaultValue: String(value).replace(/_/g, ' ') }) : ''}
           />
         );
@@ -1086,7 +1084,9 @@ const AttendanceEntries = ({ user }: any) => {
     {
       key: 'approval_status',
       header: t('uiLabel.Approval'),
-      width: '116px',
+      width: '88px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => {
         const value = row.__pending ? 'pending save' : row.approval_status;
         const label = row.__pending
@@ -1094,7 +1094,7 @@ const AttendanceEntries = ({ user }: any) => {
           : value
             ? t(`hrmAttReport.status_${value}`, { defaultValue: String(value).replace(/_/g, ' ') })
             : '';
-        return <StatusBadge value={value} tone={approvalBadgeClass(value)} label={label} />;
+        return <StateIcon value={value} label={label} />;
       },
     },
     {

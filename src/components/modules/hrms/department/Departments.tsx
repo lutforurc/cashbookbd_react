@@ -29,6 +29,8 @@ const Departments = () => {
   const [search, setSearchValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [showConfirmId, setShowConfirmId] = useState<number | null>(null);
+  // All departments the search matches, not just this page (server sums them).
+  const [totals, setTotals] = useState({ departments: 0, employees: 0 });
 
   const load = async (nextPage = page) => {
     setLoading(true);
@@ -39,6 +41,14 @@ const Departments = () => {
       const paginated = res.data?.data?.data ?? res.data?.data;
       setRows(Array.isArray(paginated?.data) ? paginated.data : []);
       setTotalPages(paginated?.last_page || 1);
+      const list = Array.isArray(paginated?.data) ? paginated.data : [];
+      setTotals({
+        departments: Number(paginated?.total ?? list.length),
+        // Server total covers every page; until an older API sends it, sum what is shown.
+        employees: paginated?.total_employees != null
+          ? Number(paginated.total_employees)
+          : list.reduce((sum: number, row: any) => sum + Number(row.employee_count || 0), 0),
+      });
     } finally {
       setLoading(false);
     }
@@ -139,7 +149,16 @@ const Departments = () => {
 
       <div className="relative overflow-x-auto">
         {loading && <Loader />}
-        <Table columns={columns} data={rows} noDataMessage={t('common:hrmEmpty.departments')} />
+        <Table
+          columns={columns}
+          data={rows}
+          noDataMessage={t('common:hrmEmpty.departments')}
+          footerRows={rows.length ? [[
+            { label: `${t('uiLabel.Total')} (${totals.departments})`, colSpan: 4, className: 'text-right font-semibold' },
+            { label: totals.employees, className: 'text-center font-semibold' },
+            { label: '', colSpan: 2 },
+          ]] : undefined}
+        />
         {totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} handlePageChange={setPage} />
         )}

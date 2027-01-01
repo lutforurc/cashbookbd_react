@@ -29,6 +29,7 @@ const Grades = () => {
   const [search, setSearchValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [showConfirmId, setShowConfirmId] = useState<number | null>(null);
+  const [totals, setTotals] = useState({ grades: 0, employees: 0 });
 
   const load = async (nextPage = page) => {
     setLoading(true);
@@ -37,8 +38,16 @@ const Grades = () => {
         params: { search, page: nextPage, per_page: perPage },
       });
       const paginated = res.data?.data?.data ?? res.data?.data;
-      setRows(Array.isArray(paginated?.data) ? paginated.data : []);
+      const list = Array.isArray(paginated?.data) ? paginated.data : [];
+      setRows(list);
       setTotalPages(paginated?.last_page || 1);
+      setTotals({
+        grades: Number(paginated?.total ?? list.length),
+        // Server total covers every page; until an older API sends it, sum what is shown.
+        employees: paginated?.total_employees != null
+          ? Number(paginated.total_employees)
+          : list.reduce((sum: number, row: any) => sum + Number(row.employee_count || 0), 0),
+      });
     } finally {
       setLoading(false);
     }
@@ -139,7 +148,16 @@ const Grades = () => {
 
       <div className="relative overflow-x-auto">
         {loading && <Loader />}
-        <Table columns={columns} data={rows} noDataMessage={t('common:hrmEmpty.grades')} />
+        <Table
+          columns={columns}
+          data={rows}
+          noDataMessage={t('common:hrmEmpty.grades')}
+          footerRows={rows.length ? [[
+            { label: `${t('uiLabel.Total')} (${totals.grades})`, colSpan: 4, className: 'text-right font-semibold' },
+            { label: totals.employees, className: 'text-center font-semibold' },
+            { label: '', colSpan: 2 },
+          ]] : undefined}
+        />
         {totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} handlePageChange={setPage} />
         )}

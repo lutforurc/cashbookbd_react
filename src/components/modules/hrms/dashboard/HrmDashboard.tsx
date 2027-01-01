@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -18,6 +18,7 @@ import routes from '../../../services/appRoutes';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { toLocalDigits } from '../../../../i18n/mapper';
 import InputDatePicker from '../../../utils/fields/DatePicker';
+import SideDrawer from '../../../utils/components/SideDrawer';
 
 /**
  * HRM Dashboard (owner, 30 Dec 2026): one branch's day on one screen -- who is
@@ -116,6 +117,10 @@ const HrmDashboard = ({ user }: any) => {
     return () => cancelAnimationFrame(frame);
   }, [data, barsGrown]);
   const [moreLoading, setMoreLoading] = useState(false);
+  // A tile clicked: everyone behind that number, in a side drawer (owner, 1 Jan 2027).
+  // Ten at a time, the next ten when the list's end scrolls into view.
+  const [listOpen, setListOpen] = useState<{ key: string; people: Person[] | null; total: number; failed: boolean; busy: boolean } | null>(null);
+  const listEnd = useRef<HTMLLIElement | null>(null);
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
@@ -174,6 +179,42 @@ const HrmDashboard = ({ user }: any) => {
       setMoreLoading(false);
     }
   };
+
+  // Card key -> the server's list name; same state the tile's number is counted from.
+  const LIST_OF: Record<string, string> = { employees: 'employees', in: 'in', late: 'late', leave: 'leave', notIn: 'not_in', absent: 'absent' };
+  const fetchListPage = async (key: string, offset: number) => {
+    setListOpen((prev) => (prev && prev.key === key ? { ...prev, busy: true } : prev));
+    try {
+      const res = await httpService.get(API_HRMS_DASHBOARD_URL, { params: { branch_id: branchId, date, list: LIST_OF[key], list_offset: offset } });
+      const body = res?.data?.data?.data ?? res?.data?.data;
+      const rows: Person[] | null = Array.isArray(body?.people) ? body.people : null;
+      setListOpen((prev) => {
+        if (!prev || prev.key !== key) return prev;
+        if (!rows) return { ...prev, busy: false, failed: true };
+        const have = new Set((prev.people ?? []).map((q) => q.id));
+        const people = [...(prev.people ?? []), ...rows.filter((q) => !have.has(q.id))];
+        // A batch with nobody new ends the list, so it can never ask forever.
+        const total = rows.length && people.length > (prev.people?.length ?? 0) ? Number(body.total ?? people.length) : people.length;
+        return { ...prev, people, total, busy: false };
+      });
+    } catch {
+      setListOpen((prev) => (prev && prev.key === key ? { ...prev, busy: false, failed: true } : prev));
+    }
+  };
+  const openList = (key: string) => {
+    setListOpen({ key, people: null, total: 0, failed: false, busy: true });
+    fetchListPage(key, 0);
+  };
+  const listHasMore = !!listOpen?.people && listOpen.people.length < listOpen.total;
+  useEffect(() => {
+    const el = listEnd.current;
+    if (!el || !listHasMore || listOpen?.busy) return undefined;
+    const seen = new IntersectionObserver((items) => {
+      if (items.some((item) => item.isIntersecting) && listOpen) fetchListPage(listOpen.key, listOpen.people!.length);
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [listHasMore, listOpen?.busy, listOpen?.people?.length, listOpen?.key]);
 
   const onNotInScroll = (e: React.UIEvent<HTMLUListElement>) => {
     const el = e.currentTarget;
@@ -292,14 +333,19 @@ const HrmDashboard = ({ user }: any) => {
 
           <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
             {cards.map(({ key, value, icon: Icon, bar, text }) => (
-              <div key={key} className={`${CARD} relative overflow-hidden p-3 pl-4`}>
+              <button
+                type="button"
+                key={key}
+                onClick={() => openList(key)}
+                className={`${CARD} relative overflow-hidden p-3 pl-4 text-left transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-white/5`}
+              >
                 <span className={`absolute inset-y-0 left-0 w-1 ${bar}`} />
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-300">
                   {t(`hrmDashboard.card_${key}`)}
                   <Icon className={`h-4 w-4 ${text}`} />
                 </div>
                 <div className={`mt-1 text-2xl font-bold ${text}`}>{n(value)}</div>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -458,6 +504,43 @@ const HrmDashboard = ({ user }: any) => {
               )}
             </section>
           </div>
+
+          <SideDrawer
+            open={!!listOpen}
+            onClose={() => setListOpen(null)}
+            title={listOpen ? `${t(`hrmDashboard.card_${listOpen.key}`)}${listOpen.people ? ` (${n(listOpen.total)})` : ''}` : ''}
+          >
+            {listOpen && !listOpen.people && !listOpen.failed && <p className="text-sm text-slate-500">{t('hrmDashboard.loadingMore')}</p>}
+            {listOpen?.failed && <p className="text-sm text-danger">{t('hrmDashboard.loadFailed')}</p>}
+            {listOpen?.people && (listOpen.people.length === 0 ? (
+              <p className="text-sm text-slate-500">{t('hrmDashboard.noEmployees')}</p>
+            ) : (
+              <ul className="-mx-4 divide-y divide-[rgb(var(--c-border))]">
+                {listOpen.people.map((p, i) =>
+                  personRow(
+                    p,
+                    listOpen.key === 'in' || listOpen.key === 'late' ? (
+                      <span className="shrink-0 text-right text-xs">
+                        <span className="block font-semibold">{n(clock(p.in_time))}</span>
+                        {listOpen.key === 'late' && (
+                          <span className="text-amber-600 dark:text-amber-400">{t('hrmDashboard.lateBy', { n: n(p.late_minutes ?? 0) })}</span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-xs text-slate-400">{n(p.serial ?? '')}</span>
+                    ),
+                    i + 1,
+                  ),
+                )}
+                {listHasMore && (
+                  // Watched: in view = fetch the next ten. Keeps its height so the list does not jump.
+                  <li ref={listEnd} className="px-3 py-2 text-center text-xs text-slate-500">
+                    {listOpen.busy ? t('hrmDashboard.loadingMore') : '\u00a0'}
+                  </li>
+                )}
+              </ul>
+            ))}
+          </SideDrawer>
 
           {/* Probation ending within 30 days, or ended and not yet confirmed (s.4 of the Act). */}
           {(data.probation_ending?.length ?? 0) > 0 && (

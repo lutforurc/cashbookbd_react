@@ -1,4 +1,4 @@
-import { buttonClass } from '../../../../theme/buttonStyles';
+﻿import { buttonClass } from '../../../../theme/buttonStyles';
 import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useState } from 'react';
 import { FiClock, FiCreditCard, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
@@ -151,6 +151,11 @@ const initialRules = {
   ot_round_at_threshold: 'up',
   ot_holiday_all: '0',
   ot_holiday_multiplier: '1',
+  // OT rate from basic (basic / hours x multiple); 'fixed' = the pay line, as before.
+  ot_rate_basis: 'fixed',
+  ot_hours_divisor: '208',
+  ot_basic_multiple: '2',
+  ot_holiday_basic_multiple: '',
   pay_late_deduction: '1',
   pay_absent_deduction: '1',
 };
@@ -322,6 +327,10 @@ const AttendanceSetup = ({ user }: any) => {
       Object.keys(initialRules).forEach((key) => {
         if (key !== 'branch_id' && data?.[key] !== undefined && data?.[key] !== null) next[key] = String(data[key]);
       });
+      // Unset holiday multiple = normal x the old Holiday OT Rate (what the server uses), shown as a number.
+      if (next.ot_holiday_basic_multiple === '') {
+        next.ot_holiday_basic_multiple = String(Number(next.ot_basic_multiple || 0) * Number(next.ot_holiday_multiplier || 1));
+      }
       setRulesForm(next);
     } catch (error: any) {
       toast.error(error || t('hrmSetup.failedLoadRules'));
@@ -785,7 +794,16 @@ const AttendanceSetup = ({ user }: any) => {
             <InputElement name="ot_round_threshold" label={t('hrmSetup.roundUpAfter')} type="number" value={rulesForm.ot_round_threshold} onChange={handleChange(setRulesForm)} />
             <DropdownCommon id="ot_round_at_threshold" name="ot_round_at_threshold" label={t('hrmSetup.exactlyAtThreshold')} value={rulesForm.ot_round_at_threshold} data={roundAtOptions} onChange={handleChange(setRulesForm)} className="" />
             <DropdownCommon id="ot_holiday_all" name="ot_holiday_all" label={t('hrmSetup.holidayAllOt')} value={rulesForm.ot_holiday_all} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
-            <InputElement name="ot_holiday_multiplier" label={t('hrmSetup.holidayOtRate')} type="number" value={rulesForm.ot_holiday_multiplier} onChange={handleChange(setRulesForm)} />
+            <DropdownCommon id="ot_rate_basis" name="ot_rate_basis" label={t('hrmSetup.otRateBasis')} value={rulesForm.ot_rate_basis} data={[{ id: 'fixed', name: t('hrmSetup.otRateFixed') }, { id: 'basic', name: t('hrmSetup.otRateBasic') }]} onChange={handleChange(setRulesForm)} className="" />
+            {rulesForm.ot_rate_basis === 'basic' ? (
+              <>
+                <InputElement name="ot_hours_divisor" label={t('hrmSetup.otHoursDivisor')} type="number" value={rulesForm.ot_hours_divisor} onChange={handleChange(setRulesForm)} />
+                <InputElement name="ot_basic_multiple" label={t('hrmSetup.otBasicMultiple')} type="number" value={rulesForm.ot_basic_multiple} onChange={handleChange(setRulesForm)} />
+                <InputElement name="ot_holiday_basic_multiple" label={t('hrmSetup.otHolidayBasicMultiple')} type="number" value={rulesForm.ot_holiday_basic_multiple} onChange={handleChange(setRulesForm)} />
+              </>
+            ) : (
+              <InputElement name="ot_holiday_multiplier" label={t('hrmSetup.holidayOtRate')} type="number" value={rulesForm.ot_holiday_multiplier} onChange={handleChange(setRulesForm)} />
+            )}
             <DropdownCommon id="pay_late_deduction" name="pay_late_deduction" label={t('hrmSetup.deductLate')} value={rulesForm.pay_late_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
             <DropdownCommon id="pay_absent_deduction" name="pay_absent_deduction" label={t('hrmSetup.deductAbsence')} value={rulesForm.pay_absent_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
           </div>
@@ -793,6 +811,16 @@ const AttendanceSetup = ({ user }: any) => {
             <li>{t('hrmSetup.rulesHint1')}</li>
             <li>{t('hrmSetup.rulesHint2')}</li>
             <li>{t('hrmSetup.rulesHint3')}</li>
+            {rulesForm.ot_rate_basis === 'basic' && (
+              <li>{t('hrmSetup.otBasicHint', {
+                divisor: rulesForm.ot_hours_divisor || 0,
+                normal: rulesForm.ot_basic_multiple || 0,
+                holiday: rulesForm.ot_holiday_basic_multiple || 0,
+                hour: (10400 / (Number(rulesForm.ot_hours_divisor) || 1)).toFixed(2),
+                normalRate: ((10400 / (Number(rulesForm.ot_hours_divisor) || 1)) * Number(rulesForm.ot_basic_multiple || 0)).toFixed(2),
+                holidayRate: ((10400 / (Number(rulesForm.ot_hours_divisor) || 1)) * Number(rulesForm.ot_holiday_basic_multiple || 0)).toFixed(2),
+              })}</li>
+            )}
           </ul>
           <div className="mt-auto">
             <ButtonLoading
