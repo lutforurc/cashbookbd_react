@@ -39,6 +39,7 @@ import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import SingleEmployeeAttendance from './SingleEmployeeAttendance';
 import StateIcon from './StateIcon';
+import { parseSnapshot, timesText } from './correctionChange';
 import { localDate } from '../localDate';
 import { RowAction, RowActions, rowActionsWidth } from '../../../utils/fields/RowActions';
 import HeldPane from '../../../utils/others/HeldPane';
@@ -1132,8 +1133,12 @@ const AttendanceEntries = ({ user, entryOnly = false }: any) => {
         // A face row with a 'corrected' line: changed by hand after the device filed it.
         const corrected = source === 'biometric' && !!row.corrected_at;
         if (Icon) {
+          // What the terminal recorded before the first hand edit, then who changed it and when.
+          const machine = parseSnapshot(row.machine_data);
           const fullLabel = corrected
             ? `${label} · ${t('attendanceEntry.sourceCorrected')} — ${row.corrected_by_name || '-'}, ${chartDate(row.corrected_at)} ${String(row.corrected_at).slice(11, 16)}`
+              + ` · ${t('attendanceEntry.machineTime')}: ${machine ? timesText(machine, t) : t('attendanceEntry.machineUnknown')}`
+              + ` · ${t('attendanceEntry.nowTime')}: ${timesText(row, t)}`
             : label;
           return <SourceIcon Icon={Icon} label={fullLabel} className={iconTone} corrected={corrected} />;
         }

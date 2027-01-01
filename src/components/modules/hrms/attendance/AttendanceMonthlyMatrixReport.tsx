@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { parseSnapshot, timesText } from './correctionChange';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiEdit3, FiGrid, FiSun, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
@@ -583,8 +584,14 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           : [];
         // A face day someone changed by hand: a pencil on the cell, and who/when in the tip.
         const isCorrected = !!entry && !isManual && entry.attendance_source === 'biometric' && !!entry.corrected_at;
+        const machine = isCorrected ? parseSnapshot(entry.machine_data) : null;
         const tipParts: ManualPart[] = isCorrected
-          ? [{ label: t('hrmUi.amr_changedBy'), name: entry.corrected_by_name || '-', time: digits(entryTime(entry.corrected_at)) }]
+          ? [
+              // The terminal's own times first, then who changed them, and to what.
+              { label: t('attendanceEntry.machineTime'), name: digits(machine ? timesText(machine, t) : t('attendanceEntry.machineUnknown')), time: '' },
+              { label: t('hrmUi.amr_changedBy'), name: entry.corrected_by_name || '-', time: digits(entryTime(entry.corrected_at)) },
+              { label: t('attendanceEntry.nowTime'), name: digits(timesText(entry, t)), time: '' },
+            ]
           : manualParts;
         const cellHint =
           isMarkedHoliday

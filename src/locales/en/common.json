@@ -8371,6 +8371,11 @@
     "total": "Total"
   },
   "attendanceEntry": {
+    "machineTime": "Machine",
+    "machineUnknown": "machine time not recorded",
+    "nowTime": "Now",
+    "inShort": "In",
+    "outShort": "Out",
     "existsTitle": "Attendance already exists",
     "existsMessage": "Attendance for {{name}} on {{date}} already exists (In {{in}}, Out {{out}}, {{approval}}). Replace it?",
     "approval_approved": "Approved",
@@ -9945,6 +9950,7 @@
     "attachment": "Attachment"
   },
   "hrmAudit": {
+    "change": "Change",
     "title": "Attendance Audit History",
     "heading": "Audit History",
     "allActions": "All Actions",

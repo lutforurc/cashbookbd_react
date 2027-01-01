@@ -1,3 +1,4 @@
+import { changeText, parseSnapshot } from './correctionChange';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { employeeNameOf } from '../../../../i18n/displayName';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -173,6 +174,16 @@ const AttendanceAuditHistory = ({ user }: any) => {
     },
     { key: 'branch_name', header: t('hrmAudit.branchProject'), render: (row: any) => row.branch_name || '-' },
     { key: 'attendance_date', header: t('hrmAudit.attendanceDate'), render: (row: any) => (row.attendance_date ? chartDate(row.attendance_date) : '-') },
+    {
+      // What a correction changed: "In 08:12 → 08:00 · Out …" (older lines kept no before/after).
+      key: 'change',
+      header: t('hrmAudit.change'),
+      render: (row: any) => (
+        <span className="whitespace-normal wrap-break-word">
+          {changeText(parseSnapshot(row.previous_data), parseSnapshot(row.new_data), t, statusWord) || '-'}
+        </span>
+      ),
+    },
     { key: 'attendance_status', header: t('hrmAudit.status'), render: (row: any) => statusWord(row.attendance_status || row.approval_status) },
     { key: 'action_by_name', header: t('hrmAudit.actionBy'), render: (row: any) => row.action_by_name || row.action_by || '-' },
     { key: 'action_at', header: t('hrmAudit.actionTime'), render: (row: any) => formatDateTime(row.action_at) },

@@ -8382,6 +8382,11 @@
     "total": "মোট"
   },
   "attendanceEntry": {
+    "machineTime": "মেশিনে",
+    "machineUnknown": "মেশিনের সময় সংরক্ষিত নেই",
+    "nowTime": "এখন",
+    "inShort": "ইন",
+    "outShort": "আউট",
     "existsTitle": "হাজিরা আগেই আছে",
     "existsMessage": "{{name}}-এর {{date}} তারিখের হাজিরা আগেই আছে (ইন {{in}}, আউট {{out}}, {{approval}})। এটি বদলে দেবেন?",
     "approval_approved": "অনুমোদিত",
@@ -9956,6 +9961,7 @@
     "attachment": "সংযুক্তি"
   },
   "hrmAudit": {
+    "change": "পরিবর্তন",
     "title": "উপস্থিতি অডিট ইতিহাস",
     "heading": "অডিট ইতিহাস",
     "allActions": "সব কার্যক্রম",
