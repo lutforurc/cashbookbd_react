@@ -542,6 +542,23 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
 };
 
 /**
+ * A saved order with every default entry it never saw (one added after the
+ * user arranged the menu) put back beside its default neighbour: right after
+ * the nearest earlier default already placed, or first when there is none.
+ * Without this a new entry -- HRM Dashboard -- sank to the bottom.
+ */
+const withUnseen = (saved: string[], defaults?: string[]): string[] => {
+  if (!defaults?.length) return saved;
+  const merged = [...saved];
+  defaults.forEach((id, i) => {
+    if (isDivider(id) || merged.includes(id)) return;
+    const prev = defaults.slice(0, i).reverse().find((d) => merged.includes(d));
+    merged.splice(prev ? merged.indexOf(prev) + 1 : 0, 0, id);
+  });
+  return merged;
+};
+
+/**
  * The same thing for the entries inside a menu.
  *
  * One record holds every menu's inner order, not one per menu: twelve records
@@ -666,7 +683,7 @@ export const useSidebarSubCustomization = (storageKey: string) => {
       const defaults = SIDEBAR_SUB_DEFAULTS[menuId];
       const position = !arranged(menuId) && defaults
         ? defaults.indexOf(itemId)
-        : mergedOrder(menuId).indexOf(itemId);
+        : withUnseen(mergedOrder(menuId), defaults).indexOf(itemId);
 
       return {
         order: position < 0 ? 999 : position,
@@ -689,7 +706,7 @@ export const useSidebarSubCustomization = (storageKey: string) => {
     (menuId: string, declared: string[]) => {
       const source = !arranged(menuId) && SIDEBAR_SUB_DEFAULTS[menuId]
         ? SIDEBAR_SUB_DEFAULTS[menuId]
-        : mergedOrder(menuId);
+        : withUnseen(mergedOrder(menuId), SIDEBAR_SUB_DEFAULTS[menuId]);
       const saved = source.filter((id) => declared.includes(id) || isDivider(id));
 
       return [...saved, ...declared.filter((id) => !saved.includes(id))];

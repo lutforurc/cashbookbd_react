@@ -581,6 +581,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
                 : []),
             ]
           : [];
+        // A face day someone changed by hand: a pencil on the cell, and who/when in the tip.
+        const isCorrected = !!entry && !isManual && entry.attendance_source === 'biometric' && !!entry.corrected_at;
+        const tipParts: ManualPart[] = isCorrected
+          ? [{ label: t('hrmUi.amr_changedBy'), name: entry.corrected_by_name || '-', time: digits(entryTime(entry.corrected_at)) }]
+          : manualParts;
         const cellHint =
           isMarkedHoliday
             ? holidayName || t('uiLabel.Holiday')
@@ -593,12 +598,12 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             : '';
 
         return (
-          <DayCellTip manualHeading={t('hrmUi.amr_manualEntry')} parts={manualParts} hint={cellHint}>
+          <DayCellTip manualHeading={isCorrected ? t('hrmUi.amr_faceCorrected') : t('hrmUi.amr_manualEntry')} parts={tipParts} hint={cellHint}>
           <Button
             type="button"
             onClick={() => openManualAttendance(employee, dateKey, code)}
             disabled={!code || isMarkedHoliday}
-            className={`group flex min-h-9 w-full items-center justify-center px-1 py-1 text-center ${code ? cellTintClass(code) : ''} ${isEditable ? 'cursor-pointer hover:brightness-95 dark:hover:brightness-125' : 'cursor-default'}`}
+            className={`group relative flex min-h-9 w-full items-center justify-center px-1 py-1 text-center ${code ? cellTintClass(code) : ''} ${isEditable ? 'cursor-pointer hover:brightness-95 dark:hover:brightness-125' : 'cursor-default'}`}
           >
             {code ? (
               <span
@@ -607,6 +612,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
                 {statusGlyph(code)}
               </span>
             ) : null}
+            {isCorrected && (
+              <span aria-hidden className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-white dark:bg-amber-400 dark:text-black">
+                <FiEdit3 className="h-2 w-2" />
+              </span>
+            )}
           </Button>
           </DayCellTip>
         );
