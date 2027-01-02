@@ -34,6 +34,8 @@ import {
   API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL,
   API_HRMS_SALARY_ENGINE_URL,
   API_HRMS_SETUP_PURGE_URL,
+  API_BRANCH_HOTEL_RESET_PREVIEW_URL,
+  API_BRANCH_HOTEL_RESET_RUN_URL,
   API_REMOTE_URL,
 } from '../../services/apiRoutes';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
@@ -1162,6 +1164,76 @@ const AddBranch = () => {
       }
     } finally {
       setPurgingHrm(false);
+    }
+  };
+
+  // Hotel branch -> delete everything except bookings, permanently (owner, 2 Jan 2027).
+  // One owner account and a hotel branch; the API decides both, this only hides the button.
+  const canResetHotel = Boolean(settings?.data?.can_reset_hotel_branch);
+  const [confirmHotelReset, setConfirmHotelReset] = useState(false);
+  const [hotelResetText, setHotelResetText] = useState('');
+  const [hotelResetPreview, setHotelResetPreview] = useState<any>(null);
+  const [hotelResetLoading, setHotelResetLoading] = useState(false);
+  const [hotelResetting, setHotelResetting] = useState(false);
+  // Bookings go too unless unticked (owner, 2 Jan 2027).
+  const [hotelResetBookings, setHotelResetBookings] = useState(true);
+
+  const closeHotelReset = () => {
+    setConfirmHotelReset(false);
+    setHotelResetText('');
+    setHotelResetPreview(null);
+    setHotelResetBookings(true);
+  };
+
+  // The dialog opens on the server's own count, so what is typed DELETE for is what goes.
+  const openHotelReset = async (includeBookings: boolean = hotelResetBookings) => {
+    if (!id || hotelResetLoading) return;
+    setHotelResetLoading(true);
+    try {
+      const response = await httpService.post(API_BRANCH_HOTEL_RESET_PREVIEW_URL, {
+        branch_id: id,
+        include_bookings: includeBookings,
+      });
+      setHotelResetPreview(response?.data?.data || {});
+      setConfirmHotelReset(true);
+    } catch (error: any) {
+      if (!error?.toastReported) {
+        toast.error(error?.response?.data?.message || error?.message || t('saasSetup.hotelReset.failed'));
+      }
+    } finally {
+      setHotelResetLoading(false);
+    }
+  };
+
+  const handleHotelReset = async () => {
+    if (hotelResetting || hotelResetText !== 'DELETE' || !id) return;
+    setHotelResetting(true);
+    try {
+      const response = await httpService.post(API_BRANCH_HOTEL_RESET_RUN_URL, {
+        branch_id: id,
+        confirm: 'DELETE',
+        include_bookings: hotelResetBookings,
+      });
+      const c = response?.data?.data || {};
+      toast.success(
+        toLocalDigits(
+          t('saasSetup.hotelReset.deleted', {
+            bookings: c.bookings ?? 0,
+            vouchers: c.vouchers ?? 0,
+            parties: c.parties ?? 0,
+            products: c.products ?? 0,
+            employees: c.employees ?? 0,
+          }),
+          i18n.language,
+        ),
+      );
+      closeHotelReset();
+    } catch (error: any) {
+      if (!error?.toastReported) {
+        toast.error(error?.response?.data?.message || error?.message || t('saasSetup.hotelReset.failed'));
+      }
+    } finally {
+      setHotelResetting(false);
     }
   };
 
@@ -4575,6 +4647,23 @@ const AddBranch = () => {
                       </div>
                     )}
 
+                    {canResetHotel && id && isHotel && (
+                      <div className="mt-4 rounded border border-danger/40 p-3">
+                        <h4 className="mb-1 text-sm font-semibold text-danger">
+                          {t('saasSetup.hotelReset.title')}
+                        </h4>
+                        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.hotelReset.description')}
+                        </p>
+                        <ButtonLoading
+                          onClick={() => openHotelReset(true)}
+                          buttonLoading={hotelResetLoading || hotelResetting}
+                          label={t('saasSetup.hotelReset.button')}
+                          className="whitespace-nowrap rounded bg-danger px-4 py-1.5 text-white hover:bg-danger/90"
+                        />
+                      </div>
+                    )}
+
                   </>
                 )}
               </div>
@@ -4794,6 +4883,58 @@ const AddBranch = () => {
               setPurgeLoans(false);
             }}
             onConfirm={handlePurgeHrmSetup}
+          />
+
+          <ConfirmModal
+            show={confirmHotelReset}
+            title={t('saasSetup.hotelReset.modalTitle')}
+            message={
+              <>
+                {t('saasSetup.hotelReset.modalMessage')}
+                <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-danger">
+                  <input
+                    type="checkbox"
+                    checked={hotelResetBookings}
+                    disabled={hotelResetLoading || hotelResetting}
+                    onChange={(e) => {
+                      setHotelResetBookings(e.target.checked);
+                      setHotelResetPreview(null);
+                      openHotelReset(e.target.checked);
+                    }}
+                  />
+                  {t('saasSetup.hotelReset.optBookings')}
+                </label>
+                {hotelResetPreview && (
+                  <ul className="mt-2 list-disc pl-5 text-sm">
+                    {hotelResetBookings && (
+                      <li>{toLocalDigits(t('saasSetup.hotelReset.cntBookings', { n: hotelResetPreview.bookings ?? 0 }), i18n.language)}</li>
+                    )}
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntVouchers', { n: hotelResetPreview.vouchers ?? 0, kept: hotelResetPreview.vouchers_kept ?? 0 }), i18n.language)}</li>
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntParties', { n: hotelResetPreview.parties ?? 0, kept: hotelResetPreview.parties_kept ?? 0 }), i18n.language)}</li>
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntProducts', { n: hotelResetPreview.products ?? 0, kept: hotelResetPreview.products_kept ?? 0 }), i18n.language)}</li>
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntOpenings', { n: hotelResetPreview.openings ?? 0 }), i18n.language)}</li>
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntHrm', { n: hotelResetPreview.employees ?? 0, rows: hotelResetPreview.hrm_rows ?? 0 }), i18n.language)}</li>
+                    <li className="font-semibold">{toLocalDigits(t('saasSetup.hotelReset.cntTotal', { n: hotelResetPreview.total_rows ?? 0 }), i18n.language)}</li>
+                  </ul>
+                )}
+                <span className="mt-2 block text-xs text-[rgb(var(--c-text-muted))]">
+                  {t('saasSetup.hotelReset.keeps')}
+                </span>
+                <input
+                  className="mt-2 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm"
+                  value={hotelResetText}
+                  onChange={(e) => setHotelResetText(e.target.value)}
+                  placeholder="DELETE"
+                  aria-label={t('saasSetup.purge.typeToConfirm')}
+                />
+              </>
+            }
+            confirmLabel={t('saasSetup.purge.confirm')}
+            className="bg-danger hover:bg-danger/90"
+            loading={hotelResetting}
+            disabled={hotelResetText !== 'DELETE' || hotelResetLoading || !hotelResetPreview}
+            onCancel={closeHotelReset}
+            onConfirm={handleHotelReset}
           />
         </>
       </>

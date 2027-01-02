@@ -9297,6 +9297,24 @@
       "cntBonus": "{{n}} bonus rows ({{v}} vouchers)",
       "cntAttendance": "{{n}} attendance rows",
       "cntLoans": "{{n}} loan rows ({{v}} vouchers)"
+    },
+    "hotelReset": {
+      "title": "Delete Branch Data — Permanent",
+      "description": "For a hotel branch. Every voucher of this branch, opening balances, customers/suppliers and products nothing kept uses, and this branch's employees with their HRM records are deleted from the database for good. Bookings go too unless you untick them. Rooms, room types and hotel setup stay. It cannot be undone.",
+      "button": "Delete Branch Data",
+      "modalTitle": "Delete Branch Data",
+      "modalMessage": "This is what will be deleted from this branch, permanently:",
+      "cntVouchers": "{{n}} vouchers ({{kept}} booking vouchers stay)",
+      "cntParties": "{{n}} customers/suppliers ({{kept}} stay, a booking uses them)",
+      "cntProducts": "{{n}} products ({{kept}} stay, still in use)",
+      "cntOpenings": "{{n}} opening balance rows",
+      "cntHrm": "{{n}} employees, {{rows}} HRM rows in all",
+      "cntTotal": "{{n}} rows in all",
+      "keeps": "Stays: rooms, room types, buildings, floors, charge types, tax rates, hotel setup, chart of accounts, users and settings — and, if bookings are unticked, the bookings with their vouchers. Type DELETE to confirm.",
+      "deleted": "Deleted: {{bookings}} bookings, {{vouchers}} vouchers, {{parties}} customers/suppliers, {{products}} products, {{employees}} employees.",
+      "failed": "Could not delete.",
+      "optBookings": "Delete bookings too (guests, folio, booking payments, cancellations, checkouts, status and housekeeping logs, with their vouchers)",
+      "cntBookings": "{{n}} bookings"
     }
   },
   "mobileSignup": {
