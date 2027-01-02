@@ -557,6 +557,7 @@ const ROUTES = {
   
   hrms_salary_sheet_list: '/hrms/salary-sheet',
   hrms_salary_department_cost: '/hrms/salary-department-cost',
+  hrms_daily_cost_vs_production: '/hrms/daily-cost-vs-production',
   hrms_salary_wage_sheet: '/hrms/salary-wage-sheet',
   hrms_salary_generate: '/hrms/salary/salary-generate',
   hrms_salary_sheet_update: '/hrms/salary-sheet/update',

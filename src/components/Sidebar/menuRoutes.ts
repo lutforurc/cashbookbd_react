@@ -361,6 +361,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.employee_loan_ledger,
     '/hrms/salary-sheet',
     routes.hrms_salary_department_cost,
+    routes.hrms_daily_cost_vs_production,
     routes.hrm_mismatch_payment,
     routes.hrms_festival_bonus_list,
   ],
