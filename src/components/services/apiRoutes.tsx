@@ -1501,6 +1501,8 @@ export const API_HOTEL_COLLECTION_URL = `${API_BASE_URL}/hotel-setup/reports/col
 // holds excluded, because a telephone call that expires overnight is not a
 // month's takings.
 export const API_HOTEL_PERFORMANCE_URL = `${API_BASE_URL}/hotel-setup/reports/performance`;
+// The month's room chart: a mark per room per night, for print.
+export const API_HOTEL_ROOM_CHART_URL = `${API_BASE_URL}/hotel-setup/reports/room-chart`;
 
 // How full a month was, night by night, with ADR and RevPAR against it.
 //

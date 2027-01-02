@@ -28,9 +28,11 @@ import {
   collectionRead,
   performanceRead,
   registerRead,
+  roomChartRead,
   vatSummaryRead,
 } from './reportSlice';
 import RegisterPrint from './RegisterPrint';
+import RoomChartPrint, { RoomChartGrid, RoomChartSummary, monthName } from './RoomChartPrint';
 import useHotelPaper from '../booking/useHotelPaper';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import { hasPermission } from '../../../utils/permissionChecker';
@@ -192,13 +194,14 @@ const PrintLink = ({
 
 const HotelReports = () => {
   const dispatch = useDispatch<any>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const register = useSelector((state: any) => state.hotelReport.register);
   const collection = useSelector((state: any) => state.hotelReport.collection);
   const performance = useSelector((state: any) => state.hotelReport.performance);
   const amenity = useSelector((state: any) => state.hotelReport.amenity);
   const vatSummary = useSelector((state: any) => state.hotelReport.vatSummary);
+  const roomChart = useSelector((state: any) => state.hotelReport.roomChart);
   // Each report's own refusal -- see `errors` in reportSlice.
   const reportErrors = useSelector((state: any) => state.hotelReport.errors ?? {});
   const loading = useSelector((state: any) => state.hotelReport.loading);
@@ -216,7 +219,7 @@ const HotelReports = () => {
    */
   const isLodging = currentBranch?.is_lodging === true;
 
-  const [tab, setTab] = useState<'register' | 'collection' | 'performance' | 'amenity' | 'vat'>(
+  const [tab, setTab] = useState<'register' | 'collection' | 'performance' | 'amenity' | 'vat' | 'roomChart'>(
     'register',
   );
   const [branchId, setBranchId] = useState<string>('');
@@ -237,7 +240,15 @@ const HotelReports = () => {
 
   const term = useDebounced(search, 400);
 
+  // The room chart's month, as "YYYY-MM": the chart is always one whole month.
+  const [chartMonth, setChartMonth] = useState(today().slice(0, 7));
+
   const printRef = useRef<HTMLDivElement>(null);
+  const chartPrintRef = useRef<HTMLDivElement>(null);
+  const printChart = useReactToPrint({
+    contentRef: chartPrintRef,
+    documentTitle: t('hotelUi.roomChart.printTitle', { month: chartMonth }),
+  });
   const printRegister = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('hotelUi.reports.printTitle', { date }),
@@ -317,6 +328,15 @@ const HotelReports = () => {
     if (tab === 'vat') loadVatSummary();
   }, [tab, loadVatSummary]);
 
+  const loadRoomChart = useCallback(() => {
+    if (!branchId) return;
+    dispatch(roomChartRead({ month: chartMonth, branch_id: branchId }));
+  }, [dispatch, chartMonth, branchId]);
+
+  useEffect(() => {
+    if (tab === 'roomChart') loadRoomChart();
+  }, [tab, loadRoomChart]);
+
   /**
    * A tab that stops being allowed cannot stay open.
    *
@@ -325,7 +345,7 @@ const HotelReports = () => {
    * mistake a figure people quote must not make.
    */
   useEffect(() => {
-    if (tab === 'performance' && currentBranch?.is_lodging === false) setTab('register');
+    if ((tab === 'performance' || tab === 'roomChart') && currentBranch?.is_lodging === false) setTab('register');
   }, [tab, currentBranch?.is_lodging]);
 
   const registerColumns = useMemo(
@@ -775,6 +795,17 @@ const HotelReports = () => {
           </button>
         ) : null}
 
+        {/* The month's room chart, a mark per room per night. Rooms only. */}
+        {isLodging ? (
+          <button
+            type="button"
+            onClick={() => setTab('roomChart')}
+            className={tabPill(tab === 'roomChart')}
+          >
+            <TabLabel>{t('hotelUi.reports.tabRoomChart')}</TabLabel>
+          </button>
+        ) : null}
+
         {/* ⚠️ NOT behind isLodging, unlike Performance. A community centre with
             no rooms still issues kitchen material for its events, and the
             tagging half of this report is the only place that can be read. */}
@@ -801,7 +832,19 @@ const HotelReports = () => {
           />
         </div>
 
-        {tab === 'performance' || tab === 'amenity' || tab === 'vat' ? (
+        {tab === 'roomChart' ? (
+          <InputDatePicker
+            id="room_chart_month"
+            name="room_chart_month"
+            label={t('uiLabel.Month')}
+            month
+            fullMonth
+            selectedDate={localDate(`${chartMonth}-01`)}
+            setSelectedDate={(d: Date | null) => d && setChartMonth(asText(d).slice(0, 7))}
+            setCurrentDate={(d: Date | null) => d && setChartMonth(asText(d).slice(0, 7))}
+            className="w-full"
+          />
+        ) : tab === 'performance' || tab === 'amenity' || tab === 'vat' ? (
           <>
             <InputDatePicker
               onRange={(from, to) => {
@@ -1095,6 +1138,59 @@ const HotelReports = () => {
                 data={performance?.daily ?? []}
                 noDataMessage={t('hotelUi.reports.noNights')}
               />
+            </>
+          ) : null}
+        </>
+      ) : tab === 'roomChart' ? (
+        <>
+          {reportErrors.roomChart ? (
+            <p className="mb-2 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
+              {reportErrors.roomChart}
+            </p>
+          ) : null}
+
+          {roomChart ? (
+            <>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm">
+                  <div className="font-semibold text-black dark:text-white">
+                    {roomChart.branch?.name} · {monthName(roomChart.month, i18n.language)}
+                  </div>
+                  <RoomChartSummary data={roomChart} className="text-gray-600 dark:text-gray-300" />
+                </div>
+                <ButtonLoading
+                  onClick={() => {
+                    if (!roomChart?.rooms?.length) {
+                      toast.error(t('hotelUi.reports.nothingToPrint'));
+                      return;
+                    }
+                    printChart();
+                  }}
+                  label={t('uiLabel.Print')}
+                  icon={<FiPrinter size={16} />}
+                  disabled={!roomChart?.rooms?.length}
+                />
+              </div>
+
+              {roomChart.rooms?.length ? (
+                <div className="overflow-x-auto rounded border border-[rgb(var(--c-border))]">
+                  <div className="min-w-max text-xs">
+                    <RoomChartGrid
+                      data={roomChart}
+                      cell="border border-[rgb(var(--c-border))] px-1 py-0.5 whitespace-nowrap"
+                      head="bg-gray-100 dark:bg-white/5 font-semibold"
+                      foot="bg-gray-50 dark:bg-white/5"
+                      nonAc="bg-amber-50/60 dark:bg-amber-500/10"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">{t('hotelUi.roomChart.noRooms')}</p>
+              )}
+
+              <div className="hidden">
+                <RoomChartPrint ref={chartPrintRef} data={roomChart} />
+              </div>
             </>
           ) : null}
         </>

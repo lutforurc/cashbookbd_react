@@ -11668,7 +11668,8 @@
       "unpostedOne": "{{n}} receipt is not in the ledger.",
       "unpostedMany": "{{n}} receipts are not in the ledger.",
       "unpostedExplain": "Money written down before the vouchers were wired up keeps its blank. Everything taken since raises its voucher as it is saved, so this number should not grow.",
-      "noCollection": "No money taken in that range."
+      "noCollection": "No money taken in that range.",
+      "tabRoomChart": "Room chart"
     },
     "reportSlice": {
       "registerFailed": "Could not read the register",
@@ -11676,7 +11677,8 @@
       "figuresFailed": "Could not read the figures",
       "varianceFailed": "Could not read the variance",
       "vatFailed": "Could not read the VAT summary",
-      "failed": "Failed"
+      "failed": "Failed",
+      "chartFailed": "Could not read the room chart"
     },
     "registerPrint": {
       "headingInHouse": "Guest Register",
@@ -12195,6 +12197,23 @@
       "hallsOnly": "Halls only",
       "noon": "12:00 noon",
       "midnight": "midnight"
+    },
+    "roomChart": {
+      "heading": "Monthly Room Chart",
+      "month": "Month",
+      "day": "Day",
+      "total": "Total",
+      "use": "Use %",
+      "usePct": "Use %",
+      "rent": "Rent",
+      "bed": "Bed",
+      "nonAcShort": "Non AC",
+      "acRooms": "AC rooms: {{n}}",
+      "nonAcRooms": "Non AC rooms: {{n}}",
+      "acBooked": "AC room-nights let: {{n}}",
+      "nonAcBooked": "Non AC room-nights let: {{n}}",
+      "printTitle": "Room chart {{month}}",
+      "noRooms": "This property has no rooms."
     }
   },
   "hrmUi": {

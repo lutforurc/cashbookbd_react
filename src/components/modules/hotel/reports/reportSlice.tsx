@@ -7,6 +7,7 @@ import {
   API_HOTEL_COLLECTION_URL,
   API_HOTEL_PERFORMANCE_URL,
   API_HOTEL_REGISTER_URL,
+  API_HOTEL_ROOM_CHART_URL,
   API_HOTEL_VAT_SUMMARY_URL,
 } from '../../../services/apiRoutes';
 
@@ -124,12 +125,27 @@ export const vatSummaryRead = createAsyncThunk<any, Record<string, any>, { rejec
   },
 );
 
+/** The month's room chart: which room was let on which night. */
+export const roomChartRead = createAsyncThunk<any, Record<string, any>, { rejectValue: string }>(
+  'hotelReport/roomChartRead',
+  async (params, { rejectWithValue }) => {
+    try {
+      const res = await httpService.get(API_HOTEL_ROOM_CHART_URL, { params });
+      if (res.data?.success === true) return unwrap(res);
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.reportSlice.chartFailed'));
+    } catch (error: any) {
+      return rejectWithValue(said(error, i18n.t('hotelUi.reportSlice.chartFailed')));
+    }
+  },
+);
+
 interface ReportState {
   register: any | null;
   collection: any | null;
   performance: any | null;
   amenity: any | null;
   vatSummary: any | null;
+  roomChart: any | null;
   loading: boolean;
   error: string | null;
   /** Each report's own refusal, keyed by its slot -- see the rejected case. */
@@ -142,6 +158,7 @@ const initialState: ReportState = {
   performance: null,
   amenity: null,
   vatSummary: null,
+  roomChart: null,
   loading: false,
   error: null,
   errors: {},
@@ -164,15 +181,16 @@ const reportSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    const slotOf: Record<string, 'register' | 'collection' | 'performance' | 'amenity' | 'vatSummary'> = {
+    const slotOf: Record<string, 'register' | 'collection' | 'performance' | 'amenity' | 'vatSummary' | 'roomChart'> = {
       [registerRead.typePrefix]: 'register',
       [collectionRead.typePrefix]: 'collection',
       [performanceRead.typePrefix]: 'performance',
       [amenityRead.typePrefix]: 'amenity',
       [vatSummaryRead.typePrefix]: 'vatSummary',
+      [roomChartRead.typePrefix]: 'roomChart',
     };
 
-    [registerRead, collectionRead, performanceRead, amenityRead, vatSummaryRead].forEach((thunk: any) => {
+    [registerRead, collectionRead, performanceRead, amenityRead, vatSummaryRead, roomChartRead].forEach((thunk: any) => {
       builder
         .addCase(thunk.pending, (state: any) => {
           state.loading = true;
@@ -217,6 +235,10 @@ const reportSlice = createSlice({
       .addCase(vatSummaryRead.fulfilled, (state, action) => {
         state.loading = false;
         state.vatSummary = action.payload;
+      })
+      .addCase(roomChartRead.fulfilled, (state, action) => {
+        state.loading = false;
+        state.roomChart = action.payload;
       });
   },
 });
