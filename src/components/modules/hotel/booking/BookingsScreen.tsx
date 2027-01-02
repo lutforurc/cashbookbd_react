@@ -1114,7 +1114,10 @@ const BookingsScreen = ({ user, settled = false }: any) => {
             <span className="inline-flex flex-col items-left leading-tight">
               {rooms ? (
                 <span className="text-black dark:text-white">
-                  {rooms} {rooms === 1 ? t('uiLabel.Room') : t('uiLabel.Rooms')}
+                  {/* The rooms by number, then how many: "101, 102 (2)". */}
+                  {row.room_numbers
+                    ? `${row.room_numbers} (${rooms})`
+                    : `${rooms} ${rooms === 1 ? t('uiLabel.Room') : t('uiLabel.Rooms')}`}
                 </span>
               ) : null}
 
