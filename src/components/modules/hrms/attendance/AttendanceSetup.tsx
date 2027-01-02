@@ -84,6 +84,9 @@ const holidayTypesOf = (t: T) => [
   // Not a day off: the office closed early that day, so a half day on this
   // date does not cost anybody the Attendance Bonus.
   { id: 'half_day', name: t('hrmSetup.typeHalfDay') },
+  // A weekly holiday worked, and the day later given back for it.
+  { id: 'general_duty', name: t('hrmSetup.typeGeneralDuty') },
+  { id: 'adjusted', name: t('hrmSetup.typeAdjusted') },
 ];
 
 const yesNoOf = (t: T) => [

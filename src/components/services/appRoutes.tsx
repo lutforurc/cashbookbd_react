@@ -548,6 +548,7 @@ const ROUTES = {
   hrms_employee_attendance_report: '/hrms/attendance/employee-report',
   hrms_branch_attendance_summary: '/hrms/attendance/branch-summary',
   hrms_holiday_calendar_report: '/hrms/attendance/holiday-calendar',
+  hrms_general_duty_balance: '/hrms/attendance/general-duty',
   hrms_attendance_monthly_report: '/hrms/attendance/monthly-report',
   hrms_leave_applications: '/hrms/attendance/leaves',
   hrms_leave_balance: '/hrms/attendance/leave-balance',

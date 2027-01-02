@@ -218,6 +218,7 @@ const AttendanceExceptionReports = lazy(() => import('./components/modules/hrms/
 const EmployeeAttendanceReport = lazy(() => import('./components/modules/hrms/attendance/EmployeeAttendanceReport'));
 const BranchAttendanceSummaryReport = lazy(() => import('./components/modules/hrms/attendance/BranchAttendanceSummaryReport'));
 const HolidayCalendarReport = lazy(() => import('./components/modules/hrms/attendance/HolidayCalendarReport'));
+const GeneralDutyBalance = lazy(() => import('./components/modules/hrms/attendance/GeneralDutyBalance'));
 const AttendanceMonthlyMatrixReport = lazy(() => import('./components/modules/hrms/attendance/AttendanceMonthlyMatrixReport'));
 const LeaveApplications = lazy(() => import('./components/modules/hrms/attendance/LeaveApplications'));
 const LeaveBalance = lazy(() => import('./components/modules/hrms/attendance/LeaveBalance'));
@@ -2110,6 +2111,9 @@ function App() {
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['hrm.holiday.calendar.view']} loading={permissionsLoading} />}>
                 <Route path={routes.hrms_holiday_calendar_report} element={<HolidayCalendarReport user={me} />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['hrm.attendance.view']} loading={permissionsLoading} />}>
+                <Route path={routes.hrms_general_duty_balance} element={<GeneralDutyBalance user={me} />} />
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['hrm.attendance.monthly.view']} loading={permissionsLoading} />}>
                 <Route path={routes.hrms_attendance_monthly_report} element={<AttendanceMonthlyMatrixReport user={me} />} />

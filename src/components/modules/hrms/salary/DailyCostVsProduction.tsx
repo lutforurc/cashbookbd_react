@@ -13,7 +13,7 @@ import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import InputDatePicker from '../../../utils/fields/DatePicker';
-import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import httpService from '../../../services/httpService';
 import { API_DAILY_COST_VS_PRODUCTION_URL, API_EMPLOYEE_SETTINGS_URL } from '../../../services/apiRoutes';
@@ -278,7 +278,7 @@ const DailyCostVsProduction: React.FC<{ user?: any }> = ({ user }) => {
             <ButtonLoading onClick={search} buttonLoading={loading} disabled={loading} label={t('uiLabel.Search')} icon={<FiSearch className="mr-2" />} className="whitespace-nowrap" />
             {days.length > 0 && (
               <>
-                <Button onClick={excel} label="" icon={<RiFileExcel2Line />} className="whitespace-nowrap" />
+                <ButtonLoading onClick={excel} label="Excel" icon={<RiFileExcel2Line className="mr-2" />} className="whitespace-nowrap" />
                 <PrintButton onClick={() => handlePrint()} label={t('uiLabel.Print')} className="whitespace-nowrap" />
               </>
             )}

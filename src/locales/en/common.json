@@ -812,6 +812,13 @@
     "no": "No"
   },
   "reportLabel": {
+    "General Duty Balance": "General Duty Balance",
+    "Earned": "Earned",
+    "Used": "Used",
+    "Balance": "Balance",
+    "Worked on": "Worked on",
+    "Taken on": "Taken on",
+    "Set the dates on the Holidays screen: \"General Duty\" makes a weekly holiday a working day, \"Adjusted Holiday\" gives a day back. A negative balance is owed by the employee.": "Set the dates on the Holidays screen: \"General Duty\" makes a weekly holiday a working day, \"Adjusted Holiday\" gives a day back. A negative balance is owed by the employee.",
     "Department Total": "Department Total",
     "No Department": "No Department",
     "Department Summary": "Department Summary",
@@ -1250,6 +1257,7 @@
     "Due Collection": "Due Collection"
   },
   "tabLabel": {
+    "General Duty": "General Duty",
     "Monthly Wage Sheet": "Monthly Wage Sheet",
     "Production Entry": "Production Entry",
     "Sales": "Sales",
@@ -9898,6 +9906,8 @@
     "typeProject": "Project",
     "typeWeekly": "Weekly",
     "typeOther": "Other",
+    "typeGeneralDuty": "General Duty (weekly holiday worked)",
+    "typeAdjusted": "Adjusted Holiday (from general duty)",
     "typeHalfDay": "Declared Half Day (working day)",
     "monthlyEmployee": "Monthly Employee",
     "dailyLabour": "Daily Labour",

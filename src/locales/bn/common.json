@@ -812,6 +812,13 @@
     "no": "না"
   },
   "reportLabel": {
+    "General Duty Balance": "জেনারেল ডিউটির জমা",
+    "Earned": "অর্জিত",
+    "Used": "ভোগ করা",
+    "Balance": "বাকি",
+    "Worked on": "কাজের তারিখ",
+    "Taken on": "ছুটির তারিখ",
+    "Set the dates on the Holidays screen: \"General Duty\" makes a weekly holiday a working day, \"Adjusted Holiday\" gives a day back. A negative balance is owed by the employee.": "ছুটির পেজে তারিখ দিন: \"জেনারেল ডিউটি\" সাপ্তাহিক ছুটিকে কাজের দিন করে, \"সমন্বয় ছুটি\" একদিন ফেরত দেয়। মাইনাস মানে কর্মীর কাছে পাওনা।",
     "Department Total": "বিভাগের মোট",
     "No Department": "বিভাগ নেই",
     "Department Summary": "বিভাগভিত্তিক সারাংশ",
@@ -1254,6 +1261,7 @@
     "Due Collection": "বকেয়া আদায়"
   },
   "tabLabel": {
+    "General Duty": "জেনারেল ডিউটি",
     "Production Entry": "উৎপাদন এন্ট্রি",
     "Sales": "বিক্রয়",
     "Purchase": "ক্রয়",
@@ -9909,6 +9917,8 @@
     "typeProject": "প্রকল্প",
     "typeWeekly": "সাপ্তাহিক",
     "typeOther": "অন্যান্য",
+    "typeGeneralDuty": "জেনারেল ডিউটি (সাপ্তাহিক ছুটিতে কাজ)",
+    "typeAdjusted": "সমন্বয় ছুটি (জেনারেল ডিউটির বদলে)",
     "typeHalfDay": "ঘোষিত অর্ধদিবস (কর্মদিবস)",
     "monthlyEmployee": "মাসিক কর্মচারী",
     "dailyLabour": "দৈনিক শ্রমিক",

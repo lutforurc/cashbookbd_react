@@ -18,6 +18,7 @@ export const ATTENDANCE_REPORT_TABS: RouteTab[] = [
     also: [routes.hrms_absent_report, routes.hrms_late_report, routes.hrms_early_out_report],
   },
   { label: 'Holiday Calendar', path: routes.hrms_holiday_calendar_report, permission: 'hrm.holiday.calendar.view' },
+  { label: 'General Duty', path: routes.hrms_general_duty_balance, permission: 'hrm.attendance.view' },
 ];
 
 export const ATTENDANCE_TABS: RouteTab[] = [
