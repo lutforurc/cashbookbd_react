@@ -52,6 +52,9 @@ export const monthName = (month: string, locale: string) => {
   });
 };
 
+/** A nought is a dash on this chart, as on the paper it replaces. */
+const dash = (n: number | null | undefined) => (n ? n : '-');
+
 /** The counts above the grid: AC and Non AC, rooms and nights let. */
 export const RoomChartSummary = ({ data, className = '' }: { data: RoomChartData; className?: string }) => {
   const { t } = useTranslation();
@@ -87,10 +90,10 @@ export const RoomChartGrid = ({
   const rooms = data.rooms ?? [];
   const x = data.totals;
   const footRows: { label: string; value: (r: RoomChartRoom) => React.ReactNode; total: React.ReactNode; end: React.ReactNode }[] = [
-    { label: t('hotelUi.roomChart.total'), value: (r) => r.nights, total: x.booked, end: `${x.use}%` },
-    { label: t('hotelUi.roomChart.use'), value: (r) => r.use, total: '', end: '' },
+    { label: t('hotelUi.roomChart.total'), value: (r) => dash(r.nights), total: dash(x.booked), end: x.use ? `${x.use}%` : '-' },
+    { label: t('hotelUi.roomChart.use'), value: (r) => dash(r.use), total: '', end: '' },
     { label: t('hotelUi.roomChart.rent'), value: (r) => thousandSeparator(r.rent, 0), total: thousandSeparator(x.rent, 0), end: '' },
-    { label: t('hotelUi.roomChart.bed'), value: (r) => r.beds, total: x.beds, end: '' },
+    { label: t('hotelUi.roomChart.bed'), value: (r) => dash(r.beds), total: dash(x.beds), end: '' },
   ];
 
   return (
@@ -128,8 +131,8 @@ export const RoomChartGrid = ({
                   {taken.has(r.id) ? '1' : ''}
                 </td>
               ))}
-              <td className={`${cell} font-semibold`}>{n.total}</td>
-              <td className={cell}>{n.use}</td>
+              <td className={`${cell} font-semibold`}>{dash(n.total)}</td>
+              <td className={cell}>{dash(n.use)}</td>
             </tr>
           );
         })}

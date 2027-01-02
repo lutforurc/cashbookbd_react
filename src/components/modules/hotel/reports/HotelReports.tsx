@@ -1033,28 +1033,11 @@ const HotelReports = () => {
 
           {run ? (
             <>
-              <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+              <div className="mb-3 grid grid-cols-2 gap-2 lg:max-w-2xl">
                 <Figure
                   label={t('uiLabel.Occupancy')}
                   value={`${run.occupancy}%`}
                   working={t('hotelUi.reports.roomNightsOf', { sold: run.room_nights_sold, available: run.room_nights_available })}
-                />
-                <Figure
-                  label={t('uiLabel.ADR')}
-                  hint={t('hotelUi.reports.adrHint')}
-                  value={money(run.adr)}
-                  working={t('hotelUi.reports.adrWorking')}
-                />
-                {/* ⚠️ The lead figure, and deliberately so. Occupancy can be
-                    bought with discounts and ADR can be had by selling three
-                    rooms at a high rate. RevPAR is the only one of the three
-                    that both of those show up in. */}
-                <Figure
-                  label={t('uiLabel.RevPAR')}
-                  hint={t('hotelUi.reports.revparHint')}
-                  value={money(run.revpar)}
-                  working={t('hotelUi.reports.revparWorking')}
-                  lead
                 />
                 <Figure
                   label={t('uiLabel.Room revenue')}
