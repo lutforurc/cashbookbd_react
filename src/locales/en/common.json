@@ -9299,10 +9299,10 @@
       "cntLoans": "{{n}} loan rows ({{v}} vouchers)"
     },
     "hotelReset": {
-      "title": "Delete Branch Data — Permanent",
+      "title": "Delete Hotel Data — Permanent",
       "description": "For a hotel branch. Tick what to delete from this branch's database, for good: bookings, folio receipts/refunds, vouchers, opening balances, customers/suppliers, products, HRM. What is not ticked stays, and a voucher stays while anything kept points at it. Rooms, room types and hotel setup always stay. It cannot be undone.",
-      "button": "Delete Branch Data",
-      "modalTitle": "Delete Branch Data",
+      "button": "Delete Hotel Data",
+      "modalTitle": "Delete Hotel Data",
       "modalMessage": "Tick what to delete from this branch, permanently:",
       "cntVouchers": "{{n}} vouchers ({{kept}} stay, a kept record uses them)",
       "cntParties": "{{n}} customers/suppliers ({{kept}} stay, a booking uses them)",
@@ -9316,14 +9316,14 @@
       "cntBookings": "{{n}} bookings",
       "opt": {
         "bookings": "Bookings — guests, folio, cancellations, checkouts, status and housekeeping logs, with their vouchers (takes the receipts and refunds too)",
-        "payments": "Folio → Receive Money — receipts and refunds (advance, settlement, refund) with their vouchers; the bookings stay",
+        "payments": "Folio → Receive Money — every receipt and refund (advance, settlement, refund) with its money; the bookings and bills stay, and what was paid becomes owed again",
         "vouchers": "Vouchers — every other voucher of this branch with its journal, stock and asset entries (a voucher a kept record uses stays)",
         "openings": "Opening balances — customer/supplier and product openings with their vouchers; what stays starts at zero",
         "parties": "Customers/suppliers nothing kept uses, with their ledger head",
         "products": "Products nothing kept uses",
         "hrm": "HRM — this branch's employees with attendance, salary and loans (and their vouchers)"
       },
-      "cntPayments": "{{n}} receipts/refunds"
+      "cntPayments": "{{n}} receipts/refunds ({{rebooked}} were on a bill's voucher: the bill stays and is owed again)"
     }
   },
   "mobileSignup": {

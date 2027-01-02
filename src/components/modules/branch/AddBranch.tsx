@@ -1167,7 +1167,7 @@ const AddBranch = () => {
     }
   };
 
-  // Hotel branch -> Delete Branch Data, permanently (owner, 2 Jan 2027).
+  // Hotel branch -> Delete Hotel Data, permanently (owner, 2 Jan 2027).
   // One owner account and a hotel branch; the API decides both, this only hides the button.
   const canResetHotel = Boolean(settings?.data?.can_reset_hotel_branch);
   const [confirmHotelReset, setConfirmHotelReset] = useState(false);
@@ -4916,7 +4916,7 @@ const AddBranch = () => {
                 {hotelResetPreview && hotelResetAny && (
                   <ul className="mt-3 list-disc pl-5 text-sm">
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntBookings', { n: hotelResetPreview.bookings ?? 0 }), i18n.language)}</li>
-                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntPayments', { n: hotelResetPreview.payments ?? 0 }), i18n.language)}</li>
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntPayments', { n: hotelResetPreview.payments ?? 0, rebooked: hotelResetPreview.payments_rebooked ?? 0 }), i18n.language)}</li>
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntVouchers', { n: hotelResetPreview.vouchers ?? 0, kept: hotelResetPreview.vouchers_kept ?? 0 }), i18n.language)}</li>
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntParties', { n: hotelResetPreview.parties ?? 0, kept: hotelResetPreview.parties_kept ?? 0 }), i18n.language)}</li>
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntProducts', { n: hotelResetPreview.products ?? 0, kept: hotelResetPreview.products_kept ?? 0 }), i18n.language)}</li>
