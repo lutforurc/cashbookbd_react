@@ -91,8 +91,6 @@ const HOTEL_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'tonight-notready', title: 'stockUi.hotelDash.w.notReady' },
   { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
   { id: 'performance-occupancy', title: 'stockUi.hotelDash.occupancy' },
-  { id: 'performance-adr', title: 'stockUi.hotelDash.adr' },
-  { id: 'performance-revpar', title: 'stockUi.hotelDash.revpar' },
   { id: 'performance-revenue', title: 'stockUi.hotelDash.w.roomRevenue' },
   { id: 'nights', title: 'stockUi.hotelDash.w.nightByNight' },
   { id: 'room-types', title: 'stockUi.hotelDash.w.byRoomType' },
@@ -439,32 +437,6 @@ const HotelDashboard = () => {
               label={t('stockUi.hotelDash.occupancy')}
               value={`${totals.occupancy}%`}
               working={t('stockUi.hotelDash.roomNightsOf', { sold: totals.room_nights_sold, available: totals.room_nights_available })}
-            />
-          ) : null)
-        );
-      case 'performance-adr':
-        return (
-          totals &&
-          (isWidgetVisible('performance-adr') ? (
-            <Tile
-              label={t('stockUi.hotelDash.adr')}
-              hint={t('stockUi.hotelDash.adrHint')}
-              value={money(totals.adr)}
-              working={t('stockUi.hotelDash.adrWorking')}
-            />
-          ) : null)
-        );
-      case 'performance-revpar':
-        return (
-          totals &&
-          (isWidgetVisible('performance-revpar') ? (
-            <Tile
-              label={t('stockUi.hotelDash.revpar')}
-              hint={t('stockUi.hotelDash.revparHint')}
-              value={money(totals.revpar)}
-              working={t('stockUi.hotelDash.revparWorking')}
-              lead
-              tone="text-primary dark:text-secondary"
             />
           ) : null)
         );
