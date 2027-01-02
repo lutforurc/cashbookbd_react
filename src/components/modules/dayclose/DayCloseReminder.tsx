@@ -59,7 +59,8 @@ const DayCloseReminder = () => {
   const today = new Date(server.getUTCFullYear(), server.getUTCMonth(), server.getUTCDate());
   const trx = dayOf(settings?.trx_dt);
   const behind = trx ? Math.round((today.getTime() - trx.getTime()) / 86_400_000) : 0;
-  const due = Boolean(settings?.day_close_reminder) && behind >= 1;
+  // Automatic day close moves trx_dt at midnight, so there is nothing to remind.
+  const due = Boolean(settings?.day_close_reminder) && !settings?.day_close_auto && behind >= 1;
 
   // A Day Close in another tab or on another PC reaches settings through
   // useTrxDateSync (in the layout), which clears this strip.

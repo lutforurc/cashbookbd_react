@@ -201,6 +201,7 @@ interface branchItem {
   payment_sms: boolean;
   booking_sms: boolean;
   day_close_reminder: boolean;
+  day_close_auto: boolean;
   cash_payment_discount: boolean;
   import_module: boolean;
   branch_transfer_module: boolean;
@@ -867,6 +868,7 @@ const AddBranch = () => {
     payment_sms: false,
     booking_sms: false,
     day_close_reminder: false,
+    day_close_auto: false,
     cash_payment_discount: false,
     import_module: false,
     branch_transfer_module: true,
@@ -1462,6 +1464,7 @@ const AddBranch = () => {
         payment_sms: toBooleanFlag(b.payment_sms),
         booking_sms: toBooleanFlag(b.booking_sms),
         day_close_reminder: toBooleanFlag(b.day_close_reminder),
+        day_close_auto: toBooleanFlag(b.day_close_auto),
         cash_payment_discount: toBooleanFlag(b.cash_payment_discount),
         import_module: toBooleanFlag(b.import_module),
         // Unset reads as on: these menus predate their switch.
@@ -4235,6 +4238,12 @@ const AddBranch = () => {
                         description={t('uiLabel.After midnight, a strip at the top says the day has not been closed yet.')}
                         checked={Boolean(formData.day_close_reminder)}
                         onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
+                      />
+                      <FormToggleField
+                        label={t('uiLabel.Automatic day close')}
+                        description={t('uiLabel.Just after midnight the transaction date moves to today by itself. The Day Close button still works.')}
+                        checked={Boolean(formData.day_close_auto)}
+                        onChange={(checked) => handleToggleFieldChange('day_close_auto', checked)}
                       />
                       <FormToggleField
                         label="Cash Payment Discount?"
