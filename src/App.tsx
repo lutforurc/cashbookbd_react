@@ -172,6 +172,7 @@ const SalarySheetGenerate = lazy(() => import('./components/modules/hrms/salary/
 const SalarySheet = lazy(() => import('./components/modules/hrms/salary/SalarySheet'));
 const WageSheet = lazy(() => import('./components/modules/hrms/salary/WageSheet'));
 const DepartmentSalaryCost = lazy(() => import('./components/modules/hrms/salary/DepartmentSalaryCost'));
+const DailyCostVsProduction = lazy(() => import('./components/modules/hrms/salary/DailyCostVsProduction'));
 const SalarySheetUpdate = lazy(() => import('./components/modules/hrms/salary/SalarySheetUpdate'));
 const FestivalBonusGenerate = lazy(() => import('./components/modules/hrms/bonus/FestivalBonusGenerate'));
 const FestivalBonus = lazy(() => import('./components/modules/hrms/bonus/FestivalBonus'));
@@ -2131,6 +2132,7 @@ function App() {
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['salary.sheet.view']} loading={permissionsLoading} />}>
                 <Route path={routes.hrms_salary_sheet_list} element={<SalarySheet user={me} />} />
                 <Route path={routes.hrms_salary_department_cost} element={<DepartmentSalaryCost user={me} />} />
+                <Route path={routes.hrms_daily_cost_vs_production} element={<DailyCostVsProduction user={me} />} />
                 <Route path={routes.hrms_salary_wage_sheet} element={<WageSheet user={me} />} />
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['festival.bonus.view']} loading={permissionsLoading} />}>
