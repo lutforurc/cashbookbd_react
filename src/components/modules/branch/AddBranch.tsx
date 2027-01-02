@@ -1167,7 +1167,7 @@ const AddBranch = () => {
     }
   };
 
-  // Hotel branch -> delete everything except bookings, permanently (owner, 2 Jan 2027).
+  // Hotel branch -> Delete Branch Data, permanently (owner, 2 Jan 2027).
   // One owner account and a hotel branch; the API decides both, this only hides the button.
   const canResetHotel = Boolean(settings?.data?.can_reset_hotel_branch);
   const [confirmHotelReset, setConfirmHotelReset] = useState(false);
@@ -1175,24 +1175,39 @@ const AddBranch = () => {
   const [hotelResetPreview, setHotelResetPreview] = useState<any>(null);
   const [hotelResetLoading, setHotelResetLoading] = useState(false);
   const [hotelResetting, setHotelResetting] = useState(false);
-  // Bookings go too unless unticked (owner, 2 Jan 2027).
-  const [hotelResetBookings, setHotelResetBookings] = useState(true);
+  // One tick per kind of data, none ticked to start with: each deletion is
+  // chosen, never assumed (owner, 2 Jan 2027). Same keys as the API's include_<kind>.
+  const HOTEL_RESET_KINDS = ['bookings', 'payments', 'vouchers', 'openings', 'parties', 'products', 'hrm'] as const;
+  type HotelResetKind = (typeof HOTEL_RESET_KINDS)[number];
+  const noKinds = (): Record<HotelResetKind, boolean> =>
+    Object.fromEntries(HOTEL_RESET_KINDS.map((k) => [k, false])) as Record<HotelResetKind, boolean>;
+  const [hotelResetKinds, setHotelResetKinds] = useState<Record<HotelResetKind, boolean>>(noKinds);
+  const hotelResetAny = HOTEL_RESET_KINDS.some((k) => hotelResetKinds[k]);
+  const kindParams = (kinds: Record<HotelResetKind, boolean>) =>
+    Object.fromEntries(HOTEL_RESET_KINDS.map((k) => [`include_${k}`, kinds[k]]));
 
   const closeHotelReset = () => {
     setConfirmHotelReset(false);
     setHotelResetText('');
     setHotelResetPreview(null);
-    setHotelResetBookings(true);
+    setHotelResetKinds(noKinds());
+  };
+
+  const toggleHotelResetKind = (kind: HotelResetKind, checked: boolean) => {
+    const next = { ...hotelResetKinds, [kind]: checked };
+    setHotelResetKinds(next);
+    setHotelResetPreview(null);
+    openHotelReset(next);
   };
 
   // The dialog opens on the server's own count, so what is typed DELETE for is what goes.
-  const openHotelReset = async (includeBookings: boolean = hotelResetBookings) => {
+  const openHotelReset = async (kinds: Record<HotelResetKind, boolean> = hotelResetKinds) => {
     if (!id || hotelResetLoading) return;
     setHotelResetLoading(true);
     try {
       const response = await httpService.post(API_BRANCH_HOTEL_RESET_PREVIEW_URL, {
         branch_id: id,
-        include_bookings: includeBookings,
+        ...kindParams(kinds),
       });
       setHotelResetPreview(response?.data?.data || {});
       setConfirmHotelReset(true);
@@ -1206,26 +1221,17 @@ const AddBranch = () => {
   };
 
   const handleHotelReset = async () => {
-    if (hotelResetting || hotelResetText !== 'DELETE' || !id) return;
+    if (hotelResetting || hotelResetText !== 'DELETE' || !hotelResetAny || !id) return;
     setHotelResetting(true);
     try {
       const response = await httpService.post(API_BRANCH_HOTEL_RESET_RUN_URL, {
         branch_id: id,
         confirm: 'DELETE',
-        include_bookings: hotelResetBookings,
+        ...kindParams(hotelResetKinds),
       });
       const c = response?.data?.data || {};
       toast.success(
-        toLocalDigits(
-          t('saasSetup.hotelReset.deleted', {
-            bookings: c.bookings ?? 0,
-            vouchers: c.vouchers ?? 0,
-            parties: c.parties ?? 0,
-            products: c.products ?? 0,
-            employees: c.employees ?? 0,
-          }),
-          i18n.language,
-        ),
+        toLocalDigits(t('saasSetup.hotelReset.deleted', { n: c.total_rows ?? 0 }), i18n.language),
       );
       closeHotelReset();
     } catch (error: any) {
@@ -4656,7 +4662,7 @@ const AddBranch = () => {
                           {t('saasSetup.hotelReset.description')}
                         </p>
                         <ButtonLoading
-                          onClick={() => openHotelReset(true)}
+                          onClick={() => openHotelReset(noKinds())}
                           buttonLoading={hotelResetLoading || hotelResetting}
                           label={t('saasSetup.hotelReset.button')}
                           className="whitespace-nowrap rounded bg-danger px-4 py-1.5 text-white hover:bg-danger/90"
@@ -4891,24 +4897,26 @@ const AddBranch = () => {
             message={
               <>
                 {t('saasSetup.hotelReset.modalMessage')}
-                <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-danger">
-                  <input
-                    type="checkbox"
-                    checked={hotelResetBookings}
-                    disabled={hotelResetLoading || hotelResetting}
-                    onChange={(e) => {
-                      setHotelResetBookings(e.target.checked);
-                      setHotelResetPreview(null);
-                      openHotelReset(e.target.checked);
-                    }}
-                  />
-                  {t('saasSetup.hotelReset.optBookings')}
-                </label>
-                {hotelResetPreview && (
-                  <ul className="mt-2 list-disc pl-5 text-sm">
-                    {hotelResetBookings && (
-                      <li>{toLocalDigits(t('saasSetup.hotelReset.cntBookings', { n: hotelResetPreview.bookings ?? 0 }), i18n.language)}</li>
-                    )}
+                {HOTEL_RESET_KINDS.map((kind) => {
+                  // A receipt cannot outlive its booking: ticking bookings takes payments too.
+                  const forced = kind === 'payments' && hotelResetKinds.bookings;
+                  return (
+                    <label key={kind} className="mt-2 flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={hotelResetKinds[kind] || forced}
+                        disabled={forced || hotelResetLoading || hotelResetting}
+                        onChange={(e) => toggleHotelResetKind(kind, e.target.checked)}
+                      />
+                      <span>{t(`saasSetup.hotelReset.opt.${kind}`)}</span>
+                    </label>
+                  );
+                })}
+                {hotelResetPreview && hotelResetAny && (
+                  <ul className="mt-3 list-disc pl-5 text-sm">
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntBookings', { n: hotelResetPreview.bookings ?? 0 }), i18n.language)}</li>
+                    <li>{toLocalDigits(t('saasSetup.hotelReset.cntPayments', { n: hotelResetPreview.payments ?? 0 }), i18n.language)}</li>
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntVouchers', { n: hotelResetPreview.vouchers ?? 0, kept: hotelResetPreview.vouchers_kept ?? 0 }), i18n.language)}</li>
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntParties', { n: hotelResetPreview.parties ?? 0, kept: hotelResetPreview.parties_kept ?? 0 }), i18n.language)}</li>
                     <li>{toLocalDigits(t('saasSetup.hotelReset.cntProducts', { n: hotelResetPreview.products ?? 0, kept: hotelResetPreview.products_kept ?? 0 }), i18n.language)}</li>
@@ -4932,7 +4940,7 @@ const AddBranch = () => {
             confirmLabel={t('saasSetup.purge.confirm')}
             className="bg-danger hover:bg-danger/90"
             loading={hotelResetting}
-            disabled={hotelResetText !== 'DELETE' || hotelResetLoading || !hotelResetPreview}
+            disabled={hotelResetText !== 'DELETE' || !hotelResetAny || hotelResetLoading || !hotelResetPreview}
             onCancel={closeHotelReset}
             onConfirm={handleHotelReset}
           />

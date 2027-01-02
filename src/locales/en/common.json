@@ -9300,21 +9300,30 @@
     },
     "hotelReset": {
       "title": "Delete Branch Data — Permanent",
-      "description": "For a hotel branch. Every voucher of this branch, opening balances, customers/suppliers and products nothing kept uses, and this branch's employees with their HRM records are deleted from the database for good. Bookings go too unless you untick them. Rooms, room types and hotel setup stay. It cannot be undone.",
+      "description": "For a hotel branch. Tick what to delete from this branch's database, for good: bookings, folio receipts/refunds, vouchers, opening balances, customers/suppliers, products, HRM. What is not ticked stays, and a voucher stays while anything kept points at it. Rooms, room types and hotel setup always stay. It cannot be undone.",
       "button": "Delete Branch Data",
       "modalTitle": "Delete Branch Data",
-      "modalMessage": "This is what will be deleted from this branch, permanently:",
-      "cntVouchers": "{{n}} vouchers ({{kept}} booking vouchers stay)",
+      "modalMessage": "Tick what to delete from this branch, permanently:",
+      "cntVouchers": "{{n}} vouchers ({{kept}} stay, a kept record uses them)",
       "cntParties": "{{n}} customers/suppliers ({{kept}} stay, a booking uses them)",
       "cntProducts": "{{n}} products ({{kept}} stay, still in use)",
       "cntOpenings": "{{n}} opening balance rows",
       "cntHrm": "{{n}} employees, {{rows}} HRM rows in all",
       "cntTotal": "{{n}} rows in all",
-      "keeps": "Stays: rooms, room types, buildings, floors, charge types, tax rates, hotel setup, chart of accounts, users and settings — and, if bookings are unticked, the bookings with their vouchers. Type DELETE to confirm.",
-      "deleted": "Deleted: {{bookings}} bookings, {{vouchers}} vouchers, {{parties}} customers/suppliers, {{products}} products, {{employees}} employees.",
+      "keeps": "Always stays: rooms, room types, buildings, floors, charge types, tax rates, hotel setup, chart of accounts, users, settings and other branches. Type DELETE to confirm.",
+      "deleted": "Deleted permanently: {{n}} rows.",
       "failed": "Could not delete.",
-      "optBookings": "Delete bookings too (guests, folio, booking payments, cancellations, checkouts, status and housekeeping logs, with their vouchers)",
-      "cntBookings": "{{n}} bookings"
+      "cntBookings": "{{n}} bookings",
+      "opt": {
+        "bookings": "Bookings — guests, folio, cancellations, checkouts, status and housekeeping logs, with their vouchers (takes the receipts and refunds too)",
+        "payments": "Folio → Receive Money — receipts and refunds (advance, settlement, refund) with their vouchers; the bookings stay",
+        "vouchers": "Vouchers — every other voucher of this branch with its journal, stock and asset entries (a voucher a kept record uses stays)",
+        "openings": "Opening balances — customer/supplier and product openings with their vouchers; what stays starts at zero",
+        "parties": "Customers/suppliers nothing kept uses, with their ledger head",
+        "products": "Products nothing kept uses",
+        "hrm": "HRM — this branch's employees with attendance, salary and loans (and their vouchers)"
+      },
+      "cntPayments": "{{n}} receipts/refunds"
     }
   },
   "mobileSignup": {
