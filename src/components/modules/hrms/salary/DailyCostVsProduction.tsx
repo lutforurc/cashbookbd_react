@@ -61,6 +61,8 @@ const fromYmd = (value: string) => {
   const [y, m, d] = value.split('-').map(Number);
   return y && m && d ? new Date(y, m - 1, d) : null;
 };
+// Counts read "-" at zero (Present, Absent, Batches), so a busy day stands out.
+const count = (v: number | null | undefined) => (v === null || v === undefined ? '' : Number(v) === 0 ? '-' : String(v));
 const money = (v: number | null | undefined) => (v === null || v === undefined ? '' : thousandSeparator(Number(v)));
 
 /**
@@ -172,13 +174,13 @@ const DailyCostVsProduction: React.FC<{ user?: any }> = ({ user }) => {
           <span className="font-bold">{row.date}</span>
         ),
     },
-    num('present', 'Present', (v) => (v === undefined ? '' : String(v))),
-    num('absent', 'Absent', (v) => (v === undefined ? '' : String(v))),
+    num('present', 'Present', count),
+    num('absent', 'Absent', count),
     num('salary', 'Salary'),
     num('overtime', 'Overtime'),
     num('absence_cut', 'Absence Cut'),
     num('labour_cost', 'Labour Cost'),
-    num('batches', 'Batches', (v) => (v === undefined ? '' : String(v))),
+    num('batches', 'Batches', count),
     num('material_cost', 'Material'),
     num('allocated_cost', 'Other (allocated)'),
     num('total_cost', 'Total Cost'),
@@ -198,13 +200,27 @@ const DailyCostVsProduction: React.FC<{ user?: any }> = ({ user }) => {
   };
 
   const theme = getApexTheme(isDark ? 'dark' : 'light');
+  // A thin line per series, like a usage graph: a month of days reads as a
+  // trend, where 31 bars read as a fence. A handful of dates on the axis,
+  // level; the tooltip gives the whole date.
   const chartOptions: any = {
     ...theme,
-    chart: { ...theme.chart, stacked: false },
+    chart: { ...theme.chart, toolbar: { show: false }, zoom: { enabled: false } },
     colors: [labourColor, productionColor],
-    xaxis: { ...theme.xaxis, categories: days.map((d) => chartDate(d.date)) },
-    yaxis: { ...theme.yaxis, labels: { ...theme.yaxis?.labels, formatter: (v: number) => thousandSeparator(v) } },
-    tooltip: { ...theme.tooltip, y: { formatter: (v: number) => thousandSeparator(v) } },
+    stroke: { width: 2, curve: 'straight' },
+    markers: { size: days.length === 1 ? 4 : 0, hover: { size: 4 } },
+    fill: { type: 'solid', opacity: 1 },
+    grid: { ...theme.grid, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
+    legend: { ...theme.legend, position: 'top', horizontalAlign: 'right' },
+    xaxis: {
+      ...theme.xaxis,
+      categories: days.map((d) => chartDate(d.date)),
+      tickAmount: Math.min(days.length, 6),
+      labels: { ...theme.xaxis?.labels, rotate: 0, hideOverlappingLabels: true, formatter: (v: string) => (v ? String(v).slice(0, 5) : v) },
+      tooltip: { enabled: false },
+    },
+    yaxis: { ...theme.yaxis, min: 0, forceNiceScale: true, labels: { ...theme.yaxis?.labels, formatter: (v: number) => thousandSeparator(Math.round(v)) } },
+    tooltip: { ...theme.tooltip, shared: true, intersect: false, x: { formatter: (_: any, o: any) => chartDate(days[o?.dataPointIndex]?.date) }, y: { formatter: (v: number) => thousandSeparator(v) } },
     dataLabels: { enabled: false },
   };
   const chartSeries = [
@@ -280,7 +296,7 @@ const DailyCostVsProduction: React.FC<{ user?: any }> = ({ user }) => {
 
       {days.length > 0 && (
         <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2">
-          <ApexChart options={chartOptions} series={chartSeries} type="bar" height={260} />
+          <ApexChart options={chartOptions} series={chartSeries} type="line" height={280} />
         </div>
       )}
 
