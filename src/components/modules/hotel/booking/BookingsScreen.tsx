@@ -5,15 +5,20 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import {
+  FiCheckCircle,
+  FiClock,
   FiEdit,
   FiFileText,
+  FiHome,
   FiLogIn,
   FiLogOut,
   FiMove,
+  FiSlash,
   FiUserX,
   FiUsers,
   FiXCircle,
 } from 'react-icons/fi';
+import type { IconType } from 'react-icons';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -166,25 +171,29 @@ const canBeNoShow = (row: any): boolean =>
  * cells, and tinted text at that size is a hint rather than a state. Every
  * entry carries its own word, so nothing here depends on the colour alone.
  */
-const STATUS_LOOK: Record<string, { className: string; label: string }> = {
+const STATUS_LOOK: Record<string, { className: string; label: string; icon: IconType }> = {
   hold: {
     className:
       'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/60 dark:text-amber-50',
+    icon: FiClock,
     label: 'hotelUi.bookings.statusHeld',
   },
   confirmed: {
     className:
       'bg-rose-100 border-rose-400 text-rose-900 dark:bg-rose-500/25 dark:border-rose-400/60 dark:text-rose-50',
+    icon: FiCheckCircle,
     label: 'uiLabel.Confirmed',
   },
   checked_in: {
     className:
       'bg-violet-100 border-violet-400 text-violet-900 dark:bg-violet-500/25 dark:border-violet-400/60 dark:text-violet-50',
+    icon: FiHome,
     label: 'hotelUi.bookings.statusCheckedIn',
   },
   checked_out: {
     className:
       'bg-teal-100 border-teal-400 text-teal-900 dark:bg-teal-500/25 dark:border-teal-400/60 dark:text-teal-50',
+    icon: FiLogOut,
     // Teal, the colour of a free room -- because that is what it now is. The
     // guests have gone and the nights it held are behind it.
     label: 'uiLabel.Checked out',
@@ -192,11 +201,13 @@ const STATUS_LOOK: Record<string, { className: string; label: string }> = {
   cancelled: {
     className:
       'bg-gray-100 border-gray-300 text-gray-500 dark:bg-gray-700/40 dark:border-gray-600 dark:text-gray-400',
+    icon: FiXCircle,
     label: 'uiLabel.Cancelled',
   },
   expired: {
     className:
       'bg-gray-100 border-gray-300 text-gray-500 dark:bg-gray-700/40 dark:border-gray-600 dark:text-gray-400',
+    icon: FiSlash,
     label: 'hotelUi.bookings.statusHoldExpired',
   },
   // Orange, and not the grey the other two endings wear. A cancellation and an
@@ -206,6 +217,7 @@ const STATUS_LOOK: Record<string, { className: string; label: string }> = {
   no_show: {
     className:
       'bg-orange-100 border-orange-400 text-orange-900 dark:bg-orange-500/25 dark:border-orange-400/60 dark:text-orange-50',
+    icon: FiUserX,
     label: 'uiLabel.Expired',
   },
 };
@@ -465,6 +477,37 @@ const ActionIcon = ({
  * Those leave the ordinary list (the server keeps them out of every other
  * status) and are read here; their bills take only Print.
  */
+/**
+ * A booking's state as an icon in its chip colours (owner, 2 Jan 2027: "the
+ * icon alone should say it"). The word is the tooltip and the screen reader's
+ * label; the guests already in ride beside it as "(3)".
+ */
+const StatusIcon = ({ status, arrived, arrivedTitle }: { status: string; arrived: number; arrivedTitle: string }) => {
+  const { t } = useTranslation();
+  const look = STATUS_LOOK[status];
+  const word = look ? t(look.label) : (status ?? '').replace('_', ' ');
+  const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(
+    arrived ? `${word} · ${arrivedTitle}` : word,
+  );
+  const Icon = look?.icon;
+
+  return (
+    <>
+      <span
+        {...anchorProps}
+        className={`inline-flex h-7 items-center justify-center gap-0.5 rounded-full border px-1.5 text-[0.65rem] font-semibold leading-none ${
+          arrived ? 'min-w-7' : 'w-7'
+        } ${look?.className ?? ''}`}
+      >
+        {Icon ? <Icon size={15} aria-hidden /> : word}
+        {arrived ? <span className="opacity-75">({arrived})</span> : null}
+        <span className="sr-only">{word}</span>
+      </span>
+      {tooltip}
+    </>
+  );
+};
+
 const BookingsScreen = ({ user, settled = false }: any) => {
   const { t } = useTranslation();
   const dispatch = useDispatch<any>();
@@ -833,6 +876,9 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       {
         key: 'booking_no',
         header: t('uiLabel.Booking'),
+        // A little narrower than it took on its own; a long name wraps.
+        headerClass: 'w-36',
+        cellClass: 'max-w-36 break-words',
         render: (row: any) => (
           <div>
             {/* The number opens the booking in full -- rooms, halls, bill and
@@ -1155,10 +1201,10 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       {
         key: 'status',
         header: t('uiLabel.Status'),
-        headerClass: 'text-left',
-        cellClass: 'text-left',
+        // As wide as the icon and the line under it, no wider.
+        headerClass: 'w-20 text-center',
+        cellClass: 'text-center',
         render: (row: any) => {
-          const look = STATUS_LOOK[row.status];
 
           // Who is actually in, next to the word for it. Counted from the guest
           // rows, so it is the names the desk took -- not the number the
@@ -1167,42 +1213,16 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           const stated = Number(row.stated_adults ?? 0) + Number(row.stated_children ?? 0);
 
           return (
-            <div className="flex w-28 flex-col items-stretch gap-0.5">
-              {/* ⚠️ ONE HEIGHT FOR EVERY CHIP, set here rather than left to
-                  what is inside it. Padded to fit its own text, a chip carrying
-                  a guest count "(3)" or a word that wraps came out taller than
-                  the one above it, and a column of badges that step up and down
-                  the page reads as a fault rather than a list. Fixed height,
-                  full width, the word centred in what is left. */}
-              <span
-                className={`inline-flex h-5.5 w-full items-center justify-center rounded border px-2 text-[0.65rem] font-semibold leading-none ${
-                  look?.className ?? ''
-                }`}
-              >
-                {look ? t(look.label) : (row.status ?? '').replace('_', ' ')}
-
-                {/* Drawn only once somebody has been named. "(0)" against a
-                    booking nobody has checked in yet says nothing the word
-                    beside it did not already say.
-
-                    ⚠️ It carries NO colour of its own. Inside the chip it
-                    inherits whatever that state is painted in -- violet on
-                    checked in, teal on checked out -- so it stays part of the
-                    chip in both themes. A fixed grey was legible on none of
-                    them: it read as a foreign mark dropped on the badge. */}
-                {arrived ? (
-                  <span
-                    className="ml-1 opacity-75"
-                    title={
-                      arrived === stated
-                        ? t('hotelUi.bookings.arrivedAll', { n: arrived })
-                        : t('hotelUi.bookings.arrivedDiffers', { n: arrived, stated })
-                    }
-                  >
-                    ({arrived})
-                  </span>
-                ) : null}
-              </span>
+            <div className="flex w-16 flex-col items-center gap-0.5 text-center">
+              <StatusIcon
+                status={row.status}
+                arrived={arrived}
+                arrivedTitle={
+                  arrived === stated
+                    ? t('hotelUi.bookings.arrivedAll', { n: arrived })
+                    : t('hotelUi.bookings.arrivedDiffers', { n: arrived, stated })
+                }
+              />
 
               {/* What it is WAITING for, under what it is. A hold nobody chases
                   expires, and a confirmed booking whose guests are at the desk
